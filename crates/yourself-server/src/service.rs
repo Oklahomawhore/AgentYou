@@ -350,6 +350,7 @@ pub fn app_router(app: Arc<App>) -> Router {
         .route("/api/profiles/{id}/restore", post(restore_profile))
         .route("/api/memories/{id}", delete(forget_memory))
         .route("/api/goals/{id}/cancel", post(crate::execution::cancel))
+        .route("/api/goals/{id}/handled", post(crate::execution::handled))
         .route("/api/goals/{id}/retry", post(crate::execution::retry))
         .route("/api/jobs", post(create_job))
         .route("/api/jobs/{id}/cancel", post(cancel_job))

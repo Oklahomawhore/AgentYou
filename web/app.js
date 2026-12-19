@@ -5,7 +5,7 @@ const token = $('meta[name="yourself-token"]').content;
 const names = {chat:'对话',memories:'记忆',activity:'活动记录',settings:'设置'};
 const kinds = {task_update:['任务进展','完成、阻塞或提醒到期时联系你'],personal_discovery:['研究发现','完成你安排的探索后分享发现'],curiosity_question:['好奇提问','基于已记录的信息缺口提问'],social_check_in:['轻量问候','你明确允许时才主动联系']};
 const jobKinds = {self_review:'自主整理',autonomous_message:'主动消息候选',knowledge_search:'公开百科检索',cold_start:'冷启动整理',task:'文字工作',research:'研究探索',reflection:'对话反思',reminder:'定时提醒',curiosity:'好奇提问',check_in:'轻量问候'};
-const states = {queued:'等待执行',running:'正在处理',done:'已完成',failed:'未完成',cancelled:'已取消',pending:'等待回复',unknown:'状态未知',skipped:'Jev 选择等待',blocked:'需要处理阻塞'};
+const states = {queued:'等待执行',running:'正在处理',done:'已完成',handled:'你已处理',failed:'未完成',cancelled:'已取消',pending:'等待回复',unknown:'状态未知',skipped:'Jev 选择等待',blocked:'需要处理阻塞'};
 const reasons = {jev_action:'Jev 判定当前行动',weighted_appraisal:'候选具有新增价值，通过评估',cooldown:'仍在冷却期',daily_budget:'已达到主动联系配额',kind_not_authorized:'该类主动联系未授权',quiet_or_busy:'免打扰或忙碌中',no_candidate:'没有需要主动告知的候选',user_initiated:'用户主动对话，交给对话模型',cloud_not_authorized:'外部调用未授权',paused:'服务已暂停',semantic_gate:'价值或打扰风险未达到要求',evidence_not_ready:'证据不足，等待核实',decision_unavailable:'评估失败，未主动联系',state_changed_during_decision:'上下文已变化，放弃旧结果',candidate_already_evaluated:'候选已经处理'};
 let memorySearch=null, searchVersion=0;
 let data=null, view='chat', messageSignature='', listSignatures={}, settingsLoaded=false, polling=false, sending=false, toastTimer;
@@ -67,6 +67,12 @@ function render(){
   $('#usage-summary').textContent=`${data.usage.calls} 次调用 · ${data.usage.tokens.toLocaleString()} Token${data.usage.cost!=null?' · '+money(data.usage.cost):''}`;
   renderMessages();renderLists();if(view==='settings'&&!settingsLoaded)loadSettings();
 }
+function draftFeedback(goal) {
+  if (!goal.autonomous || goal.mode !== 'draft' || !['done','handled'].includes(goal.status)) return '';
+  const handled = goal.status === 'handled';
+  return `<button type="button" class="button subtle small draft-feedback" data-draft-id="${escape(goal.id)}" data-handled="${!handled}">${handled ? '恢复草稿' : '标为已处理'}</button>`;
+}
+
 function chatMessage(m) {
   return `<article class="message ${m.role==='user'?'user':'assistant'}" data-id="${escape(m.id)}"><div class="avatar" aria-hidden="true">${m.role==='user'?'我':'知'}</div><div class="message-body"><div class="message-label">${m.role==='user'?'你':'知微'}${m.mode==='proactive'?'<span class="tag">主动联系</span>':m.mode==='history'?'<span class="tag">分身前</span>':''}<time>${time(m.created_at)}</time></div>${m.status==='pending'?`${m.content?`<div class="message-content">${rich(m.content)}</div>`:''}<div class="thinking-label">${m.content?'正在回复':'正在思考'}<span class="thinking-dots">...</span></div>`:m.status==='failed'?`<div class="message-error">${escape(m.error||'本次生成未完成。')}<button class="text-button" data-retry-message="${escape(m.reply_to||'')}">重新发送</button></div>`:`<div class="message-content">${rich(m.content)}</div>`}</div></article>`;
 }
@@ -74,7 +80,9 @@ function chatMessage(m) {
 // Notes and drafts appear alongside the conversation locally. Neither is a chat turn.
 function renderMessages() {
   const notes = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || m.source === '起始上下文')).slice(0, 2);
-  const drafts = data.execution_goals.filter(g => g.autonomous && g.mode === 'draft' && g.status === 'done' && g.output).slice(0, 2);
+  const drafts = data.execution_goals
+    .filter(g => g.autonomous && g.mode === 'draft' && g.output && ['done','handled'].includes(g.status))
+    .slice(0, 2).filter(g => g.status === 'done');
   const signature = JSON.stringify([data.messages, notes, drafts]);
   if (signature === messageSignature) return;
   messageSignature = signature;
@@ -91,7 +99,8 @@ function renderMessages() {
       <div class="message-label">知微写的草稿 · 未发送<time>${time(draft.updated_at)}</time></div>
       <p>${escape(draft.objective)}</p>
       <div class="draft-body">${escape(draft.output)}</div>
-      <button class="button subtle small" data-copy-draft="${escape(draft.id)}">复制草稿</button></article>`});
+      <button class="button subtle small" data-copy-draft="${escape(draft.id)}">复制草稿</button>
+      ${draftFeedback(draft)}</article>`});
   }
   if (!entries.length) {
     container.innerHTML = `<div class="empty-chat"><h2>今天有什么新情况？</h2>
@@ -170,7 +179,7 @@ function renderLists(){if(!data)return;
     $('#memories-list').innerHTML=shown.length?shown.map(m=>`<article class="memory-item"><div class="item-top"><div class="item-meta"><span class="status-tag">${labels[m.kind]||escape(m.kind)}${m.superseded?' · 已被新理解替代':''}</span><time>${time(m.created_at)}</time></div><div>${m.kind.startsWith("profile_")?`<button class="text-button" data-restore-profile="${escape(m.id)}">恢复此版本</button>`:''}<button class="text-button danger" data-forget="${escape(m.id)}">删除</button></div></div><div class="memory-content">${memoryText(m,profileText)}</div>${m.source?`<p class="field-help">来源：${escape(m.source)}</p>`:''}</article>`).join(''):memorySearch?'<div class="empty-state"><strong>没有匹配的记录</strong>试试原文中的人名、地名或短语。</div>':'<div class="empty-state"><strong>给记忆留一点空间</strong>添加一条偏好或约定。知微会在之后的对话中参考它。</div>';
   }
   if(view==='activity'){
-    $('#execution-goals').innerHTML=(data.execution_goals||[]).map(g=>`<article class="memory-item"><div class="item-top"><span class="status-tag">${g.autonomous?'自主目标 · ':'用户请求 · '}${escape(directionLabels[g.mode]||g.mode)} · ${states[g.status]||escape(g.status)} · ${g.steps} 步</span><time>${time(g.updated_at)}</time></div><p>${escape(g.objective)}</p>${g.output?`<div class="memory-content">${rich(g.output)}</div>`:''}${g.result_path?`<p class="field-help">结果文件：${escape(g.result_path)}</p>`:''}${g.error?`<p class="field-help">${escape(g.error)}</p>`:''}${['queued','running'].includes(g.status)?`<button class="text-button danger" data-goal-action="cancel" data-goal-id="${escape(g.id)}">取消目标</button>`:''}${g.retryable?`<button class="text-button" data-goal-action="retry" data-goal-id="${escape(g.id)}">检查后继续</button>`:''}</article>`).join('')||'<p class="field-help">目标将在此显示；执行结果同时保存到工作空间。</p>';
+    $('#execution-goals').innerHTML=(data.execution_goals||[]).map(g=>`<article class="memory-item"><div class="item-top"><span class="status-tag">${g.autonomous?'自主目标 · ':'用户请求 · '}${escape(directionLabels[g.mode]||g.mode)} · ${states[g.status]||escape(g.status)} · ${g.steps} 步</span><time>${time(g.updated_at)}</time></div><p>${escape(g.objective)}</p>${g.output?`<div class="memory-content">${rich(g.output)}</div>`:''}${g.result_path?`<p class="field-help">结果文件：${escape(g.result_path)}</p>`:''}${g.error?`<p class="field-help">${escape(g.error)}</p>`:''}${draftFeedback(g)}${['queued','running'].includes(g.status)?`<button class="text-button danger" data-goal-action="cancel" data-goal-id="${escape(g.id)}">取消目标</button>`:''}${g.retryable?`<button class="text-button" data-goal-action="retry" data-goal-id="${escape(g.id)}">检查后继续</button>`:''}</article>`).join('')||'<p class="field-help">目标将在此显示；执行结果同时保存到工作空间。</p>';
 
     const u=data.usage;$('#activity-usage').innerHTML=`<span><strong>${u.calls}</strong>次调用 / 24h</span><span><strong>${u.tokens.toLocaleString()}</strong>Token</span><span><strong>${money(u.cost)}</strong>已记录费用${u.unpriced?' · 部分调用未返回费用':''}</span>`;
     const nextLabels={reply:'回应',wait:'等待',search_memory:'查记忆',remember:'保存记忆',create_task:'创建任务',reflect:'内部反思',notify:'主动通知'};
@@ -207,6 +216,16 @@ $('#save-context').addEventListener('click', async () => {
     toast('已存入记忆。可以在「记忆」里查看或删除。');
   } catch (e) { toast(e.message, true); }
   finally { sending = false; render(); }
+});
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-draft-id]');
+  if (!button) return;
+  action(button, async () => {
+    const handled = button.dataset.handled === 'true';
+    await post(`goals/${encodeURIComponent(button.dataset.draftId)}/handled`, {handled});
+    await refresh();
+    toast(handled ? '已处理。需要时可以在「活动记录」里恢复草稿。' : '已恢复草稿，没有发送消息。');
+  });
 });
 $('#messages').addEventListener('click', async e => {
   const copy = e.target.closest('[data-copy-draft]');

@@ -53,7 +53,9 @@ input:checked+span::before { background:var(--teal); border-color:var(--teal); b
 #status { font-size:13px; color:#405b50 }
 #quiet { border-top:1px solid #c2d4c7; margin-top:24px; padding-top:22px }
 #quiet p { font-size:21px; line-height:1.5; font-weight:600 }
-#back { margin-top:20px; color:var(--teal); text-decoration:underline; text-underline-offset:5px }
+#back,#restore { margin-top:20px; color:var(--teal); text-decoration:underline; text-underline-offset:5px }
+#handled { color:var(--teal); padding:9px 14px; font-weight:600; border:1px solid #85ac9e; border-radius:9px; min-height:44px }
+#handled:hover { text-decoration:underline; text-underline-offset:4px }
 .explanation { margin:24px 2px 28px; color:var(--muted); gap:40px; font-size:14px }
 .explanation p { max-width:780px }
 .explanation a { flex-shrink:0; color:var(--teal); font-weight:650 }
