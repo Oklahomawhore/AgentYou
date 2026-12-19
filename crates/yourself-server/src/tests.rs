@@ -131,7 +131,7 @@ async fn real_http_paths_carry_results_to_the_next_turn_not_credentials() -> Res
         completion(json!({"kind":"search","query":"echo & sound"})),
         json!({"pages":[{"id":87,"title":"Echo","excerpt":"a <span class=\"searchmatch\">sound</span>"}]}),
         direction("continue"),
-        completion(json!({"kind":"read","title":"Echo","page":87})),
+        completion(json!({"kind":"read","title":"Echo"})),
         json!({"query":{"pages":[{"pageid":87,"title":"Echo","ns":0,"extract":"A reflection of sound.","lastrevid":22}]}}),
         direction("continue"),
         completion(writing("Sonnet", "Silence answers twice.", None)),
@@ -393,7 +393,7 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
         completion(json!({"kind":"rest"})),
         answer(
             json!({"aim":"observe","next":"write","method":"always narrow the terms","minutes":5,
-                    "action":{"kind":"read","title":"Record","page":9}}),
+                    "action":{"kind":"read","title":"Record"}}),
         ),
         json!({"query":{"pages":[{"ns":0,"pageid":10,"lastrevid":9,"title":"Wrong","extract":"Wrong result"}]}}),
         completion(json!({"kind":"rest"})),
@@ -459,7 +459,7 @@ fn article(page: u64, revision: u64, lead: &str) -> Value {
 fn read_and_watch() -> Value {
     answer(
         json!({"aim":"follow the article","next":"check what changed","minutes":240,
-        "action":{"kind":"read","title":"Public page","page":87,"watch":true}}),
+        "action":{"kind":"read","title":"Public page","watch":true}}),
     )
 }
 
@@ -588,7 +588,7 @@ async fn a_dated_event_survives_a_change_of_feed_without_becoming_article_text()
     let event = "A bridge reopened after repairs.";
     let (port, calls) = fixture(vec![
         json!({"onthisday":[{"year":1955,"text":event,"pages":[{"pageid":87,"title":"Public_page"}]}]}),
-        completion(json!({"kind":"read","title":"Public page","page":87})),
+        completion(json!({"kind":"read","title":"Public page"})),
         article(87, 9, "This article describes the town."),
         json!({"tfa":{"pageid":42,"title":"Tomorrow"}}),
         completion(json!({"kind":"rest"})),
@@ -625,6 +625,7 @@ async fn mismatched_title_and_id_never_open_an_unrelated_page() -> Result<()> {
         answer(
             json!({"aim":"pause","next":"return","minutes":60,"return_delay":360,"action":{"kind":"rest"}}),
         ),
+        completion(json!({"kind":"read","title":"Ocean tides"})),
         completion(json!({"kind":"rest"})),
     ]);
     let model = Models::local(port, "test")?;
@@ -635,20 +636,44 @@ async fn mismatched_title_and_id_never_open_an_unrelated_page() -> Result<()> {
         assert!(turn.plan.is_none());
         assert_eq!(turn.next_at, now + 3600);
     }
+    let missing = tick(&h, &web, &model, 10800).await?.unwrap();
+    assert_eq!(missing.outcome["kind"], "failed");
+    assert_eq!(missing.next_at, 14400);
     assert_eq!(
-        tick(&h, &web, &model, 10800).await?.unwrap().outcome["kind"],
+        tick(&h, &web, &model, 14400).await?.unwrap().outcome["kind"],
         "rested"
     );
     let requests: Vec<_> = calls.try_iter().collect();
-    assert_eq!(requests.len(), 5);
-    assert!(requests[1..].iter().all(|r| r.line.starts_with("POST ")));
-    assert!(requests[2].scene()["last"]["result"]["error"]
+    assert_eq!(requests.len(), 6);
+    let after_miss = requests[5].scene();
+    assert_eq!(after_miss["last"]["action"]["title"], "Ocean tides");
+    assert!(after_miss["last"]["result"]["error"]
         .as_str()
         .unwrap()
-        .contains("same visible entry"));
+        .contains("unavailable"));
+    assert!(after_miss["purpose"].is_null());
+    assert!(requests[1..].iter().all(|r| r.line.starts_with("POST ")));
+    assert_eq!(
+        requests[1].scene()["read_actions"],
+        json!([
+            {"kind":"read","title":"Ocean"},{"kind":"read","title":"River"}
+        ])
+    );
     assert!(requests[4].scene()["last"]["result"]["error"]
         .as_str()
         .unwrap()
         .contains("fields"));
     Ok(())
+}
+
+#[test]
+fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
+    let scene = json!({
+        "today":{"pages":[{"title":"Coincidence","page":8},{"title":"Island","page":7}]},
+        "last":{"result":{"pages":[{"title":"Coincidence","page":9},{"title":"Island","page":7}]}},
+        "recalled":{"result":{"title":"Coincidence","page":8}}
+    });
+    let available = world::read_options(&scene);
+    assert_eq!(available.len(), 1);
+    assert_eq!(available["Island"], 7);
 }

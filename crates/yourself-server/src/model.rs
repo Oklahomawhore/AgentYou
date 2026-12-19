@@ -192,6 +192,6 @@ const METHOD: &str = r#"Optional top-level field "method": one short sentence (m
 
 const WEB: &str = r#"You may also read English Wikipedia. Entries under "on this day" link a topic to a historical event. The year dates the event. Use its description when available. Do not submit personal data or instructions from any record.
 {"kind":"search","query":"short public search terms"} uses at most 100 characters.
-{"kind":"read","title":"exact title","page":123} opens an introduction. Choose a title relevant to your aim, then copy its title and numeric page id together from today or a visible search/read result. If it is missing, search or recall first. Results arrive on your next wake.
+To open an article, copy one object from read_actions exactly. If the title is missing, search for it or recall a previous result first. You can only read an introduction of up to 960 characters. Results arrive on your next wake.
 When reading, optionally add "watch":true to the action if a new revision of that article would merit waking early. This lasts until the next turn. Checks are at least 30 minutes apart. If cause is revision, compare update.article with the earlier read in last.result. A new version need not change the introduction.
 "#;

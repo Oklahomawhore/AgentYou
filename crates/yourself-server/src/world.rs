@@ -1,9 +1,9 @@
 //! Outbound observations only. The model supplies a search string or a
-//! previously seen numeric page id, never a URL, headers or executable code.
+//! previously seen title, never a URL, headers or executable code.
 use crate::Result;
 use reqwest::{Client, RequestBuilder};
 use serde_json::{json, Value};
-use std::time::Duration;
+use std::{collections::BTreeMap, time::Duration};
 
 pub struct World {
     client: Option<Client>,
@@ -180,21 +180,28 @@ fn search_results(response: &Value) -> Result<Value> {
     Ok(json!({"kind":"found","pages":pages}))
 }
 
-pub(crate) fn contains_page(scene: &Value, page: u64, title: &str) -> bool {
-    let matches = |v: &Value| v["page"] == page && v["title"] == title;
-    [
+// A model chooses a visible title. Only the host resolves a numeric page id.
+// Distinct ids can share a truncated title. Omit such a title entirely.
+pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, u64> {
+    let mut options = BTreeMap::new();
+    for source in [
         &scene["today"],
         &scene["update"]["article"],
         &scene["last"]["update"]["article"],
         &scene["recalled"]["update"]["article"],
         &scene["last"]["result"],
         &scene["recalled"]["result"],
-    ]
-    .iter()
-    .any(|evidence| {
-        matches(evidence)
-            || evidence["pages"]
-                .as_array()
-                .is_some_and(|pages| pages.iter().any(matches))
-    })
+    ] {
+        for item in std::iter::once(source).chain(source["pages"].as_array().into_iter().flatten())
+        {
+            if let (Some(title), Some(id)) = (item["title"].as_str(), item["page"].as_u64()) {
+                let entry = options.entry(title.to_owned()).or_insert(id);
+                if *entry != id {
+                    *entry = 0;
+                }
+            }
+        }
+    }
+    options.retain(|_, id| *id != 0);
+    options
 }

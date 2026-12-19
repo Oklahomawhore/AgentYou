@@ -32,7 +32,6 @@ pub enum Action {
     },
     Read {
         title: String,
-        page: u64,
         /// Allow this article to wake the process early, until the next turn.
         #[serde(default)]
         watch: bool,
@@ -75,14 +74,7 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
-            Action::Read { title, page, .. } => {
-                if !web || *page == 0 || !world::contains_page(scene, *page, title) {
-                    return Err(
-                        "read requires the title and page id from the same visible entry".into(),
-                    );
-                }
-                true
-            }
+            Action::Read { title, .. } => web && bounded(title, 120),
             Action::Write {
                 title,
                 text,
@@ -117,10 +109,19 @@ impl Plan {
 
 /// Every effect here is a read. A work comes into existence only when its text
 /// and its receipt commit together in the journal. The model cannot set receipts.
-async fn act(world: &World, plan: &Plan) -> Result<Value> {
+async fn act(
+    world: &World,
+    plan: &Plan,
+    options: &std::collections::BTreeMap<String, u64>,
+) -> Result<Value> {
     match &plan.action {
         Action::Search { query } => world.search(query).await,
-        Action::Read { page, .. } => world.read(*page).await,
+        Action::Read { title, .. } => {
+            let page = options
+                .get(title)
+                .ok_or("title unavailable, choose from read_actions or search first")?;
+            world.read(*page).await
+        }
         Action::Write { .. } => Ok(json!({"kind":"written"})),
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
         Action::Rest {} => Ok(json!({"kind":"rested"})),
@@ -144,10 +145,17 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
         return Ok(360);
     }
     scene["attention"] = json!(attention);
+    let options = world::read_options(&scene);
+    if world.online() {
+        scene["read_actions"] = json!(options
+            .keys()
+            .map(|title| json!({"kind":"read","title":title}))
+            .collect::<Vec<_>>());
+    }
     let plan = models.choose(&scene).await?;
     plan.check(history, &scene)?;
     let minutes = plan.minutes;
-    let result = act(world, &plan).await;
+    let result = act(world, &plan, &options).await;
     turn.plan = Some(plan);
     turn.outcome = result?;
     // Keep the dated event separate from the article. Tomorrow's feed may
