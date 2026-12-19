@@ -31,6 +31,7 @@ pub enum Action {
         query: String,
     },
     Read {
+        title: String,
         page: u64,
         /// Allow this article to wake the process early, until the next turn.
         #[serde(default)]
@@ -74,7 +75,14 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
-            Action::Read { page, .. } => web && *page > 0 && world::contains_page(scene, *page),
+            Action::Read { title, page, .. } => {
+                if !web || *page == 0 || !world::contains_page(scene, *page, title) {
+                    return Err(
+                        "read requires the title and page id from the same visible entry".into(),
+                    );
+                }
+                true
+            }
             Action::Write {
                 title,
                 text,
@@ -142,6 +150,18 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
     let result = act(world, &plan).await;
     turn.plan = Some(plan);
     turn.outcome = result?;
+    // Keep the dated event separate from the article. Tomorrow's feed may
+    // have replaced the only explanation of why this page appeared.
+    if turn.outcome["kind"] == "read" {
+        if let Some(lead) = scene["today"]["pages"].as_array().and_then(|pages| {
+            pages
+                .iter()
+                .find(|p| p["page"] == turn.outcome["page"] && p["event"].is_string())
+        }) {
+            turn.outcome["on_this_day"] = json!({"source":scene["today"]["source"],
+                "year":lead["year"], "event":lead["event"]});
+        }
+    }
     Ok(minutes)
 }
 

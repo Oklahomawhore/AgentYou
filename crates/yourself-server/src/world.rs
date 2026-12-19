@@ -82,14 +82,18 @@ impl World {
         let path = format!("/api/rest_v1/feed/featured/{day}");
         let response = receive(self.get(&path)?, 2_000_000).await?;
         let mut pages = Vec::new();
-        let mut add = |section: &str, p: &Value, year: Option<i64>| {
+        let mut add = |section: &str, p: &Value, year: Option<i64>, event: Option<&str>| {
             if let (Some(id), Some(title)) = (p["pageid"].as_u64(), p["title"].as_str()) {
-                pages.push(json!({"section":section,"page":id,"title":short(title,120).replace('_'," "),"year":year}));
+                let mut page = json!({"section":section,"page":id,"title":short(title,120).replace('_'," "),"year":year});
+                if let Some(event) = event {
+                    page["event"] = json!(short(event, 280));
+                }
+                pages.push(page);
             }
         };
-        add("featured", &response["tfa"], None);
+        add("featured", &response["tfa"], None, None);
         for item in response["news"].as_array().into_iter().flatten().take(3) {
-            add("news link", &item["links"][0], None);
+            add("news link", &item["links"][0], None, None);
         }
         for item in response["onthisday"]
             .as_array()
@@ -97,7 +101,12 @@ impl World {
             .flatten()
             .take(2)
         {
-            add("anniversary", &item["pages"][0], item["year"].as_i64());
+            add(
+                "on this day",
+                &item["pages"][0],
+                item["year"].as_i64(),
+                item["text"].as_str(),
+            );
         }
         if pages.is_empty() {
             return Err("no featured pages".into());
@@ -171,7 +180,8 @@ fn search_results(response: &Value) -> Result<Value> {
     Ok(json!({"kind":"found","pages":pages}))
 }
 
-pub(crate) fn contains_page(scene: &Value, page: u64) -> bool {
+pub(crate) fn contains_page(scene: &Value, page: u64, title: &str) -> bool {
+    let matches = |v: &Value| v["page"] == page && v["title"] == title;
     [
         &scene["today"],
         &scene["update"]["article"],
@@ -182,9 +192,9 @@ pub(crate) fn contains_page(scene: &Value, page: u64) -> bool {
     ]
     .iter()
     .any(|evidence| {
-        evidence["page"] == page
+        matches(evidence)
             || evidence["pages"]
                 .as_array()
-                .is_some_and(|pages| pages.iter().any(|p| p["page"] == page))
+                .is_some_and(|pages| pages.iter().any(matches))
     })
 }
