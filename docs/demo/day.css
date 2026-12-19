@@ -33,12 +33,17 @@ figcaption { font-size: 13px; margin-top: 8px; color: var(--muted); }
 h2 { font-size: clamp(32px, 4.1vw, 52px); line-height: 1.14; letter-spacing: -.03em; }
 .observation p:not(.label) { margin: 22px 0 0; text-wrap: pretty; }
 .observation a { display: inline-block; margin-top: 20px; font-size: 15px; }
+.control > div > p:first-child { margin-top: 0; }
+.control a { margin-right: 1em; }
 h3 { margin: 0; padding-bottom: 14px; justify-content: space-between; font-size: 18px; font-weight: 550; }
 h3 span, li time { font: 14px var(--mono); white-space: pre; }
 h3 span, li b { color: var(--accent); font-weight: 500; }
 ol { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--rule); }
-li { display: grid; grid-template-columns: 35% 1fr auto; align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+li { display: grid; grid-template-columns: 33% 1fr; align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; }
 li time { color: var(--muted); }
+.observation li a { margin: 0; font-size: inherit; }
+.ledger { min-width: 0; }
+figcaption { max-width: 48ch; margin-right: auto; margin-left: auto; text-wrap: balance; }
 footer { border-top: 1px solid var(--ink); padding: 25px 0 36px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 footer span { margin-right: auto; }
 :lang(zh-CN) h1, :lang(zh-CN) h2 { font-weight: 600; letter-spacing: -.04em; line-height: 1.26; }
@@ -47,7 +52,7 @@ footer span { margin-right: auto; }
 :lang(zh-CN) .observation p:not(.label) { line-height: 1.85; }
 @media (max-width: 990px) {
   section { gap: 5%; grid-template-columns: 1fr 1fr; }
-  li { grid-template-columns: auto 1fr auto; font-size: 14px; }
+  li { grid-template-columns: auto 1fr; font-size: 14px; }
   li time { font-size: 13px; }
 }
 @media (max-width: 760px) {
@@ -62,12 +67,12 @@ footer span { margin-right: auto; }
   figure img { max-width: min(93%, 348px); }
   .label { margin-bottom: 13px; }
   figcaption { max-width: 36ch; margin: 6px auto 0; text-wrap: balance; }
-  li { grid-template-columns: 34% 1fr auto; }
+  li { grid-template-columns: auto 1fr; }
   footer { gap: 12px 18px; }
   footer span { display: block; width: 100%; }
 }
 @media (max-width: 365px) {
-  li { grid-template-columns: auto 1fr auto; }
+  li { grid-template-columns: auto 1fr; }
   li time { font-size: 12px; white-space: normal; }
   li, nav { font-size: 13px; }
   nav { gap: 12px; }

@@ -31,7 +31,7 @@ pub enum Action {
         query: String,
     },
     Read {
-        page: u64,
+        title: String,
         /// Allow this article to wake the process early, until the next turn.
         #[serde(default)]
         watch: bool,
@@ -47,6 +47,10 @@ pub enum Action {
     Rest {},
 }
 
+// Explanatory notes have a small reading budget, separate from the
+// maximum size of text we accept into the journal.
+const MAX_TEXT: usize = 4_000;
+
 fn bounded(value: &str, max: usize) -> bool {
     !value.trim().is_empty()
         && value.chars().count() <= max
@@ -57,31 +61,30 @@ fn bounded(value: &str, max: usize) -> bool {
 
 impl Plan {
     fn check(&self, history: &Journal, scene: &Value) -> Result<()> {
-        if !bounded(&self.aim, 300)
-            || !bounded(&self.next, 300)
+        if !bounded(&self.aim, MAX_TEXT)
+            || !bounded(&self.next, MAX_TEXT)
             || !(1..=1440).contains(&self.minutes)
         {
             return Err("invalid aim, next thought or return time".into());
         }
         if let Some(method) = &self.method {
-            if scene["last"].is_null() || (!method.is_empty() && !bounded(method, 300)) {
+            if scene["last"].is_null() || (!method.is_empty() && !bounded(method, MAX_TEXT)) {
                 return Err(
-                    "a change of method requires a previous outcome and at most 300 characters"
-                        .into(),
+                    "a change of method requires a previous outcome and a valid note".into(),
                 );
             }
         }
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
-            Action::Read { page, .. } => web && *page > 0 && world::contains_page(scene, *page),
+            Action::Read { title, .. } => web && bounded(title, 120),
             Action::Write {
                 title,
                 text,
                 revises,
             } => {
                 bounded(title, 120)
-                    && bounded(text, 4_000)
+                    && bounded(text, MAX_TEXT)
                     && match revises {
                         None => true,
                         Some(step) => {
@@ -109,10 +112,19 @@ impl Plan {
 
 /// Every effect here is a read. A work comes into existence only when its text
 /// and its receipt commit together in the journal. The model cannot set receipts.
-async fn act(world: &World, plan: &Plan) -> Result<Value> {
+async fn act(
+    world: &World,
+    plan: &Plan,
+    options: &std::collections::BTreeMap<String, u64>,
+) -> Result<Value> {
     match &plan.action {
         Action::Search { query } => world.search(query).await,
-        Action::Read { page, .. } => world.read(*page).await,
+        Action::Read { title, .. } => {
+            let page = options
+                .get(title)
+                .ok_or("title unavailable, choose from read_actions or search first")?;
+            world.read(*page).await
+        }
         Action::Write { .. } => Ok(json!({"kind":"written"})),
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
         Action::Rest {} => Ok(json!({"kind":"rested"})),
@@ -136,12 +148,31 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
         return Ok(360);
     }
     scene["attention"] = json!(attention);
+    let options = world::read_options(&scene);
+    if world.online() {
+        scene["read_actions"] = json!(options
+            .keys()
+            .map(|title| json!({"kind":"read","title":title}))
+            .collect::<Vec<_>>());
+    }
     let plan = models.choose(&scene).await?;
     plan.check(history, &scene)?;
     let minutes = plan.minutes;
-    let result = act(world, &plan).await;
+    let result = act(world, &plan, &options).await;
     turn.plan = Some(plan);
     turn.outcome = result?;
+    // Keep the dated event separate from the article. Tomorrow's feed may
+    // have replaced the only explanation of why this page appeared.
+    if turn.outcome["kind"] == "read" {
+        if let Some(lead) = scene["today"]["pages"].as_array().and_then(|pages| {
+            pages
+                .iter()
+                .find(|p| p["page"] == turn.outcome["page"] && p["event"].is_string())
+        }) {
+            turn.outcome["on_this_day"] = json!({"source":scene["today"]["source"],
+                "year":lead["year"], "event":lead["event"]});
+        }
+    }
     Ok(minutes)
 }
 
@@ -158,7 +189,12 @@ pub async fn tick(
         if let Some((step, page, previous)) = history.reserve_check(now)? {
             match world.read(page).await {
                 Ok(article) if article["revision"].as_u64().is_some_and(|r| r > previous) => {
-                    update = Some(json!({"step":step,"previous":previous,"article":article}));
+                    // An edit elsewhere on the page may leave all the text
+                    // available to this process unchanged.
+                    let prior = history.entry(step)?.ok_or("missing watched read")?;
+                    let changed = prior["outcome"]["excerpt"] != article["excerpt"];
+                    update = Some(json!({"step":step,"previous":previous,
+                        "excerpt_changed":changed,"article":article}));
                 }
                 Ok(_) => return Ok(None),
                 Err(e) => {

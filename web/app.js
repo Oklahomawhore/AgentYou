@@ -4,6 +4,7 @@ const path = require('node:path');
 const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
+const control = require('../docs/revision-check.json');
 const repo = 'https://github.com/Oklahomawhore/AgentYou';
 const site = 'https://oklahomawhore.github.io/AgentYou/';
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -12,12 +13,16 @@ const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt
 function archive(locale) {
   const c = notes[locale];
   const zh = locale === 'zh';
-  const rows = report.wakes.map(w => {
+  const rows = report.wakes.map((w, i) => {
     const d = new Date(w.time).toISOString();
     const stamp = d.slice(5, 10) + '  ' + d.slice(11, 16);
-    return `<li><time datetime="${d}">${stamp}</time><span>${c.cause[w.cause]}</span><b>${c.outcome[w.result]}</b></li>`;
+    const detail = esc(c.details[i]);
+    const content = w.result === 'read'
+      ? `<a href="https://en.wikipedia.org/w/index.php?oldid=${Number(w.revision)}">${detail} ↗</a>`
+      : w.result === 'failed' ? `<b>${detail}</b>` : `<span>${detail}</span>`;
+    return `<li><time datetime="${d}">${stamp}</time>${content}</li>`;
   });
-  const title = esc(c.title.replace('<br>', ' ')) + ' · AgentYou';
+  const title = esc(c.title.replace('<br>', zh ? '' : ' ')) + ' · AgentYou';
   return `<!doctype html>
 <html lang="${zh ? 'zh-CN' : 'en'}">
 <head>
@@ -26,8 +31,15 @@ function archive(locale) {
 <meta name="referrer" content="no-referrer">
 <title>${title}</title>
 <meta name="description" content="${esc(c.intro)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="${site}${zh ? 'zh.html' : ''}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${esc(c.intro)}">
+<meta property="og:image" content="${site}demo/cover-${locale}.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="${esc(c.caption)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${site}${zh ? 'zh.html' : ''}">
 <link rel="alternate" hreflang="en" href="${site}">
 <link rel="alternate" hreflang="zh-CN" href="${site}zh.html">
@@ -63,6 +75,42 @@ function archive(locale) {
       <h3>${c.records} <span>UTC</span></h3>
       <ol>${rows.join('\n')}</ol>
       <a href="field-test.json">${c.data} ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">${c.preceding}</p>
+      <h2>${c.compareTitle}</h2>
+    </div>
+    <div>
+      <p>${c.earlier}</p>
+      <p>${c.correction}</p>
+      <a href="first-eight.json">${c.first} ↗</a>
+      <a href="paired-read.json">${c.second} ↗</a>
+      <a href="field-test.json">${c.result} ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">${c.offline}</p>
+      <h2>${c.writing}</h2>
+    </div>
+    <div>
+      <p>${c.text}</p>
+      <p>${c.versions}</p>
+      <a href="no-web.json">${c.works} ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">${c.control}</p>
+      <h2>${c.change}</h2>
+    </div>
+    <div>
+      <p>${c.article}</p>
+      <p>${c.evidence}</p>
+      <a href="revision-check.json">${c.check} ↗</a>
+      <a href="${esc(control.comparison)}">${c.compare} ↗</a>
     </div>
   </section>
 </main>

@@ -1,0 +1,33 @@
+{
+  "runtime": "62d98859d898a85e180357e40176f2e11c4e7671",
+  "clock": "system",
+  "runs": "two manual --once checks",
+  "model": "local/fixed-revision-control",
+  "choice": "Scripted. Read the featured page and watch it until the next UTC date. Rest on the next wake.",
+  "page": 19622349,
+  "title": "Martinique macaw",
+  "observations": [
+    {
+      "observed_at": "2026-12-19T15:39:36Z",
+      "cause": "birth",
+      "revision": 1392387518,
+      "published_at": "2026-12-19T14:22:58Z",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1392387518",
+      "characters": 960,
+      "excerpt_sha256": "532d6588690d2f02d87cde48c1b216d1b035cc4ff68011b8a83d320903d43e66"
+    },
+    {
+      "observed_at": "2026-12-19T16:10:13Z",
+      "cause": "revision",
+      "revision": 1392396044,
+      "published_at": "2026-12-19T15:55:00Z",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1392396044",
+      "characters": 960,
+      "excerpt_sha256": "532d6588690d2f02d87cde48c1b216d1b035cc4ff68011b8a83d320903d43e66"
+    }
+  ],
+  "scheduled_alarm": "2026-12-20T00:00:00Z",
+  "earlier_by_seconds": 28187,
+  "excerpts_identical": true,
+  "comparison": "https://en.wikipedia.org/w/index.php?diff=1392396044&oldid=1392387518"
+}

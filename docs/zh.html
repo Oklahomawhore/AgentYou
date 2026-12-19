@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>没人找它， 它为什么会醒？ · AgentYou</title>
-<meta name="description" content="知微可以自己定下次醒来的时间。两件事能让它提前醒来。新的一天开始了，或者它自己选中的一篇文章有了新版本。这里记录的是第一次跨过午夜的测试。">
-<meta property="og:title" content="没人找它， 它为什么会醒？ · AgentYou">
-<meta property="og:description" content="知微可以自己定下次醒来的时间。两件事能让它提前醒来。新的一天开始了，或者它自己选中的一篇文章有了新版本。这里记录的是第一次跨过午夜的测试。">
+<title>没人给它任务，它会做什么？ · AgentYou</title>
+<meta name="description" content="知微醒来时，记忆是空的。维基百科上有三条线索，它挑了佛州重新计票这件事。过了午夜，首页换了，它却打开了昨天搜到的一篇文章。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://oklahomawhore.github.io/AgentYou/zh.html">
+<meta property="og:title" content="没人给它任务，它会做什么？ · AgentYou">
+<meta property="og:description" content="知微醒来时，记忆是空的。维基百科上有三条线索，它挑了佛州重新计票这件事。过了午夜，首页换了，它却打开了昨天搜到的一篇文章。">
+<meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/cover-zh.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="模拟时钟走了 7 小时 35 分钟。空心圆表示那次阅读失败。">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://oklahomawhore.github.io/AgentYou/zh.html">
 <link rel="alternate" hreflang="en" href="https://oklahomawhore.github.io/AgentYou/">
 <link rel="alternate" hreflang="zh-CN" href="https://oklahomawhore.github.io/AgentYou/zh.html">
@@ -23,33 +30,69 @@
   <section class="opening">
     <div>
       <p class="label">观察手记 &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
-      <h1>没人找它，<br>它为什么会醒？</h1>
-      <p class="intro">知微可以自己定下次醒来的时间。两件事能让它提前醒来。新的一天开始了，或者它自己选中的一篇文章有了新版本。这里记录的是第一次跨过午夜的测试。</p>
+      <h1>没人给它任务，<br>它会做什么？</h1>
+      <p class="intro">知微醒来时，记忆是空的。维基百科上有三条线索，它挑了佛州重新计票这件事。过了午夜，首页换了，它却打开了昨天搜到的一篇文章。</p>
     </div>
     <figure>
-      <img src="demo/dial.svg" width="464" height="464" alt="八次醒来的时间">
-      <figcaption>每个点代表一次醒来。内圈是较早的一天。</figcaption>
+      <img src="demo/dial.svg" width="464" height="464" alt="119 秒内的八次决定">
+      <figcaption>模拟时钟走了 7 小时 35 分钟。空心圆表示那次阅读失败。</figcaption>
     </figure>
   </section>
   <section class="observation">
     <div>
-      <p class="label">固定回复 · 加速时钟</p>
-      <h2>先把钟拨到午夜前</h2>
-      <p>起点离午夜还有五分钟。测试程序每次都给出同一个决定，休息 61 分钟。第一回只过了五分钟，新的 UTC 日期就让它醒了。之后六次，每次都相隔 61 分钟。</p>
-      <p>每一轮之间都重新打开数据库。下一轮都看到了上次留下的记录。这次只验证计时和记忆，没有语言模型参与选择。</p>
-      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md">方法和局限 ↗</a>
+      <p class="label">本机 Qwen3 · 加速时钟</p>
+      <h2>过了午夜，问题没变</h2>
+      <p>我们选了模型、起始时间和能读的资料。查什么、怎么搜、多久后再来，都由模型决定。它先读了佛州重新计票的条目导言，又顺着搜索结果，读到了《布什诉戈尔案》的导言。</p>
+      <p>后来，它反复查一个自己提出来的词“determinative”。最后一次，它想读判决书中的多数意见。搜索结果里没有这个标题，程序记下了失败。它始终没拿到那份文件。</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md">实验方法和局限 ↗</a>
     </div>
     <div class="ledger">
-      <h3>八次醒来的时间 <span>UTC</span></h3>
-      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>首次启动</span><b>休息</b></li>
-<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><span>进入新的一天</span><b>休息</b></li>
-<li><time datetime="2026-12-13T01:01:00.000Z">12-13  01:01</time><span>到了约定时间</span><b>休息</b></li>
-<li><time datetime="2026-12-13T02:02:00.000Z">12-13  02:02</time><span>到了约定时间</span><b>休息</b></li>
-<li><time datetime="2026-12-13T03:03:00.000Z">12-13  03:03</time><span>到了约定时间</span><b>休息</b></li>
-<li><time datetime="2026-12-13T04:04:00.000Z">12-13  04:04</time><span>到了约定时间</span><b>休息</b></li>
-<li><time datetime="2026-12-13T05:05:00.000Z">12-13  05:05</time><span>到了约定时间</span><b>休息</b></li>
-<li><time datetime="2026-12-13T06:06:00.000Z">12-13  06:06</time><span>到了约定时间</span><b>休息</b></li></ol>
-      <a href="field-test.json">原始时间记录 ↗</a>
+      <h3>119 秒内的八次决定 <span>UTC</span></h3>
+      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>搜索佛州重新计票</span></li>
+<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391158878">读计票争议的导言 ↗</a></li>
+<li><time datetime="2026-12-13T02:00:00.000Z">12-13  02:00</time><span>搜索布什诉戈尔案</span></li>
+<li><time datetime="2026-12-13T03:00:00.000Z">12-13  03:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391229882">读案件导言 ↗</a></li>
+<li><time datetime="2026-12-13T04:00:00.000Z">12-13  04:00</time><span>查一个词的含义</span></li>
+<li><time datetime="2026-12-13T05:00:00.000Z">12-13  05:00</time><span>搜索判决意见</span></li>
+<li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>换一组词再搜</span></li>
+<li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>没有匹配的标题</b></li></ol>
+      <a href="field-test.json">核对八次决定 ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">前两次实验</p>
+      <h2>它卡在了哪里？</h2>
+    </div>
+    <div>
+      <p>第一次，它说想查美国最高法院，最后却点开了乔·斯温森的人物条目。第二次，模型给出的文章标题和编号对不上，四次都没能打开文章。</p>
+      <p>第三次，程序直接列出见过的标题，模型选中一个，程序负责找到对应编号。模型仍然可能选错，或者写出列表里没有的标题。三次实验都从空白记录开始。</p>
+      <a href="first-eight.json">第一次记录 ↗</a>
+      <a href="paired-read.json">第二次记录 ↗</a>
+      <a href="field-test.json">第三次记录 ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">本机 Qwen3 · 关闭联网</p>
+      <h2>它翻出了自己写的第一篇</h2>
+    </div>
+    <div>
+      <p>关掉维基百科，重新从空白开始。同一个模型先写了两篇短文。第三次醒来，它调回了第一篇。接下来，它从写声音转向写触觉。</p>
+      <p>八次里留下了六篇文字。第七次的标题里有“修订版”，却没标明改的是哪一篇。记录里只能把它算作一篇独立的稿子。</p>
+      <a href="no-web.json">读六篇英文原稿 ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">真实时钟 · 固定选择</p>
+      <h2>没等到午夜，就醒了</h2>
+    </div>
+    <div>
+      <p>按 UTC 计，15:39 测试程序指定关注维基百科条目《Martinique macaw》，约好午夜再看。15:55 有人修改了文章。16:10 我们再次启动程序，它发现了新版，提前近八小时进入下一轮。</p>
+      <p>两次读到的前 960 个字符一字不差。只看这两段摘录，无法知道文章具体改了什么。</p>
+      <a href="revision-check.json">核对两次记录 ↗</a>
+      <a href="https://en.wikipedia.org/w/index.php?diff=1392396044&amp;oldid=1392387518">查看实际修改 ↗</a>
     </div>
   </section>
 </main>

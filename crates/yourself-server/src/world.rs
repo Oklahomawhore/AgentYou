@@ -1,9 +1,9 @@
 //! Outbound observations only. The model supplies a search string or a
-//! previously seen numeric page id, never a URL, headers or executable code.
+//! previously seen title, never a URL, headers or executable code.
 use crate::Result;
 use reqwest::{Client, RequestBuilder};
 use serde_json::{json, Value};
-use std::time::Duration;
+use std::{collections::BTreeMap, time::Duration};
 
 pub struct World {
     client: Option<Client>,
@@ -82,14 +82,18 @@ impl World {
         let path = format!("/api/rest_v1/feed/featured/{day}");
         let response = receive(self.get(&path)?, 2_000_000).await?;
         let mut pages = Vec::new();
-        let mut add = |section: &str, p: &Value, year: Option<i64>| {
+        let mut add = |section: &str, p: &Value, year: Option<i64>, event: Option<&str>| {
             if let (Some(id), Some(title)) = (p["pageid"].as_u64(), p["title"].as_str()) {
-                pages.push(json!({"section":section,"page":id,"title":short(title,120).replace('_'," "),"year":year}));
+                let mut page = json!({"section":section,"page":id,"title":short(title,120).replace('_'," "),"year":year});
+                if let Some(event) = event {
+                    page["event"] = json!(short(event, 280));
+                }
+                pages.push(page);
             }
         };
-        add("featured", &response["tfa"], None);
+        add("featured", &response["tfa"], None, None);
         for item in response["news"].as_array().into_iter().flatten().take(3) {
-            add("news link", &item["links"][0], None);
+            add("news link", &item["links"][0], None, None);
         }
         for item in response["onthisday"]
             .as_array()
@@ -97,7 +101,12 @@ impl World {
             .flatten()
             .take(2)
         {
-            add("anniversary", &item["pages"][0], item["year"].as_i64());
+            add(
+                "on this day",
+                &item["pages"][0],
+                item["year"].as_i64(),
+                item["text"].as_str(),
+            );
         }
         if pages.is_empty() {
             return Err("no featured pages".into());
@@ -171,20 +180,28 @@ fn search_results(response: &Value) -> Result<Value> {
     Ok(json!({"kind":"found","pages":pages}))
 }
 
-pub(crate) fn contains_page(scene: &Value, page: u64) -> bool {
-    [
+// A model chooses a visible title. Only the host resolves a numeric page id.
+// Distinct ids can share a truncated title. Omit such a title entirely.
+pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, u64> {
+    let mut options = BTreeMap::new();
+    for source in [
         &scene["today"],
         &scene["update"]["article"],
         &scene["last"]["update"]["article"],
         &scene["recalled"]["update"]["article"],
         &scene["last"]["result"],
         &scene["recalled"]["result"],
-    ]
-    .iter()
-    .any(|evidence| {
-        evidence["page"] == page
-            || evidence["pages"]
-                .as_array()
-                .is_some_and(|pages| pages.iter().any(|p| p["page"] == page))
-    })
+    ] {
+        for item in std::iter::once(source).chain(source["pages"].as_array().into_iter().flatten())
+        {
+            if let (Some(title), Some(id)) = (item["title"].as_str(), item["page"].as_u64()) {
+                let entry = options.entry(title.to_owned()).or_insert(id);
+                if *entry != id {
+                    *entry = 0;
+                }
+            }
+        }
+    }
+    options.retain(|_, id| *id != 0);
+    options
 }

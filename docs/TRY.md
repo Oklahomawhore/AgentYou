@@ -4,7 +4,19 @@
 
 ## 启动
 
-在下载包解压后的目录打开终端。若使用源码，请在仓库根目录运行 `cargo build --release --locked`，在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。数据路径相对于当前工作目录。重启和查看记录时请保持目录一致。
+**用发布包。** 在终端运行 `uname -sm`，按结果选取压缩包。
+
+| 系统和架构 / System | 文件 / Archive |
+| --- | --- |
+| `Darwin arm64` | `AgentYou-0.6.0-macos-arm64.zip` |
+| `Linux x86_64` | `AgentYou-0.6.0-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.0-linux-arm64.zip` |
+
+在解压后的目录打开终端。压缩包里只有程序、说明和许可文件，模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
+
+**用源码。** 在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
+
+数据路径相对于当前工作目录。重启和查看记录时请保持目录一致。
 
 在 Apple 芯片的 macOS 上，下载的命令行程序仅有临时签名，未经过 Apple 公证。可以用 `shasum -a 256` 与发布页的校验值核对。如果系统阻拦，请保留防护并使用源码构建。
 
@@ -29,7 +41,7 @@
 ./agentyou --journal --data-dir .local/life
 ```
 
-每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新版本的导言。导言可能没有变化。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
+每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新版本的导言摘录。`excerpt_changed` 只比较两次实际读到的文字，每次最多 960 个字符。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
 
 ## 分身
 
@@ -41,12 +53,34 @@
 
 两边先前的记录相同，之后互不影响。分身可能作出相同的选择。按 Ctrl+C 停止各自的进程。再次启动时去掉 `--context` 或 `--fork-from`，保留对应的 `--data-dir`。数据目录和导出的记录都可能含有敏感信息。
 
+## 复现实验使用的本机模型
+
+在 Apple 芯片的 Mac 上，我们使用了 [MLX LM 0.32.2](https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/server.py) 和 [Qwen3 4B 的固定版本](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b)。在独立的 Python 3.12 虚拟环境中，先安装模型服务，下载约 2.3 GB 模型文件，再启动本地服务。
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'mlx-lm==0.32.2'
+python -c 'from huggingface_hub import snapshot_download; snapshot_download("mlx-community/Qwen3-4B-Instruct-2507-4bit", revision="50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b", local_dir=".local/qwen3")'
+HF_HUB_OFFLINE=1 python -m mlx_lm.server --model .local/qwen3 --host 127.0.0.1 --port 58736 --allowed-origins http://127.0.0.1:58736
+```
+
+在另一个终端运行 `./agentyou --local default_model --port 58736 --web`。如果是从源码做加速实验，在仓库根目录运行下方命令。移除 `--web` 可以观察完全没有网络资料时的选择。加速实验用一次性的记录，完成后只在标准输出保留结果。模型服务只用于本机实验，使用后按 Ctrl+C 关闭。
+
+```sh
+cargo run --locked --example wakes -- default_model 58736 1797119700 --web
+```
+
 ## English
 
-Open a terminal in the extracted package. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. Keep the same working directory between runs. The Apple Silicon executable has an ad hoc signature and no Apple notarization. Verify checksums with `shasum -a 256`. If macOS blocks it, keep the protections in place and build from source.
+Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Apple Silicon executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 
-1. In the first command above, replace `MODEL` and the port with those of an OpenAI-compatible local server that supports JSON responses. No task is required. The program prints one JSON line per completed turn. Leave it running. Omit `--web` to turn off Wikipedia access, including search queries. Add `--once` to check once. If the last read opted to watch an article, a web-enabled check can verify its revision after at least 30 minutes. Only a newer revision wakes it early. That watch ends with the next turn.
+1. Run `./agentyou --local MODEL --port 1234 --web --data-dir .local/life`. Replace `MODEL` and the port with those of an OpenAI-compatible local server that supports JSON responses. No task is required. The program prints one JSON line per completed turn. Leave it running. Omit `--web` to turn off Wikipedia access, including search queries. Add `--once` to check once. If the last read opted to watch an article, a web-enabled check can verify its revision after at least 30 minutes. Only a newer revision wakes it early. That watch ends with the next turn.
 2. Optional hosted mode replaces `--local MODEL --port 1234` with `--teamo`. It reads `TEAMOROUTER_API_KEY` from the environment. `JEV_MODEL` and `LLM_MODEL` default to `jev-1.14.0` and `deepseek-flash`. History excerpts reach the provider. Each instance can run up to 48 turns per UTC day and make up to two paid requests per turn.
 3. In the same directory, run `./agentyou --journal` in another terminal. Compare the model's plan with the recorded outcome. If step 3 has a `written` outcome, `./agentyou --work 3` prints that edition. The next alarm is a Unix timestamp in seconds.
 4. Try the fork command above to copy committed history. Alternatively, a new instance can begin with `--context origin.md`, a regular UTF-8 Markdown or text file of up to 16,384 bytes. Use non-sensitive material. Keep journals private.
 5. Stop each process with Ctrl+C. Resume in the same working directory with its original `--data-dir`. Omit the one-time `--fork-from` and `--context` flags.
+
+### Replicate the local setup
+
+On Apple Silicon with Python 3.12, use the `python3.12 -m venv` block above. It pins MLX LM 0.32.2 and a specific model revision. The download is about 2.3 GB. Keep the test server on loopback. In another terminal, start `./agentyou --local default_model --port 58736 --web` or run the `wakes` command above from a source checkout. The accelerated example uses a disposable journal. Its output goes to stdout. Omit `--web` for the offline comparison. Stop the model server with Ctrl+C when done.

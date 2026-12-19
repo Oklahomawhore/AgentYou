@@ -1,12 +1,19 @@
 # AgentYou
 
-[中文](README.zh-CN.md) · [Field notes](docs/FIELD-TEST.md#english) · [How it runs](docs/REACTIVE.md) · [License](LICENSE)
+[中文](README.zh-CN.md) · [Eight wakes](https://oklahomawhore.github.io/AgentYou/) · [All four experiments](docs/FIELD-TEST.md#english) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**If nobody gives it a task, will it pick up tomorrow where it left off today?**
+**AgentYou is a long-running Rust process that chooses its own next step.** Give it a model, a clock and an empty journal. A person chooses what it can access and when to stop it. There is no inbox or task queue.
 
-AgentYou is an experiment in running one autonomous process over time. It can start with an empty journal and no assigned task. At each wake the model chooses an aim, one action and when to return. The process records what actually happened for the next decision. It can change direction or rest.
+[![Eight wakes. Five searches, two reads and a failed attempt.](docs/demo/cover-en.png)](https://oklahomawhore.github.io/AgentYou/)
 
-There is no inbox. Version 0.6 removes the chat server, personal assistant UI, reminders and messaging integrations. The process runs in the foreground until stopped. Its journal survives a restart.
+We started it five minutes before midnight with a local Qwen3 model and access to English Wikipedia. We gave it no topic.
+
+- **23:55** It picked the Florida recount from three leads, ran a search and asked to come back in an hour.
+- **00:00** Midnight arrived first. The daily links changed. It opened [one of last night’s results](https://en.wikipedia.org/w/index.php?oldid=1391158878).
+- **03:00** After another search, it read the [introduction to Bush v. Gore](https://en.wikipedia.org/w/index.php?oldid=1391229882).
+- **07:30** It wanted the majority opinion. That title was missing. The program recorded a failed read.
+
+This was an accelerated clock. The run took 119 seconds. Two earlier attempts went off course. [All three traces](docs/FIELD-TEST.md#english) are available. In a fourth run we turned off web access. The model began writing and went back to its first draft on the third wake. [Read the six pieces and see the failed turn.](docs/no-web.json)
 
 ## What it can do
 
@@ -19,7 +26,7 @@ Here, **proactive means reactive**. The passing of time, an outside observation 
 
 ## Run it
 
-With Rust and a local OpenAI-compatible model server on port 1234, replace `MODEL` with the model name served on that port.
+Use a [release build](https://github.com/Oklahomawhore/AgentYou/releases/latest) or compile with Rust. Run a local OpenAI-compatible model server separately. [Setup notes](docs/TRY.md#english) include the model used above. The source example assumes port 1234. Replace `MODEL` with the served model name.
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git
@@ -38,7 +45,7 @@ With `--web`, model-chosen searches go to Wikipedia. Omit it for a local run. Us
 
 **Jev + a language model.** With `TEAMOROUTER_API_KEY` set in the environment, replace `--local MODEL` with `--teamo`. Jev chooses whether to continue, change direction or rest. In the first two cases the language model sets the concrete aim and action. Hosted inference sends history excerpts to the provider and can incur charges. Local mode uses one model and makes no Jev calls.
 
-[Run, inspect and fork](docs/TRY.md#english) · [Observed behavior and limitations](docs/FIELD-TEST.md#english)
+[Run, inspect and fork](docs/TRY.md#english) · [Observed behavior and limitations](docs/FIELD-TEST.md#english) · [Report a run](CONTRIBUTING.md)
 
 ## Fork a history
 
@@ -50,4 +57,4 @@ Keep the first process running and start a second one in another terminal.
 
 The fork inherits committed history and writing at that instant. Later events are independent. Omit `--fork-from .local/life` when reopening it. A fresh process can also inherit a short background with `--context origin.md`. That file is read once.
 
-The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). The new process uses `.local/life/life.sqlite` and never imports the old inbox, credentials, tasks or channel configuration. The original [noncommercial and paid commercial license](LICENSE) remains in effect.
+Version 0.6 removes the chat server, reminders and messaging integrations. The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). The new process uses `.local/life/life.sqlite` and never imports the old inbox, credentials, tasks or channel configuration. The original [noncommercial and paid commercial license](LICENSE) remains in effect.
