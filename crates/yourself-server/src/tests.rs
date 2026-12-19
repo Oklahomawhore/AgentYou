@@ -6,6 +6,9 @@ use tempfile::TempDir;
 use tower::ServiceExt;
 
 const TEST_KEY: &str = "sk-test-local-fixture-only";
+#[path = "replay_test.rs"]
+mod replay;
+
 #[derive(Default)]
 struct Fake {
     requests: StdMutex<Vec<Value>>,
