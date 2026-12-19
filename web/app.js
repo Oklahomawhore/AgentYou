@@ -304,6 +304,7 @@ async function refreshHeartbeat() {
       $('#heartbeat-enabled').checked = c.enabled;
       $('#heartbeat-interval').value = c.interval_minutes;
       $('#heartbeat-topics').value = c.public_topics.join('\n');
+      $$('#feed-options input').forEach(box => { box.checked = c.feeds.includes(box.value); });
       heartbeatLoaded = true;
     }
     $('#heartbeat-status').textContent = heartbeatStatus(h);
@@ -321,7 +322,7 @@ async function refreshHeartbeat() {
     $('#heartbeat-status').textContent = e.message;
   }
 }
-$('#heartbeat-form').addEventListener('submit',e=>{e.preventDefault();action(e.submitter,async()=>{await post('heartbeat',{enabled:$('#heartbeat-enabled').checked,interval_minutes:Number($('#heartbeat-interval').value),public_topics:$('#heartbeat-topics').value.split('\n').map(s=>s.trim()).filter(Boolean)});heartbeatLoaded=false;await refreshHeartbeat();await refresh();toast('自主循环设置已保存');});});
+$('#heartbeat-form').addEventListener('submit',e=>{e.preventDefault();action(e.submitter,async()=>{await post('heartbeat',{enabled:$('#heartbeat-enabled').checked,interval_minutes:Number($('#heartbeat-interval').value),feeds:$$('#feed-options input:checked').map(box=>box.value),public_topics:$('#heartbeat-topics').value.split('\n').map(s=>s.trim()).filter(Boolean)});heartbeatLoaded=false;await refreshHeartbeat();await refresh();toast('自主循环设置已保存');});});
 $('#heartbeat-wake').addEventListener('click',e=>action(e.currentTarget,async()=>{await post('heartbeat/wake');await refreshHeartbeat();toast('已安排唤醒，Jev 将在空闲时判断下一步。');}));
 refreshHeartbeat();setInterval(refreshHeartbeat,5000);
 

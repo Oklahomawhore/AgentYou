@@ -76,7 +76,7 @@ A new `--context` instance starts with the local channel and external model call
 2. Review **工作边界** (Permissions) and **检查上下文变化** (Background checks) before enabling external model calls. Save, then add a note or start a conversation.
 3. Open **活动记录** (Activity) to see goals, outputs and model calls. **设置** also shows what triggered each recent background decision.
 
-**Privacy and cost.** The data directory can contain provider keys, personal notes, conversations, traces and output files. Keep it private. Enabling cloud calls can send relevant excerpts to the provider and incur charges, including for background work. There is no default daily call cap. Disabling web search does not disable the separate public context feeds. You can turn off the background loop in Settings.
+**Privacy and cost.** The data directory can contain provider keys, personal notes, conversations, traces and output files. Keep it private. Enabling cloud calls can send relevant excerpts to the provider and incur charges, including for background work. There is no default daily call cap. Public feeds are off by default, including after upgrading from a version with no feed preferences. In **设置**, opt in to news, trending topics or GitHub trending projects separately. Web search is a separate permission.
 
 OpenRouter is available for chat. The autonomous loop requires Jev on TeamoRouter. Optional browser search requires Node.js 22+ and Chrome/Chromium. The sandboxed Read, Write and Bash tools currently require macOS. Feishu and Weixin connections are optional.
 

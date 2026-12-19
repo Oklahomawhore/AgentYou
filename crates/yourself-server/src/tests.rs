@@ -2531,6 +2531,10 @@ async fn skill_learning_uses_exact_jev_approval_before_persistence() {
 #[tokio::test]
 async fn attention_world_evidence_changes_only_with_content() {
     let h = Harness::new().await;
+    let (status, _) = h
+        .request("POST", "/api/heartbeat", json!({"feeds":["news"]}))
+        .await;
+    assert_eq!(status, StatusCode::OK);
     crate::news::init(&h.app).unwrap();
     h.app
         .db
@@ -3357,8 +3361,90 @@ async fn reactive_user_feedback_reaches_both_models_once_and_does_not_echo() {
 }
 
 #[tokio::test]
+async fn public_sources_need_individual_opt_in_even_with_cached_headlines() {
+    use crate::heartbeat::{can_observe, Feed};
+    let h = reactive_harness().await;
+    for (table, key, title) in [
+        ("daily_world", "headlines", "NEWS_FIXTURE"),
+        ("hourly_world", "topics", "TOPIC_FIXTURE"),
+        ("github_world", "projects", "PROJECT_FIXTURE"),
+    ] {
+        h.app
+            .db
+            .lock()
+            .execute(
+                &format!("UPDATE {table} SET payload=? WHERE id=1"),
+                [json!({(key):[title]}).to_string()],
+            )
+            .unwrap();
+    }
+    // A pre-upgrade config contains no feed selection.
+    h.app
+        .db
+        .lock()
+        .execute(
+            "UPDATE heartbeat_config SET payload=?",
+            [json!({"enabled":true}).to_string()],
+        )
+        .unwrap();
+    let sources = [
+        (Feed::News, "news", "NEWS_FIXTURE"),
+        (Feed::HotTopics, "hot_topics", "TOPIC_FIXTURE"),
+        (Feed::GithubWeekly, "github_weekly", "PROJECT_FIXTURE"),
+    ];
+    for (index, choice) in [
+        None,
+        Some("news"),
+        Some("hot_topics"),
+        Some("github_weekly"),
+        None,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if index > 0 {
+            let feeds: Vec<_> = choice.into_iter().collect();
+            let (status, _) = h
+                .request("POST", "/api/heartbeat", json!({"feeds":feeds}))
+                .await;
+            assert_eq!(status, StatusCode::OK);
+        }
+        let context = h.app.loop_state().unwrap().0["world_context"].to_string();
+        let titles = crate::attention::headlines(&h.app.db.lock());
+        for (feed, key, title) in sources {
+            let enabled = choice == Some(key);
+            assert_eq!(can_observe(&h.app, feed), enabled);
+            assert_eq!(context.contains(title), enabled);
+            assert_eq!(titles.values().any(|t| t == title), enabled);
+        }
+    }
+    h.app
+        .db
+        .add_memory("user_note", "换书会改期了。", &[])
+        .unwrap();
+    crate::heartbeat::tick(&h.app, next_morning(&h))
+        .await
+        .unwrap();
+    let requests = h.fake.requests.lock().unwrap().clone();
+    let selected = requests
+        .iter()
+        .find(|r| r["questions"]["mode"].is_object())
+        .unwrap();
+    let context = &selected["state"]["context"];
+    assert!(context.get("environment").is_none());
+    assert!(context.to_string().contains("换书会"));
+    assert!(!context.to_string().contains("_FIXTURE"));
+    assert_eq!(context["current_event"]["changes"], json!(["note", "day"]));
+    h.close().await;
+}
+
+#[tokio::test]
 async fn reactive_public_feeds_ignore_reordering_fetch_metadata_and_own_drafts() {
     let h = reactive_harness().await;
+    let (status, _) = h
+        .request("POST", "/api/heartbeat", json!({"feeds":["news"]}))
+        .await;
+    assert_eq!(status, StatusCode::OK);
     let start = next_morning(&h);
     let update = |time: i64, titles: Vec<&str>| {
         let snapshot = json!({"fetched_at":time,"sources":[{"error":time}],"headlines":titles});

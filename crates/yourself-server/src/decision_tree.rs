@@ -93,6 +93,9 @@ pub fn context(state: &Value, fields: &[&str]) -> String {
                         "/github_weekly/snapshot/fetched_at",
                     ),
                 ] {
+                    if excerpt.pointer(path).is_none() {
+                        continue;
+                    }
                     world.push_str(&format!(
                         "{label}（快照时间 {}，旧快照不代表当前事件）：\n",
                         excerpt.pointer(time_path).unwrap_or(&Value::Null)
@@ -115,7 +118,7 @@ pub fn context(state: &Value, fields: &[&str]) -> String {
                 excerpt = json!(world);
             }
             render(&excerpt, &mut text, 0);
-            let budget = if *key == "environment" { 1800 } else { 650 };
+            let budget = 650;
             result.push_str(&data::short(&text, budget));
             if text.chars().count() > budget {
                 result.push_str("\n[节选，原文仍保存在本机]");
@@ -339,7 +342,6 @@ pub async fn decide(
         state,
         &[
             "now_ms",
-            "environment",
             "persona",
             "purpose",
             "attention",
@@ -361,13 +363,7 @@ pub async fn decide(
         .keys()
         .map(String::as_str)
         .collect();
-    let mut branch = jev::sampled_logged(
-        &app.db,
-        &r["answers"]["action"],
-        &keys,
-        &state["environment"],
-    )?
-    .to_string();
+    let mut branch = jev::sampled_logged(&app.db, &r["answers"]["action"], &keys)?.to_string();
     let mut intention = String::new();
     let mut downstream = json!({});
     if branch != "no_action" {
@@ -379,7 +375,6 @@ pub async fn decide(
         let fields = if branch == "message" {
             vec![
                 "now_ms",
-                "environment",
                 "persona",
                 "purpose",
                 "long_term_memory",
@@ -391,7 +386,6 @@ pub async fn decide(
         } else {
             vec![
                 "now_ms",
-                "environment",
                 "purpose",
                 "attention",
                 "recent_work",
@@ -425,12 +419,7 @@ pub async fn decide(
             .keys()
             .map(String::as_str)
             .collect();
-        let selected = jev::sampled_logged(
-            &app.db,
-            &r["answers"]["intention"],
-            &keys,
-            &state["environment"],
-        )?;
+        let selected = jev::sampled_logged(&app.db, &r["answers"]["intention"], &keys)?;
         if selected == "no_action" {
             branch = "no_action".into();
         } else {
@@ -452,7 +441,7 @@ pub async fn decide(
                 if (field == "long_term_memory" && !include_memory)
                     || (["recent_work", "recent_tool_results_untrusted"].contains(&field)
                         && !include_work)
-                    || (["world_context", "environment"].contains(&field) && !include_world)
+                    || (field == "world_context" && !include_world)
                 {
                     continue;
                 }
