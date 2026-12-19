@@ -1,52 +1,45 @@
-# 从同一刻出发 · Fork from the same moment
+# 知微 · 换书会改期了，小林知道吗？
 
-这是 Apple 芯片 Mac 的命令行体验包。使用虚构资料即可比较两份独立实例。无需密钥。管理界面是简体中文。
+[中文互动示例](https://oklahomawhore.github.io/AgentYou/?lang=zh) · [English](#english)
 
-将 `AgentYou-0.4.0-macos-arm64.zip` 解压到普通目录，例如「下载」。程序会拒绝从隐藏目录、符号链接和凭据目录导入示例。在终端进入解压后的目录。发行页的 `SHA256SUMS.txt` 提供校验值，可用 `shasum -a 256` 核对下载的 ZIP。程序采用临时签名，没有 Apple 开发者签名或公证。如果系统阻止运行，请保留安全设置，按[源码说明](https://github.com/Oklahomawhore/AgentYou/blob/v0.4.0/README.zh-CN.md)构建。
+如果只想看看怎么用，打开互动示例，换一次出行方式，再试着改写和复制草稿。网页里的两种回答都事先写好了。它不会读取群聊或给别人发消息。
 
-## 1 · 起点
+## 在 Mac 上运行
+
+解压 `AgentYou-0.5.0-macos-arm64.zip` 到普通目录，例如「下载」。程序只支持 Apple 芯片，采用临时签名，未经过 Apple 公证。用 `shasum -a 256` 和发行页的 `SHA256SUMS.txt` 核对下载文件。如果系统阻止运行，请保留安全设置，按[源码说明](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.0/README.zh-CN.md#上手试试)构建。
+
+在终端进入解压后的目录，运行以下命令。
 
 ```sh
 ./agentyou --version
-./agentyou --context examples/personal.md --data-dir .local/album
+./agentyou --context examples/ride.txt --data-dir .local/plans
 ```
 
-打开[原实例](http://127.0.0.1:4317/#memories)，在「添加一条记忆」里写下「相册里有一张青石渡的旧船票」，点「保存到本机」。在下方查找「船票」确认保存成功。保持这个终端运行。
+打开[本机对话页](http://127.0.0.1:4317)。示例文件里只有一句话。
 
-## 2 · 分开
+> 下周六早上九点，小林来接我去社区换书会。
 
-另开一个终端，进入相同目录。
+把下面的通知贴进输入框，点「记下近况」。
 
-```sh
-./agentyou --fork-from .local/album --data-dir .local/branch --port 4318
-```
+> 社区通知：下周六的换书会改到下周日下午两点，地点不变。
 
-打开[分身](http://127.0.0.1:4318/#memories)，查找「船票」。它已经在这里。然后给两边各保存一条不同的近况。
+你没有给知微布置任务。**新实例默认关闭外部模型调用，只把这两句话记在本机。** 在「记忆」里可以查看或删除它们。
 
-| 原实例 · 4317 | 分身 · 4318 |
-| --- | --- |
-| 妈妈认出了青石渡的石阶。 | 妈妈说这不是青石渡，地名还得问舅舅。 |
+## 让知微自己判断一次
 
-两边分别查找「石阶」再查找「舅舅」。每边只能找到自己后来收到的那条。查找只读取本机记忆，两边后续的记录互不同步。
+1. 先确认你愿意让模型服务商收到相关内容。后台调用可能产生费用，默认没有每日调用上限。请先用虚构资料。
+2. 在「设置」里选择 TeamoRouter，填写自己的密钥，确认判定模型是 Jev，对话模型可用，主渠道为本地。允许外部调用并保存。确认「检查上下文变化」已开启。
+3. 保持程序运行。知微默认每分钟检查一次变化。如果它担心小林会白跑，可能会在对话页写好给小林的消息。你可以点「复制草稿」，在自己的聊天软件里检查、修改并决定是否发送。它也可能选择不行动。
+4. 想知道刚才发生了什么，可以看「活动记录」中的目标和结果，以及「设置」里的最近几次判断。关闭外部调用就能停止新的模型请求。
 
-## 3 · 停止与重开
-
-在两个终端分别用 Ctrl+C 停止。重开时各运行一条命令。
-
-```sh
-./agentyou --data-dir .local/album
-./agentyou --data-dir .local/branch --port 4318
-```
-
-练习能验证存储和检索的独立性。要让分身自行选择下一步，需要另行配置 Jev 和语言模型。开启外部调用后，服务商可能收到相关内容并产生费用。两份数据保存在当前目录的 `.local` 下，修改和删除互相独立。请勿将包含数据的目录发给他人。
+按 Ctrl+C 停止程序。下次用 `./agentyou --data-dir .local/plans` 继续。数据目录可能包含密钥、原始记录和模型调用内容，请勿分享。
 
 ## English
 
-The Apple Silicon Mac CLI has an ad hoc signature and no Developer ID signature or Apple notarization. Check the ZIP against the published SHA-256 digest. If macOS blocks the executable, leave the protections in place and use the [source build](https://github.com/Oklahomawhore/AgentYou/blob/v0.4.0/README.md#start-with-your-context).
+[Try both plans in your browser](https://oklahomawhore.github.io/AgentYou/?lang=en). The answers on that page are scripted. The app itself uses Simplified Chinese.
 
-1. Extract into a regular folder such as Downloads. The example import rejects hidden folders, symbolic links and credential paths. In Terminal, open the extracted folder and run the first two commands above. Visit [Memory on 4317](http://127.0.0.1:4317/#memories). Add “Found a ferry ticket” with **保存到本机**. Leave the server running.
-2. Open another terminal in the same folder. Run the command with `--fork-from`. Search for “ticket” with **查找** on [4318](http://127.0.0.1:4318/#memories). Both instances have the ticket.
-3. Save “Mum recognized the stairs” on 4317 and “Ask my uncle” on 4318. Search for “stairs” and “uncle” in each instance. Only the original finds “stairs”. Only the fork finds “uncle”.
-4. Press Ctrl+C in both terminals to stop. Resume with the two commands in section 3, one per terminal. Data stays in separate directories under `.local`. Keep them private. Erasing a record on one side leaves the other copy intact.
-
-This exercise checks real storage and retrieval without a model. The UI is in Simplified Chinese. Live decisions require Jev and a chat model. Enabling cloud calls can send selected text to the provider and incur charges.
+1. Check the ZIP against the release’s SHA-256 digest. Extract it into a normal directory such as Downloads. The Apple Silicon executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and [build from source](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.0/README.md#try-it).
+2. Run the two terminal commands above. Open [the app](http://127.0.0.1:4317). The first quote is already saved. Lin offered a ride on Saturday. Paste the second quote, the notice moving the event to Sunday, and click **记下近况** (Save update). This only records the notes while external model calls are off.
+3. For a live decision, [connect Jev and a chat model](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.0/README.md#connect-live-models) in **设置** (Settings). Keep the local channel and leave the server running. External calls can send excerpts to the provider and incur charges. There is no default daily limit.
+4. The app checks for changes once a minute by default. If it prepares an unsent draft, **复制草稿** copies the text. Review and send it yourself if useful. The model may also wait. **活动记录** (Activity) shows goals and results.
+5. Press Ctrl+C to stop. Resume with `./agentyou --data-dir .local/plans`. Keep the data directory private.

@@ -4,45 +4,53 @@
 
 [![Rust and Python checks](https://github.com/Oklahomawhore/AgentYou/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Oklahomawhore/AgentYou/actions/workflows/ci.yml)
 
-**What can a personal agent do before you give it a task?**
+**A personal agent that can connect a change of plans to an earlier commitment.**
 
-AgentYou starts from a snapshot of the context you choose to share. As new information arrives, it can set a goal, prepare a draft, offer a suggestion or stay quiet. Start two instances from the same notes and their histories can diverge.
+A few days ago you saved a note about Lin picking you up at nine on Saturday for the neighborhood book swap.
 
-In the demo, all you know about a family photo is “July, at the ferry.” An old ticket suggests a place. When someone in the family remembers the scene differently, what should happen to the caption?
+The organizer moves the event to Sunday at 2 pm. You paste the notice into AgentYou, tap **Save update**, and get on with your day.
 
-[![A personal note about a ferry ticket leads to a private draft that leaves the location unconfirmed. Open the interactive replay.](docs/demo/preview.png)](https://oklahomawhore.github.io/AgentYou/?lang=en&step=2)
+AgentYou spots a loose end. Lin might still drive over on Saturday. When you open the app, there's an **unsent draft**.
 
-[**Play the day**](https://oklahomawhore.github.io/AgentYou/) · [**Change one fact at the end**](https://oklahomawhore.github.io/AgentYou/?lang=en&step=7&branch=unknown)
+> Hey Lin, the book swap moved to Sunday at 2, so no need to pick me up Saturday morning. Still up for going together on Sunday?
 
-The browser replay uses fictional notes and scripted model responses. It runs offline if you open [docs/index.html](docs/index.html) from a checkout. The [Rust test](crates/yourself-server/src/replay_test.rs) runs the same cases through the real observation loop, SQLite, goal runner and local chat. It checks both endings in both languages. No model key is needed.
+Copy it, edit it and decide whether to send it. AgentYou didn't read the group chat or contact Lin.
 
-## Start with your context
+[**What changes if you planned to bike there alone?**](https://oklahomawhore.github.io/AgentYou/?lang=en&plan=solo)
 
-**Apple Silicon Mac** · [Download the command-line package on GitHub](https://github.com/Oklahomawhore/AgentYou/releases) and follow [the two-instance exercise](docs/TRY.md). The prebuilt executable has an ad hoc signature and no Apple notarization. You can also build from source.
+[![Two notes and one unsent draft. Change the ride to a bike trip and compare the outcome.](docs/demo/plans-en.png)](https://oklahomawhore.github.io/AgentYou/?lang=en)
 
-**From source on macOS or Linux** · Use a recent stable Rust toolchain, Git and a native build toolchain. The local app uses Simplified Chinese. The browser replay is bilingual.
+This example uses fictional notes and preset replies. In a live run, Jev considers new information alongside related memories and chooses an action. A language model sets a specific goal and writes the result. Doing nothing is also a valid outcome.
+
+## Try it
+
+[Open the interactive example](https://oklahomawhore.github.io/AgentYou/?lang=en) to switch plans, edit the draft and copy the text. No key needed. You can also open [docs/index.html](docs/index.html) offline.
+
+**Apple Silicon Mac** · [Download the CLI on GitHub](https://github.com/Oklahomawhore/AgentYou/releases) and follow [the quick start](docs/TRY.md#english). The executable has an ad hoc signature and no Apple notarization.
+
+**Build from source** on macOS or Linux with stable Rust, Git and a native build toolchain. The local app uses Simplified Chinese.
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git
 cd AgentYou
-cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/album
+cargo run --locked -p yourself-server -- --context examples/ride.txt --data-dir .local/plans
 ```
 
-Open [127.0.0.1:4317](http://127.0.0.1:4317). In **记忆** (Memory), search for **渡口** (ferry) in the example or add a new observation. Search runs locally without a model key. It can retrieve older active records beyond the latest 200 shown in the archive.
+1. Open [the app on 4317](http://127.0.0.1:4317). The [sample note](examples/ride.txt) about Lin’s ride is already there.
+2. Paste “社区通知：下周六的换书会改到下周日下午两点，地点不变。” and choose **记下近况** (Save update). The neighboring **发送** (Send) button starts a chat.
+3. **Without a model, this only saves the notes.** For a live decision, [connect the models](#connect-live-models) and leave the server running. It checks for changes once a minute by default. If it drafts a message, look for **知微写的草稿 · 未发送** in the conversation view. **复制草稿** copies only the text.
 
-- **Start your own instance** with a sanitized UTF-8 `.md` or `.txt` file up to 2 MB and a fresh data directory. This is a one-time copy. The example is [a short family album note](examples/personal.md).
-- **Resume** after Ctrl+C with `cargo run --locked -p yourself-server -- --data-dir .local/album`. Supplying `--context` again will refuse to overwrite the existing directory.
-- **Run the replay test** from this repository with `cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture`.
+To start with your own material, pass a sanitized UTF-8 `.md` or `.txt` file up to 2 MB to `--context` and choose a fresh data directory. After Ctrl+C, resume the example with `cargo run --locked -p yourself-server -- --data-dir .local/plans`.
 
 ## Fork a running instance
 
-While the first instance is still running, save a new observation in Memory. Run this in a second terminal.
+Keep the first instance running. Open another terminal.
 
 ```sh
-cargo run --locked -p yourself-server -- --fork-from .local/album --data-dir .local/branch --port 4318
+cargo run --locked -p yourself-server -- --fork-from .local/plans --data-dir .local/branch --port 4318
 ```
 
-Open [the second instance](http://127.0.0.1:4318). The new observation is there. Add a different note to each instance and compare. Later edits and deletions stay on their own side. To reopen the branch, omit `--fork-from .local/album`.
+[The second instance](http://127.0.0.1:4318) knows about the ride too. Save “Lin is free on Sunday” on just one side. The other copy won't get that update. This exercise checks that the histories are independent. To reopen the branch, omit `--fork-from .local/plans`.
 
 The fork copies current memories, completed chats as history, working directions and preferences in one local snapshot. It starts with cloud calls off, a fresh workspace and no provider keys, connected accounts, delivery queue or running tasks. Text can still contain sensitive information. See [exactly what crosses the boundary](docs/REACTIVE.md#forking-an-existing-instance).
 

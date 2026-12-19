@@ -45,15 +45,16 @@ function render(){
   $('#setup-banner').hidden=config.has_key && config.guards.cloud_allowed;
   const hasContext = data.memories.some(m=>!m.superseded && !m.kind.startsWith('profile_'));
   $('#setup-title').textContent=hasContext?'个人上下文已保存在本机':'可以先写下你的近况';
-  $('#setup-copy').textContent=hasContext?'你可以先核对资料。只有连接模型并允许外部调用后，知微才会用这些资料判断下一步。':'先到记忆页补充背景，或在设置中连接模型。启用 Jev 后，知微可以自主拟定目标。';
+  $('#setup-copy').textContent=hasContext?'你可以先核对资料。只有连接模型并允许外部调用后，知微才会用这些资料判断下一步。':'你可以先记下一个约定。连接模型并允许外部调用后，知微才会判断有什么事可做。';
   const classify = config.provider==='teamorouter' && isJevModel(config.decision_model) && config.has_key && config.guards.cloud_allowed && !pause;
   $('#save-memory').dataset.local=String(!classify);
   $('#save-memory').textContent=classify?'交给 Jev 整理':'保存到本机';
   $('#memory-help').textContent=classify?'将发送给 Jev 筛选。历史资料不等同于执行授权。':'直接保留原文。允许外部调用后，相关内容可能进入模型上下文。';
   const blocked=!config.has_key||pause||!config.guards.cloud_allowed;
   $('#send').disabled=blocked||data.thinking||sending;
+  $('#save-context').disabled=sending;
   $('#stop-chat').hidden=!data.thinking;
-  $('#composer-hint').textContent=!config.has_key?'先连接模型，就可以开始对话':pause?'服务已暂停，恢复后即可继续':data.thinking?'知微正在处理你的消息…':'Enter 发送 · Shift + Enter 换行';
+  $('#composer-hint').textContent=blocked?'现在只能记下近况':data.thinking?'知微正在回复…':'Enter 发送 · Shift + Enter 换行';
 
   $('#current-focus').textContent = goal.short_term || goal.medium_term || goal.long_term || '还没有形成方向。可以先在记忆页写下最近的情况。';
   const recent = [...(data.execution_goals || []), ...data.jobs]
@@ -66,12 +67,39 @@ function render(){
   $('#usage-summary').textContent=`${data.usage.calls} 次调用 · ${data.usage.tokens.toLocaleString()} Token${data.usage.cost!=null?' · '+money(data.usage.cost):''}`;
   renderMessages();renderLists();if(view==='settings'&&!settingsLoaded)loadSettings();
 }
-function renderMessages(){
-  const signature=JSON.stringify(data.messages);if(signature===messageSignature)return;messageSignature=signature;
-  const container=$('#messages');const nearBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-220;
-  if(!data.messages.length){container.innerHTML=`<div class="empty-chat"><h2>你好，我是知微。<br>今天，从什么聊起？</h2><p>聊一个还没想清楚的问题，分享你的计划，或者告诉我一件值得记住的小事。</p><div class="suggestions"><button class="suggestion" data-suggestion="我有一个想法，想和你一起理清楚。">一起理清一个想法</button><button class="suggestion" data-suggestion="请记住：我喜欢简洁、直接、有依据的回答。">告诉你我的偏好</button><button class="suggestion" data-suggestion="你目前能帮我做哪些事？">了解知微的能力</button></div></div>`;return;}
-  container.innerHTML=data.messages.map(m=>`<article class="message ${m.role==='user'?'user':'assistant'}" data-id="${escape(m.id)}"><div class="avatar" aria-hidden="true">${m.role==='user'?'我':'知'}</div><div class="message-body"><div class="message-label">${m.role==='user'?'你':'知微'}${m.mode==='proactive'?'<span class="tag">主动联系</span>':m.mode==='history'?'<span class="tag">分身前</span>':''}<time>${time(m.created_at)}</time></div>${m.status==='pending'?`${m.content?`<div class="message-content">${rich(m.content)}</div>`:''}<div class="thinking-label">${m.content?'正在回复':'正在思考'}<span class="thinking-dots">...</span></div>`:m.status==='failed'?`<div class="message-error">${escape(m.error||'本次生成未完成。')}<button class="text-button" data-retry-message="${escape(m.reply_to||'')}">重新发送</button></div>`:`<div class="message-content">${rich(m.content)}</div>`}</div></article>`).join('');
-  if(nearBottom&&view==='chat')requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'auto'}));
+function chatMessage(m) {
+  return `<article class="message ${m.role==='user'?'user':'assistant'}" data-id="${escape(m.id)}"><div class="avatar" aria-hidden="true">${m.role==='user'?'我':'知'}</div><div class="message-body"><div class="message-label">${m.role==='user'?'你':'知微'}${m.mode==='proactive'?'<span class="tag">主动联系</span>':m.mode==='history'?'<span class="tag">分身前</span>':''}<time>${time(m.created_at)}</time></div>${m.status==='pending'?`${m.content?`<div class="message-content">${rich(m.content)}</div>`:''}<div class="thinking-label">${m.content?'正在回复':'正在思考'}<span class="thinking-dots">...</span></div>`:m.status==='failed'?`<div class="message-error">${escape(m.error||'本次生成未完成。')}<button class="text-button" data-retry-message="${escape(m.reply_to||'')}">重新发送</button></div>`:`<div class="message-content">${rich(m.content)}</div>`}</div></article>`;
+}
+
+// Notes and drafts appear alongside the conversation locally. Neither is a chat turn.
+function renderMessages() {
+  const notes = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || m.source === '起始上下文')).slice(0, 2);
+  const drafts = data.execution_goals.filter(g => g.autonomous && g.mode === 'draft' && g.status === 'done' && g.output).slice(0, 2);
+  const signature = JSON.stringify([data.messages, notes, drafts]);
+  if (signature === messageSignature) return;
+  messageSignature = signature;
+  const container = $('#messages');
+  const nearBottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 220;
+  const entries = data.messages.map(m => ({at:m.created_at, html:chatMessage(m)}));
+  for (const note of notes) {
+    entries.push({at:note.created_at, html:`<article class="saved-note">
+      <div class="message-label">${note.source ? "你导入的资料" : "你记下的近况"}<time>${time(note.created_at)}</time></div>
+      <div class="note-preview">${escape(note.content)}</div></article>`});
+  }
+  for (const draft of drafts) {
+    entries.push({at:draft.updated_at, html:`<article class="private-draft">
+      <div class="message-label">知微写的草稿 · 未发送<time>${time(draft.updated_at)}</time></div>
+      <p>${escape(draft.objective)}</p>
+      <div class="draft-body">${escape(draft.output)}</div>
+      <button class="button subtle small" data-copy-draft="${escape(draft.id)}">复制草稿</button></article>`});
+  }
+  if (!entries.length) {
+    container.innerHTML = `<div class="empty-chat"><h2>今天有什么新情况？</h2>
+      <p>比如，你约了朋友明早来接你，后来活动改期了。把约定和改期通知分别记下来。连接模型后，知微可能会帮你写好给朋友的消息，发不发由你决定。</p></div>`;
+    return;
+  }
+  container.innerHTML = entries.sort((a,b) => a.at - b.at).map(e => e.html).join('');
+  if (nearBottom && view === 'chat') requestAnimationFrame(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'auto'}));
 }
 function clearMemorySearch() {
   searchVersion++;
@@ -165,7 +193,37 @@ async function send(text){if(sending)return;sending=true;$('#send').disabled=tru
 $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const text=$('#chat-input').value.trim();if(text)send(text);});
 $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!$('#send').disabled)$('#chat-form').requestSubmit();}});
 $('#stop-chat').addEventListener('click',e=>action(e.currentTarget,async()=>{await post('chat/cancel');await refresh();toast('已停止生成，可以继续下一条消息。');}));
-$('#messages').addEventListener('click',e=>{const suggestion=e.target.closest('[data-suggestion]');if(suggestion){$('#chat-input').value=suggestion.dataset.suggestion;$('#chat-input').focus();}const retry=e.target.closest('[data-retry-message]');if(retry){const m=data.messages.find(m=>m.id===retry.dataset.retryMessage);if(m)send(m.content);}});
+$('#save-context').addEventListener('click', async () => {
+  const input = $('#chat-input'), original = input.value;
+  if (sending) return;
+  if (!original.trim()) { input.focus(); toast('先写下要记住的事。'); return; }
+  sending = true;
+  render();
+  try {
+    await post('memories', {content:original.trim(), skip_classification:true});
+    if (input.value === original) input.value = '';
+    clearMemorySearch();
+    await refresh();
+    toast('已存入记忆。可以在「记忆」里查看或删除。');
+  } catch (e) { toast(e.message, true); }
+  finally { sending = false; render(); }
+});
+$('#messages').addEventListener('click', async e => {
+  const copy = e.target.closest('[data-copy-draft]');
+  if (copy) {
+    const draft = data.execution_goals.find(g => g.id === copy.dataset.copyDraft);
+    if (!draft?.output || draft.status !== 'done') return;
+    try {
+      await navigator.clipboard.writeText(draft.output);
+      toast('已复制。检查内容后再自行发送。');
+    } catch { toast('复制失败，请选中草稿正文手动复制。', true); }
+  }
+  const retry = e.target.closest('[data-retry-message]');
+  if (retry) {
+    const m = data.messages.find(m => m.id === retry.dataset.retryMessage);
+    if (m) send(m.content);
+  }
+});
 $('#memory-form').addEventListener('submit',e=>{e.preventDefault();action($('#memory-form button[type=submit]'),async()=>{const result=await post('memories',{content:$('#memory-input').value.trim(),skip_classification:$('#save-memory').dataset.local==='true'});$('#memory-input').value='';clearMemorySearch();await refresh();toast(result.retained==null?'记忆已保存':`Jev 已整理，保留 ${result.retained} 条记忆。`);});});
 $('#memories-list').addEventListener('click',e=>{const button=e.target.closest('[data-forget]');if(button)action(button,async()=>{if(!confirm('删除这条记忆及依赖它生成的反思、回复与任务成果？进行中的相关生成也会失效。'))return;const result=await api(`memories/${encodeURIComponent(button.dataset.forget)}`,{method:'DELETE'});if(memorySearch)await findMemories();await refresh();toast(`已清除 ${result.removed} 条记忆及关联记录`);});});
 $('#reflect').addEventListener('click',e=>action(e.currentTarget,async()=>{if(!data.messages.length&&!data.memories.length){toast('先留下一些对话或记忆，再整理反思。');return;}await post('jobs',{kind:'reflection',objective:'整理最近的对话与已保存记忆，记录有依据的理解和待验证问题。',delay_minutes:0});await refresh();toast('反思任务已创建，Jev 将判断是否保留成果。');}));
@@ -230,6 +288,9 @@ async function refreshHeartbeat() {
       heartbeatLoaded = true;
     }
     $('#heartbeat-status').textContent = heartbeatStatus(h);
+    $('#note-hint').textContent = h.unavailable
+      ? '近况会按原文存入记忆，暂不自动判断。允许外部调用后，相关内容可能发给模型。'
+      : '近况会按原文存入记忆。知微每 ' + c.interval_minutes + ' 分钟检查变化，可能把相关内容发给模型。';
     $('#heartbeat-wake').disabled = !!h.unavailable || h.observations.manual_pending;
     $('#idle-checks').textContent = h.observations.checked_at ?
       '上次检查 ' + time(h.observations.checked_at) + '，累计 ' + h.observations.idle_checks + ' 次没有变化，已跳过模型判断。' :

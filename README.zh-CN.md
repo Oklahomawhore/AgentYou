@@ -4,45 +4,53 @@
 
 [![Rust 和 Python 检查](https://github.com/Oklahomawhore/AgentYou/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Oklahomawhore/AgentYou/actions/workflows/ci.yml)
 
-**只给一段个人近况，没布置任务，分身能自己想到做什么？**
+**知微是你的个人 Agent。计划变了，它可以帮你想起还有谁需要知道。**
 
-知微从你选定的个人上下文出发。随着新情况出现，它可以拟定目标、私下准备草稿、主动给你一个建议，也可以保持安静。同一份起始记录可以启动两个独立实例，之后各自积累经历。
+你在知微里记下一句话——“下周六早上九点，小林来接我去社区换书会。”
 
-拿一张旧照片来说。背面只写了「七月，渡口」。相册里夹着一张写有地名的旧船票。家人说记得这座渡口，又或者明确说照片拍于别处。两种情况下，相册的说明应该怎么写？
+今天，主办方在群里说换书会改到周日下午两点。你把通知粘贴进知微，点 **「记下近况」**，就去忙别的了。
 
-[![一张旧船票提供了新线索，知微先写了一份保留不确定性的草稿。点击进入交互演示。](docs/demo/preview-zh.png)](https://oklahomawhore.github.io/AgentYou/?lang=zh&step=2)
+知微留意到小林可能还会照常来接你。你再打开对话页，看到一份**还没发出去的草稿**。
 
-[**从早上开始体验**](https://oklahomawhore.github.io/AgentYou/?lang=zh) · [**换一条证据，比较两种结局**](https://oklahomawhore.github.io/AgentYou/?lang=zh&step=7&branch=unknown)
+> 小林，周六早上不用来接我啦，换书会改到周日下午两点了。周日你还方便一起去吗？
 
-网页使用虚构的个人记录和预设的模型回答，下载仓库后可直接打开 [docs/index.html](docs/index.html)。同一份数据也会送进 [Rust 测试](crates/yourself-server/src/replay_test.rs)，实际运行观察循环、写入 SQLite、生成草稿文件并检查对话投递。测试覆盖中英文和两种结局，无需模型密钥。
+你可以复制，改一改，再自己发给小林。知微没读你的群聊，也没联系他。
 
-## 从个人上下文开始
+[**把原计划改成“我自己骑车去”，看看有什么不同**](https://oklahomawhore.github.io/AgentYou/?lang=zh&plan=solo)
 
-**Apple 芯片 Mac** 可以从 [GitHub Releases](https://github.com/Oklahomawhore/AgentYou/releases) 下载命令行包，按照[双实例练习](docs/TRY.md)体验。预编译程序采用临时签名，未经过 Apple 公证。也可以用源码构建。
+[![同一条通知，换一种出行方式。左边是你提供的两条信息，右边是知微为你准备的草稿。](docs/demo/plans-zh.png)](https://oklahomawhore.github.io/AgentYou/?lang=zh)
 
-**从源码启动**需要在 macOS 或 Linux 上准备稳定版 Rust、Git 和本机编译工具。管理界面目前为简体中文。
+这个例子用的是虚构的近况和预设回答。真实运行时，Jev 根据新情况和已有记忆选择下一步，语言模型拟定具体目标并写出内容。知微也可能选择什么都不做。
+
+## 上手试试
+
+[免密钥网页演示](https://oklahomawhore.github.io/AgentYou/?lang=zh)可以切换原计划、改写和复制草稿。下载仓库后也能直接打开 [docs/index.html](docs/index.html)。
+
+**Apple 芯片 Mac** 可从 [GitHub Releases](https://github.com/Oklahomawhore/AgentYou/releases) 下载命令行包，按[使用说明](docs/TRY.md)启动。程序采用临时签名，未经过 Apple 公证。
+
+**从源码启动**需要 macOS 或 Linux、稳定版 Rust、Git 和本机编译工具。
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git
 cd AgentYou
-cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/album
+cargo run --locked -p yourself-server -- --context examples/ride.txt --data-dir .local/plans
 ```
 
-打开 [127.0.0.1:4317](http://127.0.0.1:4317)，进入「记忆」，在查找框输入「渡口」核对原文，或补充一条近况。查找在本机完成，无需模型密钥，也能找到最近 200 条之外的有效记忆。
+1. 打开[本机对话页](http://127.0.0.1:4317)。之前和小林的约定已经从[示例文件](examples/ride.txt)导入。
+2. 粘贴“社区通知：下周六的换书会改到下周日下午两点，地点不变。”点 **「记下近况」**。点「发送」则会发起一次对话。
+3. **没接模型时，只会保存原文**。要让知微自己判断，请先[连接真实模型](#连接真实模型)。保持程序运行，默认每分钟检查一次变化。它如果起草了消息，你会在对话页看到「知微写的草稿 · 未发送」。点「复制草稿」只复制正文。
 
-- **换成自己的资料**。使用去掉敏感内容的 UTF-8 文本，支持单个 `.md` 或 `.txt` 文件，最大 2 MB。选择全新的数据目录。程序只读取一次，参考[家庭相册示例](examples/personal.md)。
-- **保留已经积累的经历**。用 Ctrl+C 停止，下次执行 `cargo run --locked -p yourself-server -- --data-dir .local/album`。再次带上 `--context` 时，程序会拒绝覆盖已有目录。
-- **在终端验证演示**。在仓库目录运行 `cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture`。
+想换成自己的资料，可以在新目录用 `--context` 导入去掉敏感内容的 UTF-8 文本，支持单个 `.md` 或 `.txt` 文件，最大 2 MB。按 Ctrl+C 停止后，运行 `cargo run --locked -p yourself-server -- --data-dir .local/plans` 继续原实例。
 
 ## 从这一刻分出另一个实例
 
-让原来的实例继续运行。在「记忆」里补一条近况，保存后另开一个终端。
+假设你想保留同一段经历，再看看之后两份记录会怎么变化。让原实例继续运行，另开一个终端。
 
 ```sh
-cargo run --locked -p yourself-server -- --fork-from .local/album --data-dir .local/branch --port 4318
+cargo run --locked -p yourself-server -- --fork-from .local/plans --data-dir .local/branch --port 4318
 ```
 
-打开[第二份实例](http://127.0.0.1:4318)，刚才补的近况也在这里。现在给两份实例各加一条不同的线索，就能看到各自的记录开始分开。此后的修改、删除都只影响当前实例。重开分身时去掉 `--fork-from .local/album`。
+[第二份实例](http://127.0.0.1:4318)也知道之前的约定。在其中一边补充“小林说他周日有空”，另一边不会收到这句话。这个操作可以检查两份记忆是否独立。再次启动分身时去掉 `--fork-from .local/plans`。
 
 快照带走当时有效的记忆、已完成的对话、当前方向和偏好。旧对话标注为「分身前」。新实例的工作空间为空，外部调用关闭，不继承模型密钥、渠道账号、待发消息或运行中的任务。对话和笔记本身可能包含敏感信息，请分别保管两份数据。[查看快照范围](docs/REACTIVE.md#forking-an-existing-instance)。
 

@@ -3,204 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AgentYou · What would your agent do next?</title>
-  <meta name="description" content="Give AgentYou a page of family history and see what it can do without an assigned task. A bilingual, scripted replay with two endings and no API key.">
-  <meta name="theme-color" content="#f9f9f4">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="AgentYou · What would your agent do next?">
-  <meta property="og:description" content="A family album. Seven moments. Two different drafts. Explore a personal agent built in Rust with Jev and a language model.">
-  <meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/preview.png">
-  <meta property="og:image:alt" content="AgentYou drafts a caption for a photo of a ferry using a family album and an old ticket.">
+  <title>AgentYou · The book swap moved. Does Lin know?</title>
+  <meta name="description" content="See how an old plan and a new notice can lead to a private draft. Switch one detail and see when this personal agent stays quiet.">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta property="og:title" content="AgentYou · The book swap moved. Does Lin know?">
+  <meta property="og:description" content="A personal agent remembers who offered a ride and drafts a message you can edit. Try this bilingual example without an account.">
+  <meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/plans-en.png">
+  <meta property="og:image:alt" content="Two notes and one unsent message to the person who offered a ride.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="demo/icon.svg">
-  <link rel="stylesheet" href="demo/day.css">
-  <script defer src="demo/day.js"></script>
-  <script defer src="demo/replay.js"></script>
+  <link rel="stylesheet" href="demo/plans.css">
+  <script defer src="demo/plans.js"></script>
+  <script defer src="demo/example.js"></script>
 </head>
 <body>
-  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.7 2.94 6.1 6.76.98-4.9 4.75 1.16 6.72L12 18.1l-6.04 3.15 1.16-6.72-4.9-4.75 6.76-.98Z"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
-    <symbol id="again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/></symbol>
-    <symbol id="dialogue" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.6 7.7L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h4"/></symbol>
-    <symbol id="draft" viewBox="0 0 24 24"><path d="m5 15 12-12 4 4-12 12-6 2 2-6Zm9-9 4 4M3 21h17"/></symbol>
-    <symbol id="news" viewBox="0 0 24 24"><path d="M5 20h14a2 2 0 0 0 2-2V8h-4M5 20a2 2 0 0 1-2-2V4h14v14a2 2 0 0 0 2 2M7 8h6m-6 4h6m-6 4h3"/></symbol>
-    <symbol id="idle" viewBox="0 0 24 24"><path d="M10 3A9 9 0 1 0 21 14 9 9 0 0 1 10 3ZM17 3v5m-2.5-2.5h5"/></symbol>
-    <symbol id="wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></symbol>
-    <symbol id="send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-3-7-7-3Zm7 3L21 3"/></symbol>
-  </svg>
   <header>
-    <a class="brand" href="./index.html"><img src="demo/icon.svg" width="33" height="33" alt="">AgentYou</a>
-    <nav aria-label="Main" id="nav">
-      <a href="#inside" class="guide-link" data-text="guide">How it works</a>
+    <a class="brand" href="./"><img src="demo/icon.svg" width="32" height="32" alt="">AgentYou</a>
+    <nav aria-label="Main">
       <button id="language" type="button" lang="zh-CN">中文</button>
-      <a class="github" href="https://github.com/Oklahomawhore/AgentYou"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><span data-text="star">Star on GitHub</span> <svg class="icon" aria-hidden="true"><use href="#open"/></svg></a>
+      <a class="repo" href="https://github.com/Oklahomawhore/AgentYou">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.2 7L12 18l-6.1 3.4 1.2-7-5.1-5 7-.9Z"/></svg>
+        <span data-label="star">Star on GitHub</span>
+      </a>
     </nav>
   </header>
   <main>
     <div class="intro">
-      <h1><span id="question">What would your agent </span><em id="highlight">do next?</em></h1>
-      <p data-text="subtitle">One family album, no assigned task. Change one detail and see how AgentYou revises its draft.</p>
-    </div>
-    <noscript>Enable JavaScript to replay the day, or <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md">read how AgentYou works</a>.</noscript>
-    <section id="replay" aria-label="Interactive replay" hidden>
-      <div class="scene">
-        <div id="landscape">
-          <svg class="sky" viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="air" x2="0%" y2="100%">
-                <stop class="zenith" stop-color="var(--zenith)"/>
-                <stop offset=".56" class="horizon" stop-color="var(--horizon)"/>
-                <stop offset="1" stop-color="#fff6d1"/>
-              </linearGradient>
-              <radialGradient id="glow">
-                <stop stop-color="#fffad0" stop-opacity=".87"/><stop offset="1" stop-color="#fffad0" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="lake" x2="0%" y2="100%">
-                <stop stop-color="var(--water)"/><stop offset="1" stop-color="#265863"/>
-              </linearGradient>
-              <linearGradient id="shade" x2="0%" y2="100%">
-                <stop stop-color="#0d343a" stop-opacity="0"/>
-                <stop offset=".62" stop-color="#0d343a" stop-opacity=".92"/>
-                <stop offset="1" stop-color="#0d343a"/>
-              </linearGradient>
-              <path id="pine" d="M0 0-6 17-3 16-10 29-6 28-13 42-7 41-15 57-2 56-2 63 2 63 2 56 15 57 7 41 13 42 6 28 10 29 3 16 6 17Z"/>
-              <g id="grove"><use href="#pine" transform="translate(0 12) scale(.65)"/><use href="#pine" transform="translate(15 -6) scale(.95)"/><use href="#pine" transform="translate(34 6) scale(.73)"/><use href="#pine" transform="translate(48 -12) scale(1.1)"/></g>
-            </defs>
-            <path fill="url(#air)" d="M0 0h600v440H0z"/>
-            <g id="stars" fill="#fffae2" opacity="0">
-              <circle cx="89" cy="125" r="1"/><circle cx="191" cy="40" r="1.3"/><circle cx="253" cy="68" r="1.1"/><circle cx="169" cy="86" r="1.5"/>
-              <circle cx="509" cy="31" r="1"/><circle cx="439" cy="81" r="1.4"/><circle cx="580" cy="68" r="1"/><circle cx="335" cy="29" r=".9"/>
-              <circle cx="408" cy="51" r=".8"/><circle cx="486" cy="98" r=".8"/><circle cx="334" cy="121" r="1.3"/><circle cx="132" cy="49" r=".8"/>
-              <circle cx="238" cy="151" r="1"/><circle cx="125" cy="173" r="1"/><circle cx="286" cy="107" r=".8"/><circle cx="395" cy="100" r=".7"/>
-              <path d="m362 66 1 5 5 1-5 1-1 5-1-5-5-1 5-1zm-153 51 .8 4 4 .8-4 .8-.8 4-.8-4-4-.8 4-.8z"/>
-            </g>
-            <g id="orb">
-              <circle r="137" fill="url(#glow)" opacity=".7"/>
-              <circle r="51" fill="none" stroke="#fffce3" opacity=".45"/>
-              <circle r="44" fill="none" stroke="#fffce3" opacity=".64"/>
-              <circle r="37" fill="#fffce3"/>
-              <path id="moon" opacity="0" fill="#f0dfb1" d="M-9-30a32 32 0 0 0 37 47A34 34 0 1 1-9-30Z"/>
-            </g>
-            <g id="cloud" fill="#fffff1">
-              <path opacity=".48" d="M106 148c24-3 39 1 49-5s13-8 32-7c28 2 13-11 43-9 18 1 13 8 33 8s17 5 41 7l38 5Z"/>
-              <path opacity=".38" d="M314 159c39-5 45-5 51-9 6-5 21-6 29-5 15 1 22-11 48-9 29 3 18 11 50 12 18 0 25 7 47 8Z"/>
-              <path opacity=".28" d="M410 102c21-6 27-4 41-5s11-5 26-6 22 3 32-2c16-8 35 3 54 1l37 6v5Z"/>
-            </g>
-            <g fill="none" stroke="var(--distant)" stroke-width="1.8" stroke-linecap="round">
-              <path d="M245 92q8-1 11 4 4-8 13-9m5 18q5-1 8 3 3-5 8-6m-69 7q5-2 10 1 2-5 7-6"/>
-            </g>
-            <path fill="var(--distant)" opacity=".58" d="M0 128 51 162 78 152 142 191 168 186 234 213 303 183 349 195 401 169 440 181 500 129 512 134 549 111 600 137V291H0Z"/>
-            <path fill="var(--distant)" d="M0 170 37 182 79 191 153 217 215 193 253 190 305 214 340 224 366 212 441 202 483 184 538 159 600 176V272H0Z"/>
-            <path fill="var(--middle)" d="M0 151C59 163 121 239 194 232l53 16 74-3 101-23 32-26c58-1 97-61 146-61v169H0Z"/>
-            <path fill="url(#lake)" d="M0 249h600v121H0z"/>
-            <g fill="none" stroke="#fffbd9" stroke-linecap="round" opacity=".6">
-              <path d="M234 254h95m12 0h40m-59 6h37m-57 4h91m-143 5h45m15-2h17m14 6h72m-115 7h82m-145 4h130m-54 3h110m-191 10h79m-36 9h100m-162 9h149"/>
-              <path stroke-width="2" d="M299 257h55m-33 10h40m-72 7h33m17-9h35m-82 26h44m-58 13h74"/>
-            </g>
-            <g fill="var(--near)">
-              <path d="M0 181C95 199 145 257 276 264L0 270ZM600 188c-65-12-87 33-124 38s-63 41-100 49l224 2Z"/>
-              <use href="#grove" transform="translate(33 182) scale(.8)"/><use href="#grove" transform="translate(81 216) scale(.58)"/><use href="#grove" transform="translate(108 229) scale(.44)"/><use href="#grove" transform="translate(148 241) scale(.31)"/>
-              <use href="#grove" transform="translate(490 210) scale(.63)"/><use href="#grove" transform="translate(533 172) scale(.95)"/>
-            </g>
-            <g fill="#193f44">
-              <path d="M600 201c-61 10-84 42-114 47s-59 37-111 55-79 17-116 21L0 251v189h600Z"/>
-              <path d="M0 221c49 24 89 25 145 56 38 21 73 14 114 31l102 36H0Z"/>
-              <use href="#grove" transform="translate(-8 140) scale(1.9)"/><use href="#grove" transform="translate(66 222) scale(1.05)"/><use href="#grove" transform="translate(120 258) scale(.66)"/>
-              <use href="#grove" transform="translate(523 165) scale(1.46)"/><use href="#grove" transform="translate(453 221) scale(.94)"/>
-              <use href="#grove" transform="translate(392 267) scale(.53)"/><use href="#pine" transform="translate(178 269) scale(.52)"/>
-            </g>
-            <g stroke="#15383c" stroke-linecap="round" stroke-width="3" fill="none">
-              <path d="M430 290l9-65h15l10 55m-30-23h25m-19-32 18 32m-5-32-19 32m-1 0 26 22m0-22-29 30"/>
-              <path stroke-width="2" d="M420 224v-11h51v11M447 196v-22M444 175h6"/>
-              <path fill="#15383c" d="M418 225h56v3h-56zm9-25 20-10 20 10zM429 201h36v22h-36z"/>
-              <path fill="#ffdf98" stroke-width="1.8" d="M431 202h32v14h-32z"/>
-              <path stroke-width="2" d="M441 202v14m12-14v14"/>
-            </g>
-            <g id="beacon" stroke="#fff4b3" fill="none" stroke-width="1.5">
-              <circle fill="#fa865b" stroke="#fffada" cx="447" cy="172" r="3.5"/>
-              <path d="M440 165a10 10 0 0 0 0 14m14-14a10 10 0 0 1 0 14m-19-19a17 17 0 0 0 0 24m24-24a17 17 0 0 1 0 24"/>
-            </g>
-            <path fill="url(#shade)" d="M0 261h600v179H0z"/>
-          </svg>
-          <div class="clock"><time id="time"></time><span id="period"></span></div>
-          <div class="observation">
-            <div class="eyebrow"><svg class="icon" aria-hidden="true"><use id="source-icon" href="#dialogue"/></svg><span id="source"></span></div>
-            <p id="event"></p>
-          </div>
-        </div>
-        <div class="decision">
-          <div class="progress">
-            <span class="eyebrow" id="progress"></span>
-            <div class="tally"><span data-text="drafts">Private drafts</span><b id="drafts"></b></div>
-          </div>
-          <div class="story">
-            <h2 id="title"></h2>
-            <p id="why"></p>
-          </div>
-          <fieldset id="choices" hidden>
-            <legend data-text="choice">What did Mum say?</legend>
-            <div>
-              <label><input type="radio" name="branch" value="known"><span data-text="known">She recognized it</span></label>
-              <label><input type="radio" name="branch" value="unknown"><span data-text="unknown">She ruled it out</span></label>
-            </div>
-          </fieldset>
-          <div id="result">
-            <svg class="icon" aria-hidden="true"><use id="result-icon" href="#wait"/></svg>
-            <div>
-              <strong id="outcome"></strong>
-              <p id="message"></p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <div id="moments" role="group" aria-label="Moments"></div>
-        <div class="actions">
-          <button id="prev" type="button"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-          <button id="next" type="button"><span id="next-text"></span><svg class="icon" aria-hidden="true"><use id="next-icon" href="#arrow"/></svg></button>
-        </div>
-      </div>
-      <span class="sr" id="announce" role="status" aria-live="polite" aria-atomic="true"></span>
-    </section>
-    <div class="caption">
-      <p data-text="disclaimer">Fictional notes and scripted model replies. No sign-in, API key or live model calls.</p>
-      <button id="share" type="button"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span id="share-label" data-text="share">Copy this moment</span></button>
-      <input id="manual-link" aria-label="Link" readonly hidden>
-    </div>
-    <section id="inside">
-      <div class="explain">
-        <div class="eyebrow" data-text="under">Inside AgentYou</div>
-        <h2 data-text="premise">Proactive = reactive.</h2>
-        <p data-text="theory">A new observation and a direct request reach the same decision code. A personal agent can start from a snapshot of your context, form a goal and revise it when new evidence arrives.</p>
-        <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md"><span data-text="details">Read the design</span> <svg class="icon" aria-hidden="true"><use href="#open"/></svg></a>
-      </div>
-      <ol>
-        <li><h3 data-text="localTitle">What changed?</h3><p data-text="localText">Rust compares new observations with an SQLite cursor. A saved draft or the agent’s own message cannot trigger another decision by itself.</p></li>
-        <li><h3 data-text="jevTitle">Is action useful?</h3><p data-text="jevText">Jev considers what changed, relevant memories and recent work. It can wait, suggest an idea, prepare a draft, or choose work with tools. A personal note grants no permission.</p></li>
-        <li><h3 data-text="workTitle">What should happen?</h3><p data-text="workText">The language model defines a concrete goal and creates the result. Jev checks completion. In draft mode, the host stores text without tools or delivery. A configured cloud model can still see selected context.</p></li>
-      </ol>
-    </section>
-    <section id="verify">
       <div>
-        <h2 data-text="verify">Replay it in Rust</h2>
-        <p data-text="verifyText">Run both endings in English and Chinese with Git and stable Rust. The test uses local model fixtures and checks the actual SQLite records, draft files and messages.</p>
-        <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/crates/yourself-server/src/replay_test.rs"><span data-text="test">Inspect the test</span> <svg class="icon" aria-hidden="true"><use href="#open"/></svg></a>
+        <p class="kicker" data-label="demo">Interactive example · Scripted answers</p>
+        <h1 id="title">The book swap moved. <em>Does Lin know?</em></h1>
+        <p data-label="lead">You saved a new notice. You never asked anyone to write a message.</p>
       </div>
-      <div class="terminal">
-        <button type="button" id="copy-command"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span id="copy-label" data-text="copy">Copy</span></button>
-        <pre><code id="command">git clone https://github.com/Oklahomawhore/AgentYou.git
-cd AgentYou
-cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture</code></pre>
-      </div>
-    </section>
+      <img src="demo/books.svg" width="262" height="146" alt="">
+    </div>
+    <noscript>This example needs JavaScript. <a href="https://github.com/Oklahomawhore/AgentYou">Read the example on GitHub.</a></noscript>
+    <div class="spread" hidden>
+      <section class="inputs" aria-labelledby="you">
+        <h2 id="you" data-label="you">What you shared</h2>
+        <fieldset>
+          <legend data-label="change">Try changing the original plan</legend>
+          <label><input type="radio" name="plan" value="ride" checked><span data-label="ride">Lin picks me up</span></label>
+          <label><input type="radio" name="plan" value="solo"><span data-label="solo">I bike there alone</span></label>
+        </fieldset>
+        <p id="plan"></p>
+        <div class="notice">
+          <h3 data-label="notice">Then you pasted the organizer’s notice</h3>
+          <p id="update"></p>
+        </div>
+      </section>
+      <section class="result" aria-labelledby="agent">
+        <h2 id="agent" data-label="agent">What AgentYou did</h2>
+        <p id="why" aria-live="polite"></p>
+        <div id="reply">
+          <div class="paper">
+            <label for="draft" data-label="unsent">Unsent draft · Edit here</label>
+            <textarea id="draft" rows="3" spellcheck="false"></textarea>
+          </div>
+          <div class="actions">
+            <button id="copy" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+              <span data-label="copy">Copy draft</span>
+            </button>
+            <span id="status" role="status" data-label="yourTurn">You decide whether to send it.</span>
+          </div>
+        </div>
+        <div id="quiet" hidden>
+          <p data-label="quiet">No draft. No message.</p>
+          <button id="back" type="button" data-label="back">What if Lin offered a ride?</button>
+        </div>
+      </section>
+    </div>
+    <div class="explanation">
+      <p data-label="scope">This page uses a fictional plan and preset responses. In the app, you choose which notes to save. Jev and a language model decide what to do. Results can differ.</p>
+      <a id="try" href="https://github.com/Oklahomawhore/AgentYou#try-it" data-label="try">Run the app</a>
+    </div>
   </main>
   <footer>
-    <span data-text="license">AgentYou · Free for noncommercial use</span>
-    <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/LICENSE" data-text="terms">License</a>
-    <a href="https://github.com/Oklahomawhore/AgentYou" id="source-link" data-text="github">Source on GitHub ↗</a>
+    <a id="album" href="album.html" data-label="album">Another example · A family album</a>
+    <a href="https://github.com/Oklahomawhore/AgentYou/issues/14" data-label="feedback">Share a fictional example on GitHub</a>
   </footer>
 </body>
 </html>

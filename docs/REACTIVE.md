@@ -4,9 +4,11 @@ A direct message and a background change both reach the same [task selector](../
 
 ## From a person's context to an independent goal
 
-Someone is assembling a family album. The only new input is a note that the location in a photograph is uncertain. No task has been assigned. The new note reaches the same selector as a conversation. Jev may wait, prepare a private draft, communicate, explore or choose delegated workspace work. A language model then proposes a concrete goal for the selected mode. One example is to prepare a question for the next family visit that would verify the place name.
+Lin is coming to pick you up for a book swap. Later, you paste a notice moving the event to Sunday. Choosing **记下近况** saves the text in your local memory. It does not submit a chat request. At the next eligible check, the host searches for related notes and can bring that earlier promise back into view. If Jev chooses **draft**, the language model can propose a goal such as helping Lin avoid a wasted trip and write a text in your voice. If you planned to cycle there on your own, the same notice might need no follow-up.
 
-In **draft** mode the runtime gives the model no tools. The resulting text appears under Activity and in a local Markdown file. It never enters chat or the delivery queue. A draft cannot trigger its own next decision. The selected cloud provider can still receive context and generated text. The language model's output is a proposal, not proof of a fact or of an external action.
+A draft has no tools. Its text is saved in a local Markdown file and Activity. The conversation view also shows the two most recent finished private drafts and recent notes as separate items. They do not enter the chat log or the delivery queue. Copying the text puts it on your clipboard. Only you can send it to Lin. A draft cannot trigger a new decision on its own. If cloud calls are enabled, selected text may still reach the model provider.
+
+[Try both plans](https://oklahomawhore.github.io/AgentYou/?lang=en) or run the [Rust replay](../crates/yourself-server/src/replay_test.rs). Both use fixed provider replies. The test checks the observations, records and delivery behavior. A live model may make a different choice.
 
 ## One starting point, independent histories
 
