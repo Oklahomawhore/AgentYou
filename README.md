@@ -53,7 +53,14 @@ Keep the first instance running. Open another terminal.
 cargo run --locked -p yourself-server -- --fork-from .local/plans --data-dir .local/branch --port 4318
 ```
 
-[The second instance](http://127.0.0.1:4318) knows about the ride too. Save “Lin is free on Sunday” on just one side. The other copy won't get that update. This exercise checks that the histories are independent. To reopen the branch, omit `--fork-from .local/plans`.
+Open [the second instance](http://127.0.0.1:4318). The original plan and notice appear under **分身前的记录** (Before the fork). Save one new note on each side, then open **记忆** (Memory) in both.
+
+| Where you save the note | What you type | What stays after a restart |
+| --- | --- | --- |
+| [Original](http://127.0.0.1:4317) | Lin can still drive on Sunday. We agreed on 1 p.m. | [Plan, notice and pickup time](docs/demo/fork-parent-zh.png) |
+| [Fork](http://127.0.0.1:4318) | Lin works on Sunday. I'll bike to the swap. | [Plan, notice and bike trip](docs/demo/fork-child-zh.png) |
+
+A person entered both updates. The screenshots show the Chinese app with model calls off. Each copy keeps its own later notes. To reopen the fork, omit `--fork-from .local/plans`.
 
 The fork copies current memories, completed chats as history, working directions and preferences in one local snapshot. It starts with cloud calls off, a fresh workspace and no provider keys, connected accounts, delivery queue or running tasks. Text can still contain sensitive information. See [exactly what crosses the boundary](docs/REACTIVE.md#forking-an-existing-instance).
 

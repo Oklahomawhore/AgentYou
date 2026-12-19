@@ -55,7 +55,14 @@ cargo run --locked -p yourself-server -- --context examples/ride.txt --data-dir 
 cargo run --locked -p yourself-server -- --fork-from .local/plans --data-dir .local/branch --port 4318
 ```
 
-[第二份实例](http://127.0.0.1:4318)也知道之前的约定。在其中一边补充“小林说他周日有空”，另一边不会收到这句话。这个操作可以检查两份记忆是否独立。再次启动分身时去掉 `--fork-from .local/plans`。
+打开[第二份实例](http://127.0.0.1:4318)。对话页会把带过来的约定和通知标为「分身前的记录」。试试在两边各记一句话，再打开各自的「记忆」。
+
+| 在哪里点「记下近况」 | 你输入什么 | 重启后能看到什么 |
+| --- | --- | --- |
+| [原来的实例](http://127.0.0.1:4317) | 小林说周日也能来接我，我们约好下午一点见。 | [约定、通知和接人的时间](docs/demo/fork-parent-zh.png) |
+| [分身](http://127.0.0.1:4318) | 小林周日要上班，我打算自己骑车去换书会。 | [约定、通知和骑车的打算](docs/demo/fork-child-zh.png) |
+
+两种后续都是人输入的。知微保存了两份独立的记录，后来写下的内容不会互相同步。再次启动分身时去掉 `--fork-from .local/plans`。
 
 快照带走当时有效的记忆、已完成的对话、当前方向和偏好。旧对话标注为「分身前」。新实例的工作空间为空，外部调用关闭，不继承模型密钥、渠道账号、待发消息或运行中的任务。对话和笔记本身可能包含敏感信息，请分别保管两份数据。[查看快照范围](docs/REACTIVE.md#forking-an-existing-instance)。
 

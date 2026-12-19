@@ -98,9 +98,17 @@ function relatedNote(notes) {
   return notes.find(n => n.id === noteMatch.id);
 }
 
+const noteLabels = new Map([
+  ['起始上下文', '你导入的资料'],
+  ['实例快照', '分身前的记录'],
+]);
+function noteLabel(note) {
+  return noteLabels.get(note.source) || '你记下的近况';
+}
+
 // Notes and drafts appear alongside the conversation locally. Neither is a chat turn.
 function renderMessages() {
-  const records = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || m.source === '起始上下文'));
+  const records = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || noteLabels.has(m.source)));
   const match = relatedNote(records);
   const notes = records.slice(0, 2);
   const drafts = data.execution_goals
@@ -118,11 +126,11 @@ function renderMessages() {
   for (const note of notes) {
     const older = note === notes[0] && match && match !== notes[1];
     entries.push({at:note.created_at, html:`<article class="saved-note">
-      <div class="message-label">${note.source ? "你导入的资料" : "你记下的近况"}<time>${time(note.created_at)}</time></div>
+      <div class="message-label">${noteLabel(note)}<time>${time(note.created_at)}</time></div>
       <div class="note-preview">${escape(note.content)}</div>
       ${note === match ? '<small>和最新近况有相同字词</small>' : ''}
       ${older ? `<details class="earlier-note"><summary>查看一条有相同字词的旧记录</summary>
-        <time>${time(match.created_at)}</time><div>${escape(match.content)}</div></details>` : ''}
+        ${noteLabel(match)} <time>${time(match.created_at)}</time><div>${escape(match.content)}</div></details>` : ''}
       </article>`});
   }
   for (const draft of drafts) {
