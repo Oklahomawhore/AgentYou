@@ -1,42 +1,186 @@
-pub mod data;
-pub mod openrouter;
-pub mod service;
+//! One process, one history. A clock or a fork starts a turn. No inbox.
+pub mod journal;
+pub mod model;
+pub mod world;
 
-pub mod feishu;
+use journal::{Journal, Turn};
+use model::{Attention, Models};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use world::World;
 
-pub mod jev;
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
-pub mod memory;
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Plan {
+    pub aim: String,
+    pub next: String,
+    /// A tentative working habit based on the preceding outcome. Omission
+    /// keeps it; an empty string retires it without destroying earlier editions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    pub minutes: u32,
+    pub action: Action,
+}
 
-pub mod bootstrap;
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Action {
+    Search {
+        query: String,
+    },
+    Read {
+        page: u64,
+        /// Allow this article to wake the process early, until the next turn.
+        #[serde(default)]
+        watch: bool,
+    },
+    Write {
+        title: String,
+        text: String,
+        revises: Option<i64>,
+    },
+    Recall {
+        step: i64,
+    },
+    Rest {},
+}
 
-pub mod adaptation;
+fn bounded(value: &str, max: usize) -> bool {
+    !value.trim().is_empty()
+        && value.chars().count() <= max
+        && !value
+            .chars()
+            .any(|c| c.is_control() && !matches!(c, '\n' | '\t'))
+}
 
-pub mod heartbeat;
-mod stimulus;
+impl Plan {
+    fn check(&self, history: &Journal, scene: &Value) -> Result<()> {
+        if !bounded(&self.aim, 300)
+            || !bounded(&self.next, 300)
+            || !(1..=1440).contains(&self.minutes)
+        {
+            return Err("invalid aim, next thought or return time".into());
+        }
+        if let Some(method) = &self.method {
+            if scene["last"].is_null() || (!method.is_empty() && !bounded(method, 300)) {
+                return Err(
+                    "a change of method requires a previous outcome and at most 300 characters"
+                        .into(),
+                );
+            }
+        }
+        let web = scene["web"] == true;
+        let allowed = match &self.action {
+            Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
+            Action::Read { page, .. } => web && *page > 0 && world::contains_page(scene, *page),
+            Action::Write {
+                title,
+                text,
+                revises,
+            } => {
+                bounded(title, 120)
+                    && bounded(text, 4_000)
+                    && match revises {
+                        None => true,
+                        Some(step) => {
+                            [&scene["last"], &scene["recalled"]]
+                                .into_iter()
+                                .any(|seen| {
+                                    seen["step"] == *step
+                                        && seen["result"]["kind"] == "written"
+                                        && seen["action"]["text"]
+                                            .as_str()
+                                            .is_some_and(|previous| previous.trim() != text.trim())
+                                })
+                        }
+                    }
+            }
+            Action::Recall { step } => history.entry(*step)?.is_some(),
+            Action::Rest {} => true,
+        };
+        if !allowed {
+            return Err("action unavailable, malformed or missing its source".into());
+        }
+        Ok(())
+    }
+}
 
-pub mod workspace;
+/// Every effect here is a read. A work comes into existence only when its text
+/// and its receipt commit together in the journal. The model cannot set receipts.
+async fn act(world: &World, plan: &Plan) -> Result<Value> {
+    match &plan.action {
+        Action::Search { query } => world.search(query).await,
+        Action::Read { page, .. } => world.read(*page).await,
+        Action::Write { .. } => Ok(json!({"kind":"written"})),
+        Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
+        Action::Rest {} => Ok(json!({"kind":"rested"})),
+    }
+}
 
-pub mod news;
+async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Models) -> Result<u32> {
+    let mut scene = history.scene(turn)?;
+    if world.online() && scene["today"].is_null() {
+        turn.sights = match world.today(&turn.time).await {
+            Ok(value) => value,
+            Err(e) => json!({"unavailable":e.to_string()}),
+        };
+        scene["today"] = turn.sights.clone();
+    }
+    scene["web"] = json!(world.online());
+    let attention = models.attend(&scene).await?;
+    turn.attention = Some(attention);
+    if attention == Attention::Rest {
+        turn.outcome = json!({"kind":"rested"});
+        return Ok(360);
+    }
+    scene["attention"] = json!(attention);
+    let plan = models.choose(&scene).await?;
+    plan.check(history, &scene)?;
+    let minutes = plan.minutes;
+    let result = act(world, &plan).await;
+    turn.plan = Some(plan);
+    turn.outcome = result?;
+    Ok(minutes)
+}
 
-pub mod hot_topics;
+/// A page the process chose to watch can wake it before its next alarm.
+/// A model response cannot directly start a new turn.
+pub async fn tick(
+    history: &Journal,
+    world: &World,
+    models: &Models,
+    now: i64,
+) -> Result<Option<Turn>> {
+    let mut update = None;
+    if world.online() && now < history.due()? {
+        if let Some((step, page, previous)) = history.reserve_check(now)? {
+            match world.read(page).await {
+                Ok(article) if article["revision"].as_u64().is_some_and(|r| r > previous) => {
+                    update = Some(json!({"step":step,"previous":previous,"article":article}));
+                }
+                Ok(_) => return Ok(None),
+                Err(e) => {
+                    eprintln!("AgentYou: no revision confirmed ({e}), keeping the alarm");
+                    return Ok(None);
+                }
+            }
+        }
+    }
+    let Some(mut turn) = history.claim(now, models.name(), update)? else {
+        return Ok(None);
+    };
+    let minutes = match decide(history, &mut turn, world, models).await {
+        Ok(m) => m,
+        Err(e) => {
+            turn.outcome = json!({"kind":"failed","error":e.to_string()});
+            60
+        }
+    };
+    history.finish(&mut turn, minutes)?;
+    Ok(Some(turn))
+}
 
-pub mod github_weekly;
-
-pub mod drive;
-
-pub mod jev_window;
-
-pub mod attention;
-pub mod skills;
-
-pub mod context_time;
-
-pub mod streaming;
-
-pub mod weixin;
-
-pub mod decision_tree;
-
-pub mod browser;
-pub mod execution;
+#[cfg(test)]
+mod tests;

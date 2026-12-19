@@ -21,7 +21,7 @@
 
 主服务默认监听 `127.0.0.1:4317`，默认数据目录 `.local`。这是本地、单进程、单用户服务，当前没有 Tauri 原生外壳、多用户体系、云部署配置或安装型自启动服务。Python 服务管理脚本启动 debug 二进制。页面和静态资源通过 `include_str!` 编译进程序，改前端也需要重新构建 Rust。
 
-仓库 [LICENSE](../LICENSE) 为自定义“非商业免费与商业付费许可证 1.0”；README 将项目标为 source-available，而非 OSI 开源。这里记录仓库声明，不对具体使用场景作法律判断。
+仓库 [LICENSE](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/LICENSE) 为自定义“非商业免费与商业付费许可证 1.0”；README 将项目标为 source-available，而非 OSI 开源。这里记录仓库声明，不对具体使用场景作法律判断。
 
 工具执行的实际平台是 macOS：依赖 `/usr/bin/sandbox-exec`。Linux 可以承载其余服务，但工作空间工具明确拒绝无沙箱执行。Windows 不属于当前支持范围：工作空间实现存在未按平台条件隔离的 Unix API。新闻抓取另外依赖硬编码的 `/usr/bin/python3`，飞书依赖 PATH 中的 `lark-cli`。
 
@@ -56,7 +56,7 @@ flowchart TD
 
 ### 2.1 MindRuntime
 
-入口：[runtime.rs](../crates/mind-runtime/src/runtime.rs)、[store.rs](../crates/mind-runtime/src/store.rs)、[policy.rs](../crates/mind-runtime/src/policy.rs)。
+入口：[runtime.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/mind-runtime/src/runtime.rs)、[store.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/mind-runtime/src/store.rs)、[policy.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/mind-runtime/src/policy.rs)。
 
 - `Runtime` 是 `mpsc(64)` 命令通道的句柄；单个 Actor 持有 SQLite Connection 和待处理事件队列。
 - 宿主可提交事件、改 Guards、查状态、删事件、关闭 Actor；评估等待期间通过 `tokio::select!` 继续处理控制命令。
@@ -71,7 +71,7 @@ flowchart TD
 
 ### 2.2 App、锁和版本
 
-入口：[service.rs](../crates/yourself-server/src/service.rs)。
+入口：[service.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)。
 
 `App` 组合应用数据库、模型客户端、MindRuntime、工作空间、会话令牌和并发控制。应用库用同步 `std::sync::Mutex<Connection>`；控制面用 Tokio Mutex；对话用容量 1 的 Semaphore；另有工具互斥锁。
 
@@ -79,7 +79,7 @@ flowchart TD
 
 ### 2.3 用户对话流程
 
-入口：[accept_chat](../crates/yourself-server/src/service.rs)、[run_jev_dialogue](../crates/yourself-server/src/service.rs)。
+入口：[accept_chat](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)、[run_jev_dialogue](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)。
 
 1. 校验文本和请求 UUID，取得唯一对话许可。
 2. 事务写入用户消息和 pending 助手消息，记录依赖；后台生成返回给 HTTP 的是 accepted 回执。
@@ -95,7 +95,7 @@ flowchart TD
 
 ### 2.4 自主循环与所谓“精神内核”
 
-入口：[heartbeat.rs](../crates/yourself-server/src/heartbeat.rs)、[decision_tree.rs](../crates/yourself-server/src/decision_tree.rs)、[drive.rs](../crates/yourself-server/src/drive.rs)。
+入口：[heartbeat.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/heartbeat.rs)、[decision_tree.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/decision_tree.rs)、[drive.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/drive.rs)。
 
 唯一后台推理循环依次执行 attention、新闻、热搜、GitHub 周榜、冷启动导入、已到期工作、关注叙述更新、自主判定，然后 sleep 2 秒。渠道 I/O 和用户生成是独立 Tokio 任务。
 
@@ -109,7 +109,7 @@ flowchart TD
 
 ### 2.5 记忆、画像、上下文与 Skills
 
-入口：[memory.rs](../crates/yourself-server/src/memory.rs)、[adaptation.rs](../crates/yourself-server/src/adaptation.rs)、[jev_window.rs](../crates/yourself-server/src/jev_window.rs)、[skills.rs](../crates/yourself-server/src/skills.rs)。
+入口：[memory.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/memory.rs)、[adaptation.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/adaptation.rs)、[jev_window.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev_window.rs)、[skills.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/skills.rs)。
 
 - 自动记忆是原文按 900 字分片后分类保留；不是语义摘要，也不是完整知识库。单次分类最多 24 片。
 - 记忆带来源、fragment 序号和依赖；`source_id + fragment` 去重。新资料可以 supersede 老理解，老记录保留但从有效检索排除。
@@ -145,7 +145,7 @@ Key 明文保存在本机应用库，微信凭据也保存在该库；飞书凭�
 
 ## 4. 当前自主模式与文档的关键差异
 
-生产构造函数 [App::open](../crates/yourself-server/src/service.rs) 无条件调用 [enable_ai_cadence](../crates/yourself-server/src/data.rs)。它会：
+生产构造函数 [App::open](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs) 无条件调用 [enable_ai_cadence](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/data.rs)。它会：
 
 - 设置 ai_driven=true，清除 paused / quiet / busy。
 - 开启所有现存主动类别 consent，将次数设 u32::MAX、冷却设 0。
@@ -162,7 +162,7 @@ README 前面的新说明提到了这些变化，后面仍有“暂停 / 调用�
 
 ### P1：渠道发送在网络等待期间持有全局控制锁
 
-位置：[feishu::outbound](../crates/yourself-server/src/feishu.rs)、[weixin::deliver](../crates/yourself-server/src/weixin.rs)。
+位置：[feishu::outbound](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/feishu.rs)、[weixin::deliver](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/weixin.rs)。
 
 两个函数取得 `app.control` 后一直持有，期间 await 远端创建/更新/发送。飞书单次 CLI 超时 35 秒，微信单次请求超时 40 秒，微信分段循环也在同一把锁内。发送慢或卡住时，网页接收新对话、停止生成、保存设置、删除记忆、断开渠道等也必须等待这把锁。用户对话任务与渠道任务虽然独立，实际交互响应仍可能被渠道 I/O 阻塞；长微信消息可以累积多次等待。
 
@@ -170,7 +170,7 @@ README 前面的新说明提到了这些变化，后面仍有“暂停 / 调用�
 
 ### P2：argmax 对全零 / 负数“概率”仍可授权执行
 
-位置：[jev::selected](../crates/yourself-server/src/jev.rs)、[workspace::step](../crates/yourself-server/src/workspace.rs)。
+位置：[jev::selected](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev.rs)、[workspace::step](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/workspace.rs)。
 
 `selected` 只检查浮点有限性，没有检查非负或存在正概率。工具审批选项顺序是 execute / skip，因而 `{"execute":0,"skip":0}` 会选择 execute；`{"execute":-1,"skip":-2}` 也会选择 execute。抽样函数已经拒绝没有有效正概率的答案，但权限 argmax 没有同样处理。
 
@@ -178,7 +178,7 @@ README 前面的新说明提到了这些变化，后面仍有“暂停 / 调用�
 
 ### P2：旧后台工具与内部整理没有完整的新对话失效检查
 
-位置：[heartbeat 工具调用](../crates/yourself-server/src/heartbeat.rs)、[workspace::step](../crates/yourself-server/src/workspace.rs)、[内部整理提交](../crates/yourself-server/src/heartbeat.rs)。
+位置：[heartbeat 工具调用](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/heartbeat.rs)、[workspace::step](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/workspace.rs)、[内部整理提交](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/heartbeat.rs)。
 
 heartbeat 在工具选择后检查 dialogue_epoch，之后 workspace::step 自己采样 epoch，只在执行前检查设置/记忆 epoch，没有携带原始 dialogue_epoch。若用户在工具提案或 Jev 审批等待期间发来纠正，新对话会增加 dialogue_epoch，但旧后台 Write / Bash 仍可能执行。内部整理分支在生成、分类与适应后，只复核 app epoch，未复核原 dialogue_epoch，也可以提交已过时的整理和偏好；主动消息分支反而有明确的新对话复核。
 
@@ -186,7 +186,7 @@ heartbeat 在工具选择后检查 dialogue_epoch，之后 workspace::step 自�
 
 ### P2：第四轮仍可调用工具，然后将整轮回复标失败
 
-位置：[run_jev_dialogue](../crates/yourself-server/src/service.rs)、[UseTool 分支](../crates/yourself-server/src/service.rs)。
+位置：[run_jev_dialogue](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)、[UseTool 分支](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)。
 
 循环是 `0..4`，传给 Jev 的 remaining_tool_rounds 在第四轮为 0，但 available_tools 仍存在，plan 仍允许 use_tool，UseTool 分支也没有硬判断 `round == 3`。因此连续四次 use_tool 可以执行第四次文件/命令副作用，随后循环退出报“达到上限”，最终用户看到失败，即使工具已经做了事。不能用提示词中的剩余轮数代替宿主限制。兼容旧流程有类似末轮工具检查，新流程没有沿用。
 
@@ -194,7 +194,7 @@ heartbeat 在工具选择后检查 dialogue_epoch，之后 workspace::step 自�
 
 ### P2：删除记忆后，旧生成仍可继续请求并重新写入含旧资料的调用日志
 
-位置：[forget_memory](../crates/yourself-server/src/service.rs)、[system_one 分批循环](../crates/yourself-server/src/openrouter.rs)、[上下文筛选](../crates/yourself-server/src/jev.rs)。
+位置：[forget_memory](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)、[system_one 分批循环](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/openrouter.rs)、[上下文筛选](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev.rs)。
 
 删除操作清空 call_traces 并增加 app epoch，但不会发送对话 cancel watch 信号。多批 system_one、select_dialogue_context 等函数已持有旧资料，没有在每批出网前核验开始时 epoch。若删记忆发生在批间或等待期间，后续批仍可能发送其缓存中的旧上下文，trace_request 也会重新创建包含旧资料的日志。提交前的 epoch 检查可以阻止旧最终回复入库，却不能阻止这些后续请求或日志写回。
 
@@ -202,7 +202,7 @@ heartbeat 在工具选择后检查 dialogue_epoch，之后 workspace::step 自�
 
 ### P2：超大请求投影可能截断最新用户请求与必要事实
 
-位置：[jev_window::project](../crates/yourself-server/src/jev_window.rs)、[prepare](../crates/yourself-server/src/jev_window.rs)。
+位置：[jev_window::project](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev_window.rs)、[prepare](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev_window.rs)。
 
 LFU 阶段保留最近两条记录，但随后的 project 递归截断字符串和数组，保护的是 exact_arguments / tool_args / proposed_prose 三类键，不包括最新 user 正文或 event.text。因此“保留记录”不等于“保留原文”。对 packed Markdown 字符串，LFU 也无法识别里面的历史单元，最终是直接截前缀。必要项过大时，目前可以退化成极小观察继续判定，而不是总会本地拒绝；README 的“最新两条保持完整 / 必要项超限拒绝”不能完整描述实际代码。
 
@@ -245,13 +245,13 @@ CI 配置运行 Ubuntu stable Rust 的 fmt、clippy、workspace test、Python re
 
 建议先读以下模块，顺序对应真实调用关系：
 
-1. [服务入口 main.rs](../crates/yourself-server/src/main.rs)：监听、启动长期任务、关闭。
-2. [App 与对话 service.rs](../crates/yourself-server/src/service.rs)：上下文边界、授权版本、入口和提交。
-3. [数据库 data.rs](../crates/yourself-server/src/data.rs)：真实数据模型、事务、状态恢复和删除。
-4. [后台 heartbeat.rs](../crates/yourself-server/src/heartbeat.rs) + [分层 decision_tree.rs](../crates/yourself-server/src/decision_tree.rs)：现在实际决定做什么和是否联系的代码。
-5. [协议 openrouter.rs](../crates/yourself-server/src/openrouter.rs) + [Jev jev.rs](../crates/yourself-server/src/jev.rs)：模型调用量、出网边界与选择规则。
-6. [memory.rs](../crates/yourself-server/src/memory.rs) + [adaptation.rs](../crates/yourself-server/src/adaptation.rs) + [drive.rs](../crates/yourself-server/src/drive.rs) + [attention.rs](../crates/yourself-server/src/attention.rs)：记忆与人格连续性究竟如何实现。
-7. [workspace.rs](../crates/yourself-server/src/workspace.rs) + [skills.rs](../crates/yourself-server/src/skills.rs)：副作用、权限和能力边界。
-8. 再读 [MindRuntime](../crates/mind-runtime/src/runtime.rs)，理解稳定基础与兼容策略，避免把它误认为全部产品核心。
+1. [服务入口 main.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/main.rs)：监听、启动长期任务、关闭。
+2. [App 与对话 service.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/service.rs)：上下文边界、授权版本、入口和提交。
+3. [数据库 data.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/data.rs)：真实数据模型、事务、状态恢复和删除。
+4. [后台 heartbeat.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/heartbeat.rs) + [分层 decision_tree.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/decision_tree.rs)：现在实际决定做什么和是否联系的代码。
+5. [协议 openrouter.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/openrouter.rs) + [Jev jev.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/jev.rs)：模型调用量、出网边界与选择规则。
+6. [memory.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/memory.rs) + [adaptation.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/adaptation.rs) + [drive.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/drive.rs) + [attention.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/attention.rs)：记忆与人格连续性究竟如何实现。
+7. [workspace.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/workspace.rs) + [skills.rs](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/yourself-server/src/skills.rs)：副作用、权限和能力边界。
+8. 再读 [MindRuntime](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.2/crates/mind-runtime/src/runtime.rs)，理解稳定基础与兼容策略，避免把它误认为全部产品核心。
 
 处理顺序：先修全局锁跨网络等待、统一操作版本/取消上下文；再补决策校验与最后一轮工具硬限制；随后统一当前文档、增加生产启动与 macOS 契约验证；最后才做数据库迁移/索引、模型调用合并与上下文压缩质量优化。新增人格功能之前，先稳定这些现有路径更有价值。
