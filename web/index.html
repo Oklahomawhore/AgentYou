@@ -31,7 +31,20 @@
         <div class="composer-wrap"><form id="chat-form" class="composer"><label class="sr-only" for="chat-input">发消息给知微</label><textarea id="chat-input" rows="2" placeholder="说说你正在想的事，也可以让我记住一个约定……" maxlength="16000"></textarea><div class="composer-bottom"><span id="composer-hint">Enter 发送 · Shift + Enter 换行</span><button id="stop-chat" type="button" class="button subtle small" hidden>停止生成</button><button id="send" class="button primary small" type="submit">发送<svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></form><p class="composer-note">知微使用已授权的对话与记忆。不会默默读取你的电脑。</p></div>
       </div><aside class="mind-aside"><div class="persona-mark">知</div><h2>知微</h2><p class="persona-description">根据你的资料、对话和当下变化，判断下一步。</p><div class="aside-section"><h3>当前关注<span>模型整理</span></h3><p id="current-focus" class="subtle-copy"></p><button class="text-button" type="button" data-go="settings">查看完整方向</button></div><div class="aside-section"><h3>最近的进展</h3><div id="recent-work" class="subtle-copy">还没有工作记录。</div><button class="text-button" type="button" data-go="activity">查看目标和结果</button></div><div class="aside-section usage-note"><h3>过去 24 小时</h3><p id="usage-summary">尚无模型调用</p></div></aside></div>
     </section>
-    <section id="view-memories" class="view content-view" hidden><div class="page-heading"><div><h1>值得留下的事</h1><p>从你的资料和对话中积累。你可以查看来源、补充近况，或删除记录。</p></div><button id="reflect" class="button subtle">整理一次反思</button></div><form id="memory-form" class="entry-form"><label for="memory-input">添加一条记忆</label><textarea id="memory-input" rows="2" placeholder="例如：我喜欢简洁直接的回答，每周五下午做项目复盘。" maxlength="16000" required></textarea><div class="form-footer"><span id="memory-help" class="field-help">连接模型前可先保存个人上下文。</span><button class="button primary small" id="save-memory" type="submit">保存到本机</button></div></form><div id="adaptive-profiles" class="entry-form"></div><div class="section-heading"><h2>记忆档案与偏好版本</h2><span id="memories-summary"></span></div><div id="memories-list"></div></section>
+    <section id="view-memories" class="view content-view" hidden><div class="page-heading"><div><h1>值得留下的事</h1><p>从你的资料和对话中积累。你可以查看来源、补充近况，或删除记录。</p></div><button id="reflect" class="button subtle">整理一次反思</button></div><form id="memory-form" class="entry-form"><label for="memory-input">添加一条记忆</label><textarea id="memory-input" rows="2" placeholder="例如，今天在旧相册的封底发现了一张船票。" maxlength="16000" required></textarea><div class="form-footer"><span id="memory-help" class="field-help">连接模型前可先保存个人上下文。</span><button class="button primary small" id="save-memory" type="submit">保存到本机</button></div></form>
+      <details class="profile-details">
+        <summary>对你的理解与行动偏好</summary>
+        <div id="adaptive-profiles"></div>
+      </details>
+      <div class="section-heading"><h2 id="archive-title">记忆档案与偏好版本</h2><span id="memories-summary" role="status"></span></div>
+      <form id="memory-search" role="search" aria-label="查找记忆" autocomplete="off">
+        <label for="memory-query" class="sr-only">查找记忆原文</label>
+        <input id="memory-query" type="search" maxlength="720" placeholder="输入线索，如「渡口」" aria-describedby="memory-search-note">
+        <button class="button subtle small" type="submit">查找</button>
+        <button class="text-button" type="reset" hidden>返回最近</button>
+      </form>
+      <p class="field-help" id="memory-search-note">在本机查找有效记忆。搜索词不会保存或发给模型。</p>
+      <div id="memories-list"></div></section>
     <section id="view-activity" class="view content-view" hidden>
       <div class="page-heading"><div><h1>模型交互</h1><p>每一次输入、判断与回应。最近 100 条，自动更新。</p></div><button id="refresh" class="button subtle">刷新记录</button></div>
       <div id="activity-usage" class="usage-strip"></div><details open class="trace-events"><summary>执行目标与结果</summary><div id="execution-goals"></div></details>

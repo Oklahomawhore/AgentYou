@@ -45,7 +45,9 @@ Reopen with `--data-dir .local/branch --port 4319`. Use `cargo test --locked -p 
 
 A note about a ferry ticket can bring back the line on the back of an old photo. The loop uses up to three new personal note excerpts as search terms. Without a new note it uses the standing directions. Recent user messages supply a separate query. The search never uses raw headlines or tool responses as direct queries.
 
-Local retrieval scans active memories, including records older than the latest 4,000. It counts shared words and adjacent non-ASCII character pairs, breaks ties by recency and selects overlapping passages in long records. This is lexical matching. A paraphrase with no shared terms can be missed. The model window can omit results. The full source remains local until erased, and selected excerpts may go to the configured model provider.
+Local retrieval scans active memories, including records older than the latest 4,000. It ranks exact phrases first, then counts shared words and adjacent non-ASCII character pairs. More recent records win ties. Long passages are excerpted using overlapping windows. This is lexical matching. A paraphrase with no shared terms can be missed. The model window can omit results. The full source remains local until erased, and selected excerpts may go to the configured model provider.
+
+In Memory, **查找** runs the same ranking over active records and returns up to 30 matches, with full source text available for inspection and deletion. The app keeps search input out of model calls, URLs and durable records. A search does not move the observation cursor. Records with no lexical match are excluded from search results and focused matches. The separate general context can still include recent records. Superseded versions and preference history remain separate from this search.
 
 ## The two checks
 

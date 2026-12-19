@@ -26,7 +26,7 @@ cd AgentYou
 cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/album
 ```
 
-Open [127.0.0.1:4317](http://127.0.0.1:4317). In **记忆** (Memory), inspect the starting notes or add another observation. You can do this before connecting a model.
+Open [127.0.0.1:4317](http://127.0.0.1:4317). In **记忆** (Memory), search for **渡口** (ferry) in the example or add a new observation. Search runs locally without a model key. It can retrieve older active records beyond the latest 200 shown in the archive.
 
 - **Start your own instance** with a sanitized UTF-8 `.md` or `.txt` file up to 2 MB and a fresh data directory. This is a one-time copy. The example is [a short family album note](examples/personal.md).
 - **Resume** after Ctrl+C with `cargo run --locked -p yourself-server -- --data-dir .local/album`. Supplying `--context` again will refuse to overwrite the existing directory.

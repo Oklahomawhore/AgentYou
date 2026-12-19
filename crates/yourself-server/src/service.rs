@@ -1,5 +1,6 @@
 use crate::{
     data::{self, AppResult, Database, Settings},
+    memory::{Recall, QUERY_CHARS},
     openrouter::{self, OpenRouter},
 };
 use axum::{
@@ -126,7 +127,9 @@ impl App {
             .filter_map(|m| m["content"].as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        let memories = self.db.recall(&query, 20, Some(width))?;
+        let memories = self
+            .db
+            .recall(&query, 20, Some(width), Recall::IncludeRecent)?;
         references.extend(
             memories
                 .iter()
@@ -206,7 +209,12 @@ impl App {
         if !focus_query.trim().is_empty() {
             let memories: Vec<_> = self
                 .db
-                .recall(&focus_query, 8 + notes.len(), Some(320))?
+                .recall(
+                    &focus_query,
+                    8 + notes.len(),
+                    Some(320),
+                    Recall::MatchesOnly,
+                )?
                 .into_iter()
                 .filter(|item| !notes.iter().any(|note| note["id"] == item["id"]))
                 .take(8)
@@ -338,6 +346,7 @@ pub fn app_router(app: Arc<App>) -> Router {
         .route("/api/chat", post(chat))
         .route("/api/chat/cancel", post(cancel_chat))
         .route("/api/memories", post(add_memory))
+        .route("/api/memories/search", post(search_memories))
         .route("/api/profiles/{id}/restore", post(restore_profile))
         .route("/api/memories/{id}", delete(forget_memory))
         .route("/api/goals/{id}/cancel", post(crate::execution::cancel))
@@ -1031,6 +1040,28 @@ async fn run_dialogue(
     }
     Err("本轮对话已达到调用上限。".into())
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MemorySearch {
+    query: String,
+}
+
+// Keep personal queries out of request URLs, model calls and durable history.
+async fn search_memories(State(app): State<Arc<App>>, Json(input): Json<MemorySearch>) -> Response {
+    if input.query.trim().is_empty() || input.query.chars().count() > QUERY_CHARS {
+        return api(Err(format!("请输入 1–{QUERY_CHARS} 字的查找线索。")));
+    }
+    let result = tokio::task::spawn_blocking(move || {
+        let mut items = app.db.recall(&input.query, 31, None, Recall::MatchesOnly)?;
+        let more = items.len() > 30;
+        items.truncate(30);
+        Ok(json!({"items":items,"more":more}))
+    })
+    .await
+    .unwrap_or_else(|_| Err("本机查找失败。".into()));
+    api(result)
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MemoryInput {

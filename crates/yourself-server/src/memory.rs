@@ -11,6 +11,12 @@ use std::{
     collections::{BinaryHeap, HashSet},
 };
 
+pub(crate) const QUERY_CHARS: usize = 720;
+pub(crate) enum Recall {
+    IncludeRecent,
+    MatchesOnly,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Item {
     pub text: String,
@@ -173,7 +179,7 @@ impl Database {
         Ok(count)
     }
     pub fn relevant_memories(&self, query: &str, limit: usize) -> AppResult<Vec<Value>> {
-        self.recall(query, limit, None)
+        self.recall(query, limit, None, Recall::IncludeRecent)
     }
 
     pub(crate) fn recall(
@@ -181,14 +187,24 @@ impl Database {
         query: &str,
         limit: usize,
         excerpt: Option<usize>,
+        policy: Recall,
     ) -> AppResult<Vec<Value>> {
         if limit == 0 {
             return Ok(Vec::new());
         }
-        let query = data::short(query, 720).to_lowercase();
+        let query = data::short(query.trim(), QUERY_CHARS).to_lowercase();
         let terms: HashSet<_> = words(&query).collect();
+        let exact_only = terms.iter().all(|term| *term == query);
         let score = |text: &str| {
-            words(&text.to_lowercase())
+            let lower = text.to_lowercase();
+            // Exact phrases outrank partial overlap and allow one-character lookups.
+            if lower.contains(&query) {
+                return terms.len() + 1;
+            }
+            if exact_only {
+                return 0;
+            }
+            words(&lower)
                 .filter(|term| terms.contains(term))
                 .collect::<HashSet<_>>()
                 .len()
@@ -205,11 +221,14 @@ impl Database {
         let mut rows = search.query([]).map_err(err)?;
         let mut best = BinaryHeap::new();
         while let Some(row) = rows.next().map_err(err)? {
-            let hits = if terms.is_empty() {
+            let hits = if query.is_empty() {
                 0
             } else {
                 score(row.get_ref(2).map_err(err)?.as_str().map_err(err)?)
             };
+            if hits == 0 && matches!(policy, Recall::MatchesOnly) {
+                continue;
+            }
             let key = (
                 hits,
                 row.get::<_, i64>(1).map_err(err)?,

@@ -26,7 +26,7 @@ cd AgentYou
 cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/album
 ```
 
-打开 [127.0.0.1:4317](http://127.0.0.1:4317)，进入「记忆」查看起始资料，或补充一条新近发生的事。这些操作都可以在连接模型前完成。
+打开 [127.0.0.1:4317](http://127.0.0.1:4317)，进入「记忆」，在查找框输入「渡口」核对原文，或补充一条近况。查找在本机完成，无需模型密钥，也能找到最近 200 条之外的有效记忆。
 
 - **换成自己的资料**。使用去掉敏感内容的 UTF-8 文本，支持单个 `.md` 或 `.txt` 文件，最大 2 MB。选择全新的数据目录。程序只读取一次，参考[家庭相册示例](examples/personal.md)。
 - **保留已经积累的经历**。用 Ctrl+C 停止，下次执行 `cargo run --locked -p yourself-server -- --data-dir .local/album`。再次带上 `--context` 时，程序会拒绝覆盖已有目录。
