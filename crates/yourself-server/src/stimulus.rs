@@ -30,6 +30,16 @@ pub(crate) const TOOL_FILTER: &str =
      AND json_extract(payload,'$.executed') = 1
      AND json_extract(payload,'$.tool') IN ('Read','Write','Bash','WebSearch','Browser')";
 
+// Cold-start imports can be plans, facts or open questions. Only publish
+// retained items after the entire authorized import has committed.
+const NOTES: &str = "FROM memories m LEFT JOIN memory_provenance p ON p.memory_id=m.id
+    WHERE (m.kind='user_note' OR p.origin='手动提交资料' OR EXISTS (
+        SELECT 1 FROM dependencies d JOIN jobs j ON j.id=d.source_id
+        WHERE d.owner_type='memory' AND d.owner_id=m.id AND j.kind='cold_start' AND j.status='done'
+    )) AND NOT EXISTS (
+        SELECT 1 FROM memory_revisions r JOIN memories n ON n.id=r.new_id WHERE r.old_id=m.id
+    )";
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Evidence {
@@ -50,11 +60,7 @@ impl Evidence {
             tool: query(&format!(
                 "SELECT COALESCE(MAX(rowid),0) FROM workspace_events WHERE {TOOL_FILTER}"
             ))?,
-            note: query(
-                "SELECT COALESCE(MAX(m.rowid),0) FROM memories m
-                LEFT JOIN memory_provenance p ON p.memory_id=m.id
-                WHERE m.kind='user_note' OR p.origin='手动提交资料'",
-            )?,
+            note: query(&format!("SELECT COALESCE(MAX(m.rowid),0) {NOTES}"))?,
             world: crate::attention::headlines(db).into_keys().collect(),
             direction: None,
         })
@@ -160,15 +166,17 @@ pub(crate) fn observe(
     .map_err(err)?;
     let mut event = json!({"source":"background","changes":reasons,"observed_at":now});
     if reasons.contains(&"note") {
-        let mut q = db.prepare(
-            "SELECT m.id,m.content FROM memories m LEFT JOIN memory_provenance p ON p.memory_id=m.id
-             WHERE m.rowid>? AND (m.kind='user_note' OR p.origin='手动提交资料')
-             ORDER BY m.rowid DESC LIMIT 3"
-        ).map_err(err)?;
+        let mut q = db
+            .prepare(&format!(
+                "SELECT m.id,m.content,m.kind {NOTES} AND m.rowid>? ORDER BY m.rowid DESC LIMIT 3"
+            ))
+            .map_err(err)?;
         let notes = q
             .query_map([old.note], |r| {
-                Ok(json!({"id":r.get::<_,String>(0)?,
-            "text":crate::data::short(&r.get::<_,String>(1)?,240)}))
+                Ok(
+                    json!({"id":r.get::<_,String>(0)?, "kind":r.get::<_,String>(2)?,
+                    "text":crate::data::short(&r.get::<_,String>(1)?,240)}),
+                )
             })
             .map_err(err)?
             .collect::<Result<Vec<_>, _>>()

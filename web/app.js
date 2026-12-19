@@ -47,9 +47,14 @@ function render(){
   $('#stop-chat').hidden=!data.thinking;
   $('#composer-hint').textContent=!config.has_key?'先连接模型，就可以开始对话':pause?'服务已暂停，恢复后即可继续':data.thinking?'知微正在处理你的消息…':'Enter 发送 · Shift + Enter 换行';
 
-  const a=data.mind.affect;const affect=[['心境',(a.valence+1)/2,a.valence>0.15?'积极':a.valence<-.15?'低落':'平和'],['活跃度',a.arousal,a.arousal>.55?'活跃':'平稳'],['把握感',a.control,a.control>.65?'清晰':'适中']];
-  $('#affect').innerHTML=affect.map(([label,value,word])=>`<div class="affect-row"><div class="affect-label"><span>${label}</span><span>${word}</span></div><div class="affect-track"><progress aria-label="${label}" max="1" value="${value}"></progress></div></div>`).join('');
-  $('#recent-work').innerHTML=data.jobs.length?data.jobs.slice(0,3).map(j=>`<div class="recent-job">${escape(j.objective.slice(0,60))}<small>${states[j.status]} · ${time(j.created_at)}</small></div>`).join(''):'还没有后台任务。<br>一个清晰的目标，就是起点。';
+  $('#current-focus').textContent = goal.short_term || goal.medium_term || goal.long_term || '还没有形成方向。可以先在记忆页写下最近的情况。';
+  const recent = [...(data.execution_goals || []), ...data.jobs]
+    .sort((a,b) => (b.updated_at || b.created_at) - (a.updated_at || a.created_at)).slice(0,3);
+  $('#recent-work').innerHTML = recent.map(j =>
+    '<div class="recent-job">' + escape(j.objective.slice(0,60)) + '<small>' +
+    (j.autonomous ? '自主目标 · ' : '') + escape(states[j.status] || j.status) + ' · ' +
+    time(j.updated_at || j.created_at) + '</small></div>'
+  ).join('') || '还没有工作记录。';
   $('#usage-summary').textContent=`${data.usage.calls} 次调用 · ${data.usage.tokens.toLocaleString()} Token${data.usage.cost!=null?' · '+money(data.usage.cost):''}`;
   renderMessages();renderLists();if(view==='settings'&&!settingsLoaded)loadSettings();
 }
@@ -66,13 +71,13 @@ function renderLists(){if(!data)return;
     const dimensions={expression:'表达详略',initiative:'主动程度',evidence:'求证倾向',disagreement:'不同意见的表达'};
     const values={concise:'简洁',balanced:'适中',detailed:'详细',reserved:'克制',proactive:'积极',exploratory:'探索',verify_first:'先核实',gentle:'温和',direct:'直接'};
     function profileText(p){return Object.entries(p.preferences||{}).map(([k,v])=>`${dimensions[k]||k}：${values[v]||v}`).join(' · ');}
-    $('#adaptive-profiles').innerHTML=['user','self'].map(subject=>{const p=data.profiles?.[subject]||{};return `<h3>${subject==='user'?'对你的理解':'知微的自我人格'}</h3><p>${escape(profileText(p))}</p><p class="field-help">${p.version?'Jev 根据对话更新 · '+time(p.updated_at):'初始设定，尚未形成新的偏好版本'}</p>${Object.entries(p.observations||{}).map(([k,v])=>`<p class="field-help">待观察：${escape(dimensions[k])} → ${escape(values[v.value])}（${v.count} 次依据）</p>`).join('')}`;}).join('')+'<p class="field-help">临时观察不改变生效偏好。当前对话要求优先，联系节奏由 Jev 根据记忆与反馈判断。下方保留版本及对话依据；删除旧版本也会清除依赖它形成的后续版本。</p>';
+    $('#adaptive-profiles').innerHTML=['user','self'].map(subject=>{const p=data.profiles?.[subject]||{};return `<h3>${subject==='user'?'对你的理解':'知微的行动偏好'}</h3><p>${escape(profileText(p))}</p><p class="field-help">${p.version?'Jev 根据对话更新 · '+time(p.updated_at):'初始设定，尚未形成新的偏好版本'}</p>${Object.entries(p.observations||{}).map(([k,v])=>`<p class="field-help">待观察：${escape(dimensions[k])} → ${escape(values[v.value])}（${v.count} 次依据）</p>`).join('')}`;}).join('')+'<p class="field-help">临时观察不改变生效偏好。当前对话要求优先，联系节奏由 Jev 根据记忆与反馈判断。下方保留版本及对话依据；删除旧版本也会清除依赖它形成的后续版本。</p>';
     $('#memories-summary').textContent=`${data.memories.length} 条记忆`;
-    const labels={self_experience:'自身经历与反馈',self_belief:'自身理解（待验证）',profile_user:'用户理解版本',profile_self:'自我人格版本',user_note:'你告诉知微的事',reflection:'有依据的反思',source_knowledge:'来源知识',belief:'暂定理解',plan:'尚未发生的计划'};
+    const labels={self_experience:'自身经历与反馈',self_belief:'自身理解（待验证）',profile_user:'用户理解版本',profile_self:'行动偏好版本',user_note:'你告诉知微的事',reflection:'有依据的反思',source_knowledge:'来源知识',belief:'暂定理解',plan:'尚未发生的计划'};
     $('#memories-list').innerHTML=data.memories.length?data.memories.map(m=>`<article class="memory-item"><div class="item-top"><div class="item-meta"><span class="status-tag">${labels[m.kind]||escape(m.kind)}${m.superseded?' · 已被新理解替代':''}</span><time>${time(m.created_at)}</time></div><div>${m.kind.startsWith("profile_")?`<button class="text-button" data-restore-profile="${escape(m.id)}">恢复此版本</button>`:''}<button class="text-button danger" data-forget="${escape(m.id)}">删除</button></div></div><div class="memory-content">${rich(m.kind.startsWith("profile_")?(()=>{try{const p=JSON.parse(m.content);return profileText(p)+"\n对话依据："+(p.evidence_excerpt||"");}catch{return m.content;}})():m.content)}</div>${m.source?`<p class="field-help">来源：${escape(m.source)}</p>`:''}</article>`).join(''):'<div class="empty-state"><strong>给记忆留一点空间</strong>添加一条偏好或约定。知微会在之后的对话中参考它。</div>';
   }
   if(view==='activity'){
-    $('#execution-goals').innerHTML=(data.execution_goals||[]).map(g=>`<article class="memory-item"><div class="item-top"><span class="status-tag">${escape(g.mode)} · ${states[g.status]||escape(g.status)} · ${g.steps} 步</span><time>${time(g.updated_at)}</time></div><p>${escape(g.objective)}</p>${g.output?`<div class="memory-content">${rich(g.output)}</div>`:''}${g.result_path?`<p class="field-help">结果文件：${escape(g.result_path)}</p>`:''}${g.error?`<p class="field-help">${escape(g.error)}</p>`:''}${['queued','running'].includes(g.status)?`<button class="text-button danger" data-goal-action="cancel" data-goal-id="${escape(g.id)}">取消目标</button>`:''}${['blocked','cancelled'].includes(g.status)?`<button class="text-button" data-goal-action="retry" data-goal-id="${escape(g.id)}">检查后继续</button>`:''}</article>`).join('')||'<p class="field-help">目标将在此显示；执行结果同时保存到工作空间。</p>';
+    $('#execution-goals').innerHTML=(data.execution_goals||[]).map(g=>`<article class="memory-item"><div class="item-top"><span class="status-tag">${g.autonomous?'自主目标 · ':'用户请求 · '}${escape(directionLabels[g.mode]||g.mode)} · ${states[g.status]||escape(g.status)} · ${g.steps} 步</span><time>${time(g.updated_at)}</time></div><p>${escape(g.objective)}</p>${g.output?`<div class="memory-content">${rich(g.output)}</div>`:''}${g.result_path?`<p class="field-help">结果文件：${escape(g.result_path)}</p>`:''}${g.error?`<p class="field-help">${escape(g.error)}</p>`:''}${['queued','running'].includes(g.status)?`<button class="text-button danger" data-goal-action="cancel" data-goal-id="${escape(g.id)}">取消目标</button>`:''}${g.retryable?`<button class="text-button" data-goal-action="retry" data-goal-id="${escape(g.id)}">检查后继续</button>`:''}</article>`).join('')||'<p class="field-help">目标将在此显示；执行结果同时保存到工作空间。</p>';
 
     const u=data.usage;$('#activity-usage').innerHTML=`<span><strong>${u.calls}</strong>次调用 / 24h</span><span><strong>${u.tokens.toLocaleString()}</strong>Token</span><span><strong>${money(u.cost)}</strong>已记录费用${u.unpriced?' · 部分调用未返回费用':''}</span>`;
     const nextLabels={reply:'回应',wait:'等待',search_memory:'查记忆',remember:'保存记忆',create_task:'创建任务',reflect:'内部反思',notify:'主动通知'};
@@ -126,7 +131,7 @@ const wakeLabels = {
   world:'公开内容有更新', direction:'关注方向有变化', day:'每日复查', manual:'手动唤醒'
 };
 const directionLabels = {
-  communicate:'主动沟通', code:'代码与文件', message:'主动沟通', continue_interest:'延续关注',
+  communicate:'沟通', draft:'私下草稿', code:'代码与文件', message:'主动沟通', continue_interest:'延续关注',
   explore:'探索', no_action:'保持安静', continue_work:'推进工作', new_work:'新工作', organize:'整理', wait:'等待'
 };
 
