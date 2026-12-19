@@ -115,7 +115,7 @@ impl App {
         }
         Ok(())
     }
-    fn shared_memory_context(&self) -> AppResult<(Value, Vec<String>)> {
+    fn shared_memory_context(&self, width: usize) -> AppResult<(Value, Vec<String>)> {
         let mut references = vec![];
         let recent = self.db.messages(24)?;
         let query = recent
@@ -126,16 +126,12 @@ impl App {
             .filter_map(|m| m["content"].as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        let memories: Vec<Value> = self
-            .db
-            .relevant_memories(&query, 20)?
-            .into_iter()
-            .map(|mut m| {
-                m["content"] = json!(data::short(m["content"].as_str().unwrap_or(""), 1200));
-                references.push(m["id"].as_str().unwrap().to_owned());
-                m
-            })
-            .collect();
+        let memories = self.db.recall(&query, 20, Some(width))?;
+        references.extend(
+            memories
+                .iter()
+                .filter_map(|m| m["id"].as_str().map(str::to_owned)),
+        );
         let profiles = self.db.adaptive_profiles()?;
         for subject in ["self", "user"] {
             if let Some(id) = profiles[subject]["version"].as_str() {
@@ -157,7 +153,10 @@ impl App {
         ))
     }
     pub(crate) fn loop_state(&self) -> AppResult<(Value, Vec<String>)> {
-        let (mut layers, mut references) = self.shared_memory_context()?;
+        self.loop_state_for(&Value::Null)
+    }
+    pub(crate) fn loop_state_for(&self, event: &Value) -> AppResult<(Value, Vec<String>)> {
+        let (mut layers, mut references) = self.shared_memory_context(350)?;
         let artifacts:Vec<Value>=self.db.jobs()?.into_iter().filter(|j|j["status"]=="done" && j["kind"]!="autonomous_message").take(3).map(|j|{references.push(j["id"].as_str().unwrap().into());json!({"id":j["id"],"created_at":j["created_at"],"objective":j["objective"],"output":data::short(j["output"].as_str().unwrap_or(""),2000)})}).collect();
         let tool_results = {
             let db = self.db.lock();
@@ -179,13 +178,32 @@ impl App {
                 .unwrap_or(0.0)
                 .total_cmp(&layers["attention"][a]["strength"].as_f64().unwrap_or(0.0))
         });
-        let focus_query = horizons
-            .iter()
-            .filter_map(|layer| layers["purpose"][layer].as_str())
-            .collect::<Vec<_>>()
-            .join("\n");
+        // Use only personal notes as direct search cues from the new event.
+        // Never pass untrusted headlines or tool output as a query.
+        let notes = event["new_notes"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let focus_query = if notes.is_empty() {
+            horizons
+                .iter()
+                .filter_map(|layer| layers["purpose"][layer].as_str())
+                .collect::<Vec<_>>()
+        } else {
+            notes
+                .iter()
+                .filter_map(|note| note["text"].as_str())
+                .collect::<Vec<_>>()
+        }
+        .join("\n");
         if !focus_query.trim().is_empty() {
-            let memories = self.db.relevant_memories(&focus_query, 8)?;
+            let memories: Vec<_> = self
+                .db
+                .recall(&focus_query, 8 + notes.len(), Some(320))?
+                .into_iter()
+                .filter(|item| !notes.iter().any(|note| note["id"] == item["id"]))
+                .take(8)
+                .collect();
             for memory in &memories {
                 if let Some(id) = memory["id"].as_str() {
                     references.push(id.into());
@@ -222,7 +240,7 @@ impl App {
         ))
     }
     pub(crate) fn dialogue_context(&self) -> AppResult<(Vec<Value>, Vec<String>)> {
-        let (mut layers, references) = self.shared_memory_context()?;
+        let (mut layers, references) = self.shared_memory_context(1200)?;
         let recent = layers
             .as_object_mut()
             .unwrap()

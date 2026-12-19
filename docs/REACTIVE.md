@@ -21,6 +21,12 @@ Run the two commands in separate terminals. Each instance stores a one-time copy
 
 This path copies up to 2 MB of text in 900-character fragments. It skips blank fragments and does no secret detection inside the text. Use a sanitized file. Hidden paths, symlinks, credential paths, invalid UTF-8 and existing destinations are rejected. Memory retrieval and the model window are bounded. If you later enable cloud models, relevant excerpts can be sent to the configured provider.
 
+## How old records can matter today
+
+A note about a ferry ticket can bring back the line on the back of an old photo. The loop uses up to three new personal note excerpts as search terms. Without a new note it uses the standing directions. Recent user messages supply a separate query. The search never uses raw headlines or tool responses as direct queries.
+
+Local retrieval scans active memories, including records older than the latest 4,000. It counts shared words and adjacent non-ASCII character pairs, breaks ties by recency and selects overlapping passages in long records. This is lexical matching. A paraphrase with no shared terms can be missed. The model window can omit results. The full source remains local until erased, and selected excerpts may go to the configured model provider.
+
 ## The two checks
 
 1. **Can the loop run?** Select TeamoRouter with a [versioned Jev decision model](https://teamorouter.com/zh/docs/jev-api) such as `jev-1.14.0` and a separate chat model. Older profiles keep the `jev` alias. If your provider requires a version, update that field in Settings. The host checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.
@@ -47,7 +53,9 @@ Open **设置 → 自主循环** for the last check, skipped checks, reason code
 ## Reproduce locally
 
 ```sh
-cargo test --locked -p yourself-server --lib -- reactive_
+cargo test --locked -p yourself-server --lib -- reactive_ recall_
 ```
 
 The tests use synthetic data, temporary SQLite databases and loopback model fixtures. The quiet-day case drives 1,440 one-minute checks with a standing direction, unchanged snapshots and a fixture that chooses silence. It asserts one decision, 1,439 idle checks and no outbound messages. It measures this branch only. Live traffic, scheduled feed collection and model quality are outside the test.
+
+The recall test places an old detail at the end of a long record, adds 4,050 unrelated notes and then supplies a new clue. It checks the actual request bodies received by both model fixtures, then erases the old source and checks that the derived draft is gone.
