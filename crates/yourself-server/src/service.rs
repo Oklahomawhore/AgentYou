@@ -237,7 +237,23 @@ impl App {
             "current_event"
         ]);
         layers["recent_work"] = json!(artifacts);
-        let goals=crate::execution::list(self)?.into_iter().take(5).map(|g|{if let Some(id)=g["id"].as_str(){references.push(id.into());}json!({"id":g["id"],"mode":g["mode"],"objective":g["objective"],"status":g["status"],"updated_at":g["updated_at"],"result_path":g["result_path"],"output":data::short(g["output"].as_str().unwrap_or(""),2000),"error":g["error"]})}).collect::<Vec<_>>();
+        let goals = crate::execution::list(self)?.into_iter().take(5).map(|g| {
+            if let Some(id) = g["id"].as_str() {
+                references.push(id.into());
+            }
+            let mut item = json!({"id":g["id"],"mode":g["mode"],"status":g["status"],"updated_at":g["updated_at"]});
+            if g["mode"] == "draft" {
+                // A prior suggestion can help avoid repetition. Never recycle the
+                // generated text as evidence about people, places or decisions.
+                item["suggested_goal"] = g["objective"].clone();
+            } else {
+                item["objective"] = g["objective"].clone();
+                item["result_path"] = g["result_path"].clone();
+                item["output"] = json!(data::short(g["output"].as_str().unwrap_or(""), 2000));
+                item["error"] = g["error"].clone();
+            }
+            item
+        }).collect::<Vec<_>>();
         layers["execution_goals"] = json!(goals);
         layers["recent_tool_results_untrusted"] = json!(tool_results);
         layers["now_ms"] = json!(data::now());

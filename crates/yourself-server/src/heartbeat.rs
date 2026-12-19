@@ -254,12 +254,13 @@ async fn decide(
         autonomous: true,
     };
     guard.check(app)?;
-    let observed = event["changes"].as_array().is_some_and(|changes| {
+    // Notes and headlines can warrant action without being feedback about the agent.
+    let has_feedback = event["changes"].as_array().is_some_and(|changes| {
         changes
             .iter()
-            .any(|change| matches!(change.as_str(), Some("user" | "tool" | "world" | "note")))
+            .any(|change| matches!(change.as_str(), Some("user" | "tool")))
     });
-    if observed {
+    if has_feedback {
         // Keep the previous horizons if the provider cannot revise them. The
         // failed model call remains visible, and revocation still stops the run.
         let _ = crate::drive::review(app, &event).await;
@@ -278,7 +279,7 @@ async fn decide(
         context["current_event"] = event;
         context["public_topics"] = json!(c.public_topics);
         context["ongoing_goal"] = json!(app.router.config().exploration_goal);
-        context["branch_tendencies"] = if observed {
+        context["branch_tendencies"] = if has_feedback {
             match crate::decision_tree::feedback(app, &context, epoch, dialogue_epoch).await {
                 Ok(weights) => weights,
                 Err(_) => {
