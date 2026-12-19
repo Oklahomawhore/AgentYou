@@ -104,7 +104,7 @@ pub(crate) async fn review(app: &Arc<App>, changes: &Value) -> AppResult<()> {
         .map_err(|e| e.to_string())?;
     let dialogue_epoch = app.dialogue_epoch.load(std::sync::atomic::Ordering::SeqCst);
     let epoch = app.epoch.load(std::sync::atomic::Ordering::SeqCst);
-    let (mut state, _) = app.loop_state()?;
+    let (mut state, _) = app.loop_state_for(changes)?;
     state["current_event"] = changes.clone();
     let state = crate::heartbeat::decision_context(state);
     let old = goal(&app.db)?;

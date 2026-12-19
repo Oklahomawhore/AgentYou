@@ -254,7 +254,7 @@ async fn decide(
         let _ = crate::drive::review(app, &event).await;
         guard.check(app)?;
     }
-    let (mut context, mut refs) = app.loop_state()?;
+    let (mut context, mut refs) = app.loop_state_for(&event)?;
     context["environment"] = crate::environment::snapshot().await;
     guard.check(app)?;
     if app.router.config().guards.ai_driven {

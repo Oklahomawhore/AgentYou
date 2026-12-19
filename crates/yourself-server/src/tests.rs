@@ -3144,6 +3144,97 @@ fn next_morning(h: &Harness) -> i64 {
 }
 
 #[tokio::test]
+async fn recall_a_conversation_preserves_the_matching_passage_in_both_contexts() {
+    let h = reactive_harness().await;
+    let original = format!("{}Ferry ticket in the blue box.", "Old notes. ".repeat(90));
+    let db = &h.app.db;
+    db.add_memory("user_note", &original, &[]).unwrap();
+    db.add_memory("user_note", "A ferris wheel", &[]).unwrap();
+    let reply = db
+        .begin_chat(&data::id(), "Where was the FERRY ticket?")
+        .unwrap()
+        .unwrap();
+    db.complete_chat(&reply, "Let me check.", &[]).unwrap();
+    let decision = crate::heartbeat::decision_context(h.app.loop_state().unwrap().0);
+    let chat = h.app.dialogue_context().unwrap().0;
+    assert!(
+        decision["long_term_memory"]["retrieved_memories"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("blue box")
+    );
+    assert!(chat
+        .iter()
+        .any(|m| m["content"].as_str().unwrap().contains("blue box")));
+    assert!(db.relevant_memories("ferry", 0).unwrap().is_empty());
+    assert_eq!(
+        db.relevant_memories("", 1).unwrap()[0]["content"],
+        "A ferris wheel"
+    );
+    h.close().await;
+}
+
+#[tokio::test]
+async fn recall_a_new_note_brings_a_distant_detail_to_both_models() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let db = &h.app.db;
+    let detail = "青石渡那张照片背面写着外婆的名字";
+    let original = format!("{}{}", "另一页相册。".repeat(135), detail);
+    let old = db.add_memory("user_note", &original, &[]).unwrap();
+    db.lock()
+        .execute(
+            "WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<4050)
+         INSERT INTO memories SELECT 'filler-'||i, 'user_note','读书记录 '||i, ?+i FROM n",
+            [data::now()],
+        )
+        .unwrap();
+    crate::stimulus::observe(&db.lock(), start - 60_000, "prior", &[], "").unwrap();
+    let cue = "今天找到一张青石渡的旧船票";
+    let current = db.add_memory("user_note", cue, &[]).unwrap();
+    *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+    *h.fake.scripted_goal.lock().unwrap() = Some(("整理线索".into(), "日期待确认".into()));
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let requests = std::mem::take(&mut *h.fake.requests.lock().unwrap());
+    let mode = requests
+        .iter()
+        .find(|r| r["questions"]["mode"].is_object())
+        .unwrap();
+    let goal = requests
+        .iter()
+        .find(|r| {
+            r["messages"][0]["content"]
+                .as_str()
+                .is_some_and(|s| s.contains("为已选定任务类型"))
+        })
+        .unwrap();
+    for (name, request) in [("Jev", mode), ("goal", goal)] {
+        let data = request.to_string();
+        assert!(data.contains(cue), "{name} missed current note");
+        assert!(data.contains(detail), "{name} missed historical evidence");
+    }
+    let focus = &mode["state"]["context"]["focus_memories"];
+    assert_eq!(focus[0]["id"], old);
+    assert_ne!(focus[0]["id"], current);
+    assert_eq!(focus[0]["excerpt"], true);
+    assert_eq!(
+        db.relevant_memories("照片背面", 1).unwrap()[0]["content"],
+        original
+    );
+    db.forget_memory(&old, &h.app.workspace.root).unwrap();
+    assert!(!db
+        .relevant_memories("青石渡", 8)
+        .unwrap()
+        .iter()
+        .any(|item| item["id"] == old));
+    assert!(crate::execution::list(&h.app)
+        .unwrap()
+        .iter()
+        .all(|g| g["output"] != "日期待确认"));
+    h.close().await;
+}
+
+#[tokio::test]
 async fn reactive_quiet_day_checks_each_minute_without_calling_models_each_minute() {
     let h = reactive_harness().await;
     let start = next_morning(&h);
@@ -3365,18 +3456,18 @@ async fn reactive_notes_and_user_tools_survive_erasure_and_rowid_reuse() {
     let note = h
         .app
         .db
-        .add_memory("user_note", "Only the stable release matters", &[])
+        .add_memory("user_note", "The album is in the attic", &[])
         .unwrap();
     crate::heartbeat::tick(&h.app, start).await.unwrap();
     let status = crate::heartbeat::public(&h.app).unwrap();
-    assert!(!status.to_string().contains("stable release"));
+    assert!(!status.to_string().contains("in the attic"));
     h.app
         .db
         .forget_memory(&note, &h.app.workspace.root)
         .unwrap();
     h.app
         .db
-        .add_memory("user_note", "Please include migration notes", &[])
+        .add_memory("user_note", "The album is at my aunt's house", &[])
         .unwrap();
     h.app
         .db
@@ -3399,9 +3490,9 @@ async fn reactive_notes_and_user_tools_survive_erasure_and_rowid_reuse() {
     let last = h.fake.requests.lock().unwrap().last().unwrap().clone();
     assert_eq!(
         last["state"]["context"]["current_event"]["new_notes"][0]["text"],
-        "Please include migration notes"
+        "The album is at my aunt's house"
     );
-    assert!(!last.to_string().contains("stable release"));
+    assert!(!last.to_string().contains("in the attic"));
     h.close().await;
 }
 
@@ -3425,7 +3516,7 @@ async fn reactive_new_direction_is_a_signal_but_unconfigured_wake_is_not_queued(
     h.app.router.settings.write().unwrap().enable_ai_cadence();
     let start = next_morning(&h);
     crate::heartbeat::tick(&h.app, start).await.unwrap();
-    h.app.router.settings.write().unwrap().exploration_goal = "Follow stable releases".into();
+    h.app.router.settings.write().unwrap().exploration_goal = "Trace the family album".into();
     crate::heartbeat::tick(&h.app, start + 60_000)
         .await
         .unwrap();
@@ -3438,7 +3529,7 @@ async fn reactive_new_direction_is_a_signal_but_unconfigured_wake_is_not_queued(
     let last = h.fake.requests.lock().unwrap().last().unwrap().clone();
     assert_eq!(
         last["state"]["context"]["ongoing_goal"],
-        "Follow stable releases"
+        "Trace the family album"
     );
     h.close().await;
 }

@@ -6,6 +6,10 @@ use crate::{
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashSet},
+};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Item {
@@ -169,35 +173,131 @@ impl Database {
         Ok(count)
     }
     pub fn relevant_memories(&self, query: &str, limit: usize) -> AppResult<Vec<Value>> {
-        let mut values = {
-            let db = self.lock();
-            let mut s=db.prepare("SELECT m.id,m.kind,m.content,m.created_at,p.origin FROM memories m LEFT JOIN memory_provenance p ON p.memory_id=m.id WHERE m.kind NOT IN ('profile_user','profile_self') AND NOT EXISTS(SELECT 1 FROM memory_revisions r JOIN memories n ON n.id=r.new_id WHERE r.old_id=m.id) ORDER BY m.created_at DESC LIMIT 4000").map_err(|e|e.to_string())?;
-            let rows=s.query_map([],|r|Ok(json!({"id":r.get::<_,String>(0)?,"kind":r.get::<_,String>(1)?,"content":r.get::<_,String>(2)?,"created_at":r.get::<_,i64>(3)?,"source":r.get::<_,Option<String>>(4)?}))).map_err(|e|e.to_string())?;
-            rows.collect::<Result<Vec<_>, _>>()
-                .map_err(|e| e.to_string())?
+        self.recall(query, limit, None)
+    }
+
+    pub(crate) fn recall(
+        &self,
+        query: &str,
+        limit: usize,
+        excerpt: Option<usize>,
+    ) -> AppResult<Vec<Value>> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let query = data::short(query, 720).to_lowercase();
+        let terms: HashSet<_> = words(&query).collect();
+        let score = |text: &str| {
+            words(&text.to_lowercase())
+                .filter(|term| terms.contains(term))
+                .collect::<HashSet<_>>()
+                .len()
         };
-        let query = query.to_lowercase();
-        let chars: Vec<char> = query
-            .chars()
-            .filter(|c| !c.is_whitespace())
-            .take(600)
-            .collect();
-        let mut terms: Vec<String> = query
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|s| s.len() > 1)
-            .map(str::to_owned)
-            .collect();
-        terms.extend(chars.windows(2).map(|w| w.iter().collect()));
-        terms.sort();
-        terms.dedup();
-        values.sort_by_cached_key(|v| {
-            let text = v["content"].as_str().unwrap_or("").to_lowercase();
-            std::cmp::Reverse(terms.iter().filter(|t| text.contains(t.as_str())).count())
-        });
-        values.truncate(limit);
-        Ok(values)
+        // Scan active records once. Only the best K keys survive, with newest first on ties.
+        // No persistent text index or second copy to synchronize on erasure.
+        let db = self.lock();
+        let mut search = db.prepare(
+            "SELECT m.rowid,m.created_at,m.content FROM memories m
+             WHERE m.kind NOT IN ('profile_user','profile_self') AND NOT EXISTS (
+                SELECT 1 FROM memory_revisions r JOIN memories n ON n.id=r.new_id WHERE r.old_id=m.id
+             ) ORDER BY m.rowid DESC"
+        ).map_err(err)?;
+        let mut rows = search.query([]).map_err(err)?;
+        let mut best = BinaryHeap::new();
+        while let Some(row) = rows.next().map_err(err)? {
+            let hits = if terms.is_empty() {
+                0
+            } else {
+                score(row.get_ref(2).map_err(err)?.as_str().map_err(err)?)
+            };
+            let key = (
+                hits,
+                row.get::<_, i64>(1).map_err(err)?,
+                row.get::<_, i64>(0).map_err(err)?,
+            );
+            if best.len() < limit || best.peek().is_some_and(|&Reverse(worst)| key > worst) {
+                best.push(Reverse(key));
+                if best.len() > limit {
+                    best.pop();
+                }
+            }
+        }
+        let mut get = db
+            .prepare(
+                "SELECT m.id,m.kind,m.content,p.origin FROM memories m
+             LEFT JOIN memory_provenance p ON p.memory_id=m.id WHERE m.rowid=?",
+            )
+            .map_err(err)?;
+        let mut memories = Vec::new();
+        for Reverse((hits, created, rowid)) in best.into_sorted_vec() {
+            let mut item = get
+                .query_row([rowid], |row| {
+                    Ok(json!({
+                        "id": row.get::<_,String>(0)?,
+                        "kind": row.get::<_,String>(1)?,
+                        "content": row.get::<_,String>(2)?,
+                        "created_at": created,
+                        "source": row.get::<_,Option<String>>(3)?
+                    }))
+                })
+                .map_err(err)?;
+            if let Some(width) = excerpt {
+                let text = item["content"].as_str().unwrap();
+                if text.chars().count() > width {
+                    let part = if hits == 0 {
+                        data::short(text, width)
+                    } else {
+                        best_excerpt(text, width, score)
+                    };
+                    item["content"] = json!(part);
+                    item["excerpt"] = json!(true);
+                }
+            }
+            memories.push(item);
+        }
+        Ok(memories)
     }
 }
+
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+// Complete words plus adjacent pairs for text without word separators.
+fn words(text: &str) -> impl Iterator<Item = &str> {
+    let words = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() > 1);
+    let pairs = text
+        .char_indices()
+        .zip(text.chars().skip(1))
+        .filter(|((_, a), b)| {
+            !a.is_ascii() && !b.is_ascii() && a.is_alphanumeric() && b.is_alphanumeric()
+        })
+        .map(|((i, a), b)| &text[i..i + a.len_utf8() + b.len_utf8()]);
+    words.chain(pairs)
+}
+
+// Overlap windows so a match at a boundary still has some surrounding text.
+fn best_excerpt(text: &str, width: usize, score: impl Fn(&str) -> usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut best = data::short(text, width);
+    let mut hits = score(&best);
+    for start in (0..chars.len()).step_by((width / 2).max(1)).skip(1) {
+        let end = (start + width).min(chars.len());
+        let part: String = chars[start..end].iter().collect();
+        let count = score(&part);
+        if count > hits {
+            hits = count;
+            best = part;
+        }
+        if end == chars.len() {
+            break;
+        }
+    }
+    best
+}
+
 pub(crate) fn store_tx(
     tx: &rusqlite::Transaction<'_>,
     source: &str,
