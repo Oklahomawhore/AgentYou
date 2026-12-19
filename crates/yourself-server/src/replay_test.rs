@@ -2,18 +2,115 @@
 //! The replies are fixtures. The cursor, goal lifecycle, files and chat are real.
 use super::*;
 
+fn fixture(script: &str, prefix: &str) -> Value {
+    let json = script
+        .trim()
+        .strip_prefix(prefix)
+        .unwrap()
+        .strip_suffix(';')
+        .unwrap();
+    serde_json::from_str(json).unwrap()
+}
+
+#[tokio::test]
+async fn replay_changed_plans() {
+    let plans = fixture(
+        include_str!("../../../docs/demo/plans.js"),
+        "window.agentYouPlans = ",
+    );
+    assert_eq!(
+        plans["zh"]["ride"],
+        include_str!("../../../examples/ride.txt").trim()
+    );
+    for lang in ["en", "zh"] {
+        for situation in ["ride", "solo"] {
+            replay_change(&plans[lang], situation).await;
+        }
+    }
+}
+
+// Local provider answers are fixed. Check which facts actually reach each model,
+// what appears in the app and whether anything was delivered.
+async fn replay_change(words: &Value, situation: &str) {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let plan = words[situation].as_str().unwrap();
+    let update = words["update"].as_str().unwrap();
+    let reason = words["reason"].as_str().unwrap();
+    let body = words["draft"].as_str().unwrap();
+    let should_draft = situation == "ride";
+    println!("\n{plan}\n{update}");
+    for (i, note) in [plan, update].into_iter().enumerate() {
+        let (status, saved) = h
+            .request(
+                "POST",
+                "/api/memories",
+                json!({"content":note, "skip_classification":true}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(saved["id"].is_string());
+        assert!(h.fake.requests.lock().unwrap().is_empty());
+        if i == 1 && should_draft {
+            *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+            *h.fake.scripted_goal.lock().unwrap() = Some((reason.into(), body.into()));
+        }
+        crate::heartbeat::tick(&h.app, start + i as i64 * 60_000)
+            .await
+            .unwrap();
+        if i == 0 {
+            assert!(crate::execution::list(&h.app).unwrap().is_empty());
+            h.fake.requests.lock().unwrap().clear();
+        }
+    }
+    let requests = h.fake.requests.lock().unwrap().clone();
+    let mode = requests
+        .iter()
+        .find(|r| r["questions"]["mode"].is_object())
+        .unwrap();
+    let context = &mode["state"]["context"];
+    assert_eq!(context["current_event"]["new_notes"][0]["text"], update);
+    assert!(context["focus_memories"].to_string().contains(plan));
+    let calls: Vec<_> = requests
+        .iter()
+        .filter(|r| r["messages"].is_array())
+        .collect();
+    assert_eq!(calls.len(), if should_draft { 2 } else { 0 });
+    for r in calls {
+        let messages = r["messages"].to_string();
+        assert!(messages.contains(plan) && messages.contains(update));
+        assert!(r.get("tools").is_none());
+    }
+    crate::heartbeat::tick(&h.app, start + 120_000)
+        .await
+        .unwrap();
+    assert_eq!(h.fake.requests.lock().unwrap().len(), requests.len());
+    let (status, state) = h.request("GET", "/api/state", json!({})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(state["messages"], json!([]));
+    if !should_draft {
+        assert_eq!(state["execution_goals"], json!([]));
+        println!("No private draft or message.");
+        h.close().await;
+        return;
+    }
+    assert_eq!(state["execution_goals"].as_array().unwrap().len(), 1);
+    let draft = &state["execution_goals"][0];
+    assert_eq!(draft["mode"], "draft");
+    assert_eq!(draft["autonomous"], true);
+    assert_eq!(draft["status"], "done");
+    assert_eq!(draft["objective"], reason);
+    assert_eq!(draft["output"], body);
+    println!("Private draft · not sent\n{reason}\n{body}");
+    h.close().await;
+}
+
 #[tokio::test]
 async fn replay_a_day() {
-    let script = include_str!("../../../docs/demo/day.js");
-    let day: Value = serde_json::from_str(
-        script
-            .trim()
-            .strip_prefix("window.agentYouDay = ")
-            .unwrap()
-            .strip_suffix(';')
-            .unwrap(),
-    )
-    .unwrap();
+    let day = fixture(
+        include_str!("../../../docs/demo/day.js"),
+        "window.agentYouDay = ",
+    );
     for lang in ["en", "zh"] {
         let endings = &day["branches"];
         assert_eq!(

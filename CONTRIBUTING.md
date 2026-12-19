@@ -10,13 +10,14 @@ Describe what the person shared, what changed and what the agent should do. What
 
 ## Reproduce the public demo
 
-Open `docs/index.html` in a browser. No server or package install is required. The fixture in [day.js](docs/demo/day.js) is also read by the [Rust replay](crates/yourself-server/src/replay_test.rs).
+Open `docs/index.html` in a browser. No server or package install is required. The [two plans](docs/demo/plans.js) and the [family album](docs/demo/day.js) are also read by the [Rust replays](crates/yourself-server/src/replay_test.rs).
 
 ```sh
+cargo test --locked -p yourself-server --lib replay_changed_plans -- --nocapture
 cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture
 ```
 
-The test drives the real local database, cursor and goal runner with scripted replies over loopback. It cannot measure live model quality. For a new case, assert what enters the decision, what gets stored, what gets delivered and what must stay unchanged. Include a repeat observation or a correction when relevant.
+Each test drives the real local database, cursor and goal runner with scripted replies over loopback. It cannot measure live model quality. For a new case, assert what enters the decision, what gets stored, what gets delivered and what must stay unchanged. Include a repeat observation or a correction when relevant.
 
 ## Check a change
 
@@ -31,7 +32,7 @@ cargo run --locked -p yourself-server -- --version
 python3 -m unittest discover -s scripts -q
 ```
 
-For browser changes, also run `node --check web/app.js`, `node --check docs/demo/day.js`, `node --check docs/demo/replay.js` and `node --test scripts/browser.test.mjs` with Node.js 22+ and Chrome/Chromium available. Outside the default macOS location, set `YOURSELF_CHROMIUM` to the browser executable. The normal tests use fixtures. The `scripts/check_jev*.py` utilities are separate **live** probes that use configured credentials and may cost money.
+For browser changes, also run `node --check web/app.js`, `node --check docs/demo/plans.js`, `node --check docs/demo/example.js`, `node --check docs/demo/day.js`, `node --check docs/demo/replay.js` and `node --test scripts/browser.test.mjs` with Node.js 22+ and Chrome/Chromium available. Outside the default macOS location, set `YOURSELF_CHROMIUM` to the browser executable. The normal tests use fixtures. The `scripts/check_jev*.py` utilities are separate **live** probes that use configured credentials and may cost money.
 
 ## Open a pull request
 
