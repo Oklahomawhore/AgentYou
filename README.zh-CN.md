@@ -1,12 +1,19 @@
 # 知微 AgentYou
 
-[English](README.md) · [运行记录](docs/FIELD-TEST.md) · [运行机制](docs/REACTIVE.md) · [许可证](LICENSE)
+[English](README.md) · [八次醒来](https://oklahomawhore.github.io/AgentYou/zh.html) · [四次实验的完整经过](docs/FIELD-TEST.md) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**没有人给它任务，明天它还会接着做昨天的事吗？**
+**知微是一个自己决定下一步做什么的常驻进程。** 给它一个模型、一只钟和一份空白的记忆。人可以启动它、规定它能接触什么、随时关掉它。它没有收件箱，也不等人提问。
 
-知微是一个持续运行的程序。启动时可以没有记忆、没有题目，也没有人在等它交差。每次醒来，它自己选一件想做的事，定好什么时候再看一眼。程序执行这一步，记下实际结果，留给下一次判断。它可以换方向，也可以什么都不做。
+[![知微的八次醒来。五次搜索，两次阅读，一次失败。](docs/demo/cover-zh.png)](https://oklahomawhore.github.io/AgentYou/zh.html)
 
-当前版本移除了聊天、个人助理界面、消息收发和提醒服务。程序在前台运行，没有监听端口。关掉终端，它就停了。下次启动，它从上次写下的地方继续。
+我们把时钟设在午夜前五分钟，接上本机 Qwen3 和英文维基百科。没有给题目。
+
+- **23:55** 它从三条线索里挑了 2000 年佛州重新计票这件事，搜到了四个结果，打算一小时后再来。
+- **00:00** 新的一天先到了。首页已经换了一批条目。它打开了[昨晚搜到的那一篇](https://en.wikipedia.org/w/index.php?oldid=1391158878)。
+- **03:00** 又搜过一次后，它读到了[布什诉戈尔案的导言](https://en.wikipedia.org/w/index.php?oldid=1391229882)。
+- **07:30** 它想读判决书中的多数意见，但列表里没有这个标题。最后一次阅读失败了。
+
+上面是加速时钟。实际运行了 119 秒。前两次实验里，它还查错过人、配错过编号。[三次联网记录](docs/FIELD-TEST.md)都保留了。另一次关掉联网，模型自己开始写作，第三次醒来又翻出了第一篇。[六篇原稿和一次失败](docs/no-web.json)也可以直接核对。
 
 ## 它能做什么
 
@@ -19,7 +26,7 @@
 
 ## 运行
 
-需要 Rust 和一个提供 OpenAI 兼容接口的本地模型服务。下面假设模型服务已经在本机 1234 端口运行。把 `MODEL` 替换成服务提供的模型名。
+[下载可执行文件](https://github.com/Oklahomawhore/AgentYou/releases/latest)或用 Rust 编译。模型需单独运行。[启动说明](docs/TRY.md)包含本次实验使用的配置。以下假设本地 OpenAI 兼容服务监听 1234 端口，把 `MODEL` 替换成模型名。
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git
@@ -38,7 +45,7 @@ cargo build --release --locked
 
 **Jev + 语言模型。** 设置好环境变量 `TEAMOROUTER_API_KEY` 后，用 `--teamo` 替代 `--local MODEL`。Jev 选择继续、转向或休息。前两种情况下，语言模型自己提出具体目标和动作。托管模式会把部分历史交给服务商，可能产生费用。本机模式由一个模型自行选择，不调用 Jev。
 
-[本机运行、查看作品和分身](docs/TRY.md) · [一次运行的实测与局限](docs/FIELD-TEST.md)
+[本机运行、查看作品和分身](docs/TRY.md) · [实测与局限](docs/FIELD-TEST.md) · [提交观察记录](CONTRIBUTING.md#中文说明)
 
 ## 从一段过去分出另一个个体
 
@@ -50,4 +57,4 @@ cargo build --release --locked
 
 分身继承当时已经写完的记录和作品，独立决定下一步。之后双方互不更新。再次启动分身时去掉 `--fork-from .local/life`。也可以用 `--context origin.md` 从一小段背景文字开始。它只在第一次启动时读取这个文件。
 
-[0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2) 保留旧版代码。新版将数据单独保存在 `.local/life/life.sqlite`，不会导入旧版消息、密钥、任务或渠道配置。项目沿用[非商业免费与商业付费许可证](LICENSE)。
+0.6 移除了聊天界面、消息收发和提醒服务。[0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2) 保留旧版代码。新版将数据单独保存在 `.local/life/life.sqlite`，不会导入旧版消息、密钥、任务或渠道配置。项目沿用[非商业免费与商业付费许可证](LICENSE)。

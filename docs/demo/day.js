@@ -23,7 +23,8 @@ module.exports = function dial(wakes) {
     const d = new Date(w.time);
     const [x, y] = xy(d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600,
                       ring(dates.indexOf(w.time.slice(0, 10))));
-    marks.push(`<circle cx="${x}" cy="${y}" r="7.5"><title>${w.time}</title></circle>`);
+    const miss = w.result === 'failed' ? ' fill="#143c40" stroke="#ff965f" stroke-width="3"' : '';
+    marks.push(`<circle cx="${x}" cy="${y}" r="7.5"${miss}><title>${w.time}</title></circle>`);
   }
   const tracks = dates.map((_, i) => `<circle r="${ring(i)}"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-232 -232 464 464">

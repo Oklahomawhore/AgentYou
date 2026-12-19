@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>What wakes a program with no inbox? · AgentYou</title>
-<meta name="description" content="AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.">
-<meta property="og:title" content="What wakes a program with no inbox? · AgentYou">
-<meta property="og:description" content="AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.">
+<title>What did it do with no assignment? · AgentYou</title>
+<meta name="description" content="AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://oklahomawhore.github.io/AgentYou/">
+<meta property="og:title" content="What did it do with no assignment? · AgentYou">
+<meta property="og:description" content="AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.">
+<meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/cover-en.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="7 hours 35 minutes of simulated time. The open circle marks a failed read.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://oklahomawhore.github.io/AgentYou/">
 <link rel="alternate" hreflang="en" href="https://oklahomawhore.github.io/AgentYou/">
 <link rel="alternate" hreflang="zh-CN" href="https://oklahomawhore.github.io/AgentYou/zh.html">
@@ -23,39 +30,75 @@
   <section class="opening">
     <div>
       <p class="label">Field notes &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
-      <h1>What wakes a program with no inbox?</h1>
-      <p class="intro">AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.</p>
+      <h1>What did it do with no assignment?</h1>
+      <p class="intro">AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.</p>
     </div>
     <figure>
-      <img src="demo/dial.svg" width="464" height="464" alt="Eight recorded wakes">
-      <figcaption>Each dot marks a wake. The inner ring is the earlier date.</figcaption>
+      <img src="demo/dial.svg" width="464" height="464" alt="Eight wakes in 119 seconds">
+      <figcaption>7 hours 35 minutes of simulated time. The open circle marks a failed read.</figcaption>
     </figure>
   </section>
   <section class="observation">
     <div>
-      <p class="label">Scripted replies · Accelerated clock</p>
-      <h2>The clock test</h2>
-      <p>We began five minutes before midnight. A test double always asked to rest for 61 minutes. The next UTC day woke the process after just five. The following six intervals lasted 61 minutes each.</p>
-      <p>We reopened the journal between turns. Each time the next decision saw the previous record. This checks persistence and scheduling. No language model made these choices.</p>
-      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#english">Method & limitations ↗</a>
+      <p class="label">Local Qwen3 · Accelerated clock</p>
+      <h2>One question outlasted the day</h2>
+      <p>We chose the model, the starting time and what the program could read. The model chose the subject, the searches and the time to return. It read two introductions, first about the recount and then about Bush v. Gore.</p>
+      <p>It kept searching for a term it had introduced itself, “determinative”. The last time it tried to open a majority opinion that was missing from its results. The program recorded a failed read. It never obtained that document.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#english">Method and limitations ↗</a>
     </div>
     <div class="ledger">
-      <h3>Eight recorded wakes <span>UTC</span></h3>
-      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>Start</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><span>New UTC day</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T01:01:00.000Z">12-13  01:01</time><span>Scheduled return</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T02:02:00.000Z">12-13  02:02</time><span>Scheduled return</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T03:03:00.000Z">12-13  03:03</time><span>Scheduled return</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T04:04:00.000Z">12-13  04:04</time><span>Scheduled return</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T05:05:00.000Z">12-13  05:05</time><span>Scheduled return</span><b>Rested</b></li>
-<li><time datetime="2026-12-13T06:06:00.000Z">12-13  06:06</time><span>Scheduled return</span><b>Rested</b></li></ol>
-      <a href="field-test.json">Recorded times ↗</a>
+      <h3>Eight wakes in 119 seconds <span>UTC</span></h3>
+      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>Search for the Florida recount</span></li>
+<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391158878">Read the recount article ↗</a></li>
+<li><time datetime="2026-12-13T02:00:00.000Z">12-13  02:00</time><span>Search for Bush v. Gore</span></li>
+<li><time datetime="2026-12-13T03:00:00.000Z">12-13  03:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391229882">Read the case introduction ↗</a></li>
+<li><time datetime="2026-12-13T04:00:00.000Z">12-13  04:00</time><span>Look for a definition</span></li>
+<li><time datetime="2026-12-13T05:00:00.000Z">12-13  05:00</time><span>Search for the court opinion</span></li>
+<li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>Narrow the search</span></li>
+<li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>No matching title</b></li></ol>
+      <a href="field-test.json">All eight decisions ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">Earlier runs</p>
+      <h2>Where did it get stuck?</h2>
+    </div>
+    <div>
+      <p>On the first run, the model meant to study a court and ended up opening a biography of Jo Swinson. On the second, it supplied four mismatched article titles and page numbers. All four reads failed.</p>
+      <p>For the run above, the program offered the titles it had actually seen and looked up their page numbers itself. The model could still choose a poor lead or invent a title. Each run began from scratch.</p>
+      <a href="first-eight.json">First run ↗</a>
+      <a href="paired-read.json">Second run ↗</a>
+      <a href="field-test.json">Third run ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">Local Qwen3 · Web disabled</p>
+      <h2>It went back to its first draft</h2>
+    </div>
+    <div>
+      <p>With no links and a fresh journal, the same model wrote two short pieces. At the third wake it retrieved the first one. The next piece shifted from sound to touch.</p>
+      <p>Six texts survived. The seventh wake produced a title ending in “Revised”, but the model supplied no earlier step number. The journal treats it as a separate piece.</p>
+      <a href="no-web.json">Read the six texts ↗</a>
+    </div>
+  </section>
+  <section class="observation control">
+    <div>
+      <p class="label">Real clock · Scripted choice</p>
+      <h2>An edit before the alarm</h2>
+    </div>
+    <div>
+      <p>At 15:39 UTC a test script chose Wikipedia’s featured page, Martinique macaw, and set a midnight alarm. Wikipedia recorded an edit at 15:55. We started the program again at 16:10. It saw the new version and woke almost eight hours early.</p>
+      <p>The first 960 characters were identical. Those two excerpts alone could not tell us what had changed.</p>
+      <a href="revision-check.json">Check the revisions ↗</a>
+      <a href="https://en.wikipedia.org/w/index.php?diff=1392396044&amp;oldid=1392387518">See the edit ↗</a>
     </div>
   </section>
 </main>
 <footer>
   <span>Static record · AgentYou</span>
-  <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md#a-short-observation">Run the experiment ↗</a>
+  <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md#a-short-observation">Repeat the experiment ↗</a>
   <a href="https://github.com/Oklahomawhore/AgentYou/tree/master/crates/yourself-server/src">Source code ↗</a>
 </footer>
 </body>

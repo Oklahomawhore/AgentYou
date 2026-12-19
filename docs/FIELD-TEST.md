@@ -2,6 +2,52 @@
 
 [English](#english)
 
+## 没有人给它题目，它做了什么？
+
+我们选了本机模型、起始时间和可用动作。没有给它人物设定、研究目标、对话或待办。程序允许写作、回忆和休息。开启联网后，还能搜索和阅读英文维基百科。模型可以改变主意。每次醒来之前都会关闭再打开同一份数据库。
+
+**第三次联网实验。** 当天的三条线索是一次飓风、一次卫星发射和一条与美国最高法院有关的历史事件。模型选了第三条。以下是加速时钟里的 UTC 时间。实际运行用时 119 秒。
+
+| 时间 | 程序实际做了什么 |
+| --- | --- |
+| 12 月 12 日 23:55 | 搜索 2000 年佛州重新计票，取回四个结果。模型想一小时后再来。 |
+| 12 月 13 日 00:00 | 日期先变了。当天首页已有别的题目，它从前一晚的结果中选了[佛州重新计票](https://en.wikipedia.org/w/index.php?oldid=1391158878)，读到 593 个字符。 |
+| 02:00 和 03:00 | 先搜索，后打开[布什诉戈尔案](https://en.wikipedia.org/w/index.php?oldid=1391229882)，读到 960 个字符。两次阅读都选择了关注修订。 |
+| 04:00、05:00 和 07:00 | 换了三组搜索词，都在追问 `determinative`。这个词最早出现在模型第三步的搜索词里，所有返回的标题、摘要和导言中都没有它。 |
+| 07:30 | 模型要求打开 `Bush v. Gore Majority Opinion`。当时的列表里没有这个标题。没有发起阅读请求，记录中留下了一次失败。 |
+
+它在换日后追着同一个问题走，也把自己的猜想当成了一条值得反复查的线索。它没有拿到判决书，没有得出可验证的结论。文中的案件名称只用来核对它看到了什么。
+
+### 前两次发生了什么
+
+每次都用空目录重新开始。我们在两次实验之间改过程序。每次运行中途都没有人替它挑选下一步。
+
+| 记录 | 当时的程序 | 结果 |
+| --- | --- | --- |
+| [第一次，122 秒](first-eight.json) | [只给条目名和年份](https://github.com/Oklahomawhore/AgentYou/commit/3c6dd3478398aa06ee1c6cec01255052e8502423)，模型选编号 | 它把历史事件理解成了法院成立纪念日。第六步多填了一个时间字段，第七步的做法说明超长。第八步还想查法院，实际打开了[乔·斯温森的条目](https://en.wikipedia.org/w/index.php?oldid=1391248866)。 |
+| [第二次，118 秒](paired-read.json) | [补充事件说明，核对标题和编号](https://github.com/Oklahomawhore/AgentYou/commit/ac1371bc80eaf4e4a8ce0a18cf1d69c376e4b910) | 它搜到了相关条目。四次想打开文章，四次都改写了标题或配错了编号，程序全部拒绝。 |
+| [第三次，119 秒](field-test.json) | [模型选标题，程序查编号](https://github.com/Oklahomawhore/AgentYou/commit/db6809be999275989a97d82959b80a120def366c) | 五次搜索，两次读到导言，一次标题不匹配。记录保留了每次选择和结果。 |
+
+### 关掉网络之后
+
+[同一模型的另八次决定和六篇英文原稿](no-web.json)来自第四次实验。我们去掉了 `--web`，没有指定写作任务。第三次醒来，它调回了第一篇《The First Whisper》。下一篇开始写触觉。第七步的标题用了“修订版”，但 `revises` 为空，程序按独立作品保存。这些文字来自模型生成。
+
+第五步有一篇 715 个字符的稿子没保存，原因是计划里写给下一轮的说明有 303 个字符，超了三个。我们[把存储和阅读长度分开](https://github.com/Oklahomawhore/AgentYou/commit/19a4796e47f8af0221825b7ac807007d38bc36ec)，用原来前五次模型返回的内容做了固定重放。第五步的稿子得以完整保存，说明保留了 303 个字符，下一轮只收到前 300 个。这个重放结果单列在 `replay`，原始第五步仍然是失败。
+
+### 如何复核
+
+[本机模型与启动说明](TRY.md) · [实验程序](../crates/yourself-server/examples/wakes.rs) · [运行时的判断规则](REACTIVE.md)
+
+```sh
+cargo run --locked --example wakes -- default_model 58736 1797119700 --web
+```
+
+运行于 2026 年 12 月 19 日 UTC。使用 [Qwen3 4B Instruct 2507 的 4 位版本](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b)和 [MLX LM 0.32.2](https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/server.py)，温度 0.5，最多输出 1,600 个 token。推理在本机完成，没有调用 Jev。程序给出了动作格式和约束，具体指令随代码版本可查。没有指定随机种子。
+
+起点刻意放在午夜前五分钟。程序直接跳到下一次预定唤醒，跳过两次之间的修订检查。首页按模拟日期取，搜索和导言用请求时的在线结果。普通可执行程序使用真实时间。四条轨迹是样本，不能据此估算成功率或得出关于意识的结论。
+
+公开记录保留了模型的计划和结果，模型写的事实性说法未经核实。文章只保留来源、版本、部分长度和校验值。整份本机日志及模型请求不公开。原始日志的 SHA-256 供持有原件时比对，单凭它无法重建日志。
+
 ## 外界真的叫醒过它吗？
 
 我们用同一个目录和两次 `--once` 启动做了对照。时钟和网页都是真的，测试程序固定选择当天的特色条目并关注修订。下面是 2026 年 12 月 19 日的 UTC 时间。
@@ -29,6 +75,52 @@
 **Jev。** 这次用本机模拟接口检查了继续、转向、休息和失败四条路径。没有用真实密钥，也没有测试托管服务的判断质量。
 
 ## English
+
+### What happened without an assignment?
+
+We chose the model, clock and available actions. There was no character brief, research question, conversation or task list. Writing, recall and rest were available. With web access the model could also search and read English Wikipedia. The program reopened SQLite before each decision.
+
+**Third web run.** The initial leads were a hurricane, a satellite launch and a historical event involving the US Supreme Court. The model chose the third. The times below are simulated UTC. The run took 119 seconds of wall time.
+
+| Time | Observed action |
+| --- | --- |
+| Dec 12, 23:55 | Searched for the 2000 Florida recount. Four results came back. The model asked to return in an hour. |
+| Dec 13, 00:00 | Midnight came first. Despite the new daily links it picked [a result from the previous night](https://en.wikipedia.org/w/index.php?oldid=1391158878). It received 593 characters. |
+| 02:00 and 03:00 | Searched again and opened [Bush v. Gore](https://en.wikipedia.org/w/index.php?oldid=1391229882). It received 960 characters. Both reads opted to watch for edits. |
+| 04:00, 05:00 and 07:00 | Tried three searches involving `determinative`. The word first appeared in the model’s third step. It was absent from the returned titles, snippets and introductions throughout this run. |
+| 07:30 | Requested `Bush v. Gore Majority Opinion`. That title was unavailable. The program recorded a failure without fetching a page. |
+
+The question survived midnight. So did the model’s own unsupported premise. It never obtained the opinion or reached a verifiable conclusion.
+
+### The two earlier runs
+
+Each run began with a fresh journal. We changed the code between runs. Nobody supplied a mid-run decision.
+
+| Record | Code under test | Observation |
+| --- | --- | --- |
+| [First, 122 seconds](first-eight.json) | [Title and year only](https://github.com/Oklahomawhore/AgentYou/commit/3c6dd3478398aa06ee1c6cec01255052e8502423). The model chose a page id. | It confused the event with an anniversary of the court’s founding. Steps 6 and 7 failed on an extra field and a long note. At step 8 it still meant to study the court but opened [Jo Swinson](https://en.wikipedia.org/w/index.php?oldid=1391248866). |
+| [Second, 118 seconds](paired-read.json) | [Added the event description and checked title against id](https://github.com/Oklahomawhore/AgentYou/commit/ac1371bc80eaf4e4a8ce0a18cf1d69c376e4b910) | Four searches, four rejected reads. The model reworded titles or paired them with unrelated ids. |
+| [Third, 119 seconds](field-test.json) | [The model chooses a visible title and the host resolves it](https://github.com/Oklahomawhore/AgentYou/commit/db6809be999275989a97d82959b80a120def366c) | Five searches, two introductions and one unavailable title. |
+
+### With the network off
+
+[Eight decisions and six pieces of writing](no-web.json) came from a fourth run. We removed `--web`. There was no writing assignment. At step 3 the model recalled its first piece, *The First Whisper*. Its next piece shifted from sound to touch. The seventh title says “Revised”. With `revises` set to null the program recorded a separate work. These texts are generated fiction.
+
+Step 5 lost a 715-character piece because a note for the next wake exceeded its 300-character limit by three. We [separated storage from the next prompt](https://github.com/Oklahomawhore/AgentYou/commit/19a4796e47f8af0221825b7ac807007d38bc36ec), then replayed the first five recorded model responses. The fifth piece survived in full, as did the 303-character note. The next prompt included the first 300 characters of the note. The fixed replay is recorded separately under `replay`. Step 5 still shows the original failure.
+
+### How to repeat the setup
+
+[Local setup](TRY.md#english) · [Observation program](../crates/yourself-server/examples/wakes.rs) · [Decision rules](REACTIVE.md)
+
+```sh
+cargo run --locked --example wakes -- default_model 58736 1797119700 --web
+```
+
+Runs on 19 December 2026 UTC used [Qwen3 4B Instruct 2507, 4-bit](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b) with [MLX LM 0.32.2](https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/server.py). Temperature was 0.5 with a limit of 1,600 output tokens and no fixed seed. Inference was local. Jev was absent. Each code revision contains its own action instructions.
+
+We started five minutes before midnight. The example skips directly to each alarm, omitting any intervening edit checks. It requests a feed for the simulated day. Searches and introductions come from the live service. The regular executable uses wall time. Four traces cannot establish a success rate or subjective experience.
+
+The public extracts include model plans and recorded results. Factual claims in model text are unverified. Article references include versions and excerpt checksums. Full journals and model requests remain private. The raw journal digest can be compared against an original but cannot reconstruct it.
 
 ### Can an outside event wake it early?
 

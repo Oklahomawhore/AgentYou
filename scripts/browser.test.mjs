@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -16,11 +17,85 @@ test('published files match the static generator and the recorded clock', async 
   for (const [name, html] of Object.entries(pages)) {
     assert.equal(await readFile(new URL(name, docs), 'utf8'), html, 'Run node web/app.js');
     assert.doesNotMatch(html, /<(script|iframe|form|input|button)\b|\b(?:src|action)="https?:|undefined/i);
+    if (name.endsWith('.html')) {
+      const cover = name === 'index.html' ? 'cover-en.png' : 'cover-zh.png';
+      assert.ok(html.includes(`property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/${cover}"`));
+      const png = await readFile(new URL('demo/' + cover, docs));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640]);
+    }
     for (const w of wakes) {
       const stamp = new Date(w.time).toISOString();
       assert.ok(html.includes(name.endsWith('.svg') ? w.time : stamp));
     }
   }
+});
+
+for (const file of ['first-eight.json', 'paired-read.json', 'field-test.json', 'no-web.json']) {
+  test(`alarms, sources and outcomes in ${file}`, async () => {
+    const report = JSON.parse(await readFile(new URL(file, docs), 'utf8'));
+    const { wakes, observations } = report;
+    assert.equal(report.clock, 'accelerated');
+    assert.equal(report.origin, null);
+    assert.equal(report.assigned_task, null);
+    assert.equal(wakes.length, 8);
+    assert.ok(Date.parse(report.started_at) < Date.parse(report.finished_at));
+    assert.match(report.raw_journal_sha256, /^[a-f0-9]{64}$/);
+    const results = { read: 'read', search: 'found', write: 'written', recall: 'recalled', rest: 'rested' };
+    for (const [i, w] of wakes.entries()) {
+      const at = Date.parse(w.time) / 1000;
+      const prev = wakes[i - 1];
+      const midnight = (Math.floor(at / 86400) + 1) * 86400;
+      assert.equal(w.step, i + 1);
+      assert.equal(w.cause, !prev ? 'birth' : prev.time.slice(0, 10) === w.time.slice(0, 10) ? 'due' : 'day');
+      if (prev) assert.equal(at, prev.next_at);
+      const failed = w.result === 'failed';
+      if (failed) assert.ok(w.error);
+      else assert.equal(w.result, results[w.action.kind]);
+      assert.equal(w.next_at, Math.min(midnight, at + (failed ? 60 : w.minutes) * 60));
+      if (w.result === 'read') {
+        if (w.action.title) assert.equal(w.title, w.action.title);
+        else assert.equal(w.page, w.action.page);
+        const leads = observations.filter(o => o.step <= w.step).at(-1).pages;
+        const known = [...leads, ...(prev?.matches || [])];
+        assert.ok(known.some(p => p.page === w.page && p.title === w.title));
+        assert.equal(w.source, `https://en.wikipedia.org/w/index.php?oldid=${w.revision}`);
+        assert.match(w.excerpt_sha256, /^[a-f0-9]{64}$/);
+      }
+      if (w.result === 'written') {
+        assert.ok(w.characters > 0);
+        assert.equal([...w.work].length, w.characters);
+        assert.equal(createHash('sha256').update(w.work).digest('hex'), w.text_sha256);
+      }
+    }
+    if (!report.web) {
+      assert.deepEqual(observations, []);
+      assert.equal(wakes.filter(w => w.result === 'written').length, 6);
+      assert.equal(wakes[2].action.step, 1);
+      assert.equal(wakes[4].result, 'failed');
+      assert.equal(wakes[4].rejected.next_length, report.replay.stored_next);
+      assert.equal(wakes[6].action.revises, null);
+    }
+    for (const o of observations) {
+      if (o.unavailable) continue;
+      const day = wakes[o.step - 1].time.slice(0, 10).replaceAll('-', '/');
+      assert.equal(o.source, `https://en.wikipedia.org/api/rest_v1/feed/featured/${day}`);
+      assert.ok(o.pages.length > 0 && o.pages.length <= 6);
+    }
+  });
+}
+
+test('the recorded early wake preserves the page and distinguishes identical excerpts', async () => {
+  const c = JSON.parse(await readFile(new URL('revision-check.json', docs), 'utf8'));
+  const [a, b] = c.observations;
+  assert.equal(c.clock, 'system');
+  assert.equal(b.cause, 'revision');
+  assert.ok(a.revision < b.revision);
+  assert.ok(Date.parse(a.observed_at) < Date.parse(b.published_at));
+  assert.ok(Date.parse(b.published_at) <= Date.parse(b.observed_at));
+  assert.equal((Date.parse(c.scheduled_alarm) - Date.parse(b.observed_at)) / 1000, c.earlier_by_seconds);
+  assert.ok(c.earlier_by_seconds > 0);
+  assert.equal(a.excerpt_sha256, b.excerpt_sha256);
+  assert.equal(c.comparison, `https://en.wikipedia.org/w/index.php?diff=${b.revision}&oldid=${a.revision}`);
 });
 
 for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
