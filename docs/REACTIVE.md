@@ -8,6 +8,19 @@ Someone is assembling a family album. The only new input is a note that the loca
 
 In **draft** mode the runtime gives the model no tools. The resulting text appears under Activity and in a local Markdown file. It never enters chat or the delivery queue. A draft cannot trigger its own next decision. The selected cloud provider can still receive context and generated text. The language model's output is a proposal, not proof of a fact or of an external action.
 
+## One starting point, independent histories
+
+On macOS or Linux, pass a UTF-8 Markdown or text file on first launch. Use a new directory and a different port for each concurrent instance.
+
+```sh
+cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/one --port 4317
+cargo run --locked -p yourself-server -- --context examples/personal.md --data-dir .local/two --port 4318
+```
+
+Run the two commands in separate terminals. Each instance stores a one-time copy of the supplied text in its own SQLite database and starts with no key, a local channel and model access off. Stop a server with Ctrl+C. To reopen it, use the same command without `--context examples/personal.md`. The source is never watched. The two instances can acquire different records even if they started with identical text.
+
+This path copies up to 2 MB of text in 900-character fragments. It skips blank fragments and does no secret detection inside the text. Use a sanitized file. Hidden paths, symlinks, credential paths, invalid UTF-8 and existing destinations are rejected. Memory retrieval and the model window are bounded. If you later enable cloud models, relevant excerpts can be sent to the configured provider.
+
 ## The two checks
 
 1. **Can the loop run?** Select TeamoRouter with a [versioned Jev decision model](https://teamorouter.com/zh/docs/jev-api) such as `jev-1.14.0` and a separate chat model. Older profiles keep the `jev` alias. If your provider requires a version, update that field in Settings. The host checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.

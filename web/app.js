@@ -41,7 +41,14 @@ function render(){
   const connected=false;
   $('#connection-status').textContent=pause?'已暂停':!config.has_key?`等待连接 ${providerName}`:!config.guards.cloud_allowed?'外部调用已关闭':connected?`${providerName} 已连接`:`${providerName} · Key 已保存`;
   $('#connection-status').classList.toggle('ready',config.has_key&&!pause&&connected);
-  $('#setup-banner').hidden=config.has_key;
+  $('#setup-banner').hidden=config.has_key && config.guards.cloud_allowed;
+  const hasContext = data.memories.some(m=>!m.superseded && !m.kind.startsWith('profile_'));
+  $('#setup-title').textContent=hasContext?'个人上下文已保存在本机':'可以先写下你的近况';
+  $('#setup-copy').textContent=hasContext?'你可以先核对资料。只有连接模型并允许外部调用后，知微才会用这些资料判断下一步。':'先到记忆页补充背景，或在设置中连接模型。启用 Jev 后，知微可以自主拟定目标。';
+  const classify = config.provider==='teamorouter' && isJevModel(config.decision_model) && config.has_key && config.guards.cloud_allowed && !pause;
+  $('#save-memory').dataset.local=String(!classify);
+  $('#save-memory').textContent=classify?'交给 Jev 整理':'保存到本机';
+  $('#memory-help').textContent=classify?'将发送给 Jev 筛选。历史资料不等同于执行授权。':'直接保留原文。允许外部调用后，相关内容可能进入模型上下文。';
   const blocked=!config.has_key||pause||!config.guards.cloud_allowed;
   $('#send').disabled=blocked||data.thinking||sending;
   $('#stop-chat').hidden=!data.thinking;
@@ -101,7 +108,7 @@ $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const text=$('#
 $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!$('#send').disabled)$('#chat-form').requestSubmit();}});
 $('#stop-chat').addEventListener('click',e=>action(e.currentTarget,async()=>{await post('chat/cancel');await refresh();toast('已停止生成，可以继续下一条消息。');}));
 $('#messages').addEventListener('click',e=>{const suggestion=e.target.closest('[data-suggestion]');if(suggestion){$('#chat-input').value=suggestion.dataset.suggestion;$('#chat-input').focus();}const retry=e.target.closest('[data-retry-message]');if(retry){const m=data.messages.find(m=>m.id===retry.dataset.retryMessage);if(m)send(m.content);}});
-$('#memory-form').addEventListener('submit',e=>{e.preventDefault();action($('#memory-form button[type=submit]'),async()=>{const result=await post('memories',{content:$('#memory-input').value.trim()});$('#memory-input').value='';await refresh();toast(result.retained==null?'记忆已保存':`Jev 已整理，保留 ${result.retained} 条记忆。`);});});
+$('#memory-form').addEventListener('submit',e=>{e.preventDefault();action($('#memory-form button[type=submit]'),async()=>{const result=await post('memories',{content:$('#memory-input').value.trim(),skip_classification:$('#save-memory').dataset.local==='true'});$('#memory-input').value='';await refresh();toast(result.retained==null?'记忆已保存':`Jev 已整理，保留 ${result.retained} 条记忆。`);});});
 $('#memories-list').addEventListener('click',e=>{const button=e.target.closest('[data-forget]');if(button)action(button,async()=>{if(!confirm('删除这条记忆及依赖它生成的反思、回复与任务成果？进行中的相关生成也会失效。'))return;const result=await api(`memories/${button.dataset.forget}`,{method:'DELETE'});await refresh();toast(`已清除 ${result.removed} 条记忆及关联记录`);});});
 $('#reflect').addEventListener('click',e=>action(e.currentTarget,async()=>{if(!data.messages.length&&!data.memories.length){toast('先留下一些对话或记忆，再整理反思。');return;}await post('jobs',{kind:'reflection',objective:'整理最近的对话与已保存记忆，记录有依据的理解和待验证问题。',delay_minutes:0});await refresh();toast('反思任务已创建，Jev 将判断是否保留成果。');}));
 $('#refresh').addEventListener('click',()=>refresh());

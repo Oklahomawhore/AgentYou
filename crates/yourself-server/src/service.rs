@@ -1002,13 +1002,21 @@ async fn run_dialogue(
 #[serde(deny_unknown_fields)]
 struct MemoryInput {
     content: String,
+    #[serde(default)]
+    skip_classification: bool,
 }
 async fn add_memory(State(app): State<Arc<App>>, Json(input): Json<MemoryInput>) -> Response {
     api(async {
         if input.content.trim().is_empty() || input.content.chars().count() > 16000 {
             return Err("内容需为 1–16000 字。".into());
         }
-        if app.router.config().uses_jev() {
+        let settings = app.router.config();
+        if !input.skip_classification
+            && settings.uses_jev()
+            && !settings.active_key().is_empty()
+            && settings.guards.cloud_allowed
+            && !settings.guards.paused
+        {
             let epoch = app.epoch.load(Ordering::SeqCst);
             app.current(epoch)?;
             let existing = app.db.relevant_memories(&input.content, 20)?;

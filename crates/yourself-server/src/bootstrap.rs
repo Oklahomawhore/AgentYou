@@ -1,4 +1,4 @@
-//! Explicit, bounded cold start. No files/history read until POST /bootstrap/authorize.
+//! Personal context comes from an explicit --context file or a scoped, authorized import.
 use crate::{
     data::{self, AppResult},
     feishu,
@@ -31,8 +31,60 @@ struct Scope {
     request: Request,
     feishu: Option<feishu::Config>,
 }
+/// Create an independent starting point from an explicitly supplied text.
+/// Copies the text once. No key, chat binding, workspace or job is inherited.
+pub fn seed(dir: &Path, source: &Path) -> AppResult<usize> {
+    let path = std::path::absolute(source).map_err(err)?;
+    validate_path(&path)?;
+    if !matches!(
+        path.extension().and_then(|e| e.to_str()),
+        Some("md" | "txt")
+    ) {
+        return Err("起始上下文需要 UTF-8 的 .md 或 .txt 文件。".into());
+    }
+    let mut text = String::new();
+    open_regular(&path)?
+        .take(2_000_001)
+        .read_to_string(&mut text)
+        .map_err(err)?;
+    if text.len() > 2_000_000 || text.trim().is_empty() || text.contains('\0') {
+        return Err("请提供非空文本，单文件最大 2 MB。".into());
+    }
+    let items: Vec<_> = memory::chunks(&text)
+        .into_iter()
+        .map(|text| Item {
+            text,
+            kind: Some("user_note".into()),
+            replaces: vec![],
+        })
+        .collect();
+    if let Some(parent) = dir.parent() {
+        std::fs::create_dir_all(parent).map_err(err)?;
+    }
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(dir).map_err(|e| match e.kind() {
+        std::io::ErrorKind::AlreadyExists => {
+            "起始上下文只能写入新目录。继续原实例时去掉 --context，或用 --data-dir 指定另一个目录。"
+                .to_owned()
+        }
+        _ => err(e),
+    })?;
+    let db = data::Database::open(&dir.join("app.sqlite"))?;
+    let mut settings = data::Settings {
+        primary_channel: data::PrimaryChannel::Local,
+        provider: data::Provider::Teamorouter,
+        ..Default::default()
+    };
+    settings.guards.cloud_allowed = false;
+    db.save_settings(&settings)?;
+    db.store_classified(&data::id(), "起始上下文", &items, &[])
+}
+
 pub fn init(app: &App) -> AppResult<()> {
     app.db.lock().execute_batch("CREATE TABLE IF NOT EXISTS bootstrap_prompt(id INTEGER PRIMARY KEY CHECK(id=1),choice TEXT NOT NULL);
+        INSERT OR IGNORE INTO bootstrap_prompt SELECT 1,'seeded' WHERE EXISTS(SELECT 1 FROM memory_provenance WHERE origin='起始上下文');
         CREATE TABLE IF NOT EXISTS bootstrap_runs(job_id TEXT PRIMARY KEY,scope TEXT NOT NULL,revoked INTEGER NOT NULL DEFAULT 0,loaded INTEGER NOT NULL DEFAULT 0,report TEXT NOT NULL DEFAULT '');
         CREATE TABLE IF NOT EXISTS bootstrap_paths(job_id TEXT NOT NULL,path TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',note TEXT NOT NULL DEFAULT '',PRIMARY KEY(job_id,path));
         CREATE TABLE IF NOT EXISTS bootstrap_chunks(id TEXT PRIMARY KEY,job_id TEXT NOT NULL,origin TEXT NOT NULL,body TEXT NOT NULL,decision TEXT);

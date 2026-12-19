@@ -456,8 +456,8 @@ impl Database {
         );
     }
     pub fn add_memory(&self, kind: &str, content: &str, sources: &[String]) -> AppResult<String> {
-        if content.trim().is_empty() || content.len() > 16000 {
-            return Err("记忆内容不能为空，且不超过 16000 字节。".into());
+        if content.trim().is_empty() || content.chars().count() > 16000 {
+            return Err("记忆内容不能为空，且不超过 16000 字。".into());
         }
         if ![
             "user_note",
