@@ -442,7 +442,20 @@ pub(crate) async fn advance(app: &Arc<App>) -> AppResult<()> {
     if c.active_key().is_empty() || c.guards.paused || !c.guards.cloud_allowed {
         return Ok(());
     }
-    let row:Option<(String,bool)>=app.db.lock().query_row("SELECT id,autonomous FROM execution_goals WHERE status='queued' AND (autonomous=0 OR ?) ORDER BY created_at LIMIT 1",[crate::heartbeat::config(app)?.enabled],|r|Ok((r.get(0)?,r.get(1)?))).optional().map_err(|e|e.to_string())?;
+    // config() reads from the same non-reentrant SQLite mutex as the queue.
+    let enabled = crate::heartbeat::config(app)?.enabled;
+    let row: Option<(String, bool)> = app
+        .db
+        .lock()
+        .query_row(
+            "SELECT id,autonomous FROM execution_goals
+             WHERE status='queued' AND (autonomous=0 OR ?)
+             ORDER BY created_at, rowid LIMIT 1",
+            [enabled],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?;
     if let Some((id, autonomous)) = row {
         let guard = RunContext::capture(app, autonomous);
         run(app, &id, &guard, 4).await?;
