@@ -12,6 +12,15 @@ test('public URL boundary rejects local addresses and other protocols',async()=>
   for(const url of ['file:///etc/passwd','http://127.0.0.1','http://[::1]','https://user:pass@example.com','http://example.com:8888']) await assert.rejects(publicUrl(url));
 });
 
+test('a missing browser reports its launch error without waiting for a CDP timeout', {timeout:5000}, async()=>{
+  const profile = await mkdtemp(join(tmpdir(), 'agentyou-browser-missing-'));
+  try {
+    await assert.rejects(browse({chrome:join(profile, 'absent'),profile}), /ENOENT/);
+  } finally {
+    await rm(profile,{recursive:true,force:true});
+  }
+});
+
 test('Chromium renders and organizes several fresh source pages', {timeout:60000},async t=>{
   const chrome=process.env.YOURSELF_CHROMIUM || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   try{await access(chrome);}catch{t.skip('Install Chrome/Chromium or set YOURSELF_CHROMIUM');return;}
@@ -33,5 +42,8 @@ test('Chromium renders and organizes several fresh source pages', {timeout:60000
     assert.equal(result.pages[1].title,'Second source');
     assert.equal(result.pages[1].text,'Second source evidence');
     assert.ok(result.pages.every(p=>p.url.startsWith('http://127.0.0.1:')));
-  }finally{await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true});}
+  }finally{
+    await new Promise(r=>server.close(r));
+    await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:100});
+  }
 });

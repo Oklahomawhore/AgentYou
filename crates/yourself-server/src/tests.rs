@@ -3223,6 +3223,23 @@ async fn recall_a_new_note_brings_a_distant_detail_to_both_models() {
         assert!(data.contains(cue), "{name} missed current note");
         assert!(data.contains(detail), "{name} missed historical evidence");
     }
+    let writer = requests
+        .iter()
+        .find(|r| {
+            r["messages"][0]["content"]
+                .as_str()
+                .is_some_and(|s| s.contains("没有收件人"))
+        })
+        .unwrap();
+    assert_eq!(writer["messages"][0]["role"], "system");
+    assert!(!writer["messages"][0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("直接叫对方"));
+    assert!(writer["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains(detail));
     let focus = &mode["state"]["context"]["focus_memories"];
     assert_eq!(focus[0]["id"], old);
     assert_ne!(focus[0]["id"], current);

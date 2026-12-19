@@ -843,7 +843,7 @@ async fn execute_dialogue_goal(
             objective,
             messages,
             references,
-            Some(reply),
+            Some(crate::execution::Target::ChatReply(reply)),
             guard,
         )?
     };

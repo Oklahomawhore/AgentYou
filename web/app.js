@@ -45,7 +45,7 @@ function render(){
   $('#setup-banner').hidden=config.has_key && config.guards.cloud_allowed;
   const hasContext = data.memories.some(m=>!m.superseded && !m.kind.startsWith('profile_'));
   $('#setup-title').textContent=hasContext?'个人上下文已保存在本机':'可以先写下你的近况';
-  $('#setup-copy').textContent=hasContext?'你可以先核对资料。只有连接模型并允许外部调用后，知微才会用这些资料判断下一步。':'你可以先记下一个约定。连接模型并允许外部调用后，知微才会判断有什么事可做。';
+  $('#setup-copy').textContent=hasContext?'记下新情况时，知微会在本机查找用过相同字词的旧记录。要让它自己判断下一步，请连接模型并允许外部调用。':'你可以先记下一个约定。连接模型并允许外部调用后，知微才会判断有什么事可做。';
   const classify = config.provider==='teamorouter' && isJevModel(config.decision_model) && config.has_key && config.guards.cloud_allowed && !pause;
   $('#save-memory').dataset.local=String(!classify);
   $('#save-memory').textContent=classify?'交给 Jev 整理':'保存到本机';
@@ -77,29 +77,62 @@ function chatMessage(m) {
   return `<article class="message ${m.role==='user'?'user':'assistant'}" data-id="${escape(m.id)}"><div class="avatar" aria-hidden="true">${m.role==='user'?'我':'知'}</div><div class="message-body"><div class="message-label">${m.role==='user'?'你':'知微'}${m.mode==='proactive'?'<span class="tag">主动联系</span>':m.mode==='history'?'<span class="tag">分身前</span>':''}<time>${time(m.created_at)}</time></div>${m.status==='pending'?`${m.content?`<div class="message-content">${rich(m.content)}</div>`:''}<div class="thinking-label">${m.content?'正在回复':'正在思考'}<span class="thinking-dots">...</span></div>`:m.status==='failed'?`<div class="message-error">${escape(m.error||'本次生成未完成。')}<button class="text-button" data-retry-message="${escape(m.reply_to||'')}">重新发送</button></div>`:`<div class="message-content">${rich(m.content)}</div>`}</div></article>`;
 }
 
+// Keep only IDs between polls so a forgotten note disappears immediately.
+let noteMatch;
+function relatedNote(notes) {
+  const latest = notes[0];
+  if (notes.length < 2 || latest.source || (data.settings.has_key && data.settings.guards.cloud_allowed)) {
+    noteMatch = undefined;
+    return;
+  }
+  if (noteMatch?.source !== latest.id) {
+    const lookup = {source:latest.id};
+    noteMatch = lookup;
+    const query = [...latest.content].slice(0, 720).join('');
+    post('memories/search', {query}).then(({items}) => {
+      if (lookup !== noteMatch) return;
+      lookup.id = items.find(item => item.content !== latest.content && notes.some(n => n.id === item.id))?.id;
+      renderMessages();
+    }, () => {}); // Leave the saved notes visible if local search is unavailable.
+  }
+  return notes.find(n => n.id === noteMatch.id);
+}
+
 // Notes and drafts appear alongside the conversation locally. Neither is a chat turn.
 function renderMessages() {
-  const notes = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || m.source === '起始上下文')).slice(0, 2);
+  const records = data.memories.filter(m => m.kind === 'user_note' && !m.superseded && (!m.source || m.source === '起始上下文'));
+  const match = relatedNote(records);
+  const notes = records.slice(0, 2);
   const drafts = data.execution_goals
     .filter(g => g.autonomous && g.mode === 'draft' && g.output && ['done','handled'].includes(g.status))
     .slice(0, 2).filter(g => g.status === 'done');
-  const signature = JSON.stringify([data.messages, notes, drafts]);
+  const signature = JSON.stringify([data.messages, notes, drafts, match?.id]);
   if (signature === messageSignature) return;
   messageSignature = signature;
   const container = $('#messages');
+  // Keep local edits during polling, only while the same draft is on screen.
+  const active = document.activeElement;
+  const editors = new Map($$('#messages .draft-body').map(el => [el.dataset.editor, el]));
   const nearBottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 220;
   const entries = data.messages.map(m => ({at:m.created_at, html:chatMessage(m)}));
   for (const note of notes) {
+    const older = note === notes[0] && match && match !== notes[1];
     entries.push({at:note.created_at, html:`<article class="saved-note">
       <div class="message-label">${note.source ? "你导入的资料" : "你记下的近况"}<time>${time(note.created_at)}</time></div>
-      <div class="note-preview">${escape(note.content)}</div></article>`});
+      <div class="note-preview">${escape(note.content)}</div>
+      ${note === match ? '<small>和最新近况有相同字词</small>' : ''}
+      ${older ? `<details class="earlier-note"><summary>查看一条有相同字词的旧记录</summary>
+        <time>${time(match.created_at)}</time><div>${escape(match.content)}</div></details>` : ''}
+      </article>`});
   }
   for (const draft of drafts) {
     entries.push({at:draft.updated_at, html:`<article class="private-draft">
       <div class="message-label">知微写的草稿 · 未发送<time>${time(draft.updated_at)}</time></div>
       <p>${escape(draft.objective)}</p>
-      <div class="draft-body">${escape(draft.output)}</div>
-      <button class="button subtle small" data-copy-draft="${escape(draft.id)}">复制草稿</button>
+      <label>核对后再复制，修改不会保存。
+        <textarea class="draft-body" data-editor="${escape(draft.id)}" rows="4" autocomplete="off" spellcheck="false">${escape(draft.output)}</textarea>
+      </label>
+      <button type="button" class="button subtle small" data-copy-draft="${escape(draft.id)}">复制草稿</button>
       ${draftFeedback(draft)}</article>`});
   }
   if (!entries.length) {
@@ -108,6 +141,12 @@ function renderMessages() {
     return;
   }
   container.innerHTML = entries.sort((a,b) => a.at - b.at).map(e => e.html).join('');
+  for (const field of $$('#messages .draft-body')) {
+    const previous = editors.get(field.dataset.editor);
+    if (!previous) continue;
+    field.replaceWith(previous);
+    if (active === previous) previous.focus({preventScroll:true});
+  }
   if (nearBottom && view === 'chat') requestAnimationFrame(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'auto'}));
 }
 function clearMemorySearch() {
@@ -232,10 +271,16 @@ $('#messages').addEventListener('click', async e => {
   if (copy) {
     const draft = data.execution_goals.find(g => g.id === copy.dataset.copyDraft);
     if (!draft?.output || draft.status !== 'done') return;
+    const field = copy.closest('.private-draft').querySelector('.draft-body');
+    if (!field.value.trim()) { field.focus(); toast('草稿是空的。'); return; }
     try {
-      await navigator.clipboard.writeText(draft.output);
-      toast('已复制。检查内容后再自行发送。');
-    } catch { toast('复制失败，请选中草稿正文手动复制。', true); }
+      await navigator.clipboard.writeText(field.value);
+      toast('已复制，没有发送。');
+    } catch {
+      field.focus();
+      field.select();
+      toast('已选中草稿，请手动复制。', true);
+    }
   }
   const retry = e.target.closest('[data-retry-message]');
   if (retry) {

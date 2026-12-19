@@ -19,6 +19,8 @@ cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture
 
 Each test drives the real local database, cursor and goal runner with scripted replies over loopback. It cannot measure live model quality. For a new case, assert what enters the decision, what gets stored, what gets delivered and what must stay unchanged. Include a repeat observation or a correction when relevant.
 
+To check the local word match, start the [sample app](docs/TRY.md#english) without a key. Save “阳台上的薄荷发芽了。” between the original plan and the new notice. Expand the earlier note below the notice. It should show the ride, with no draft and zero model calls. Reload, delete the ride from **记忆** and return to the conversation. The earlier note should be gone.
+
 ## Check a change
 
 Use stable Rust with rustfmt and Clippy, a native build toolchain, and Python 3. Run at the repository root.

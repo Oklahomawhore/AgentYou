@@ -10,11 +10,13 @@ A few days ago you saved a note about Lin picking you up at nine on Saturday for
 
 The organizer moves the event to Sunday at 2 pm. You paste the notice into AgentYou, tap **Save update**, and get on with your day.
 
-AgentYou spots a loose end. Lin might still drive over on Saturday. When you open the app, there's an **unsent draft**.
+The notice never mentions Lin. You never ask for a message. AgentYou finds your earlier note about the ride and leaves you **an unsent draft**. Here's a translation of what the model wrote in a local test.
 
-> Hey Lin, the book swap moved to Sunday at 2, so no need to pick me up Saturday morning. Still up for going together on Sunday?
+> Lin, no need to pick me up at nine next Saturday morning. The neighborhood group says the book swap moved to Sunday at 2 pm, same place.
 
-Copy it, edit it and decide whether to send it. AgentYou didn't read the group chat or contact Lin.
+Edit the text in place, copy it and decide whether to send it. AgentYou didn't read the group chat or contact Lin.
+
+[See the actual screen and all 11 cases](docs/FIELD-TEST.md#english), including a redundant note for the solo bike trip. This experiment used local Qwen for both roles. The hosted Jev setup remains untested in this run.
 
 [**What changes if you planned to bike there alone?**](https://oklahomawhore.github.io/AgentYou/?lang=en&plan=solo)
 
@@ -38,7 +40,7 @@ cargo run --locked -p yourself-server -- --context examples/ride.txt --data-dir 
 
 1. Open [the app on 4317](http://127.0.0.1:4317). The [sample note](examples/ride.txt) about Lin’s ride is already there.
 2. Paste “社区通知：下周六的换书会改到下周日下午两点，地点不变。” and choose **记下近况** (Save update). The neighboring **发送** (Send) button starts a chat.
-3. **Without a model, this only saves the notes.** For a live decision, [connect the models](#connect-live-models) and leave the server running. It checks for changes once a minute by default. If it drafts a message, look for **知微写的草稿 · 未发送** in the conversation view. **复制草稿** copies only the text.
+3. **Without a model**, the app saves your note and looks for an older one with matching words on your machine. For a live decision, [connect the models](#connect-live-models) and leave the server running. It checks for changes once a minute by default. If it drafts a message, look for **知微写的草稿 · 未发送** in the conversation view. Edit the text and click **复制草稿** to copy it. Your edits stay on this page. Reloading or closing the draft restores the original.
 4. Once you have sorted out the ride, click **标为已处理** (Handled) to put away the draft. You can restore it in **活动记录** (Activity). Neither copying nor closing a draft records a message as sent.
 
 To start with your own material, pass a sanitized UTF-8 `.md` or `.txt` file up to 2 MB to `--context` and choose a fresh data directory. After Ctrl+C, resume the example with `cargo run --locked -p yourself-server -- --data-dir .local/plans`.
