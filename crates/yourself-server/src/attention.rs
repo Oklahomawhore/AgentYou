@@ -34,11 +34,31 @@ pub fn view(db: &Database) -> AppResult<Value> {
 pub(crate) fn headlines(db: &rusqlite::Connection) -> std::collections::BTreeMap<u64, String> {
     use std::hash::{Hash, Hasher};
     let mut headlines = std::collections::BTreeMap::new();
-    for (query, key) in [
-        ("SELECT payload FROM daily_world WHERE id=1", "headlines"),
-        ("SELECT payload FROM hourly_world WHERE id=1", "topics"),
-        ("SELECT payload FROM github_world WHERE id=1", "projects"),
+    use crate::heartbeat::{stored_config, Feed};
+    // The initial import and fork can run before the heartbeat table exists.
+    let Ok(config) = stored_config(db) else {
+        return headlines;
+    };
+    for (feed, query, key) in [
+        (
+            Feed::News,
+            "SELECT payload FROM daily_world WHERE id=1",
+            "headlines",
+        ),
+        (
+            Feed::HotTopics,
+            "SELECT payload FROM hourly_world WHERE id=1",
+            "topics",
+        ),
+        (
+            Feed::GithubWeekly,
+            "SELECT payload FROM github_world WHERE id=1",
+            "projects",
+        ),
     ] {
+        if !config.feeds.contains(&feed) {
+            continue;
+        }
         let Ok(raw) = db.query_row(query, [], |r| r.get::<_, String>(0)) else {
             continue;
         };

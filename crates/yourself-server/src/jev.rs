@@ -256,12 +256,11 @@ pub(crate) fn sampled_logged<'a>(
     db: &crate::data::Database,
     v: &'a Value,
     options: &[&str],
-    environment: &Value,
 ) -> AppResult<&'a str> {
-    // FNV-1a mixes a fresh OS-backed UUID with the exact public snapshot. Stable replay.
+    // Keep a reproducible draw without adding unrelated personal or public inputs.
     let nonce = uuid::Uuid::new_v4().to_string();
     let mut seed = 0xcbf29ce484222325u64;
-    for b in nonce.bytes().chain(environment.to_string().bytes()) {
+    for b in nonce.bytes() {
         seed ^= u64::from(b);
         seed = seed.wrapping_mul(0x100000001b3);
     }
@@ -271,7 +270,7 @@ pub(crate) fn sampled_logged<'a>(
         v["_trace"]["call"].as_str(),
         v["_trace"]["question"].as_str(),
     ) {
-        let mut trace = json!({"method":"probability_sample_v1","seed_hex":format!("{seed:016x}"),"draw":draw,"argmax":selected(v,options).ok(),"environment":environment});
+        let mut trace = json!({"method":"probability_sample_v2","seed_hex":format!("{seed:016x}"),"draw":draw,"argmax":selected(v,options).ok()});
         match &result {
             Ok(s) => trace["selected"] = json!(s),
             Err(e) => trace["error"] = json!(e),

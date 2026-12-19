@@ -64,7 +64,15 @@
       <div class="trace-ledger-heading"><span>时间 / 模型 / 调用用途</span><span>状态 · Token</span></div><div id="calls-list"></div>
       <details class="trace-events"><summary>主动判断与事件</summary><div id="jev-plans"></div><div id="decisions-list"></div></details>
     </section>
-    <section id="view-settings" class="view content-view" hidden><div class="page-heading"><div><h1>连接与设置</h1><p>在这里管理模型、消息渠道与后台工作。</p></div><span class="identity-label">仅保存在本机</span></div><section class="settings-section"><div class="settings-title"><h2>自主循环</h2><p>有新线索时，知微才判断是否行动。</p></div><form id="heartbeat-form" class="settings-fields"><label class="toggle-row"><span><strong>检查上下文变化</strong><small>检查用户消息、资料和工具结果。配置 Jev 并允许外部调用后，也会获取公开资讯、热搜、GitHub 周榜和上海环境信息。</small></span><input type="checkbox" id="heartbeat-enabled"></label><label>检查间隔（分钟）<input id="heartbeat-interval" type="number" min="1" max="1440" value="30" required></label><label>允许公开检索的主题（每行一个，选填）<textarea id="heartbeat-topics" rows="3" placeholder="例如：人工智能
+    <section id="view-settings" class="view content-view" hidden><div class="page-heading"><div><h1>连接与设置</h1><p>在这里管理模型、消息渠道与后台工作。</p></div><span class="identity-label">仅保存在本机</span></div><section class="settings-section"><div class="settings-title"><h2>自主循环</h2><p>有新线索时，知微才判断是否行动。</p></div><form id="heartbeat-form" class="settings-fields"><label class="toggle-row"><span><strong>检查上下文变化</strong><small>留意你的消息、近况和工具结果。需要连接 Jev 并允许外部调用。</small></span><input type="checkbox" id="heartbeat-enabled"></label><label>检查间隔（分钟）<input id="heartbeat-interval" type="number" min="1" max="1440" value="30" required></label><fieldset id="feed-options">
+        <legend>额外参考哪些公开信息？</legend>
+        <div>
+          <label><input type="checkbox" name="feed" value="news">每日新闻</label>
+          <label><input type="checkbox" name="feed" value="hot_topics">热搜</label>
+          <label><input type="checkbox" name="feed" value="github_weekly">GitHub 周榜</label>
+        </div>
+        <p class="field-help">默认都不选。勾选后，知微会定期联网更新这些来源。新的标题也可能让它主动判断一次。</p>
+      </fieldset><label>允许公开检索的主题（每行一个，选填）<textarea id="heartbeat-topics" rows="3" placeholder="例如：人工智能
 认知科学"></textarea></label><p class="field-help">这些主题为自主探索提供方向。开启联网搜索后，Agent 可通过 Chromium 搜索公开网页；搜索词会发送给搜索引擎。</p><div class="form-footer"><button type="submit" class="button subtle">保存循环设置</button><button type="button" id="heartbeat-wake" class="text-button">立即唤醒一次</button></div><p id="heartbeat-status" role="status"></p>
         <p id="idle-checks" class="field-help"></p>
         <p class="field-help">有持续关注时，知微在每天北京时间 08:00 后复查一次。手动唤醒可重新判断，已有任务会先执行。</p>

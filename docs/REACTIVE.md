@@ -14,6 +14,12 @@ Suppose you add “Lin already knows” while a draft or unsolicited message is 
 
 [Try both plans](https://oklahomawhore.github.io/AgentYou/?lang=en) or run the [Rust replay](../crates/yourself-server/src/replay_test.rs). Both use fixed provider replies. The test checks the observations, records and delivery behavior. A live model may make a different choice.
 
+## Optional public sources
+
+News, trending topics and GitHub trends each have a checkbox in Settings. All three start off, including on upgrade from a profile with no feed choices. They are independent of web search. Disabling one stops future collection and excludes its cached snapshot from new observations. This leaves the local cache and previously saved outputs intact.
+
+A personal note no longer starts weather or tide requests for a hard-coded city. The loop also no longer supplies an estimated lunar phase to the decision model. The time used for the daily check is unchanged.
+
 ## One starting point, independent histories
 
 On macOS or Linux, pass a UTF-8 Markdown or text file on first launch. Use a new directory and a different port for each concurrent instance.
@@ -65,7 +71,7 @@ In Memory, **查找** runs the same ranking over active records and returns up t
 | `user` | A completed user message. An assistant reply cannot reinforce itself. |
 | `note` | A user note, a retained manual submission or a retained item from a completed personal import. Superseded records are excluded. |
 | `tool` | A tool result from user work. The dedicated goal executor already handles results of autonomous work. |
-| `world` | A new headline or repository name relative to the previous snapshot. Title order, fetch timestamps and counts do not create events. A returning title may be considered new after it leaves a snapshot. |
+| `world` | A new headline or repository name from an enabled source relative to the previous snapshot. Title order, fetch timestamps and counts do not create events. A returning title may be considered new after it leaves a snapshot. |
 | `direction` | A newly configured public topic or ongoing exploration goal. |
 | `day` | The first check with a standing direction or horizon in a daily window starting at 08:00 in Shanghai. Missed days coalesce. |
 | `manual` | An explicit wake request. Repeated requests before a check coalesce. |

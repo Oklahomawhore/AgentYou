@@ -13,12 +13,21 @@ use std::{
     sync::{atomic::Ordering, Arc},
     time::Duration,
 };
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Feed {
+    News,
+    HotTopics,
+    GithubWeekly,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub enabled: bool,
     pub interval_minutes: u32,
     pub public_topics: Vec<String>,
+    pub feeds: std::collections::BTreeSet<Feed>,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -26,6 +35,7 @@ impl Default for Config {
             enabled: true,
             interval_minutes: 1,
             public_topics: vec![],
+            feeds: Default::default(),
         }
     }
 }
@@ -53,9 +63,10 @@ pub fn init(app: &App) -> AppResult<()> {
     Ok(())
 }
 pub fn config(app: &App) -> AppResult<Config> {
-    let raw: String = app
-        .db
-        .lock()
+    stored_config(&app.db.lock())
+}
+pub(crate) fn stored_config(db: &rusqlite::Connection) -> AppResult<Config> {
+    let raw: String = db
         .query_row("SELECT payload FROM heartbeat_config WHERE id=1", [], |r| {
             r.get(0)
         })
@@ -255,7 +266,6 @@ async fn decide(
         guard.check(app)?;
     }
     let (mut context, mut refs) = app.loop_state_for(&event)?;
-    context["environment"] = crate::environment::snapshot().await;
     guard.check(app)?;
     if app.router.config().guards.ai_driven {
         if let Some(notes) = event["new_notes"].as_array() {
@@ -342,7 +352,7 @@ async fn decide(
     if action == "message" && app.router.config().guards.ai_driven {
         let references = refs.clone();
         let mut messages = vec![
-            json!({"role":"system","content":format!("本轮选定用意：{intention}。以下为相关观察：{}",crate::decision_tree::context(&context,&["now_ms","environment","persona","purpose","long_term_memory","recent_interactions","recent_work","contact_history","world_context"]))}),
+            json!({"role":"system","content":format!("本轮选定用意：{intention}。以下为相关观察：{}",crate::decision_tree::context(&context,&["now_ms","persona","purpose","long_term_memory","recent_interactions","recent_work","contact_history","world_context"]))}),
         ];
         messages.push(json!({"role":"system","content":"Jev 已决定主动联系用户。结合 purpose 的长期、中期、短期自然语言，写一条符合此刻意图的简短消息；可以做事、理解、陪伴或探索，不必追求任务结果，不索取回应，不连续重复追问，不在未获得证据时宣布完成。只有最近实际交互中出现的消息才算说过；不要把后台草稿当作已发送的问题，不责怪用户没有回答，不推测其隐藏动机。"}));
         let settings = app.router.config();
@@ -481,8 +491,9 @@ fn phase(app: &App, name: &str, error: Option<&str>) {
         params![name, data::now(), error],
     );
 }
-fn can_observe(app: &App) -> bool {
-    config(app).is_ok_and(|c| unavailable(&c, &app.router.config()).is_none())
+pub(crate) fn can_observe(app: &App, feed: Feed) -> bool {
+    config(app)
+        .is_ok_and(|c| c.feeds.contains(&feed) && unavailable(&c, &app.router.config()).is_none())
 }
 
 /// The sole background reasoning loop. Channel I/O and interactive dialogue remain independent.
@@ -491,17 +502,17 @@ pub fn start(app: Arc<App>) -> tokio::task::JoinHandle<()> {
         loop {
             phase(&app, "attention", None);
             let _ = crate::attention::advance(&app.db, data::now());
-            if can_observe(&app) {
+            if can_observe(&app, Feed::News) {
                 phase(&app, "news", None);
                 let _ = crate::news::advance(&app).await;
-                if can_observe(&app) {
-                    phase(&app, "hot_topics", None);
-                    let _ = crate::hot_topics::advance(&app).await;
-                }
-                if can_observe(&app) {
-                    phase(&app, "github_weekly", None);
-                    let _ = crate::github_weekly::advance(&app).await;
-                }
+            }
+            if can_observe(&app, Feed::HotTopics) {
+                phase(&app, "hot_topics", None);
+                let _ = crate::hot_topics::advance(&app).await;
+            }
+            if can_observe(&app, Feed::GithubWeekly) {
+                phase(&app, "github_weekly", None);
+                let _ = crate::github_weekly::advance(&app).await;
             }
             phase(&app, "import", None);
             let import = crate::bootstrap::advance(&app).await;
