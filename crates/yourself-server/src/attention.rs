@@ -29,40 +29,49 @@ pub fn view(db: &Database) -> AppResult<Value> {
         crate::data::now(),
     ))
 }
-/// Content fingerprint excludes fetch timestamps so refreshing an unchanged feed is not novelty.
-pub fn world_revision(db: &Database) -> u64 {
+/// Track the contents people could actually read. Feed positions, fetch
+/// timestamps, counts and transient fetch errors are not new world events.
+pub(crate) fn headlines(db: &rusqlite::Connection) -> std::collections::BTreeMap<u64, String> {
     use std::hash::{Hash, Hasher};
-    fn strip(value: &mut Value) {
-        match value {
-            Value::Object(map) => {
-                for field in ["fetched_at", "updated_at", "now_ms"] {
-                    map.remove(field);
-                }
-                for v in map.values_mut() {
-                    strip(v);
-                }
-            }
-            Value::Array(items) => {
-                for v in items {
-                    strip(v);
-                }
-            }
-            _ => {}
+    let mut headlines = std::collections::BTreeMap::new();
+    for (query, key) in [
+        ("SELECT payload FROM daily_world WHERE id=1", "headlines"),
+        ("SELECT payload FROM hourly_world WHERE id=1", "topics"),
+        ("SELECT payload FROM github_world WHERE id=1", "projects"),
+    ] {
+        let Ok(raw) = db.query_row(query, [], |r| r.get::<_, String>(0)) else {
+            continue;
+        };
+        let Ok(snapshot) = serde_json::from_str::<Value>(&raw) else {
+            continue;
+        };
+        for item in snapshot[key].as_array().into_iter().flatten() {
+            let Some(title) = item
+                .as_str()
+                .or_else(|| item["title"].as_str())
+                .or_else(|| item["repository"].as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            else {
+                continue;
+            };
+            let mut hash = std::collections::hash_map::DefaultHasher::new();
+            title.hash(&mut hash);
+            headlines.insert(hash.finish(), crate::data::short(title, 140));
         }
     }
-    let conn = db.lock();
+    headlines
+}
+
+pub fn world_revision(db: &Database) -> u64 {
+    fingerprint(headlines(&db.lock()).keys())
+}
+
+pub(crate) fn fingerprint<'a>(keys: impl Iterator<Item = &'a u64>) -> u64 {
+    use std::hash::{Hash, Hasher};
     let mut hash = std::collections::hash_map::DefaultHasher::new();
-    for query in [
-        "SELECT payload FROM daily_world WHERE id=1",
-        "SELECT payload FROM hourly_world WHERE id=1",
-        "SELECT payload FROM github_world WHERE id=1",
-    ] {
-        if let Ok(raw) = conn.query_row(query, [], |r| r.get::<_, String>(0)) {
-            if let Ok(mut value) = serde_json::from_str::<Value>(&raw) {
-                strip(&mut value);
-                value.to_string().hash(&mut hash);
-            }
-        }
+    for key in keys {
+        key.hash(&mut hash);
     }
     hash.finish()
 }

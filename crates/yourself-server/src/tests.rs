@@ -2711,6 +2711,11 @@ async fn tree_intention_can_decline_and_explore_is_a_loop_phase() {
     );
     *h.fake.heartbeat_action.lock().unwrap() = "explore".into();
     *h.fake.tree_intention.lock().unwrap() = "".into();
+    // A different model answer cannot wake the agent without a change.
+    h.app
+        .db
+        .add_memory("user_note", "A new direction to explore", &[])
+        .unwrap();
     crate::heartbeat::tick(&h.app, due + 60_000).await.unwrap();
     assert!(h.app.db.jobs().unwrap().is_empty());
     assert!(h.app.db.messages(10).unwrap().is_empty());
@@ -2992,4 +2997,363 @@ async fn goal_dependencies_are_erased_with_source_memory() {
         .unwrap();
     assert_eq!(raw, "[]");
     h.close().await;
+}
+
+async fn reactive_harness() -> Harness {
+    let h = Harness::new().await;
+    use_jev(&h).await;
+    let mut settings = h.app.router.config();
+    settings.enable_ai_cadence();
+    *h.app.router.settings.write().unwrap() = settings;
+    crate::news::init(&h.app).unwrap();
+    crate::hot_topics::init(&h.app).unwrap();
+    crate::github_weekly::init(&h.app).unwrap();
+    h
+}
+
+fn next_morning(h: &Harness) -> i64 {
+    const DAY: i64 = 86_400_000;
+    let next = crate::heartbeat::public(&h.app).unwrap()["next_at"]
+        .as_i64()
+        .unwrap();
+    (next.div_euclid(DAY) + 1) * DAY
+}
+
+#[tokio::test]
+async fn reactive_quiet_day_checks_each_minute_without_calling_models_each_minute() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    for minute in 0..1440 {
+        crate::heartbeat::tick(&h.app, start + minute * 60_000)
+            .await
+            .unwrap();
+    }
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert_eq!(status["observations"]["idle_checks"], 1439);
+    assert_eq!(status["runs"].as_array().unwrap().len(), 1);
+    assert_eq!(status["runs"][0]["changes"], json!(["day"]));
+    assert_eq!(status["runs"][0]["action"], "no_action");
+    assert_eq!(h.app.db.calls().unwrap().len(), 1);
+    assert!(h.app.db.messages(1).unwrap().is_empty());
+    crate::heartbeat::tick(&h.app, start + 86_400_000 * 4)
+        .await
+        .unwrap();
+    assert_eq!(
+        h.app.db.calls().unwrap().len(),
+        2,
+        "catch up only once after downtime"
+    );
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_user_feedback_reaches_both_models_once_and_does_not_echo() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let reply = h
+        .app
+        .db
+        .begin_chat(&data::id(), "A short summary helped.")
+        .unwrap()
+        .unwrap();
+    h.app.db.complete_chat(&reply, "Thanks", &[]).unwrap();
+    *h.fake.tree_signal.lock().unwrap() = "increase".into();
+    *h.fake.heartbeat_action.lock().unwrap() = "message".into();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    {
+        let requests = h.fake.requests.lock().unwrap();
+        let mode = requests
+            .iter()
+            .find(|r| r["questions"]["mode"].is_object())
+            .unwrap();
+        assert_eq!(
+            mode["state"]["context"]["current_event"]["changes"],
+            json!(["user", "day"])
+        );
+        assert_eq!(
+            mode["state"]["context"]["branch_tendencies"]["message"],
+            58.0
+        );
+        let definition = requests
+            .iter()
+            .find(|r| {
+                r["messages"][0]["content"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("为已选定任务类型"))
+            })
+            .unwrap();
+        let payload: Value = serde_json::from_str(
+            definition["messages"][1]["content"]
+                .as_str()
+                .unwrap()
+                .lines()
+                .last()
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(payload["context"]
+            .as_str()
+            .unwrap()
+            .contains("current_event"));
+        assert!(payload["context"]
+            .as_str()
+            .unwrap()
+            .contains("branch_tendencies"));
+    }
+    assert_eq!(
+        h.app.db.messages(10).unwrap().last().unwrap()["mode"],
+        "proactive"
+    );
+    let count = h.app.db.calls().unwrap().len();
+    h.app
+        .db
+        .lock()
+        .execute(
+            "INSERT INTO workspace_events VALUES(?,?,?)",
+            rusqlite::params![
+                data::id(),
+                start,
+                json!({"executed":true,"autonomous":true,"tool":"Read","result":{"success":true}})
+                    .to_string()
+            ],
+        )
+        .unwrap();
+    crate::heartbeat::init(&h.app).unwrap();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert_eq!(h.app.db.calls().unwrap().len(), count);
+    assert_eq!(
+        h.app
+            .db
+            .calls()
+            .unwrap()
+            .iter()
+            .filter(|c| c["purpose"] == "jev_tree_feedback")
+            .count(),
+        1
+    );
+    assert_eq!(
+        crate::decision_tree::public(&h.app).unwrap()["message"],
+        58.0
+    );
+    assert_eq!(crate::execution::list(&h.app).unwrap().len(), 1);
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_public_feeds_ignore_reordering_fetch_metadata_and_own_drafts() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let update = |time: i64, titles: Vec<&str>| {
+        let snapshot = json!({"fetched_at":time,"sources":[{"error":time}],"headlines":titles});
+        h.app
+            .db
+            .lock()
+            .execute(
+                "UPDATE daily_world SET payload=? WHERE id=1",
+                [snapshot.to_string()],
+            )
+            .unwrap();
+    };
+    update(1, vec!["Beta", "Alpha"]);
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let first = h.app.db.calls().unwrap().len();
+    update(2, vec!["Alpha", "Beta", "Beta"]);
+    h.app
+        .db
+        .lock()
+        .execute(
+            "INSERT INTO workspace_events VALUES(?,?,?)",
+            rusqlite::params![
+                data::id(),
+                start,
+                json!({"source":"internal_loop_not_user_dialogue","result":"draft"}).to_string()
+            ],
+        )
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert_eq!(h.app.db.calls().unwrap().len(), first);
+    update(3, vec!["Alpha", "Release"]);
+    crate::heartbeat::tick(&h.app, start + 120_000)
+        .await
+        .unwrap();
+    assert_eq!(
+        crate::heartbeat::public(&h.app).unwrap()["runs"][0]["changes"],
+        json!(["world"])
+    );
+    let last = h.fake.requests.lock().unwrap().last().unwrap().clone();
+    assert_eq!(
+        last["state"]["context"]["current_event"]["new_headlines_untrusted"],
+        json!(["Release"])
+    );
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_manual_check_is_consumed_once_only_after_guard_and_idle_checks() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    h.app
+        .db
+        .lock()
+        .execute("UPDATE agent_drive SET payload='{}'", [])
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    assert!(
+        h.app.db.calls().unwrap().is_empty(),
+        "no empty morning prompt"
+    );
+    for _ in 0..2 {
+        assert_eq!(
+            h.request("POST", "/api/heartbeat/wake", json!({})).await.0,
+            StatusCode::OK
+        );
+    }
+    let permit = h.app.dialogue.acquire().await.unwrap();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    drop(permit);
+    h.app.router.settings.write().unwrap().guards.cloud_allowed = false;
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    assert!(h.app.db.calls().unwrap().is_empty());
+    assert_eq!(
+        crate::heartbeat::public(&h.app).unwrap()["observations"]["manual_pending"],
+        true
+    );
+    h.app.router.settings.write().unwrap().guards.cloud_allowed = true;
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert_eq!(h.app.db.calls().unwrap().len(), 1);
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert_eq!(status["observations"]["manual_pending"], false);
+    assert_eq!(status["runs"][0]["changes"], json!(["manual"]));
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_notes_and_user_tools_survive_erasure_and_rowid_reuse() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let note = h
+        .app
+        .db
+        .add_memory("user_note", "Only the stable release matters", &[])
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert!(!status.to_string().contains("stable release"));
+    h.app
+        .db
+        .forget_memory(&note, &h.app.workspace.root)
+        .unwrap();
+    h.app
+        .db
+        .add_memory("user_note", "Please include migration notes", &[])
+        .unwrap();
+    h.app
+        .db
+        .lock()
+        .execute(
+            "INSERT INTO workspace_events VALUES(?,?,?)",
+            rusqlite::params![
+                data::id(),
+                start,
+                json!({"executed":true,"autonomous":false,"tool":"Read","result":{"success":true}})
+                    .to_string()
+            ],
+        )
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert_eq!(status["runs"][0]["changes"], json!(["tool", "note"]));
+    let last = h.fake.requests.lock().unwrap().last().unwrap().clone();
+    assert_eq!(
+        last["state"]["context"]["current_event"]["new_notes"][0]["text"],
+        "Please include migration notes"
+    );
+    assert!(!last.to_string().contains("stable release"));
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_new_direction_is_a_signal_but_unconfigured_wake_is_not_queued() {
+    let h = Harness::new().await;
+    let blocked = crate::heartbeat::public(&h.app).unwrap();
+    assert!(blocked["unavailable"]
+        .as_str()
+        .unwrap()
+        .contains("TeamoRouter"));
+    assert_eq!(
+        h.request("POST", "/api/heartbeat/wake", json!({})).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        crate::heartbeat::public(&h.app).unwrap()["observations"]["manual_pending"],
+        false
+    );
+    use_jev(&h).await;
+    h.app.router.settings.write().unwrap().enable_ai_cadence();
+    let start = next_morning(&h);
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    h.app.router.settings.write().unwrap().exploration_goal = "Follow stable releases".into();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start + 120_000)
+        .await
+        .unwrap();
+    assert_eq!(h.app.db.calls().unwrap().len(), 2);
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert_eq!(status["runs"][0]["changes"], json!(["direction"]));
+    let last = h.fake.requests.lock().unwrap().last().unwrap().clone();
+    assert_eq!(
+        last["state"]["context"]["ongoing_goal"],
+        "Follow stable releases"
+    );
+    h.close().await;
+}
+
+#[test]
+fn reactive_cursor_survives_real_database_reopen_and_rolled_back_claims() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("react.sqlite");
+    let now = 86_400_000;
+    {
+        let db = Database::open(&path).unwrap();
+        db.add_memory("user_note", "private fixture", &[]).unwrap();
+        let mut conn = db.lock();
+        let tx = conn.transaction().unwrap();
+        assert!(crate::stimulus::observe(&tx, now, "first", &[], "")
+            .unwrap()
+            .is_some());
+        tx.rollback().unwrap();
+        let tx = conn.transaction().unwrap();
+        assert!(crate::stimulus::observe(&tx, now, "second", &[], "")
+            .unwrap()
+            .is_some());
+        tx.commit().unwrap();
+    }
+    let db = Database::open(&path).unwrap();
+    let mut conn = db.lock();
+    let tx = conn.transaction().unwrap();
+    assert_eq!(
+        crate::stimulus::observe(&tx, now + 60_000, "third", &[], "").unwrap(),
+        None
+    );
+    let record: String = tx
+        .query_row(
+            "SELECT revision||reasons FROM stimulus_cursor,stimulus_runs",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!(!record.contains("private fixture"));
+    assert!(record.contains("note"));
+    tx.commit().unwrap();
 }

@@ -270,6 +270,7 @@ impl Database {
                 }
             }
         }
+        crate::stimulus::init(&db)?;
         Ok(Self {
             db: Mutex::new(db),
             _lock: lock,
@@ -551,6 +552,7 @@ impl Database {
         .map_err(err)?;
         tx.execute("DELETE FROM workspace_events", [])
             .map_err(err)?;
+        crate::stimulus::after_erasure(&tx)?;
         tx.commit().map_err(err)?;
         Ok(visited.into_iter().collect())
     }

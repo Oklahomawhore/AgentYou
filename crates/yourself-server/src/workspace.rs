@@ -319,8 +319,7 @@ pub(crate) async fn execute_call(
     let _control = app.control.lock().await;
     guard.check(app)?;
     let source_id = data::id();
-    let output =
-        json!({"source_id":source_id,"executed":true,"tool":name,"arguments":args,"result":result});
+    let output = json!({"source_id":source_id,"executed":true,"autonomous":guard.autonomous,"tool":name,"arguments":args,"result":result});
     app.db
         .lock()
         .execute(
