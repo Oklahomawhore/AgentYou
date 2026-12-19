@@ -121,7 +121,56 @@ refreshBootstrap();setInterval(refreshBootstrap,5000);
 $('#memories-list').addEventListener('click',e=>{const b=e.target.closest('[data-restore-profile]');if(b)action(b,async()=>{await post(`profiles/${b.dataset.restoreProfile}/restore`);await refresh();toast('已恢复偏好；原有版本仍可查看。');});});
 
 let heartbeatLoaded=false;
-async function refreshHeartbeat(){try{const h=await api('heartbeat'),c=h.config;$('#decision-tendencies').textContent=data?.settings?.guards?.ai_driven?'当前流程：communicate / code / explore → 固定目标 → 持续执行 → 结果存盘':'旧模式分支倾向（非概率）：'+Object.entries(h.branch_tendencies||{}).map(([k,v])=>({communicate:'沟通',code:'代码与文件执行',message:'主动联系',continue_interest:'延续兴趣',explore:'自由探索',continue_work:'推进现有工作（旧）',new_work:'探索新工作（旧）',no_action:'暂不行动'}[k]||k)+' '+Number(v).toFixed(0)).join(' · ');$('#agent-loop-phase').textContent='主循环阶段：'+({goal_execution:'持续执行固定目标',github_weekly:'更新 GitHub 周榜',hot_topics:'更新每小时热搜',news:'更新每日新闻',import:'资料导入',continuations:'推进未完成工作',decision:'Jev 判定与执行',idle:'等待下一轮'}[h.loop?.phase]||'等待')+' · 用户对话独立即时响应';if(!heartbeatLoaded){$('#heartbeat-enabled').checked=c.enabled;$('#heartbeat-interval').value=c.interval_minutes;$('#heartbeat-topics').value=c.public_topics.join('\n');heartbeatLoaded=true;}$('#heartbeat-status').textContent=c.enabled?`已开启 · ${h.next_at>Date.now()?'下次唤醒 '+time(h.next_at):'等待运行条件就绪'} · 行动与联系节奏由 Jev 判断`:'自主循环已关闭';$('#heartbeat-runs').innerHTML=h.runs.slice(0,8).map(r=>`<div class="bootstrap-run"><span class="field-help">${time(r.created_at)}</span> · ${{communicate:'沟通',code:'代码与文件执行',message:'主动联系',continue_interest:'延续兴趣',explore:'自由探索',continue_work:'推进现有工作（旧）',new_work:'探索新工作（旧）',no_action:'暂不行动',organize:'整理自己（旧记录）',wait:'保持安静（旧记录）'}[r.action]||'正在判定'}${r.tool?' · '+escape(r.tool):''}${r.intention?'<p class="field-help">本轮用意：'+escape(r.intention)+'</p>':''}<p class="field-help">${r.job_status?'内部处理：'+states[r.job_status]:r.status==='done'?'本次判断完成':r.status==='running'?'正在处理':r.status==='interrupted'?'重启后等待下个周期':'本次未完成'}${r.error?' · '+escape(r.error):''}</p></div>`).join('');}catch(e){$('#heartbeat-status').textContent=e.message;}}
+const wakeLabels = {
+  user:'新的用户消息', tool:'用户任务返回了工具结果', note:'新资料',
+  world:'公开内容有更新', direction:'关注方向有变化', day:'每日复查', manual:'手动唤醒'
+};
+const directionLabels = {
+  communicate:'主动沟通', code:'代码与文件', message:'主动沟通', continue_interest:'延续关注',
+  explore:'探索', no_action:'保持安静', continue_work:'推进工作', new_work:'新工作', organize:'整理', wait:'等待'
+};
+
+function heartbeatRecord(run) {
+  const changes = run.changes.map(change => wakeLabels[change] || change).join('、');
+  const title = directionLabels[run.action] || (run.status === 'running' ? '正在判断' : '未形成决定');
+  const status = run.job_status ? states[run.job_status] :
+    ({done:'判断完成', running:'正在处理', interrupted:'服务重启时中断', failed:'判断未完成'}[run.status] || run.status);
+  return '<div class="bootstrap-run"><strong>' + escape(title) + '</strong> · ' + time(run.created_at) +
+    (changes ? '<p>' + escape(changes) + '</p>' : '') +
+    (run.intention ? '<p class="field-help">' + escape(run.intention) + '</p>' : '') +
+    '<p class="field-help">' + escape(status) + (run.error ? ' · ' + escape(run.error) : '') + '</p></div>';
+}
+
+function heartbeatStatus(h) {
+  if (h.unavailable) return h.unavailable;
+  if (h.observations.manual_pending) return '手动唤醒已排队，空闲时检查';
+  return h.next_at > Date.now() ? '下次检查 ' + time(h.next_at) : '等待当前任务结束后检查';
+}
+
+async function refreshHeartbeat() {
+  try {
+    const h = await api('heartbeat'), c = h.config;
+    const labels = {goal_execution:'执行固定目标',github_weekly:'更新 GitHub 周榜',hot_topics:'更新热搜',
+      news:'更新每日新闻',import:'导入资料',continuations:'推进未完成工作',decision:'检查变化与判断',idle:'空闲'};
+    $('#agent-loop-phase').textContent = '主循环 · ' + (labels[h.loop?.phase] || '等待');
+    if (!heartbeatLoaded) {
+      $('#heartbeat-enabled').checked = c.enabled;
+      $('#heartbeat-interval').value = c.interval_minutes;
+      $('#heartbeat-topics').value = c.public_topics.join('\n');
+      heartbeatLoaded = true;
+    }
+    $('#heartbeat-status').textContent = heartbeatStatus(h);
+    $('#heartbeat-wake').disabled = !!h.unavailable || h.observations.manual_pending;
+    $('#idle-checks').textContent = h.observations.checked_at ?
+      '上次检查 ' + time(h.observations.checked_at) + '，累计 ' + h.observations.idle_checks + ' 次没有变化，已跳过模型判断。' :
+      '还没有检查记录。';
+    $('#decision-tendencies').textContent = '当前倾向（5–95 分） · ' +
+      Object.entries(h.branch_tendencies).map(([key,value]) => (directionLabels[key] || key) + ' ' + Number(value).toFixed(0)).join(' · ');
+    $('#heartbeat-runs').innerHTML = h.runs.slice(0,8).map(heartbeatRecord).join('');
+  } catch (e) {
+    $('#heartbeat-status').textContent = e.message;
+  }
+}
 $('#heartbeat-form').addEventListener('submit',e=>{e.preventDefault();action(e.submitter,async()=>{await post('heartbeat',{enabled:$('#heartbeat-enabled').checked,interval_minutes:Number($('#heartbeat-interval').value),public_topics:$('#heartbeat-topics').value.split('\n').map(s=>s.trim()).filter(Boolean)});heartbeatLoaded=false;await refreshHeartbeat();await refresh();toast('自主循环设置已保存');});});
 $('#heartbeat-wake').addEventListener('click',e=>action(e.currentTarget,async()=>{await post('heartbeat/wake');await refreshHeartbeat();toast('已安排唤醒，Jev 将在空闲时判断下一步。');}));
 refreshHeartbeat();setInterval(refreshHeartbeat,5000);

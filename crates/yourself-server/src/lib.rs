@@ -13,6 +13,7 @@ pub mod bootstrap;
 pub mod adaptation;
 
 pub mod heartbeat;
+mod stimulus;
 
 pub mod workspace;
 

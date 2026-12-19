@@ -18,3 +18,12 @@ dialog{width:min(620px,calc(100vw - 32px));max-height:90vh;overflow:auto;border:
 @media(max-width:800px){.trace-call>summary{gap:8px;flex-wrap:wrap}.trace-index{display:none}.trace-purpose{min-width:100px}.trace-tokens{min-width:60px}.trace-body{padding:14px 10px}.trace-question{padding:12px}.trace-question-title{align-items:flex-start}.trace-toolbar{gap:10px}.trace-model{max-width:145px;overflow:hidden;text-overflow:ellipsis}.trace-call time{font-size:10px}}
 
 #drive-goal { white-space: pre-wrap; }
+
+.settings-fields{min-width:0;overflow-wrap:anywhere}
+#heartbeat-status{margin:18px 0 0;font-size:13px;line-height:1.65}
+#heartbeat-form .toggle-row{margin-bottom:14px}
+#heartbeat-form .field-help{font-size:12px}
+#heartbeat-form .form-footer{flex-wrap:wrap}
+#heartbeat-form .bootstrap-run{overflow-wrap:anywhere}
+#heartbeat-form .bootstrap-run p{margin:4px 0}
+#heartbeat-wake:disabled{cursor:not-allowed;opacity:.55}

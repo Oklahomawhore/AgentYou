@@ -266,6 +266,15 @@ pub fn app_router(app: Arc<App>) -> Router {
         .route("/app.js", get(js))
         .route("/style.css", get(css))
         .route(
+            "/icon.svg",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/svg+xml")],
+                    include_str!("../../../web/icon.svg"),
+                )
+            }),
+        )
+        .route(
             "/health",
             get(|| async { Json(json!({"status":"ok","service":"yourself","version":"0.2.0"})) }),
         )
@@ -590,7 +599,7 @@ async fn run_jev_dialogue(
     };
     let mode = crate::execution::mode(
         app,
-        json!({"latest_user_request":text,"conversation":messages}),
+        json!({"current_event":{"source":"dialogue","changes":["user"]},"latest_user_request":text,"conversation":messages}),
         false,
         &guard,
     )

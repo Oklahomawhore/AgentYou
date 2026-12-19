@@ -160,23 +160,36 @@ pub fn adjust(mut weights: Value, signals: &Value) -> Value {
     }
     weights
 }
-async fn feedback(app: &Arc<App>, state: &Value, epoch: u64, dialogue: u64) -> AppResult<Value> {
+pub(crate) async fn feedback(
+    app: &Arc<App>,
+    state: &Value,
+    epoch: u64,
+    dialogue: u64,
+) -> AppResult<Value> {
     let mut weights = public(app)?;
     // Own messages, previous choices and the clock do not constitute positive feedback.
-    let (users, tools, old): (i64, i64, String) = {
+    let (evidence, old) = {
         let db = app.db.lock();
-        (db.query_row("SELECT COALESCE(MAX(rowid),0) FROM messages WHERE role='user' AND status='done'",[],|r|r.get(0)).map_err(|e|e.to_string())?,db.query_row("SELECT COALESCE(MAX(rowid),0) FROM workspace_events WHERE json_extract(payload,'$.source') IS NOT 'internal_loop_not_user_dialogue'",[],|r|r.get(0)).map_err(|e|e.to_string())?,db.query_row("SELECT revision FROM decision_preferences WHERE id=1",[],|r|r.get(0)).map_err(|e|e.to_string())?)
+        let old: String = db
+            .query_row(
+                "SELECT revision FROM decision_preferences WHERE id=1",
+                [],
+                |r| r.get(0),
+            )
+            .map_err(|e| e.to_string())?;
+        (crate::stimulus::Evidence::read(&db)?, old)
     };
-    let world = crate::attention::world_revision(&app.db);
-    let revision = format!("{users}:{tools}:{world}");
+    let revision = evidence.revision();
     if old == revision {
         return Ok(weights);
     }
     let has_world = state["world_context"]["daily_news"]["headlines"]
         .as_array()
         .is_some_and(|a| !a.is_empty())
-        || !app.router.config().exploration_goal.is_empty();
-    if users > 0 || tools > 0 || has_world || !old.is_empty() {
+        || state["current_event"]["new_headlines_untrusted"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty());
+    if evidence.user > 0 || evidence.tool > 0 || evidence.note > 0 || has_world || !old.is_empty() {
         let mut questions = json!({});
         for branch in BRANCHES {
             questions[branch]=jev::choice(&format!("Evaluate whether NEW actual evidence since revision {old} should change the prior tendency for {branch}. Consider explicit feedback, engagement and message meaning, verified work outcomes, and materially new world information in relation to current interests. Silence is weak evidence, not rejection. Merely choosing a branch or writing an internal reflection is not progress. Long-term values are sticky; these weights only guide the next activity. If the relevant evidence has already been accounted for, choose keep."),json!({"increase":"New relevant evidence supports this direction more strongly.","decrease":"New relevant feedback contradicts or discourages this direction.","keep":"No new attributable evidence; preserve the tendency."}));
@@ -184,15 +197,15 @@ async fn feedback(app: &Arc<App>, state: &Value, epoch: u64, dialogue: u64) -> A
         let previous: Vec<&str> = old.split(':').collect();
         let user_after: i64 = previous.first().and_then(|s| s.parse().ok()).unwrap_or(0);
         let tool_after: i64 = previous.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-        let mut observations = json!({"purpose":state["purpose"],"persona":state["persona"]});
+        let mut observations = json!({"purpose":state["purpose"],"persona":state["persona"],"current_event":state["current_event"]});
         {
             let db = app.db.lock();
             let mut q=db.prepare("SELECT created_at,content FROM messages WHERE role='user' AND status='done' AND rowid>? ORDER BY rowid DESC LIMIT 4").map_err(|e|e.to_string())?;
             observations["new_user_feedback"]=json!(q.query_map([user_after],|r|Ok(json!({"time":r.get::<_,i64>(0)?,"text":data::short(&r.get::<_,String>(1)?,300)}))).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?);
-            let mut q=db.prepare("SELECT created_at,payload FROM workspace_events WHERE rowid>? AND json_extract(payload,'$.source') IS NOT 'internal_loop_not_user_dialogue' ORDER BY rowid DESC LIMIT 3").map_err(|e|e.to_string())?;
+            let mut q=db.prepare(&format!("SELECT created_at,payload FROM workspace_events WHERE rowid>? AND {} ORDER BY rowid DESC LIMIT 3",crate::stimulus::TOOL_FILTER)).map_err(|e|e.to_string())?;
             observations["explore_feedback"]=json!(q.query_map([tool_after],|r|Ok(json!({"time":r.get::<_,i64>(0)?,"result":data::short(&r.get::<_,String>(1)?,350)}))).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?);
         }
-        if previous.get(2).copied() != Some(world.to_string().as_str()) {
+        if previous.get(2).copied() != revision.split(':').nth(2) {
             observations["world_context"] = state["world_context"].clone();
         }
         let mut view = context(
@@ -200,6 +213,7 @@ async fn feedback(app: &Arc<App>, state: &Value, epoch: u64, dialogue: u64) -> A
             &[
                 "purpose",
                 "persona",
+                "current_event",
                 "new_user_feedback",
                 "explore_feedback",
                 "world_context",

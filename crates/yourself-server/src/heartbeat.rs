@@ -3,6 +3,7 @@ use crate::{
     data::{self, AppResult},
     jev,
     service::{self, App},
+    stimulus,
 };
 use axum::{extract::State, response::Response, Json};
 use rusqlite::params;
@@ -38,7 +39,7 @@ pub fn init(app: &App) -> AppResult<()> {
         INSERT OR IGNORE INTO agent_loop_state VALUES(1,'idle',0,NULL);
         CREATE TABLE IF NOT EXISTS heartbeat_config(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,next_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS heartbeat_runs(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,status TEXT NOT NULL,action TEXT NOT NULL DEFAULT '',tool TEXT NOT NULL DEFAULT '',job_id TEXT,error TEXT);
-        UPDATE heartbeat_runs SET status='interrupted',error='服务重启，下个周期继续判断。' WHERE status='running';").map_err(err)?;
+        UPDATE heartbeat_runs SET status='interrupted',error='服务重启，本轮中断。等待新线索或手动唤醒。' WHERE status='running';").map_err(err)?;
     app.db
         .lock()
         .execute(
@@ -61,66 +62,111 @@ pub fn config(app: &App) -> AppResult<Config> {
         .map_err(err)?;
     serde_json::from_str(&raw).map_err(err)
 }
+fn unavailable(c: &Config, s: &data::Settings) -> Option<&'static str> {
+    if !c.enabled {
+        Some("自主循环已关闭")
+    } else if !s.uses_jev() {
+        Some("选择 TeamoRouter 和判定模型 jev 后，才能自动判断新线索。")
+    } else if s.active_key().is_empty() {
+        Some("等待配置模型 Key")
+    } else if s.guards.paused || !s.guards.cloud_allowed {
+        Some("外部模型调用已暂停")
+    } else {
+        None
+    }
+}
+
 pub fn public(app: &App) -> AppResult<Value> {
     let c = config(app)?;
     let preferences = crate::decision_tree::public(app)?;
+    let blocked = unavailable(&c, &app.router.config());
     let db = app.db.lock();
     let next: i64 = db
         .query_row("SELECT next_at FROM heartbeat_config WHERE id=1", [], |r| {
             r.get(0)
         })
         .map_err(err)?;
-    let mut q=db.prepare("SELECT r.id,r.created_at,r.status,r.action,r.tool,r.job_id,r.error,COALESCE(j.status,g.status),COALESCE(p.intention,g.objective) FROM heartbeat_runs r LEFT JOIN jobs j ON j.id=r.job_id LEFT JOIN execution_goals g ON g.id=r.job_id LEFT JOIN decision_paths p ON p.run_id=r.id ORDER BY r.created_at DESC LIMIT 20").map_err(err)?;
-    let rows=q.query_map([],|r|Ok(json!({"id":r.get::<_,String>(0)?,"created_at":r.get::<_,i64>(1)?,"status":r.get::<_,String>(2)?,"action":r.get::<_,String>(3)?,"tool":r.get::<_,String>(4)?,"job_id":r.get::<_,Option<String>>(5)?,"error":r.get::<_,Option<String>>(6)?,"job_status":r.get::<_,Option<String>>(7)?,"intention":r.get::<_,Option<String>>(8)?}))).map_err(err)?;
+    let meter = stimulus::meter(&db)?;
+    let mut q = db
+        .prepare(
+            "SELECT r.id,r.created_at,r.status,r.action,r.tool,r.job_id,r.error,
+                COALESCE(j.status,g.status),COALESCE(p.intention,g.objective),s.reasons
+         FROM heartbeat_runs r LEFT JOIN jobs j ON j.id=r.job_id
+         LEFT JOIN execution_goals g ON g.id=r.job_id
+         LEFT JOIN decision_paths p ON p.run_id=r.id
+         LEFT JOIN stimulus_runs s ON s.run_id=r.id
+         ORDER BY r.created_at DESC,r.rowid DESC LIMIT 20",
+        )
+        .map_err(err)?;
+    let rows=q.query_map([],|r| {
+        let reasons: Option<String> = r.get(9)?;
+        Ok(json!({
+            "id":r.get::<_,String>(0)?, "created_at":r.get::<_,i64>(1)?,
+            "status":r.get::<_,String>(2)?, "action":r.get::<_,String>(3)?,
+            "tool":r.get::<_,String>(4)?, "job_id":r.get::<_,Option<String>>(5)?,
+            "error":r.get::<_,Option<String>>(6)?, "job_status":r.get::<_,Option<String>>(7)?,
+            "intention":r.get::<_,Option<String>>(8)?,
+            "changes":reasons.and_then(|s|serde_json::from_str::<Vec<String>>(&s).ok()).unwrap_or_default()
+        }))
+    }).map_err(err)?;
     let phase:Value=db.query_row("SELECT phase,updated_at,last_error FROM agent_loop_state WHERE id=1",[],|r|Ok(json!({"phase":r.get::<_,String>(0)?,"updated_at":r.get::<_,i64>(1)?,"last_error":r.get::<_,Option<String>>(2)?}))).map_err(err)?;
     Ok(
-        json!({"branch_tendencies":preferences,"config":c,"next_at":next,"loop":phase,"runs":rows.collect::<Result<Vec<_>,_>>().map_err(err)?}),
+        json!({"unavailable":blocked,"observations":meter,"branch_tendencies":preferences,"config":c,"next_at":next,"loop":phase,"runs":rows.collect::<Result<Vec<_>,_>>().map_err(err)?}),
     )
 }
 pub async fn get(State(app): State<Arc<App>>) -> Response {
     service::api(public(&app))
 }
 pub async fn save(State(app): State<Arc<App>>, Json(mut c): Json<Config>) -> Response {
-    service::api(async{
-    if !(1..=1440).contains(&c.interval_minutes)||c.public_topics.len()>10||c.public_topics.iter().any(|s|s.trim().is_empty()||s.chars().count()>100){return Err("循环间隔为 1–1440 分钟；公开检索主题最多 10 个，每个 100 字。".into());}
-    c.public_topics=c.public_topics.into_iter().map(|s|s.trim().into()).collect();
-    let _guard=app.control.lock().await;
-    app.db.lock().execute("UPDATE heartbeat_config SET payload=?,next_at=? WHERE id=1",params![serde_json::to_string(&c).map_err(err)?,data::now()+i64::from(c.interval_minutes)*60000]).map_err(err)?;
-    // Cancel pending autonomous work on any scope change; newly allowed work must be replanned.
-    app.db.lock().execute("UPDATE jobs SET status='cancelled',error='自主循环设置已变化，等待重新判断。' WHERE status IN ('queued','running') AND id IN (SELECT job_id FROM heartbeat_runs WHERE job_id IS NOT NULL)",[]).map_err(err)?;
-    app.db.lock().execute("UPDATE execution_goals SET status='blocked',error='自主循环设置已变更，请检查后继续' WHERE autonomous=1 AND status IN ('queued','running')",[]).map_err(err)?;
-    app.epoch.fetch_add(1,Ordering::SeqCst);Ok(json!({"ok":true}))
-}.await)
+    service::api(async {
+        if !(1..=1440).contains(&c.interval_minutes) || c.public_topics.len()>10 ||
+            c.public_topics.iter().any(|s|s.trim().is_empty()||s.chars().count()>100) {
+            return Err("循环间隔为 1–1440 分钟，公开检索主题最多 10 个，每个 100 字。".into());
+        }
+        c.public_topics=c.public_topics.into_iter().map(|s|s.trim().into()).collect();
+        let _guard=app.control.lock().await;
+        let mut db=app.db.lock();
+        let tx=db.transaction().map_err(err)?;
+        tx.execute("UPDATE heartbeat_config SET payload=?,next_at=? WHERE id=1",
+            params![serde_json::to_string(&c).map_err(err)?,data::now()+i64::from(c.interval_minutes)*60000]).map_err(err)?;
+        tx.execute("UPDATE stimulus_cursor SET manual=0 WHERE id=1",[]).map_err(err)?;
+        // Newly allowed work must be replanned after a scope change.
+        tx.execute("UPDATE jobs SET status='cancelled',error='自主循环设置已变化，等待重新判断。'
+            WHERE status IN ('queued','running') AND id IN (SELECT job_id FROM heartbeat_runs WHERE job_id IS NOT NULL)",[]).map_err(err)?;
+        tx.execute("UPDATE execution_goals SET status='blocked',error='自主循环设置已变更，请检查后继续'
+            WHERE autonomous=1 AND status IN ('queued','running')",[]).map_err(err)?;
+        tx.commit().map_err(err)?;
+        app.epoch.fetch_add(1,Ordering::SeqCst);
+        Ok(json!({"ok":true}))
+    }.await)
 }
 pub async fn wake(State(app): State<Arc<App>>) -> Response {
     service::api(
         async {
             let _guard = app.control.lock().await;
-            if !config(&app)?.enabled {
-                return Err("请先开启自主循环。".into());
+            if let Some(reason) = unavailable(&config(&app)?, &app.router.config()) {
+                return Err(reason.into());
             }
-            app.db
-                .lock()
-                .execute(
-                    "UPDATE heartbeat_config SET next_at=? WHERE id=1",
-                    [data::now()],
-                )
+            let mut db = app.db.lock();
+            let tx = db.transaction().map_err(err)?;
+            tx.execute("UPDATE stimulus_cursor SET manual=1 WHERE id=1", [])
                 .map_err(err)?;
+            tx.execute(
+                "UPDATE heartbeat_config SET next_at=? WHERE id=1",
+                [data::now()],
+            )
+            .map_err(err)?;
+            tx.commit().map_err(err)?;
             Ok(json!({"ok":true}))
         }
         .await,
     )
 }
 pub(crate) async fn tick(app: &Arc<App>, now: i64) -> AppResult<()> {
+    let epoch = app.epoch.load(Ordering::SeqCst);
     let c = config(app)?;
     let s = app.router.config();
-    if !c.enabled
-        || !s.uses_jev()
-        || s.active_key().is_empty()
-        || s.guards.paused
-        || !s.guards.cloud_allowed
-        || app.dialogue.available_permits() == 0
-    {
+    if unavailable(&c, &s).is_some() || app.dialogue.available_permits() == 0 {
         return Ok(());
     }
     if s.daily_call_limit != 0
@@ -128,12 +174,17 @@ pub(crate) async fn tick(app: &Arc<App>, now: i64) -> AppResult<()> {
     {
         return Ok(());
     }
-    let epoch = app.epoch.load(Ordering::SeqCst);
     let dialogue_epoch = app.dialogue_epoch.load(Ordering::SeqCst);
     let id = data::id();
+    let mut event = Value::Null;
     {
         let _guard = app.control.lock().await;
         app.current(epoch)?;
+        if app.dialogue_epoch.load(Ordering::SeqCst) != dialogue_epoch
+            || app.dialogue.available_permits() == 0
+        {
+            return Ok(());
+        }
         let mut db = app.db.lock();
         let tx = db.transaction().map_err(err)?;
         let due: i64 = tx
@@ -150,6 +201,15 @@ pub(crate) async fn tick(app: &Arc<App>, now: i64) -> AppResult<()> {
             [now + i64::from(c.interval_minutes) * 60000],
         )
         .map_err(err)?;
+        if s.guards.ai_driven {
+            let Some(observation) =
+                stimulus::observe(&tx, now, &id, &c.public_topics, &s.exploration_goal)?
+            else {
+                tx.commit().map_err(err)?;
+                return Ok(());
+            };
+            event = observation;
+        }
         tx.execute(
             "INSERT INTO heartbeat_runs(id,created_at,status) VALUES(?,?,'running')",
             params![id, now],
@@ -157,7 +217,7 @@ pub(crate) async fn tick(app: &Arc<App>, now: i64) -> AppResult<()> {
         .map_err(err)?;
         tx.commit().map_err(err)?;
     }
-    let result = decide(app, &id, &c, epoch, dialogue_epoch).await;
+    let result = decide(app, &id, &c, epoch, dialogue_epoch, event).await;
     if let Err(e) = &result {
         app.db
             .lock()
@@ -175,14 +235,49 @@ async fn decide(
     c: &Config,
     epoch: u64,
     dialogue_epoch: u64,
+    event: Value,
 ) -> AppResult<()> {
-    let (mut context, refs) = app.loop_state()?;
+    let guard = crate::execution::RunContext {
+        epoch,
+        dialogue_epoch,
+        autonomous: true,
+    };
+    guard.check(app)?;
+    let observed = event["changes"].as_array().is_some_and(|changes| {
+        changes
+            .iter()
+            .any(|change| matches!(change.as_str(), Some("user" | "tool" | "world" | "note")))
+    });
+    if observed {
+        // Keep the previous horizons if the provider cannot revise them. The
+        // failed model call remains visible, and revocation still stops the run.
+        let _ = crate::drive::review(app, &event).await;
+        guard.check(app)?;
+    }
+    let (mut context, mut refs) = app.loop_state()?;
     context["environment"] = crate::environment::snapshot().await;
+    guard.check(app)?;
     if app.router.config().guards.ai_driven {
-        let guard = crate::execution::RunContext {
-            epoch,
-            dialogue_epoch,
-            autonomous: true,
+        if let Some(notes) = event["new_notes"].as_array() {
+            refs.extend(
+                notes
+                    .iter()
+                    .filter_map(|note| note["id"].as_str().map(str::to_owned)),
+            );
+        }
+        context["current_event"] = event;
+        context["public_topics"] = json!(c.public_topics);
+        context["ongoing_goal"] = json!(app.router.config().exploration_goal);
+        context["branch_tendencies"] = if observed {
+            match crate::decision_tree::feedback(app, &context, epoch, dialogue_epoch).await {
+                Ok(weights) => weights,
+                Err(_) => {
+                    guard.check(app)?;
+                    crate::decision_tree::public(app)?
+                }
+            }
+        } else {
+            crate::decision_tree::public(app)?
         };
         return crate::execution::autonomous(app, id, context, refs, &guard).await;
     }
@@ -386,18 +481,28 @@ fn phase(app: &App, name: &str, error: Option<&str>) {
         params![name, data::now(), error],
     );
 }
+fn can_observe(app: &App) -> bool {
+    config(app).is_ok_and(|c| unavailable(&c, &app.router.config()).is_none())
+}
+
 /// The sole background reasoning loop. Channel I/O and interactive dialogue remain independent.
 pub fn start(app: Arc<App>) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         loop {
             phase(&app, "attention", None);
             let _ = crate::attention::advance(&app.db, data::now());
-            phase(&app, "news", None);
-            let _ = crate::news::advance(&app).await;
-            phase(&app, "hot_topics", None);
-            let _ = crate::hot_topics::advance(&app).await;
-            phase(&app, "github_weekly", None);
-            let _ = crate::github_weekly::advance(&app).await;
+            if can_observe(&app) {
+                phase(&app, "news", None);
+                let _ = crate::news::advance(&app).await;
+                if can_observe(&app) {
+                    phase(&app, "hot_topics", None);
+                    let _ = crate::hot_topics::advance(&app).await;
+                }
+                if can_observe(&app) {
+                    phase(&app, "github_weekly", None);
+                    let _ = crate::github_weekly::advance(&app).await;
+                }
+            }
             phase(&app, "import", None);
             let import = crate::bootstrap::advance(&app).await;
             phase(
@@ -413,14 +518,9 @@ pub fn start(app: Arc<App>) -> tokio::task::JoinHandle<()> {
             );
             let work = crate::service::advance_work(&app).await;
             phase(&app, "decision", work.as_ref().err().map(String::as_str));
-            if app.dialogue.available_permits() > 0 {
-                if let Err(error) = crate::drive::refresh(&app).await {
-                    phase(&app, "goal_error", Some(&error));
-                }
-            }
             let decision = tick(&app, data::now()).await;
             phase(&app, "idle", decision.as_ref().err().map(String::as_str));
-            // Poll durable continuations; Jev wakeup cadence remains next_at (one minute).
+            // Durable work can progress between observation checks.
             tokio::time::sleep(Duration::from_secs(2)).await;
         }
     })
