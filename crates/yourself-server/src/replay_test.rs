@@ -83,6 +83,7 @@ async fn replay_change(words: &Value, situation: &str) {
     for r in calls {
         let messages = r["messages"].to_string();
         assert!(messages.contains(plan) && messages.contains(update));
+        assert!(!messages.contains("没有收件人"));
         assert!(r.get("tools").is_none());
     }
     crate::heartbeat::tick(&h.app, start + 120_000)

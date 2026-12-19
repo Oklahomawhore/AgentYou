@@ -23,13 +23,15 @@
 
 > 社区通知：下周六的换书会改到下周日下午两点，地点不变。
 
-你没有给知微布置任务。**新实例默认关闭外部模型调用，只把这两句话记在本机。** 在「记忆」里可以查看或删除它们。
+你没有给知微布置任务。**新实例默认关闭外部模型调用。** 你会看到原约定下多了一行“和最新近况有相同字词”。这是本机文字查找，没让模型写消息。你也可以先在两条记录之间记下“阳台上的薄荷发芽了”。再贴改期通知时，展开「查看一条有相同字词的旧记录」，就能找回小林的约定。
+
+这里最多显示一条匹配，范围限于最近 200 条记录和查找结果的前 30 条。用新近况的前 720 个字查找，用词不同可能找不到，出现相同字词也可能只是巧合。在「记忆」里可以查看、搜索或删除原文。
 
 ## 让知微自己判断一次
 
 1. 先确认你愿意让模型服务商收到相关内容。后台调用可能产生费用，默认没有每日调用上限。请先用虚构资料。
 2. 在「设置」里选择 TeamoRouter，填写自己的密钥，确认判定模型是 Jev，对话模型可用，主渠道为本地。允许外部调用并保存。确认「检查上下文变化」已开启。
-3. 保持程序运行。知微默认每分钟检查一次变化。如果它担心小林会白跑，可能会在对话页写好给小林的消息。你可以点「复制草稿」，在自己的聊天软件里检查、修改并决定是否发送。它也可能选择不行动。
+3. 保持程序运行。知微默认每分钟检查一次变化。如果它担心小林会白跑，可能会在对话页写好给小林的消息。核对内容，直接在草稿框里修改，再点「复制草稿」。知微只复制当前正文，发送要去你自己的聊天软件。改动留在本页，刷新或收起后就消失了。它也可能选择不行动。
 4. 事情办妥后，点「标为已处理」收起草稿。去「活动记录」可以恢复。复制和标记都不代表消息已发送。
 5. 想知道刚才发生了什么，可以看「活动记录」中的目标和结果，以及「设置」里的最近几次判断。关闭外部调用就能停止新的模型请求。
 
@@ -40,7 +42,7 @@
 [Try both plans in your browser](https://oklahomawhore.github.io/AgentYou/?lang=en). The answers on that page are scripted. The app itself uses Simplified Chinese.
 
 1. Check the ZIP against the release’s SHA-256 digest. Extract it into a normal directory such as Downloads. The Apple Silicon executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and [build from source](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.1/README.md#try-it).
-2. Run the two terminal commands above. Open [the app](http://127.0.0.1:4317). The first quote is already saved. Lin offered a ride on Saturday. Paste the second quote, the notice moving the event to Sunday, and click **记下近况** (Save update). This only records the notes while external model calls are off.
+2. Run the two terminal commands above. Open [the app](http://127.0.0.1:4317). The first quote is already saved. Lin offered a ride on Saturday. Paste the second quote, the notice moving the event to Sunday, and click **记下近况** (Save update). With model calls off, the app saves the notes and flags a word match on the older one. A match can be coincidental. The app uses up to 720 characters of the new note and shows at most one of the top 30 results from among the 200 recent records.
 3. For a live decision, [connect Jev and a chat model](https://github.com/Oklahomawhore/AgentYou/blob/v0.5.1/README.md#connect-live-models) in **设置** (Settings). Keep the local channel and leave the server running. External calls can send excerpts to the provider and incur charges. There is no default daily limit.
-4. The app checks for changes once a minute by default. If it prepares an unsent draft, **复制草稿** copies the text. Review and send it yourself if useful. The model may also wait. Choose **标为已处理** (Handled) to put the draft away, or restore it from **活动记录** (Activity).
+4. The app checks for changes once a minute by default. If it prepares an unsent draft, check the details and edit it in place. **复制草稿** copies the current text. Reloading or closing the draft discards your edits. Send it yourself if useful. The model may also wait. Choose **标为已处理** (Handled) to put the draft away, or restore it from **活动记录** (Activity).
 5. Press Ctrl+C to stop. Resume with `./agentyou --data-dir .local/plans`. Keep the data directory private.

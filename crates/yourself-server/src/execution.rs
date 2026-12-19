@@ -157,18 +157,28 @@ pub(crate) async fn mode(
         TaskMode::parse(picked).map(Some)
     }
 }
+pub(crate) enum Target<'a> {
+    ChatReply(&'a str),
+    PersonalNote,
+}
+
 pub(crate) fn create(
     app: &App,
     mode: TaskMode,
     objective: &str,
     messages: Vec<Value>,
     refs: &[String],
-    reply: Option<&str>,
+    target: Option<Target<'_>>,
     guard: &RunContext,
 ) -> AppResult<String> {
     guard.check(app)?;
     let id = data::id();
+    let reply = match target {
+        Some(Target::ChatReply(id)) => Some(id),
+        _ => None,
+    };
     let instructions = match mode {
+        TaskMode::Draft if matches!(target, Some(Target::PersonalNote)) => "本次只整理给用户自己看的笔记，没有收件人。直接写事实和待核对的事项，不使用称呼，不写成发给别人的消息，不添加人物。 只写一两句话。不使用工具，不联系任何人。".to_owned(),
         TaskMode::Draft => "只给草稿正文。写给别人时，像用户本人给熟人发一条简短消息。直接叫对方的名字。若原来的安排已不合适，先讲清哪件事不用麻烦对方了，再说原因。照原文写时间，不虚构细节，不擅自另约时间或承诺。说清变化和影响就停下，最多两句话。私人笔记只写给用户自己。不使用工具，不联系任何人。".to_owned(),
         TaskMode::Communicate if guard.autonomous => "只对用户本人说，简短说明你发现的具体影响和可以做的一件事。仅依据记录，不猜测他人心理，不虚构经历，不向别人喊话，不要求回复。".to_owned(),
         TaskMode::Communicate => "只依据已提供的上下文回复。不要虚构工具结果或已经发生的事。".to_owned(),
@@ -738,6 +748,8 @@ pub(crate) async fn autonomous(
     } else {
         context
     };
+    let target = (mode == TaskMode::Draft && proposal.get("recipient") == Some(&Value::Null))
+        .then_some(Target::PersonalNote);
     let id = {
         let _control = app.control.lock().await;
         create(
@@ -746,7 +758,7 @@ pub(crate) async fn autonomous(
             &objective,
             vec![json!({"role":"user","content":context})],
             &refs,
-            None,
+            target,
             guard,
         )?
     };

@@ -47,10 +47,14 @@ dialog{width:min(620px,calc(100vw - 32px));max-height:90vh;overflow:auto;border:
 .saved-note,.private-draft{width:min(100%,570px);overflow-wrap:anywhere;font-size:14px;line-height:1.7}
 .saved-note{align-self:flex-end;border-right:3px solid #d1d3d1;text-align:right;padding-right:14px}
 .saved-note .message-label{justify-content:flex-end}
+.saved-note small,.earlier-note{font-size:13px;color:#585858}
+.earlier-note summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.earlier-note div{white-space:pre-wrap;max-height:12rem;overflow:auto}
 .note-preview{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .private-draft{background:var(--paper);border:1px solid var(--line);padding:16px 20px;border-radius:var(--radius)}
 .private-draft p{margin:8px 0;color:var(--muted);font-size:13px}
-.draft-body{white-space:pre-wrap;padding:12px 0;margin:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.private-draft label{display:block;color:#585858;font-size:13px}
+textarea.draft-body{field-sizing:content;min-height:5em;max-height:18rem;margin:6px 0 12px;font-size:14px}
 .private-draft .draft-feedback{margin-left:8px;background:transparent}
 .composer-bottom button{white-space:nowrap}
 #note-hint{font-size:12px;line-height:1.6}
