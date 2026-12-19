@@ -10,7 +10,7 @@ This is an example of a possible judgment. There is no guarantee a particular so
 
 ## The two checks
 
-1. **Can the loop run?** The default server uses TeamoRouter with the `jev` decision model and a separate chat model. It checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.
+1. **Can the loop run?** Select TeamoRouter with a [versioned Jev decision model](https://teamorouter.com/zh/docs/jev-api) such as `jev-1.14.0` and a separate chat model. Older profiles keep the `jev` alias. If your provider requires a version, update that field in Settings. It checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.
 2. **What changed?** A SQLite transaction advances the next check, stores the input cursor and records the reasons for an actual run. Checks with no changes increment one counter. They create no model traces, messages or new goals. If a decision fails after the transaction, the error remains visible. Check the activity and explicitly wake it again or wait for a new signal. This avoids replaying an ambiguous action.
 
 | Signal | Evidence used by the host |

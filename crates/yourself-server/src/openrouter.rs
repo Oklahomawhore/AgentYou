@@ -282,7 +282,11 @@ impl OpenRouter {
         let entries = questions
             .as_object()
             .ok_or("Jev questions must be an object")?;
-        let mut merged = json!({"answers":{}});
+        let profile = self.config();
+        if !profile.uses_jev() {
+            return Err("请在 TeamoRouter 选择 Jev 判定模型。".into());
+        }
+        let mut merged = json!({"model": profile.active_decision_model(), "answers":{}});
         // Fixed-size batches prevent the question catalogue itself exhausting the window.
         for batch in entries.iter().collect::<Vec<_>>().chunks(4) {
             let q: Value = Value::Object(
@@ -318,7 +322,7 @@ impl OpenRouter {
                     }
                 }
             }
-            let result = self.system_one_batch(input, q, purpose).await?;
+            let result = self.system_one_batch(input, q, purpose, &profile).await?;
             if let Some(answers) = result["answers"].as_object() {
                 merged["answers"]
                     .as_object_mut()
@@ -333,13 +337,20 @@ impl OpenRouter {
         state: Value,
         questions: Value,
         purpose: &str,
+        profile: &Settings,
     ) -> AppResult<Value> {
-        let state = crate::jev_window::prepare(&self.db, state, &questions, purpose)?;
+        let state = crate::jev_window::prepare(
+            &self.db,
+            state,
+            &questions,
+            purpose,
+            profile.active_decision_model(),
+        )?;
         // Each attempt has its own receipt and consumes the configured call budget.
         // Only retry transport / temporary gateway failures, never invalid credentials
         // or invalid model output. No action is committed until a valid answer returns.
         let first = self
-            .system_one_attempt(state.clone(), questions.clone(), purpose)
+            .system_one_attempt(state.clone(), questions.clone(), purpose, profile)
             .await;
         if let Err(error) = &first {
             if error.starts_with("Jev 网络连接失败")
@@ -351,7 +362,7 @@ impl OpenRouter {
             {
                 tokio::time::sleep(Duration::from_secs(2)).await;
                 return self
-                    .system_one_attempt(state, questions, purpose)
+                    .system_one_attempt(state, questions, purpose, profile)
                     .await
                     .map_err(|e| format!("{e}（已自动重试一次；任务可手动重试继续。）"));
             }
@@ -363,24 +374,30 @@ impl OpenRouter {
         state: Value,
         questions: Value,
         purpose: &str,
+        profile: &Settings,
     ) -> AppResult<Value> {
         let config = self.config();
-        if !config.uses_jev() {
-            return Err("Jev 需要选择 TeamoRouter，判定模型填 jev。".into());
+        // Don't finish a batch or retry against a different account or model.
+        let model = config.active_decision_model();
+        if !config.uses_jev()
+            || model != profile.active_decision_model()
+            || config.active_key() != profile.active_key()
+        {
+            return Err("Jev 配置已变化，请重新发起判定。".into());
         }
         if config.active_key().is_empty() || config.guards.paused || !config.guards.cloud_allowed {
             return Err("Jev 调用未配置或已暂停。".into());
         }
         let call = self
             .db
-            .reserve_call(purpose, "jev", config.daily_call_limit)?;
+            .reserve_call(purpose, model, config.daily_call_limit)?;
         let mut receipt = CallReceipt {
             db: self.db.clone(),
             id: call.clone(),
             complete: false,
         };
         let endpoint = self.endpoint(Provider::Teamorouter);
-        let body = json!({"model":"jev","state":state,"questions":questions});
+        let body = json!({"model":model,"state":state,"questions":questions});
         self.db.trace_request(
             &call,
             &format!("{endpoint}/systemone"),

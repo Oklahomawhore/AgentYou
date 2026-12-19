@@ -185,7 +185,7 @@ async fn fake_jev(
     Json(body): Json<Value>,
 ) -> Response {
     assert_eq!(headers["authorization"], format!("Bearer {TEST_KEY}"));
-    assert_eq!(body["model"], "jev");
+    assert!(data::is_jev_model(body["model"].as_str().unwrap()));
     for field in ["messages", "stream", "temperature", "max_tokens"] {
         assert!(body.get(field).is_none());
     }
@@ -193,6 +193,7 @@ async fn fake_jev(
     if body["state"]["transport_fixture"] == true
         && fake.jev_transient.fetch_add(1, Ordering::SeqCst) == 0
     {
+        fake.entered.notify_one();
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             Json(json!({"error":"temporary fixture"})),
@@ -354,7 +355,8 @@ async fn fake_jev(
         };
         answers.insert(name.clone(), a);
     }
-    Json(json!({"model":"jev","answers":answers,"usage":{"total_tokens":24}})).into_response()
+    Json(json!({"model":body["model"],"answers":answers,"usage":{"total_tokens":24}}))
+        .into_response()
 }
 struct Harness {
     dir: TempDir,
@@ -978,6 +980,82 @@ fn legacy_settings_keep_openrouter_and_provider_endpoints_are_fixed() {
     );
 }
 
+#[tokio::test]
+async fn versioned_jev_round_trips_through_settings_batches_and_receipts() {
+    let h = Harness::new().await;
+    let mut update = h.app.router.config().public();
+    update.as_object_mut().unwrap().remove("has_key");
+    update.as_object_mut().unwrap().remove("profiles");
+    update["provider"] = json!("teamorouter");
+    update["model"] = json!("deepseek-flash");
+    update["api_key"] = json!(TEST_KEY);
+    let mut questions = json!({});
+    for i in 0..5 {
+        questions[format!("question_{i}")] =
+            crate::jev::choice("Reply now?", json!({"reply":"yes","wait":"no"}));
+    }
+    for model in [data::DEFAULT_JEV_MODEL, "jev-1.13.0", "jev"] {
+        update["decision_model"] = json!(model);
+        assert_eq!(
+            h.request("POST", "/api/settings", update.clone()).await.0,
+            StatusCode::OK
+        );
+        let saved = h.app.db.settings().unwrap();
+        assert!(saved.uses_jev());
+        assert_eq!(saved.active_decision_model(), model);
+        let result = h
+            .app
+            .router
+            .system_one(
+                json!("A synthetic observation."),
+                questions.clone(),
+                "test_version",
+            )
+            .await
+            .unwrap();
+        assert_eq!(result["answers"].as_object().unwrap().len(), 5);
+        assert_eq!(result["model"], model);
+        let requests = std::mem::take(&mut *h.fake.requests.lock().unwrap());
+        assert_eq!(requests.len(), 2);
+        assert!(requests
+            .iter()
+            .all(|r| r["model"] == model && r["questions"].is_object()));
+        let calls = h.app.db.calls().unwrap();
+        assert!(calls[..2].iter().all(|c| c["model"] == model
+            && c["purpose"] == "test_version"
+            && c["status"] == "done"));
+    }
+    assert_eq!(h.fake.calls.load(Ordering::SeqCst), 0);
+    h.close().await;
+}
+
+#[test]
+fn versioned_jev_only_works_as_a_teamorouter_decision_model() {
+    let mut config = Settings::default();
+    assert_eq!(config.teamorouter.decision_model, "jev-1.14.0");
+    config.decision_model = data::DEFAULT_JEV_MODEL.to_owned();
+    assert!(config.validate().is_err());
+    config.provider = data::Provider::Teamorouter;
+    assert!(config.validate().is_ok());
+    for malformed in [
+        "jev-",
+        "jev-1",
+        "jev-1..0",
+        "jev-1.14.0.0",
+        "jev-1.14.x",
+        "JEV-1.14.0",
+    ] {
+        config.teamorouter.decision_model = malformed.into();
+        assert!(!config.uses_jev());
+        assert!(config.validate().is_err(), "{malformed}");
+    }
+    config.teamorouter.decision_model = "deepseek-flash".into();
+    assert!(!config.uses_jev());
+    assert!(config.validate().is_ok());
+    config.teamorouter.model = data::DEFAULT_JEV_MODEL.into();
+    assert!(config.validate().is_err());
+}
+
 async fn use_jev(h: &Harness) {
     let mut config = h.app.router.config();
     config.provider = data::Provider::Teamorouter;
@@ -1402,6 +1480,34 @@ async fn corrected_knowledge_preserves_history_but_excludes_stale_context() {
         .unwrap()
         .iter()
         .any(|m| m["id"] == old && m["superseded"] == true));
+    h.close().await;
+}
+
+#[tokio::test]
+async fn jev_does_not_retry_a_request_on_a_new_profile() {
+    let h = Harness::new().await;
+    use_jev(&h).await;
+    let decide = h.app.router.system_one(
+        json!({"transport_fixture":true}),
+        json!({"next":crate::jev::choice("Test",json!({"reply":"Reply","wait":"Wait"}))}),
+        "jev_plan",
+    );
+    let change = async {
+        tokio::time::timeout(std::time::Duration::from_secs(5), h.fake.entered.notified())
+            .await
+            .unwrap();
+        h.app
+            .router
+            .settings
+            .write()
+            .unwrap()
+            .teamorouter
+            .decision_model = data::DEFAULT_JEV_MODEL.into();
+    };
+    let (result, ()) = tokio::join!(decide, change);
+    assert!(result.unwrap_err().contains("配置已变化"));
+    assert_eq!(h.fake.jev_transient.load(Ordering::SeqCst), 1);
+    assert_eq!(h.app.db.usage().unwrap()["calls"], 1);
     h.close().await;
 }
 

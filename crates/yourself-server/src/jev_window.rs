@@ -81,8 +81,8 @@ fn remove(state: &mut Value, entry: &Entry) {
         items.remove(entry.index);
     }
 }
-fn bytes(state: &Value, questions: &Value) -> usize {
-    json!({"model":"jev","state":state,"questions":questions})
+fn bytes(state: &Value, questions: &Value, model: &str) -> usize {
+    json!({"model":model,"state":state,"questions":questions})
         .to_string()
         .len()
 }
@@ -132,8 +132,9 @@ pub fn prepare(
     mut state: Value,
     questions: &Value,
     purpose: &str,
+    model: &str,
 ) -> AppResult<Value> {
-    let before = bytes(&state, questions);
+    let before = bytes(&state, questions, model);
     let mut entries = vec![];
     candidates(&state, &mut vec![], &mut entries);
     let mut conn = db.lock();
@@ -161,7 +162,7 @@ pub fn prepare(
     if state.is_object() {
         state["context_window"] = json!({"policy":"LFU with oldest-access tie break","max_request_bytes":MAX_BYTES,"original_request_bytes":before,"evicted":0,"note":"Optional historical records may be omitted, never deleted from storage. Current questions and action parameters remain intact."});
     }
-    while bytes(&state, questions) > MAX_BYTES && !entries.is_empty() {
+    while bytes(&state, questions, model) > MAX_BYTES && !entries.is_empty() {
         let entry = entries.remove(0);
         remove(&mut state, &entry);
         evicted += 1;
@@ -179,25 +180,29 @@ pub fn prepare(
     if state.is_object() {
         state["context_window"]["evicted"] = json!(evicted);
     }
-    if bytes(&state, questions) > MAX_BYTES {
+    if bytes(&state, questions, model) > MAX_BYTES {
         // Every observation, including packed system prompts, has a bounded decision view.
         // Full originals remain with the caller for downstream generation.
         for cap in [2048, 1024, 512, 256, 128, 64, 16] {
             project(&mut state, cap, 0);
-            if bytes(&state, questions) <= MAX_BYTES {
+            if bytes(&state, questions, model) <= MAX_BYTES {
                 break;
             }
         }
-        if bytes(&state, questions) > MAX_BYTES {
+        if bytes(&state, questions, model) > MAX_BYTES {
             let exact = state.get("exact_arguments").cloned();
             state = json!({"context_window":{"projected":true,"original_request_bytes":before},"observation":"Input too structurally large; only a bounded decision view is available. Do not authorize external actions or infer missing facts."});
             if let Some(args) = exact {
                 state["exact_arguments"] = args;
             }
         }
-        state["context_window"]["projected"] = json!(true);
+        // System One also accepts plain text and arrays. Indexing either as
+        // an object would panic with the database mutex held.
+        if state.is_object() {
+            state["context_window"]["projected"] = json!(true);
+        }
     }
-    if bytes(&state, questions) > MAX_BYTES {
+    if bytes(&state, questions, model) > MAX_BYTES {
         return Err("Jev 单个问题定义超过请求预算；需拆分问题定义。".into());
     }
     for entry in entries {
@@ -221,22 +226,52 @@ mod tests {
         let q = json!({"q":{"type":"choice","criteria":{"yes":"yes","no":"no"}}});
         let hot = json!({"id":"hot","content":"热".repeat(2000)});
         for _ in 0..3 {
-            prepare(&db, json!({"retrieved_memories":[hot]}), &q, "test").unwrap();
+            prepare(
+                &db,
+                json!({"retrieved_memories":[hot]}),
+                &q,
+                "test",
+                data::DEFAULT_JEV_MODEL,
+            )
+            .unwrap();
         }
         let command = json!({"command":"echo exact > result.txt"});
-        let result=prepare(&db,json!({"retrieved_memories":[hot,{"id":"cold","content":"冷".repeat(7000)}],"tool_args":command}),&q,"test").unwrap();
-        assert!(bytes(&result, &q) <= MAX_BYTES);
+        let result=prepare(&db,json!({"retrieved_memories":[hot,{"id":"cold","content":"冷".repeat(7000)}],"tool_args":command}),&q,"test",data::DEFAULT_JEV_MODEL).unwrap();
+        assert!(bytes(&result, &q, data::DEFAULT_JEV_MODEL) <= MAX_BYTES);
         assert_eq!(result["tool_args"], command);
         assert_eq!(result["retrieved_memories"][0]["id"], "hot");
         assert_eq!(result["context_window"]["evicted"], 1);
+    }
+    #[test]
+    fn version_bytes_count_and_large_text_or_array_does_not_poison_the_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+        let q = json!({"choice":{"instructions":"Pick one."}});
+        let length = MAX_BYTES - bytes(&json!(""), &q, "jev");
+        for input in [json!("x".repeat(length)), json!(["中".repeat(MAX_BYTES)])] {
+            assert!(bytes(&input, &q, data::DEFAULT_JEV_MODEL) > MAX_BYTES);
+            let view = prepare(&db, input.clone(), &q, "test", data::DEFAULT_JEV_MODEL).unwrap();
+            assert!(bytes(&view, &q, data::DEFAULT_JEV_MODEL) <= MAX_BYTES);
+            assert_eq!(input.is_string(), view.is_string());
+            assert_eq!(input.is_array(), view.is_array());
+            assert!(view.to_string().contains("excerpt"));
+        }
+        assert!(db.settings().is_ok());
     }
     #[test]
     fn oversized_packed_context_is_projected_without_blocking() {
         let dir = tempfile::tempdir().unwrap();
         let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
         let original = json!({"conversation":[{"role":"system","content":"长上下文".repeat(12000)},{"role":"user","content":"你好"}],"profiles":{"notes":"资料".repeat(30000)}});
-        let view = prepare(&db, original.clone(), &json!({}), "test").unwrap();
-        assert!(bytes(&view, &json!({})) <= MAX_BYTES);
+        let view = prepare(
+            &db,
+            original.clone(),
+            &json!({}),
+            "test",
+            data::DEFAULT_JEV_MODEL,
+        )
+        .unwrap();
+        assert!(bytes(&view, &json!({}), data::DEFAULT_JEV_MODEL) <= MAX_BYTES);
         assert_eq!(view["context_window"]["projected"], true);
         assert_eq!(view["conversation"][1]["content"], "你好");
         assert!(original["profiles"]["notes"].as_str().unwrap().len() > MAX_BYTES);
