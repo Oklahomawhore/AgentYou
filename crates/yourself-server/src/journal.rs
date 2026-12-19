@@ -13,6 +13,7 @@ use std::{
 const DB: &str = "life.sqlite";
 const DAY: i64 = 86_400;
 const DAILY_LIMIT: i64 = 48;
+const CHECK_INTERVAL: i64 = 30 * 60;
 
 #[derive(Debug, Serialize)]
 pub struct Turn {
@@ -24,6 +25,8 @@ pub struct Turn {
     pub model: String,
     pub attention: Option<Attention>,
     pub sights: Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update: Option<Value>,
     pub plan: Option<Plan>,
     pub outcome: Value,
 }
@@ -92,6 +95,7 @@ impl Journal {
         db.busy_timeout(Duration::from_secs(3))?;
         db.execute_batch("PRAGMA trusted_schema=OFF;
             CREATE TABLE IF NOT EXISTS point(id INTEGER PRIMARY KEY CHECK(id=1),origin TEXT NOT NULL,inherited INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS checks(id INTEGER PRIMARY KEY CHECK(id=1), earliest INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS turns(id INTEGER PRIMARY KEY, at INTEGER NOT NULL, due INTEGER NOT NULL, done INTEGER NOT NULL, entry TEXT NOT NULL);")?;
         let tx = db.transaction()?;
         let exists: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM point)", [], |r| r.get(0))?;
@@ -160,7 +164,38 @@ impl Journal {
         )?)
     }
 
-    pub(crate) fn claim(&self, now: i64, model: String) -> Result<Option<Turn>> {
+    // Only the last successful read can request a check. Never inherit a
+    // pending watch. Reserve the interval before I/O so restarts cannot poll faster.
+    pub(crate) fn reserve_check(&self, now: i64) -> Result<Option<(i64, u64, u64)>> {
+        let watched = self
+            .db
+            .query_row(
+                "SELECT id,entry->>'$.outcome.page',entry->>'$.outcome.revision' FROM turns
+             WHERE id=(SELECT MAX(id) FROM turns) AND id>(SELECT inherited FROM point)
+             AND done AND at<=? AND due>? AND COALESCE((SELECT earliest FROM checks),0)<=?
+             AND entry->>'$.outcome.kind'='read' AND entry->>'$.plan.action.watch'=1",
+                [now - CHECK_INTERVAL, now, now],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()?;
+        if watched.is_some() {
+            if self.turns_today(now)? >= DAILY_LIMIT {
+                return Ok(None);
+            }
+            self.db.execute(
+                "INSERT OR REPLACE INTO checks VALUES(1,?)",
+                [now + CHECK_INTERVAL],
+            )?;
+        }
+        Ok(watched)
+    }
+
+    pub(crate) fn claim(
+        &self,
+        now: i64,
+        model: String,
+        update: Option<Value>,
+    ) -> Result<Option<Turn>> {
         let (last, at, due, done): (i64, i64, i64, bool) = self
             .db
             .query_row(
@@ -183,6 +218,8 @@ impl Journal {
             "day"
         } else if now >= due {
             "due"
+        } else if update.as_ref().is_some_and(|u| u["step"] == last) {
+            "revision"
         } else {
             return Ok(None);
         };
@@ -200,6 +237,7 @@ impl Journal {
             model,
             attention: None,
             sights: Value::Null,
+            update,
             plan: None,
             outcome: json!({"kind":"pending"}),
         };
@@ -210,14 +248,17 @@ impl Journal {
         Ok(Some(turn))
     }
 
+    fn turns_today(&self, now: i64) -> Result<i64> {
+        Ok(self.db.query_row(
+            "SELECT COUNT(*) FROM turns WHERE at>=? AND id>(SELECT inherited FROM point)",
+            [now / DAY * DAY],
+            |r| r.get(0),
+        )?)
+    }
+
     fn deadline(&self, now: i64, minutes: u32, claiming: i64) -> Result<i64> {
         let today = now / DAY * DAY;
-        let count: i64 = self.db.query_row(
-            "SELECT COUNT(*) FROM turns WHERE at>=? AND id>(SELECT inherited FROM point)",
-            [today],
-            |r| r.get(0),
-        )?;
-        Ok(if count + claiming >= DAILY_LIMIT {
+        Ok(if self.turns_today(now)? + claiming >= DAILY_LIMIT {
             today + DAY
         } else {
             (now + i64::from(minutes) * 60).min(today + DAY)
@@ -241,8 +282,8 @@ impl Journal {
             .db
             .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
         let mut scene = json!({"utc":current.time,"cause":current.cause,"step":current.step,
-            "origin":origin,"today":current.sights});
-        if current.cause == "due" {
+            "origin":origin,"today":current.sights,"update":current.update});
+        if matches!(current.cause, "due" | "revision") {
             let raw: Option<String> = self
                 .db
                 .query_row(
@@ -302,12 +343,11 @@ impl Journal {
         while let Some(row) = rows.next()? {
             let t: Value = serde_json::from_str(&row.get::<_, String>(0)?)?;
             if index.is_empty() {
-                scene["last"] =
-                    json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"]});
+                scene["last"] = json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]});
                 if t["outcome"]["kind"] == "recalled" {
                     let step = t["outcome"]["step"].as_i64().ok_or("invalid recall")?;
                     if let Some(older) = self.entry(step)? {
-                        scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"]});
+                        scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"],"update":older["update"]});
                     }
                 }
             }

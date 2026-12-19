@@ -211,18 +211,18 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     let child = root.path().join("b");
     let h = Journal::open(&parent, Some("From a previous season"), None)?;
     assert!(Journal::open(&parent, None, None).is_err());
-    let mut first = h.claim(10, "model".into())?.unwrap();
+    let mut first = h.claim(10, "model".into(), None)?.unwrap();
     first.plan = Some(serde_json::from_value(
         json!({"aim":"life","next":"return","minutes":10,"action":writing("Shared","winter",None)}),
     )?);
     first.outcome = json!({"kind":"written"});
     h.finish(&mut first, 10)?;
     assert!(h.finish(&mut first, 10).is_err());
-    let pending = h.claim(610, "model".into())?.unwrap();
+    let pending = h.claim(610, "model".into(), None)?.unwrap();
     let fork = Journal::open(&child, None, Some(&parent))?;
     assert_eq!(fork.work(1)?.unwrap(), "winter");
     assert!(fork.entry(pending.step)?.is_none());
-    let mut own = fork.claim(610, "other model".into())?.unwrap();
+    let mut own = fork.claim(610, "other model".into(), None)?.unwrap();
     assert_eq!(own.cause, "fork");
     assert_eq!(fork.scene(&own)?["origin"], "From a previous season");
     own.plan = Some(serde_json::from_value(
@@ -233,7 +233,7 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     drop(h);
     let h = Journal::open(&parent, None, None)?;
     assert_eq!(h.entry(2)?.unwrap()["outcome"]["kind"], "interrupted");
-    assert!(h.claim(611, "model".into())?.is_none());
+    assert!(h.claim(611, "model".into(), None)?.is_none());
     assert_eq!(h.work(2)?, None);
     assert_eq!(fork.work(2)?.unwrap(), "summer");
     drop(fork);
@@ -260,7 +260,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     let offline = World::new(false)?;
     tick(&h, &offline, &local, 0).await?;
     tick(&h, &offline, &local, 1200).await?;
-    let mut turn = h.claim(1260, "test".into())?.unwrap();
+    let mut turn = h.claim(1260, "test".into(), None)?.unwrap();
     assert_eq!(
         h.scene(&turn)?["recalled"]["action"]["text"],
         "An overlong piece"
@@ -268,7 +268,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     turn.outcome = json!({"kind":"rested"});
     h.finish(&mut turn, 1)?;
     for i in 1..20 {
-        let mut pause = h.claim(1260 + 60 * i, "test".into())?.unwrap();
+        let mut pause = h.claim(1260 + 60 * i, "test".into(), None)?.unwrap();
         pause.outcome = json!({"kind":"rested"});
         h.finish(&mut pause, 1)?;
     }
@@ -280,7 +280,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     );
     assert_eq!(calls[2].scene()["purpose"]["next"], "cut");
     assert_eq!(calls[2].scene()["works"][0]["step"], 1);
-    let after = h.claim(2520, "test".into())?.unwrap();
+    let after = h.claim(2520, "test".into(), None)?.unwrap();
     assert!(h.scene(&after)?["method"].is_null());
     assert_eq!(h.work(1)?.unwrap(), "An overlong piece");
     Ok(())
@@ -291,15 +291,15 @@ fn the_daily_limit_survives_shutdown_and_restarts_at_midnight() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
     for i in 0..47 {
-        let mut t = h.claim(i * 60, "test".into())?.unwrap();
+        let mut t = h.claim(i * 60, "test".into(), None)?.unwrap();
         t.outcome = json!({"kind":"rested"});
         h.finish(&mut t, 1)?;
     }
-    assert!(h.claim(47 * 60, "test".into())?.is_some());
+    assert!(h.claim(47 * 60, "test".into(), None)?.is_some());
     drop(h);
     let h = Journal::open(dir.path(), None, None)?;
-    assert!(h.claim(48 * 60, "test".into())?.is_none());
-    assert_eq!(h.claim(86400, "test".into())?.unwrap().cause, "day");
+    assert!(h.claim(48 * 60, "test".into(), None)?.is_none());
+    assert_eq!(h.claim(86400, "test".into(), None)?.unwrap().cause, "day");
     Ok(())
 }
 
@@ -446,5 +446,106 @@ async fn first_web_wake_after_an_offline_birth_keeps_even_an_empty_observation()
             .count(),
         2
     );
+    Ok(())
+}
+
+fn article(page: u64, revision: u64, lead: &str) -> Value {
+    json!({"query":{"pages":[{"pageid":page,"title":"Public page","ns":0,
+        "lastrevid":revision,"extract":lead}]}})
+}
+
+fn read_and_watch() -> Value {
+    answer(
+        json!({"aim":"follow the article","next":"check what changed","minutes":240,
+        "action":{"kind":"read","page":87,"watch":true}}),
+    )
+}
+
+#[tokio::test]
+async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        read_and_watch(),
+        article(87, 9, "original"),
+        article(87, 9, "original"),
+        article(87, 8, "older cached revision"),
+        article(88, 10, "a different article"),
+        article(87, 11, "revised"),
+        answer(
+            json!({"aim":"compare","next":"look again later","minutes":240,
+            "action":writing("Note","I saw a change.",None)}),
+        ),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let first = tick(&history, &web, &models, 0).await?.unwrap();
+    assert_eq!(first.next_at, 14_400);
+    assert!(tick(&history, &web, &models, 1799).await?.is_none());
+    assert!(tick(&history, &World::new(false)?, &models, 1800)
+        .await?
+        .is_none());
+    assert!(tick(&history, &web, &models, 1800).await?.is_none());
+    drop(history);
+    let h = Journal::open(dir.path(), None, None)?;
+    for now in [1801, 3599, 3600, 5400, 7199] {
+        assert!(tick(&h, &web, &models, now).await?.is_none());
+    }
+    assert_eq!(h.due()?, first.next_at);
+    let t = tick(&h, &web, &models, 7200).await?.unwrap();
+    assert_eq!((t.step, t.cause), (2, "revision"));
+    assert_eq!(h.entry(2)?.unwrap()["update"]["previous"], 9);
+    assert!(tick(&h, &web, &models, 9000).await?.is_none());
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 8);
+    assert_eq!(
+        requests
+            .iter()
+            .filter(|r| r.line.starts_with("POST "))
+            .count(),
+        2
+    );
+    let scene = requests[7].scene();
+    assert_eq!(scene["cause"], "revision");
+    assert_eq!(scene["last"]["result"]["excerpt"], "original");
+    assert_eq!(scene["today"]["pages"][0]["page"], 87);
+    assert_eq!(scene["update"]["article"]["excerpt"], "revised");
+    assert_eq!(scene["update"]["article"]["revision"], 11);
+    assert!(!scene.to_string().contains("different article"));
+    assert_eq!(h.work(2)?.as_deref(), Some("I saw a change."));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_watched_page_respects_the_daily_limit_and_is_not_inherited() -> Result<()> {
+    let root = tempdir()?;
+    let dir = root.path().join("parent");
+    let history = Journal::open(&dir, None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        read_and_watch(),
+        article(87, 9, "original"),
+        read_and_watch(),
+        article(87, 9, "original"),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    tick(&history, &web, &models, 0).await?;
+    let child = Journal::open(&root.path().join("child"), None, Some(&dir))?;
+    assert!(child.reserve_check(2000)?.is_none());
+    for i in 0..46 {
+        let mut t = history
+            .claim(14_400 + i * 60, "clock".into(), None)?
+            .unwrap();
+        t.outcome = json!({"kind":"rested"});
+        history.finish(&mut t, 1)?;
+    }
+    let last = tick(&history, &web, &models, 17_160).await?.unwrap();
+    assert_eq!((last.step, last.next_at), (48, 86_400));
+    assert_eq!(last.outcome["kind"], "read");
+    assert!(history.reserve_check(19_000)?.is_none());
+    assert!(tick(&history, &web, &models, 40_000).await?.is_none());
+    assert_eq!(calls.try_iter().count(), 5);
     Ok(())
 }

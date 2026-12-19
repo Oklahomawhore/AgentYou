@@ -32,6 +32,9 @@ pub enum Action {
     },
     Read {
         page: u64,
+        /// Allow this article to wake the process early, until the next turn.
+        #[serde(default)]
+        watch: bool,
     },
     Write {
         title: String,
@@ -71,7 +74,7 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
-            Action::Read { page } => web && *page > 0 && world::contains_page(scene, *page),
+            Action::Read { page, .. } => web && *page > 0 && world::contains_page(scene, *page),
             Action::Write {
                 title,
                 text,
@@ -109,7 +112,7 @@ impl Plan {
 async fn act(world: &World, plan: &Plan) -> Result<Value> {
     match &plan.action {
         Action::Search { query } => world.search(query).await,
-        Action::Read { page } => world.read(*page).await,
+        Action::Read { page, .. } => world.read(*page).await,
         Action::Write { .. } => Ok(json!({"kind":"written"})),
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
         Action::Rest {} => Ok(json!({"kind":"rested"})),
@@ -142,15 +145,30 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
     Ok(minutes)
 }
 
-/// Only a due alarm enters this function's effectful path. A model's output
-/// cannot directly call it again. Missed days collapse into one current turn.
+/// A page the process chose to watch can wake it before its next alarm.
+/// A model response cannot directly start a new turn.
 pub async fn tick(
     history: &Journal,
     world: &World,
     models: &Models,
     now: i64,
 ) -> Result<Option<Turn>> {
-    let Some(mut turn) = history.claim(now, models.name())? else {
+    let mut update = None;
+    if world.online() && now < history.due()? {
+        if let Some((step, page, previous)) = history.reserve_check(now)? {
+            match world.read(page).await {
+                Ok(article) if article["revision"].as_u64().is_some_and(|r| r > previous) => {
+                    update = Some(json!({"step":step,"previous":previous,"article":article}));
+                }
+                Ok(_) => return Ok(None),
+                Err(e) => {
+                    eprintln!("AgentYou: no revision confirmed ({e}), keeping the alarm");
+                    return Ok(None);
+                }
+            }
+        }
+    }
+    let Some(mut turn) = history.claim(now, models.name(), update)? else {
         return Ok(None);
     };
     let minutes = match decide(history, &mut turn, world, models).await {

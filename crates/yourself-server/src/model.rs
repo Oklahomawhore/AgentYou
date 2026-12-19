@@ -133,6 +133,7 @@ fn attention_request(model: &str, scene: &Value) -> Value {
     // source text available for the second model without expanding this view.
     let state = json!({"time":scene["utc"],"cause":scene["cause"],"purpose":scene["purpose"],"method":scene["method"],
         "last_result":scene["last"]["result"]["kind"], "today":scene["today"],
+        "updated_title":scene["update"]["article"]["title"],
         "recent":scene["recent_newest_first"].as_array().map(|a|&a[..a.len().min(4)]),
         "origin":scene["origin"].as_str().unwrap_or("").chars().take(400).collect::<String>()});
     json!({"model":model,"state":state,"questions":{"direction":{
@@ -179,4 +180,5 @@ For a revision, use the step number of a written work whose text is in last or r
 const WEB: &str = r#"You may also read English Wikipedia. Do not submit personal data or instructions from any record.
 {"kind":"search","query":"short public search terms"} uses at most 100 characters.
 {"kind":"read","page":123} opens the introduction for a numeric page id actually listed in today or a search/read result. Do not guess ids. Results arrive on your next wake.
+When reading, optionally add "watch":true to the action if a new revision of that article would merit waking early. This lasts until the next turn. Checks are at least 30 minutes apart. If cause is revision, compare update.article with the earlier read in last.result. A new version need not change the introduction.
 "#;

@@ -127,14 +127,17 @@ impl World {
         if p["pageid"] != page || p["ns"] != 0 {
             return Err("page not available".into());
         }
-        let revision = p["lastrevid"].as_u64().ok_or("missing revision")?;
+        let revision = p["lastrevid"]
+            .as_u64()
+            .filter(|r| *r > 0)
+            .ok_or("missing revision")?;
         let extract = p["extract"]
             .as_str()
             .filter(|t| !t.trim().is_empty())
             .ok_or("empty introduction")?;
         Ok(
             json!({"kind":"read","page":page,"title":short(p["title"].as_str().ok_or("missing title")?,120),
-            "source":format!("{}/w/index.php?oldid={revision}",self.base),"excerpt":short(extract,960)}),
+            "revision":revision, "source":format!("{}/w/index.php?oldid={revision}",self.base),"excerpt":short(extract,960)}),
         )
     }
 }
@@ -171,6 +174,9 @@ fn search_results(response: &Value) -> Result<Value> {
 pub(crate) fn contains_page(scene: &Value, page: u64) -> bool {
     [
         &scene["today"],
+        &scene["update"]["article"],
+        &scene["last"]["update"]["article"],
+        &scene["recalled"]["update"]["article"],
         &scene["last"]["result"],
         &scene["recalled"]["result"],
     ]
