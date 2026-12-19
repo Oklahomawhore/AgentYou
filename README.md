@@ -30,8 +30,19 @@ Open [127.0.0.1:4317](http://127.0.0.1:4317). In **记忆** (Memory), inspect th
 
 - **Start your own instance** with a sanitized UTF-8 `.md` or `.txt` file up to 2 MB and a fresh data directory. This is a one-time copy. The example is [a short family album note](examples/personal.md).
 - **Resume** after Ctrl+C with `cargo run --locked -p yourself-server -- --data-dir .local/album`. Supplying `--context` again will refuse to overwrite the existing directory.
-- **Branch** by using the original command with a different directory and `--port 4318`. The instances have separate messages, goals, memories and settings.
 - **Run the replay test** from this repository with `cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture`.
+
+## Fork a running instance
+
+While the first instance is still running, save a new observation in Memory. Run this in a second terminal.
+
+```sh
+cargo run --locked -p yourself-server -- --fork-from .local/album --data-dir .local/branch --port 4318
+```
+
+Open [the second instance](http://127.0.0.1:4318). The new observation is there. Add a different note to each instance and compare. Later edits and deletions stay on their own side. To reopen the branch, omit `--fork-from .local/album`.
+
+The fork copies current memories, completed chats as history, working directions and preferences in one local snapshot. It starts with cloud calls off, a fresh workspace and no provider keys, connected accounts, delivery queue or running tasks. Text can still contain sensitive information. See [exactly what crosses the boundary](docs/REACTIVE.md#forking-an-existing-instance).
 
 ## Proactive = reactive
 

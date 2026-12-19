@@ -21,6 +21,26 @@ Run the two commands in separate terminals. Each instance stores a one-time copy
 
 This path copies up to 2 MB of text in 900-character fragments. It skips blank fragments and does no secret detection inside the text. Use a sanitized file. Hidden paths, symlinks, credential paths, invalid UTF-8 and existing destinations are rejected. Memory retrieval and the model window are bounded. If you later enable cloud models, relevant excerpts can be sent to the configured provider.
 
+### Forking an existing instance
+
+You can branch at a later point, while the source is running. Use a new directory outside the source instance.
+
+```sh
+cargo run --locked -p yourself-server -- --fork-from .local/one --data-dir .local/branch --port 4319
+```
+
+The source is opened read-only. One SQLite transaction captures its committed state. Unfinished writes stay with the original. A pending erasure blocks the copy until it completes.
+
+| Copied once | Starts fresh |
+| --- | --- |
+| Active memories, current user and agent profiles, and source links between copied records, including links through omitted jobs | Superseded memory versions, source paths, skill library, workspace and files |
+| Completed conversation turns and previous suggestions, labeled as history | Unfinished turns, jobs, action goals, call traces and delivery queues |
+| Current long-, medium- and short-term directions and feedback weights | Credentials, channel bindings, settings, timers and feed subscriptions |
+
+History is visible in chat and provides background. Old messages do not count as new feedback, pending replies or delivery requests. The loop can still consider an ongoing direction at the next daily check after enabling cloud calls. There is no sync. Removing information from one instance leaves copies in the other. A correction in memory does not rewrite historical chat. Sensitive text in a message or note stays sensitive. To share only a curated excerpt, start with `--context` instead.
+
+Reopen with `--data-dir .local/branch --port 4319`. Use `cargo test --locked -p yourself-server --lib -- fork_` to check a fork while the original has an uncommitted write.
+
 ## How old records can matter today
 
 A note about a ferry ticket can bring back the line on the back of an old photo. The loop uses up to three new personal note excerpts as search terms. Without a new note it uses the standing directions. Recent user messages supply a separate query. The search never uses raw headlines or tool responses as direct queries.

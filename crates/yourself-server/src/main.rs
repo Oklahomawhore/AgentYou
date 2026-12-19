@@ -13,6 +13,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut port = 4317u16;
     let mut data_dir = PathBuf::from(".local");
     let mut context = None;
+    let mut fork = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -24,13 +25,20 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 data_dir = PathBuf::from(&args[i + 1]);
                 i += 2;
             }
-            "--context" if i + 1 < args.len() && context.is_none() => {
+            "--context" if i + 1 < args.len() && context.is_none() && fork.is_none() => {
                 context = Some(PathBuf::from(&args[i + 1]));
                 i += 2;
             }
+            "--fork-from" if i + 1 < args.len() && context.is_none() && fork.is_none() => {
+                fork = Some(PathBuf::from(&args[i + 1]));
+                i += 2;
+            }
+            "--context" | "--fork-from" => {
+                return Err("Supply one path for either --context or --fork-from, once.".into());
+            }
             "--help" => {
                 println!(
-                    "yourself-server [--port 4317] [--data-dir .local] [--context personal.md]\n--context copies one UTF-8 .md or .txt file into a new data directory. Cloud calls start disabled.\nOmit --context to reopen the instance. Listens on 127.0.0.1 only."
+                    "yourself-server [--port 4317] [--data-dir .local] [--context personal.md | --fork-from instance-dir]\n--context copies one UTF-8 .md or .txt file.\n--fork-from copies current memories, completed chats, directions and preferences from a local instance.\nBoth need a fresh data directory and start with cloud calls disabled. Omit both to reopen. Listens on 127.0.0.1 only."
                 );
                 return Ok(());
             }
@@ -42,6 +50,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(source) = context {
         let count = yourself_server::bootstrap::seed(&data_dir, &source)?;
         println!("Saved {count} local context fragment(s). External model calls are off.");
+    }
+    if let Some(source) = fork {
+        let (memories, messages) = yourself_server::bootstrap::fork(&data_dir, &source)?;
+        println!("Forked {memories} memories and {messages} historical messages. No keys, channels or jobs were copied. External model calls are off.");
     }
     let app = App::open(&data_dir, actual_port).await?;
     let feishu = yourself_server::feishu::start(app.clone());
