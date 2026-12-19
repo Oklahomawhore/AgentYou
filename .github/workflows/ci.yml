@@ -1,19 +1,36 @@
 name: runtime
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   contracts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
+      - run: cargo run --locked -p yourself-server -- --version
       - run: python -m unittest discover -s tests -v
         working-directory: reference
+      - run: python -m unittest discover -s scripts -v
+      - name: Check the local app and public replay
+        run: |
+          node --check web/app.js
+          node --check docs/demo/day.js
+          node --check docs/demo/replay.js
+      - name: Exercise browser tools with local fixtures
+        run: |
+          YOURSELF_CHROMIUM="$(command -v google-chrome || command -v google-chrome-stable)"
+          export YOURSELF_CHROMIUM
+          test -x "$YOURSELF_CHROMIUM"
+          node --test scripts/browser.test.mjs
       - run: cargo run --locked -p mind-runtime -- replay examples/events.jsonl --db /tmp/yourself-ci.sqlite --guards examples/task-updates.json
