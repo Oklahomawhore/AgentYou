@@ -86,7 +86,7 @@ function loadSettings(){const s=data.settings;$('#primary-channel').value=s.prim
 function collectSettings(){return {primary_channel:$('#primary-channel').value,provider:$('#provider').value,api_key:$('#api-key').value.trim()||null,model:$('#model').value.trim(),decision_model:$('#decision-model').value.trim(),persona_notes:$('#persona-notes').value,max_tokens:Number($('#max-tokens').value),daily_call_limit:0,web_search:$('#web-search').checked,exploration_goal:$('#exploration-goal').value.trim(),exploration_interval_minutes:Number($('#exploration-interval').value),
   guards:{...data.settings.guards,cloud_allowed:$('#cloud-allowed').checked}};}
 async function saveSettings(test=false){if(!$('#settings-form').reportValidity())return;const button=test?$('#save-test'):$('#settings-form button[type=submit]');await action(button,async()=>{const payload=collectSettings();$('#settings-status').textContent='正在保存设置…';try{await post('settings',payload);$('#api-key').value='';settingsLoaded=false;await refresh();loadSettings();if(test){$('#settings-status').textContent='正在向所选模型发送一条简短测试…';const result=await post('test');$('#settings-status').textContent=`连接成功 · ${result.model}${result.jev_tested?' · Jev 判定已验证':''}`;toast('连接成功，可以回到对话开始使用。');await refresh();}else{$('#settings-status').textContent='设置已保存。';toast('设置已保存');}}catch(e){$('#settings-status').textContent=e.message;throw e;}});}
-function loadProvider(){const provider=$('#provider').value;const profile=data.settings.profiles[provider];const teamo=provider==='teamorouter';$('#api-key').value='';$('#api-key').placeholder=profile.has_key?'已保存，留空表示保持不变':teamo?'sk-teamo-…':'sk-or-v1-…';$('#key-status').textContent=profile.has_key?'已保存':'尚未配置';$('#model').value=profile.model;$('#decision-model').value=profile.decision_model;$('#remove-key').hidden=!profile.has_key;$('#models').replaceChildren();$('#web-search').disabled=false;$('#provider-help').textContent=teamo?'接口：api.teamorouter.com · 模型 ID 无厂商前缀。支持对话、工具与主动评估；联网搜索使用本机 Chromium。':'接口：openrouter.ai · 模型 ID 包含厂商前缀。两家服务商的 Key 分别保存。';$('#settings-status').textContent='';}
+function loadProvider(){const provider=$('#provider').value;const profile=data.settings.profiles[provider];const teamo=provider==='teamorouter';$('#api-key').value='';$('#api-key').placeholder=profile.has_key?'已保存，留空表示保持不变':teamo?'sk-teamo-…':'sk-or-v1-…';$('#key-status').textContent=profile.has_key?'已保存':'尚未配置';$('#model').value=profile.model;$('#decision-model').value=profile.decision_model;$('#remove-key').hidden=!profile.has_key;$('#models').replaceChildren();$('#web-search').disabled=false;$('#provider-help').textContent=teamo?'api.teamorouter.com · 主动判断请填写可用的 Jev 版本（如 jev-1.14.0），对话请使用另一款聊天模型。':'接口：openrouter.ai · 模型 ID 包含厂商前缀。两家服务商的 Key 分别保存。';$('#settings-status').textContent='';}
 $('#provider').addEventListener('change',loadProvider);
 $('#settings-form').addEventListener('submit',e=>{e.preventDefault();saveSettings();});$('#save-test').addEventListener('click',()=>saveSettings(true));
 $('#load-models').addEventListener('click',e=>action(e.currentTarget,async()=>{if($('#provider').value!==data.settings.provider || $('#api-key').value.trim())throw new Error('请先保存当前服务商与 Key，再加载模型列表。');const response=await api('models');$('#models').replaceChildren(...response.models.map(m=>{const option=document.createElement('option');option.value=m.id;option.label=m.name;return option;}));toast(`已加载 ${response.models.length} 个模型，输入模型名称可筛选。`);}));
@@ -176,13 +176,14 @@ $('#heartbeat-wake').addEventListener('click',e=>action(e.currentTarget,async()=
 refreshHeartbeat();setInterval(refreshHeartbeat,5000);
 
 // Compact trajectory ledger: metadata stays light; full bodies load on expansion.
+const isJevModel = model => /^jev(?:-\d+\.\d+\.\d+)?$/.test(model);
 const tracePurposes={jev_task_mode:"Jev 任务类型",goal_definition:"固定目标定义",goal_execution:"目标执行与工具回传",jev_goal_progress:"Jev 完成度判断",jev_tree_feedback:'Jev 分支倾向更新',jev_tree_direction:'Jev 本轮方向',jev_tree_intention:'Jev 具体用意',jev_dialogue_context:"Jev 对话上下文筛选",goal_proposal:'三层自然语言整理',jev_goal:'Jev 叙述与关注调整',tool_proposal:'工具参数提案',jev_tool_execution:'Jev 工具执行判定',jev_daily_news:'Jev 每日新闻精选',self_organization:'主循环整理',autonomous_message:'主动对话',jev_heartbeat:'定时唤醒判定',jev_heartbeat_tool:'整理工具选择',jev_memory:'记忆筛选',jev_task:'任务判定',jev_adaptation:'人格与用户理解更新',jev_plan:'下一步判定',reflection:'内部反思',dialogue:'对话',work:'后台工作',appraisal:'主动评估',notification:'主动通知',connection_test:'连接测试'};
 let traceFilter='all',traceSignature='';
 const traceLoads=new Set();
 function renderTraces(){
   if(!data)return;
   const search=$('#trace-search').value.trim().toLowerCase();
-  const calls=data.calls.filter(c=>(traceFilter==='all'||(traceFilter==='jev'?c.model==='jev':traceFilter==='chat'?c.model!=='jev':['failed','unknown'].includes(c.status)))&&`${c.model} ${c.purpose} ${tracePurposes[c.purpose]||''} ${c.error||''}`.toLowerCase().includes(search));
+  const calls=data.calls.filter(c=>(traceFilter==='all'||(traceFilter==='jev'?isJevModel(c.model):traceFilter==='chat'?!isJevModel(c.model):['failed','unknown'].includes(c.status)))&&`${c.model} ${c.purpose} ${tracePurposes[c.purpose]||''} ${c.error||''}`.toLowerCase().includes(search));
   $('#trace-count').textContent=`${calls.length} / ${data.calls.length} 条`;
   const signature=JSON.stringify(calls);
   if(signature!==traceSignature){
@@ -211,7 +212,7 @@ async function loadTrace(row){
     if(!trace.available){body.innerHTML=`${c.error?`<p class="trace-error">${escape(c.error)}</p>`:''}<p class="field-help">这条旧记录未保存完整报文，或报文已随记忆删除而清除。新版调用会记录输入、输出与最终选择。</p>`;return;}
     let html=`<div class="trace-meta"><code>${escape(trace.endpoint)}</code><span>${trace.http_status?'HTTP '+trace.http_status:'尚无响应'} · ${trace.finished_at?((trace.finished_at-c.created_at)/1000).toFixed(2)+' s':c.status==='running'?'进行中':'已中断'} · ${money(c.cost)}</span></div>`;
     if(c.error)html+=`<p class="trace-error">${escape(c.error)}</p>`;
-    if(c.model==='jev'){
+    if(isJevModel(c.model)){
       html+='<p class="field-help">概率按接口原值展示。自主方向和用意按正概率抽样；其他判定采用最高概率选项。</p>';
       for(const [name,q] of Object.entries(trace.request?.questions||{})){
         const answer=trace.response?.answers?.[name]||{},selection=trace.selections?.[name];
@@ -230,7 +231,7 @@ async function loadTrace(row){
     }
     const usage=trace.response?.usage;
     if(usage)html+=`<p class="field-help">输入 ${escape(usage.prompt_tokens??usage.input_tokens??'—')} · 输出 ${escape(usage.completion_tokens??usage.output_tokens??'—')} Token</p>`;
-    html+=raw(c.model==='jev'?'完整输入 · 上下文与问题':'完整输入 · 消息与参数',trace.request,'request');
+    html+=raw(isJevModel(c.model)?'完整输入 · 上下文与问题':'完整输入 · 消息与参数',trace.request,'request');
     html+=raw('原始响应',trace.response??'尚未收到完整响应。','response');
     body.innerHTML=html;row._loaded=true;
   }catch(e){if(row.isConnected)row.querySelector('.trace-body').textContent=e.message;}finally{traceLoads.delete(id);}

@@ -58,6 +58,32 @@ impl Provider {
         }
     }
 }
+pub const DEFAULT_JEV_MODEL: &str = "jev-1.14.0";
+
+/// Keep the original alias for existing profiles. Versioned System One routes
+/// take the exact model ID selected by the user, without a provider prefix.
+pub fn is_jev_model(model: &str) -> bool {
+    if model == "jev" {
+        return true;
+    }
+    let Some(version) = model.strip_prefix("jev-") else {
+        return false;
+    };
+    let mut parts = version.split('.');
+    (0..3).all(|_| {
+        parts
+            .next()
+            .is_some_and(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+    }) && parts.next().is_none()
+}
+
+fn jev_name(model: &str) -> bool {
+    model.eq_ignore_ascii_case("jev")
+        || model
+            .get(..4)
+            .is_some_and(|s| s.eq_ignore_ascii_case("jev-"))
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TeamoConfig {
@@ -70,7 +96,7 @@ impl Default for TeamoConfig {
         Self {
             api_key: String::new(),
             model: "deepseek-flash".into(),
-            decision_model: "jev".into(),
+            decision_model: DEFAULT_JEV_MODEL.into(),
         }
     }
 }
@@ -123,7 +149,7 @@ impl Settings {
     }
 
     pub fn uses_jev(&self) -> bool {
-        self.provider == Provider::Teamorouter && self.active_decision_model() == "jev"
+        self.provider == Provider::Teamorouter && is_jev_model(self.active_decision_model())
     }
 
     pub fn active_key(&self) -> &str {
@@ -154,14 +180,19 @@ impl Settings {
             "web_search":self.web_search,"exploration_goal":self.exploration_goal,"exploration_interval_minutes":self.exploration_interval_minutes,"guards":self.guards})
     }
     pub fn validate(&self) -> AppResult<()> {
-        if self.active_model() == "jev"
-            || (self.active_decision_model() == "jev" && self.provider != Provider::Teamorouter)
+        if jev_name(self.active_model())
+            || (jev_name(self.active_decision_model()) && self.provider != Provider::Teamorouter)
         {
             return Err(
                 "Jev 仅可用作 TeamoRouter 判定模型；对话请选择 DeepSeek 等聊天模型。".into(),
             );
         }
 
+        if jev_name(self.active_decision_model()) && !self.uses_jev() {
+            return Err(format!(
+                "请使用完整的 Jev 模型 ID，例如 {DEFAULT_JEV_MODEL}。"
+            ));
+        }
         if [&self.api_key, &self.teamorouter.api_key]
             .iter()
             .any(|key| key.len() > 512 || key.chars().any(char::is_whitespace))

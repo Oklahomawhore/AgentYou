@@ -66,7 +66,7 @@ fn unavailable(c: &Config, s: &data::Settings) -> Option<&'static str> {
     if !c.enabled {
         Some("自主循环已关闭")
     } else if !s.uses_jev() {
-        Some("选择 TeamoRouter 和判定模型 jev 后，才能自动判断新线索。")
+        Some("请在 TeamoRouter 选择 Jev 判定模型，以便自动判断新线索。")
     } else if s.active_key().is_empty() {
         Some("等待配置模型 Key")
     } else if s.guards.paused || !s.guards.cloud_allowed {

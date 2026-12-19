@@ -199,10 +199,7 @@ impl OpenRouter {
                 .ok_or("Jev Noul 值无效。")?;
             a.insert(name.clone(), json!(n));
         }
-        a.insert(
-            "model".into(),
-            response.get("model").cloned().unwrap_or(json!("jev")),
-        );
+        a.insert("model".into(), response["model"].clone());
         a.insert("rubric_version".into(), json!(RUBRIC_VERSION));
         let a: Appraisal = serde_json::from_value(json!(a)).map_err(|_| "Jev 评估格式错误")?;
         a.validate().map_err(|e| e.to_string())?;
