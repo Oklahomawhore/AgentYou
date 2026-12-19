@@ -54,6 +54,10 @@ async fn replay_change(words: &Value, situation: &str) {
         if i == 1 && should_draft {
             *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
             *h.fake.scripted_goal.lock().unwrap() = Some((reason.into(), body.into()));
+            *h.fake.draft_basis.lock().unwrap() = Some(json!({
+                "quote": plan, "recipient": if plan.contains("Lin") { "Lin" } else { "小林" },
+                "resolved": ""
+            }));
         }
         crate::heartbeat::tick(&h.app, start + i as i64 * 60_000)
             .await
@@ -99,9 +103,11 @@ async fn replay_change(words: &Value, situation: &str) {
     assert_eq!(draft["mode"], "draft");
     assert_eq!(draft["autonomous"], true);
     assert_eq!(draft["status"], "done");
-    assert_eq!(draft["objective"], reason);
+    let displayed = draft["objective"].as_str().unwrap();
+    assert!(displayed.contains(plan));
+    assert!(!displayed.contains(reason));
     assert_eq!(draft["output"], body);
-    println!("Private draft · not sent\n{reason}\n{body}");
+    println!("Private draft · not sent\n{displayed}\n{body}");
     h.close().await;
 }
 

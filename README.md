@@ -64,7 +64,7 @@ A message, an imported record, a tool result or a new public observation can all
 | Observe | Rust identifies the changes and retrieves relevant memories, recent interactions and work. The model sees a bounded selection. |
 | Decide | Jev considers the evidence and can wait, draft privately, communicate, explore or choose delegated workspace work. |
 | Act | A language model defines a concrete goal and produces a result. Jev checks completion. A private draft has no tools or message delivery. |
-| Revise | New evidence can update retained memories, working directions and preferences. You can inspect records and remove a source. Model weights are unchanged. |
+| Revise | A saved note can affect the decision while leaving long-term directions and preferences intact. New conversation or results from delegated work can prompt a review. Model weights are unchanged. |
 
 In the [quiet-day test](crates/yourself-server/src/tests.rs), 1,440 simulated minute checks with an ongoing direction and no new evidence produce one morning decision, 1,439 local skips and zero messages. This is a controlled test. Live feeds, conversations, context reviews and ongoing goals can cause additional calls.
 

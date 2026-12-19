@@ -18,6 +18,7 @@ struct Fake {
     tree_intention: StdMutex<String>,
     tree_signal: StdMutex<String>,
     scripted_goal: StdMutex<Option<(String, String)>>,
+    draft_basis: StdMutex<Option<Value>>,
     jev_transient: AtomicUsize,
     slow_background: std::sync::atomic::AtomicBool,
     entered: tokio::sync::Notify,
@@ -108,13 +109,12 @@ async fn fake_completion(
         .pointer("/response_format/json_schema/name")
         .and_then(Value::as_str);
     let messages = body["messages"].as_array().unwrap();
-    if fake.slow_background.load(Ordering::SeqCst)
-        && messages.iter().any(|m| {
-            m["content"]
-                .as_str()
-                .is_some_and(|s| s.contains("Jev 已决定主动联系用户"))
-        })
-    {
+    let goal_definition = messages.iter().any(|m| {
+        m["content"]
+            .as_str()
+            .is_some_and(|s| s.contains("为已选定任务类型拟定一个具体目标"))
+    });
+    if fake.slow_background.load(Ordering::SeqCst) && goal_definition {
         fake.entered.notify_one();
         fake.release.notified().await;
     }
@@ -140,11 +140,6 @@ async fn fake_completion(
             .is_some_and(|s| s.contains("code-loop-fixture"))
     });
     let tool_count = messages.iter().filter(|m| m["role"] == "tool").count();
-    let goal_definition = messages.iter().any(|m| {
-        m["content"]
-            .as_str()
-            .is_some_and(|s| s.contains("为已选定任务类型拟定一个具体目标"))
-    });
     let scripted_goal = fake.scripted_goal.lock().unwrap().clone();
     let message = if goal_definition {
         let objective = match &scripted_goal {
@@ -154,7 +149,14 @@ async fn fake_completion(
             }
             None => "主动向用户分享一个简短、有依据的观察",
         };
-        json!({"role":"assistant","content":json!({"objective":objective}).to_string()})
+        let mut proposal = fake
+            .draft_basis
+            .lock()
+            .unwrap()
+            .clone()
+            .unwrap_or(json!({"recipient":null}));
+        proposal["objective"] = json!(objective);
+        json!({"role":"assistant","content":proposal.to_string()})
     } else if loop_fixture && body["tools"].is_array() && tool_count < 3 {
         let (name, args) = match tool_count {
             0 => ("Write", json!({"path":"loop.txt","content":"before\n"})),
@@ -291,7 +293,11 @@ async fn fake_jev(
                     "communicate"
                 }
             } else if name == "progress" && criteria.contains_key("complete") {
-                "complete"
+                if body["state"]["candidate_result"] == "unsupported-text-fixture" {
+                    "blocked"
+                } else {
+                    "complete"
+                }
             } else if criteria.contains_key("explore") {
                 match heartbeat_action.as_str() {
                     "message" => "message",
@@ -3460,6 +3466,7 @@ async fn reactive_public_feeds_ignore_reordering_fetch_metadata_and_own_drafts()
     update(1, vec!["Beta", "Alpha"]);
     crate::heartbeat::tick(&h.app, start).await.unwrap();
     let first = h.app.db.calls().unwrap().len();
+    assert_eq!(first, 1, "a headline alone is not personal feedback");
     update(2, vec!["Alpha", "Beta", "Beta"]);
     h.app
         .db
@@ -3533,6 +3540,157 @@ async fn reactive_manual_check_is_consumed_once_only_after_guard_and_idle_checks
     assert_eq!(status["observations"]["manual_pending"], false);
     assert_eq!(status["runs"][0]["changes"], json!(["manual"]));
     h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_notes_inform_a_decision_without_rewriting_the_person() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let before = crate::drive::goal(&h.app.db).unwrap();
+    let weights = crate::decision_tree::public(&h.app).unwrap();
+    *h.fake.tree_signal.lock().unwrap() = "increase".into();
+    h.app
+        .db
+        .add_memory("user_note", "周末去参观展览。", &[])
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let requests = h.fake.requests.lock().unwrap().clone();
+    assert_eq!(requests.len(), 1);
+    assert!(requests[0]["questions"]["mode"].is_object());
+    assert_eq!(
+        requests[0]["state"]["context"]["current_event"]["new_notes"][0]["text"],
+        "周末去参观展览。"
+    );
+    assert_eq!(crate::drive::goal(&h.app.db).unwrap(), before);
+    assert_eq!(crate::decision_tree::public(&h.app).unwrap(), weights);
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_planner_can_drop_an_unnecessary_draft_before_writing() {
+    let h = reactive_harness().await;
+    *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+    *h.fake.scripted_goal.lock().unwrap() = Some((String::new(), "unused".into()));
+    h.app
+        .db
+        .add_memory("user_note", "已经和大家说好新时间了。", &[])
+        .unwrap();
+    let start = next_morning(&h);
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let status = crate::heartbeat::public(&h.app).unwrap();
+    assert_eq!(status["runs"][0]["action"], "no_action");
+    assert_eq!(status["runs"][0]["status"], "done");
+    assert!(crate::execution::list(&h.app).unwrap().is_empty());
+    assert!(h.app.db.messages(1).unwrap().is_empty());
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert_eq!(h.fake.requests.lock().unwrap().len(), 2);
+    h.close().await;
+}
+
+#[tokio::test]
+async fn recall_draft_keeps_recent_notes_even_when_the_wording_changed() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let plan = "女儿想学认星座。";
+    let update = "天文馆的亲子观测课开始预约。";
+    h.app.db.add_memory("user_note", plan, &[]).unwrap();
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    h.fake.requests.lock().unwrap().clear();
+    *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+    *h.fake.draft_basis.lock().unwrap() =
+        Some(json!({"recipient":"女儿","quote":plan,"resolved":""}));
+    h.app.db.add_memory("user_note", update, &[]).unwrap();
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    let requests = h.fake.requests.lock().unwrap().clone();
+    assert_eq!(requests[0]["state"]["context"]["focus_memories"], json!([]));
+    for request in requests.iter().filter(|r| r["messages"].is_array()) {
+        let messages = &request["messages"];
+        let records = messages[1]["content"].as_str().unwrap();
+        assert!(records.contains(plan));
+        assert_eq!(records.matches(update).count(), 1);
+        assert!(!messages[0]["content"].as_str().unwrap().contains(plan));
+    }
+    assert!(crate::execution::list(&h.app).unwrap()[0]["objective"]
+        .as_str()
+        .unwrap()
+        .contains(plan));
+    h.close().await;
+}
+
+#[tokio::test]
+async fn reactive_recipient_needs_an_original_quote_not_a_generated_connection() {
+    let plan = "宋老师周二带队去郊游。我周三自己去植物园。";
+    for proposal in [
+        json!({"recipient":"宋老师","quote":"宋老师带队去植物园。"}),
+        json!({"recipient":"宋老师","quote":"我周三自己去植物园。"}),
+        json!({"recipient":"宋老师","quote":plan}),
+        json!({"recipient":"宋老师","quote":"宋老师周二带队去郊游。","resolved":"已说好周五再去"}),
+        json!({"recipient":"","quote":"自己去植物园"}),
+        json!({}),
+    ] {
+        let h = reactive_harness().await;
+        let start = next_morning(&h);
+        h.app.db.add_memory("user_note", plan, &[]).unwrap();
+        h.app
+            .db
+            .add_memory("user_note", "郊游已说好周五再去。", &[])
+            .unwrap();
+        crate::heartbeat::tick(&h.app, start).await.unwrap();
+        h.fake.requests.lock().unwrap().clear();
+        *h.fake.draft_basis.lock().unwrap() = Some(proposal);
+        *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+        h.app
+            .db
+            .add_memory("user_note", "郊游和植物园的开放日都改了。", &[])
+            .unwrap();
+        crate::heartbeat::tick(&h.app, start + 60_000)
+            .await
+            .unwrap();
+        assert_eq!(h.fake.requests.lock().unwrap().len(), 2);
+        assert_eq!(
+            crate::heartbeat::public(&h.app).unwrap()["runs"][0]["action"],
+            "no_action"
+        );
+        assert!(crate::execution::list(&h.app).unwrap().is_empty());
+        h.close().await;
+    }
+}
+
+#[tokio::test]
+async fn reactive_unverified_text_is_never_published_or_requeued() {
+    for action in ["draft", "message"] {
+        let h = reactive_harness().await;
+        let note = "The gallery closed early today.";
+        h.app.db.add_memory("user_note", note, &[]).unwrap();
+        *h.fake.heartbeat_action.lock().unwrap() = action.into();
+        *h.fake.scripted_goal.lock().unwrap() =
+            Some(("Update the plan".into(), "unsupported-text-fixture".into()));
+        let start = next_morning(&h);
+        assert!(crate::heartbeat::tick(&h.app, start)
+            .await
+            .unwrap_err()
+            .contains("没通过核对"));
+        let goal = &crate::execution::list(&h.app).unwrap()[0];
+        assert_eq!(goal["status"], "blocked");
+        assert!(goal["result_path"].is_null());
+        assert!(h.app.db.messages(1).unwrap().is_empty());
+        let requests = h.fake.requests.lock().unwrap().clone();
+        let check = requests.last().unwrap();
+        assert!(check["state"]["observations"]
+            .as_str()
+            .unwrap()
+            .contains(note));
+        assert!(check["questions"]["progress"]["criteria"]
+            .get("continue")
+            .is_none());
+        crate::execution::advance(&h.app).await.unwrap();
+        assert_eq!(requests.len(), h.fake.requests.lock().unwrap().len());
+        h.close().await;
+    }
 }
 
 #[tokio::test]
@@ -3785,6 +3943,12 @@ async fn closing_a_draft_is_feedback_not_a_send_or_a_new_task() {
         decision["state"]["context"]["execution_goals"][0]["status"],
         "handled"
     );
+    let history = &decision["state"]["context"]["execution_goals"][0];
+    assert_eq!(history["suggested_goal"], draft["objective"]);
+    assert!(history.get("output").is_none());
+    assert!(!decision
+        .to_string()
+        .contains(draft["output"].as_str().unwrap()));
     h.app
         .db
         .forget_memory(&note, &h.app.workspace.root)

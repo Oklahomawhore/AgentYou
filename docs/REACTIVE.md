@@ -6,6 +6,14 @@ A direct message and a background change both reach the same [task selector](../
 
 Lin is coming to pick you up for a book swap. Later, you paste a notice moving the event to Sunday. Choosing **记下近况** saves the text in your local memory. It does not submit a chat request. At the next eligible check, the host searches for related notes and can bring that earlier promise back into view. If Jev chooses **draft**, the language model can propose a goal such as helping Lin avoid a wasted trip and write a text in your voice. If you planned to cycle there on your own, the same notice might need no follow-up.
 
+Suppose Lin offered you a lift to the pool that morning, and you planned to cycle to the book swap later. A change to the book swap gives you no reason to cancel the swim.
+
+For a note-driven draft, the planner and writer get the latest excerpt, related earlier records, up to four recent user messages and other notes from this check. When there is no word match, they can still see recent personal notes from the general memory view. The host keeps old draft text out of the next decision. It retains a short history of proposed goals and their status so the agent can avoid repeating a suggestion.
+
+When proposing a message to someone, the planner must name that person in a quote from one earlier sentence. The host checks that text against the records and displays the quote above the draft. If the planner quotes an earlier resolution, leaves the goal empty or cannot back up the recipient, the host can stop before writing. The planner can also propose a private document with no recipient. These checks can miss legitimate links across sentences. Matching a quote cannot establish that two plans are connected or that the model copied the time correctly. Check the text before using it.
+
+When reviewing a background draft or message, Jev sees the observations given to the writer alongside its proposed text. There is no tool step to take. If the review fails, the host records a blocked goal in Activity, withholds the text and stops. It does not automatically ask the writer to try again. The local model call history can still contain the rejected text.
+
 A draft has no tools. Its text is saved in a local Markdown file and Activity. The conversation view also shows the two most recent finished private drafts and recent notes as separate items. They do not enter the chat log or the delivery queue. Copying the text puts it on your clipboard. Only you can send it to Lin. A draft cannot trigger a new decision on its own. If cloud calls are enabled, selected text may still reach the model provider.
 
 Marking a draft **标为已处理** (Handled) removes it from the conversation view and leaves it available in Activity. **恢复草稿** restores it. The status is visible in recent work on the next decision. Neither action starts a model call or means a message was sent.
@@ -79,6 +87,8 @@ In Memory, **查找** runs the same ranking over active records and returns up t
 The cursor stores sequence numbers, fingerprints and scheduling metadata. The run history stores reason codes. The existing local database can still contain sensitive material in messages, memories, tool records and model traces. The configured cloud provider receives selected context. Public feed collection and user-requested web searches are separate from task selection. A quiet check says nothing about those other network operations.
 
 ## What changes with feedback
+
+In the AI-driven loop, saving a plan makes it available for recall and task selection. It does not trigger a rewrite of the agent's long-term interests. A new note or public headline on its own skips both review passes below. A completed user message or a tool result from user work can trigger them. Those reviews can still see related notes. This distinction limits how often a model can turn an observation into a lasting assumption.
 
 The [horizon review](../crates/yourself-server/src/drive.rs) uses a language model to propose updated long-, medium- and short-term prose. Jev reviews each change. The [feedback pass](../crates/yourself-server/src/decision_tree.rs) can increase, decrease or keep a prior by up to eight points within 5–95. It uses a separate evidence revision. A manual check or the clock alone cannot reinforce a preference. The priors go to task selection and goal definition as context. They cannot grant a tool permission. No model parameters are trained.
 
