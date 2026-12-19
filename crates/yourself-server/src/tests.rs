@@ -3643,6 +3643,75 @@ async fn new_note_during_generation_supersedes_unpublished_text() {
 }
 
 #[tokio::test]
+async fn closing_a_draft_is_feedback_not_a_send_or_a_new_task() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let note = h
+        .app
+        .db
+        .add_memory("user_note", "周六的换书会改期了。", &[])
+        .unwrap();
+    *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+    *h.fake.scripted_goal.lock().unwrap() =
+        Some(("确认时间".into(), "小林，周日还方便吗？".into()));
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let draft = &crate::execution::list(&h.app).unwrap()[0];
+    let url = format!("/api/goals/{}/handled", draft["id"].as_str().unwrap());
+    h.fake.requests.lock().unwrap().clear();
+    for handled in [true, true, false, true] {
+        let (code, result) = h.request("POST", &url, json!({"handled":handled})).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(result["status"], if handled { "handled" } else { "done" });
+        let saved = &crate::execution::list(&h.app).unwrap()[0];
+        assert_eq!(saved["status"], result["status"]);
+        assert_eq!(saved["output"], draft["output"]);
+        assert_eq!(saved["retryable"], false);
+    }
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert!(h.fake.requests.lock().unwrap().is_empty());
+    assert!(h.app.db.messages(1).unwrap().is_empty());
+    assert_eq!(
+        h.app
+            .db
+            .lock()
+            .query_row("SELECT COUNT(*) FROM outbox", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
+
+    // The next independent observation can see the user's decision.
+    *h.fake.heartbeat_action.lock().unwrap() = "no_action".into();
+    h.app
+        .db
+        .add_memory("user_note", "下周的换书会地点也改了。", &[])
+        .unwrap();
+    crate::heartbeat::tick(&h.app, start + 120_000)
+        .await
+        .unwrap();
+    let calls = h.fake.requests.lock().unwrap().clone();
+    let decision = calls
+        .iter()
+        .find(|r| r["questions"]["mode"].is_object())
+        .unwrap();
+    assert_eq!(
+        decision["state"]["context"]["execution_goals"][0]["status"],
+        "handled"
+    );
+    h.app
+        .db
+        .forget_memory(&note, &h.app.workspace.root)
+        .unwrap();
+    assert_eq!(
+        h.request("POST", &url, json!({"handled":false})).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert!(!std::path::Path::new(draft["result_path"].as_str().unwrap()).exists());
+    h.close().await;
+}
+
+#[tokio::test]
 async fn context_only_draft_needs_neither_a_user_task_nor_a_tool_or_delivery() {
     let h = reactive_harness().await;
     let start = next_morning(&h);

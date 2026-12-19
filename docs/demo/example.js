@@ -18,6 +18,8 @@
       agent: 'What AgentYou did', unsent: 'Unsent draft · Edit here',
       copy: 'Copy draft', copied: 'Copied. Nothing was sent.', manual: 'Select the draft and copy it manually.',
       yourTurn: 'You decide whether to send it.',
+      handled: 'Mark handled', restore: 'Restore draft',
+      closed: 'You marked this as handled. The draft is put away. No message was sent.',
       whyQuiet: 'You’ve seen the new time and nobody is coming to pick you up. There’s no ride to reschedule.',
       quiet: 'No draft. No message.', back: 'What if Lin offered a ride?',
       scope: 'This example uses preset replies. The app can’t see your group chat. You paste the notice, then Jev and a language model consider it alongside earlier notes. Results can differ.',
@@ -32,6 +34,8 @@
       agent: '知微做了什么', unsent: '给小林的草稿 · 可以修改，尚未发送',
       copy: '复制草稿', copied: '已复制，没有发送给任何人。', manual: '已选中草稿，请手动复制。',
       yourTurn: '你看完再决定发不发。',
+      handled: '标为已处理', restore: '恢复草稿',
+      closed: '你已处理好这件事，知微收起了草稿，没有替你发消息。',
       whyQuiet: '你已经看过通知，自己骑车去也不用跟谁重新约时间。',
       quiet: '知微没有写草稿，也没再提醒你。', back: '换成小林来接我',
       scope: '示例里的回答事先写好了。实际使用时，知微不会读取你的群聊。你贴入通知、连接模型并允许外部调用后，Jev 和语言模型才会结合之前的约定来判断，结果可能不同。',
@@ -53,6 +57,7 @@
   $('#update').textContent = plans.update;
   draft.value = plans.draft;
   const ride = $('[value="ride"]'), solo = $('[value="solo"]');
+  let handled = false;
   if (params.get('plan') === 'solo') solo.checked = true;
 
   function fitDraft() {
@@ -68,10 +73,11 @@
     title.lastChild.textContent = alone ? words.alone : words.question;
     document.title = 'AgentYou · ' + title.textContent;
     $('#plan').textContent = alone ? plans.solo : plans.ride;
-    $('#why').textContent = alone ? words.whyQuiet : plans.reason;
-    $('#reply').hidden = alone;
+    $('#why').textContent = alone ? words.whyQuiet : handled ? words.closed : plans.reason;
+    $('#reply').hidden = alone || handled;
+    $('#closed').hidden = alone || !handled;
     $('#quiet').hidden = !alone;
-    if (!alone) fitDraft();
+    if (!alone && !handled) fitDraft();
     const q = '?lang=' + lang + (alone ? '&plan=solo' : '');
     if (location.protocol !== 'file:' && location.search !== q) history.replaceState(null, '', q + location.hash);
   }
@@ -80,8 +86,10 @@
   };
   $('fieldset').onchange = render;
   $('#back').onclick = () => { ride.checked = true; render(); ride.focus(); };
+  $('#handled').onclick = () => { handled = true; render(); $('#restore').focus(); };
+  $('#restore').onclick = () => { handled = false; render(); $('#handled').focus(); };
   draft.oninput = fitDraft;
-  window.addEventListener('resize', () => { if (ride.checked) fitDraft(); });
+  window.addEventListener('resize', () => { if (!$('#reply').hidden) fitDraft(); });
   $('#copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(draft.value);

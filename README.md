@@ -39,6 +39,7 @@ cargo run --locked -p yourself-server -- --context examples/ride.txt --data-dir 
 1. Open [the app on 4317](http://127.0.0.1:4317). The [sample note](examples/ride.txt) about Lin’s ride is already there.
 2. Paste “社区通知：下周六的换书会改到下周日下午两点，地点不变。” and choose **记下近况** (Save update). The neighboring **发送** (Send) button starts a chat.
 3. **Without a model, this only saves the notes.** For a live decision, [connect the models](#connect-live-models) and leave the server running. It checks for changes once a minute by default. If it drafts a message, look for **知微写的草稿 · 未发送** in the conversation view. **复制草稿** copies only the text.
+4. Once you have sorted out the ride, click **标为已处理** (Handled) to put away the draft. You can restore it in **活动记录** (Activity). Neither copying nor closing a draft records a message as sent.
 
 To start with your own material, pass a sanitized UTF-8 `.md` or `.txt` file up to 2 MB to `--context` and choose a fresh data directory. After Ctrl+C, resume the example with `cargo run --locked -p yourself-server -- --data-dir .local/plans`.
 

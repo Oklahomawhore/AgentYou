@@ -51,6 +51,7 @@ dialog{width:min(620px,calc(100vw - 32px));max-height:90vh;overflow:auto;border:
 .private-draft{background:var(--paper);border:1px solid var(--line);padding:16px 20px;border-radius:var(--radius)}
 .private-draft p{margin:8px 0;color:var(--muted);font-size:13px}
 .draft-body{white-space:pre-wrap;padding:12px 0;margin:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.private-draft .draft-feedback{margin-left:8px;background:transparent}
 .composer-bottom button{white-space:nowrap}
 #note-hint{font-size:12px;line-height:1.6}
 @media(max-width:560px){.composer-wrap{position:static}.composer-bottom{flex-wrap:wrap;justify-content:flex-end;gap:6px}.composer-bottom>span{flex-basis:100%;font-size:11px}.composer-bottom .button{padding:7px 10px}}
