@@ -2,6 +2,20 @@
 
 [English](#english)
 
+## 外界真的叫醒过它吗？
+
+我们用同一个目录和两次 `--once` 启动做了对照。时钟和网页都是真的，测试程序固定选择当天的特色条目并关注修订。下面是 2026 年 12 月 19 日的 UTC 时间。
+
+| 时间 | 发生的事 |
+| --- | --- |
+| 15:39:36 | 第一次启动。程序读到 [Martinique macaw 第 1392387518 版](https://en.wikipedia.org/w/index.php?oldid=1392387518)，原定次日零点再醒来。 |
+| 15:55:00 | 维基百科发布[新版](https://en.wikipedia.org/w/index.php?oldid=1392396044)。这是来源给出的时间。 |
+| 16:10:13 | 第二次启动检查到新版本，记录 `cause = revision`，比原定时间早了 7 小时 49 分 47 秒。 |
+
+两次取到的前 960 个字符完全相同。程序能确认有过修订，单凭这两份摘录无法知道改了哪里。我们因此加了 `excerpt_changed`，向两个模型明确说明它们能看到的文字是否变化。这一字段在上述实测后加入。
+
+[两次检查的时间、版本和摘录校验值](revision-check.json) · [维基百科版本对比](https://en.wikipedia.org/w/index.php?diff=1392396044&oldid=1392387518)
+
 ## 怎么区分程序行为和模型选择
 
 这些测试把关键条件固定下来。它们只说明程序在这些条件下会怎么做。
@@ -16,7 +30,21 @@
 
 ## English
 
-## Checks with fixed inputs
+### Can an outside event wake it early?
+
+We ran `--once` twice against the same journal with the real clock and live Wikipedia. A scripted decision selected the featured article and asked to watch it. All times below are UTC on 19 December 2026.
+
+| Time | Observation |
+| --- | --- |
+| 15:39:36 | The first invocation read [Martinique macaw, revision 1392387518](https://en.wikipedia.org/w/index.php?oldid=1392387518) and set an alarm for midnight. |
+| 15:55:00 | Wikipedia published [revision 1392396044](https://en.wikipedia.org/w/index.php?oldid=1392396044), according to its revision history. |
+| 16:10:13 | The second invocation detected the edit. A `revision` wake occurred 7 hours, 49 minutes and 47 seconds before the scheduled return. |
+
+The two 960-character excerpts were identical. They did not reveal what the edit changed. After this test we added `excerpt_changed` so both models can distinguish an edit to the page from a change in the text they can see.
+
+[Times, revisions and excerpt checksums](revision-check.json) · [Compare the two versions](https://en.wikipedia.org/w/index.php?diff=1392396044&oldid=1392387518)
+
+### Checks with fixed inputs
 
 - **Clock.** The [loopback test](../scripts/test_clock.py) always asks to rest for 61 minutes and leaves a numbered note. The first return comes five minutes later at midnight UTC. Six more follow at 61-minute intervals. We reopen SQLite at every turn and check that the note survives. This uses an accelerated clock and scripted decisions.
 - **Network.** On 19 December 2026 at 14:44 UTC, the program received six titles from the [featured feed](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/19). A fixture chose the first. The live service returned the introduction to [Martinique macaw](https://en.wikipedia.org/w/index.php?oldid=1392387518). This verifies transport. The choice was fixed. In a second run the fixed search query `light sculpture` returned four results. The program read [Akari (lamp)](https://en.wikipedia.org/w/index.php?oldid=1385873290) and later recovered the same revision by recalling step 2.

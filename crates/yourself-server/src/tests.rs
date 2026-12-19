@@ -508,6 +508,7 @@ async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<
     );
     let scene = requests[7].scene();
     assert_eq!(scene["cause"], "revision");
+    assert_eq!(scene["update"]["excerpt_changed"], true);
     assert_eq!(scene["last"]["result"]["excerpt"], "original");
     assert_eq!(scene["today"]["pages"][0]["page"], 87);
     assert_eq!(scene["update"]["article"]["excerpt"], "revised");
@@ -547,5 +548,33 @@ async fn a_watched_page_respects_the_daily_limit_and_is_not_inherited() -> Resul
     assert!(history.reserve_check(19_000)?.is_none());
     assert!(tick(&history, &web, &models, 40_000).await?.is_none());
     assert_eq!(calls.try_iter().count(), 5);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_new_revision_can_leave_the_visible_text_unchanged() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("change"),
+        read_and_watch(),
+        article(87, 9, "Identical lead"),
+        article(87, 11, "Identical lead"),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    tick(&h, &web, &models, 0).await?;
+    let t = tick(&h, &web, &models, 1800).await?.unwrap();
+    assert_eq!(t.cause, "revision");
+    assert_eq!(h.entry(2)?.unwrap()["update"]["excerpt_changed"], false);
+    let r: Vec<_> = calls.try_iter().collect();
+    assert_eq!(r.len(), 7);
+    assert_eq!(r[5].body["state"]["excerpt_changed"], false);
+    assert!(!r[5].body.to_string().contains("Identical lead"));
+    assert_eq!(r[6].scene()["update"]["excerpt_changed"], false);
+    assert_eq!(t.outcome["kind"], "rested");
     Ok(())
 }

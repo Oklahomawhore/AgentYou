@@ -15,7 +15,7 @@ There is one foreground process per directory. No HTTP listener, polling inbox o
 
 A read can include `"watch":true`. For a successful read, that one page can wake the process before the scheduled alarm. With `--web` enabled the host checks at most once every 30 minutes, starting 30 minutes after the read. It reserves the interval in SQLite before making the request. A restart cannot speed this up.
 
-The article must have the same id and a strictly newer revision. An unchanged version, stale response, unrelated article or network failure leaves the existing alarm intact and makes no inference call. A confirmed change causes a `revision` wake. The model can compare the previous introduction with `update.article`. A revision elsewhere on the page can leave that text identical. The watch expires on the next turn. It cannot cross the daily limit or start a chain of inherited checks in a fork.
+The article must have the same id and a strictly newer revision. An unchanged version, stale response, unrelated article or network failure leaves the existing alarm intact and makes no inference call. A confirmed change causes a `revision` wake. The host compares the two retrieved excerpts, up to 960 characters each. A revision elsewhere on the page can leave the visible text identical. Both models see `excerpt_changed`. The language model also sees the two excerpts. The watch expires on the next turn. It cannot cross the daily limit or start a chain of inherited checks in a fork.
 
 ## What counts as evidence
 

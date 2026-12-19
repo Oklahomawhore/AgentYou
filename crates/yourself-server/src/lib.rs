@@ -158,7 +158,12 @@ pub async fn tick(
         if let Some((step, page, previous)) = history.reserve_check(now)? {
             match world.read(page).await {
                 Ok(article) if article["revision"].as_u64().is_some_and(|r| r > previous) => {
-                    update = Some(json!({"step":step,"previous":previous,"article":article}));
+                    // An edit elsewhere on the page may leave all the text
+                    // available to this process unchanged.
+                    let prior = history.entry(step)?.ok_or("missing watched read")?;
+                    let changed = prior["outcome"]["excerpt"] != article["excerpt"];
+                    update = Some(json!({"step":step,"previous":previous,
+                        "excerpt_changed":changed,"article":article}));
                 }
                 Ok(_) => return Ok(None),
                 Err(e) => {

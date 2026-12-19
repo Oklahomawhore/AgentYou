@@ -134,6 +134,7 @@ fn attention_request(model: &str, scene: &Value) -> Value {
     let state = json!({"time":scene["utc"],"cause":scene["cause"],"purpose":scene["purpose"],"method":scene["method"],
         "last_result":scene["last"]["result"]["kind"], "today":scene["today"],
         "updated_title":scene["update"]["article"]["title"],
+        "excerpt_changed":scene["update"]["excerpt_changed"],
         "recent":scene["recent_newest_first"].as_array().map(|a|&a[..a.len().min(4)]),
         "origin":scene["origin"].as_str().unwrap_or("").chars().take(400).collect::<String>()});
     json!({"model":model,"state":state,"questions":{"direction":{
