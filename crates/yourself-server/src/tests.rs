@@ -677,3 +677,32 @@ fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
     assert_eq!(available.len(), 1);
     assert_eq!(available["Island"], 7);
 }
+
+#[tokio::test]
+async fn a_long_note_cannot_erase_a_finished_work_or_flood_the_next_prompt() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let note = "字".repeat(303);
+    let method = "m".repeat(366);
+    let (port, requests) = fixture(vec![
+        completion(json!({"kind":"rest"})),
+        answer(json!({"aim":note,"next":note,"method":method,"minutes":1,
+            "action":writing("A draft","Still here.",None)})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let local = Models::local(port, "test")?;
+    let world = World::new(false)?;
+    for at in [0, 1200, 1260] {
+        tick(&h, &world, &local, at).await?.unwrap();
+    }
+    let stored = h.entry(2)?.unwrap();
+    assert_eq!(stored["plan"]["next"], note);
+    assert_eq!(stored["plan"]["method"], method);
+    assert_eq!(h.work(2)?.as_deref(), Some("Still here."));
+    let view = requests.try_iter().last().unwrap().scene();
+    assert_eq!(view["purpose"]["aim"], "字".repeat(300));
+    assert_eq!(view["purpose"]["next"], "字".repeat(300));
+    assert_eq!(view["method"]["hypothesis"], "m".repeat(300));
+    assert_eq!(view["last"]["action"]["text"], "Still here.");
+    Ok(())
+}

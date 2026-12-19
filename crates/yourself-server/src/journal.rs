@@ -302,7 +302,8 @@ impl Journal {
         let purpose: Option<(String, String)> = self
             .db
             .query_row(
-                "SELECT entry->>'$.plan.aim',entry->>'$.plan.next' FROM turns WHERE done
+                "SELECT substr(entry->>'$.plan.aim',1,300),substr(entry->>'$.plan.next',1,300)
+             FROM turns WHERE done
              AND json_type(entry,'$.plan')='object' AND entry->>'$.outcome.kind'!='failed'
              ORDER BY id DESC LIMIT 1",
                 [],
@@ -315,7 +316,7 @@ impl Journal {
         let method: Option<(i64, String)> = self
             .db
             .query_row(
-                "SELECT id-1,entry->>'$.plan.method' FROM turns WHERE done
+                "SELECT id-1,substr(entry->>'$.plan.method',1,300) FROM turns WHERE done
              AND json_type(entry,'$.plan.method')='text' AND entry->>'$.outcome.kind'!='failed'
              ORDER BY id DESC LIMIT 1",
                 [],

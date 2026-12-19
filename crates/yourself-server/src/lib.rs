@@ -47,6 +47,10 @@ pub enum Action {
     Rest {},
 }
 
+// Explanatory notes have a small reading budget, separate from the
+// maximum size of text we accept into the journal.
+const MAX_TEXT: usize = 4_000;
+
 fn bounded(value: &str, max: usize) -> bool {
     !value.trim().is_empty()
         && value.chars().count() <= max
@@ -57,17 +61,16 @@ fn bounded(value: &str, max: usize) -> bool {
 
 impl Plan {
     fn check(&self, history: &Journal, scene: &Value) -> Result<()> {
-        if !bounded(&self.aim, 300)
-            || !bounded(&self.next, 300)
+        if !bounded(&self.aim, MAX_TEXT)
+            || !bounded(&self.next, MAX_TEXT)
             || !(1..=1440).contains(&self.minutes)
         {
             return Err("invalid aim, next thought or return time".into());
         }
         if let Some(method) = &self.method {
-            if scene["last"].is_null() || (!method.is_empty() && !bounded(method, 300)) {
+            if scene["last"].is_null() || (!method.is_empty() && !bounded(method, MAX_TEXT)) {
                 return Err(
-                    "a change of method requires a previous outcome and at most 300 characters"
-                        .into(),
+                    "a change of method requires a previous outcome and a valid note".into(),
                 );
             }
         }
@@ -81,7 +84,7 @@ impl Plan {
                 revises,
             } => {
                 bounded(title, 120)
-                    && bounded(text, 4_000)
+                    && bounded(text, MAX_TEXT)
                     && match revises {
                         None => true,
                         Some(step) => {
