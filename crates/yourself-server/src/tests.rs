@@ -3574,6 +3574,75 @@ fn reactive_cursor_survives_real_database_reopen_and_rolled_back_claims() {
 }
 
 #[tokio::test]
+async fn new_note_during_generation_supersedes_unpublished_text() {
+    for mode in ["draft", "message"] {
+        let h = reactive_harness().await;
+        let start = next_morning(&h);
+        h.app
+            .db
+            .add_memory("user_note", "小林来接我去换书会，但活动改期了。", &[])
+            .unwrap();
+        h.fake.slow_background.store(true, Ordering::SeqCst);
+        *h.fake.heartbeat_action.lock().unwrap() = mode.into();
+        *h.fake.scripted_goal.lock().unwrap() =
+            Some(("跟小林确认改期".into(), "记得告诉小林改期了。".into()));
+        let app = h.app.clone();
+        let task = tokio::spawn(async move { crate::heartbeat::tick(&app, start).await });
+        tokio::time::timeout(Duration::from_secs(3), h.fake.entered.notified())
+            .await
+            .unwrap();
+
+        let correction = "小林已经知道了，我们约好了周日一起去。";
+        let (status, _) = h
+            .request(
+                "POST",
+                "/api/memories",
+                json!({"content":correction, "skip_classification":true}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK);
+        h.fake.release.notify_one();
+        task.await.unwrap().unwrap();
+
+        let old = &crate::execution::list(&h.app).unwrap()[0];
+        assert_eq!(old["status"], "cancelled", "{mode}");
+        assert_eq!(old["retryable"], false);
+        assert!(old["result_path"].is_null());
+        assert!(old["output"].as_str().unwrap_or("").is_empty());
+        assert!(h.app.db.messages(1).unwrap().is_empty());
+        assert_eq!(
+            h.app
+                .db
+                .lock()
+                .query_row("SELECT COUNT(*) FROM outbox", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+
+        // Reading the cursor at publication must not consume the correction.
+        h.fake.requests.lock().unwrap().clear();
+        *h.fake.heartbeat_action.lock().unwrap() = "no_action".into();
+        crate::heartbeat::tick(&h.app, start + 60_000)
+            .await
+            .unwrap();
+        let calls = h.fake.requests.lock().unwrap().clone();
+        let check = calls
+            .iter()
+            .find(|r| r["questions"]["mode"].is_object())
+            .unwrap();
+        assert_eq!(
+            check["state"]["context"]["current_event"]["new_notes"][0]["text"],
+            correction
+        );
+        crate::heartbeat::tick(&h.app, start + 120_000)
+            .await
+            .unwrap();
+        assert_eq!(h.fake.requests.lock().unwrap().len(), calls.len());
+        h.close().await;
+    }
+}
+
+#[tokio::test]
 async fn context_only_draft_needs_neither_a_user_task_nor_a_tool_or_delivery() {
     let h = reactive_harness().await;
     let start = next_morning(&h);

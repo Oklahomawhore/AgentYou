@@ -400,9 +400,25 @@ async fn run_inner(
                 save_transcript(app, id, &messages)?;
                 continue;
             }
-            finish(app, id, mode, &objective, &text, &status, guard).await?;
+            // Keep the final context check, file publication and delivery under
+            // the same lock as note ingestion. The newer note gets its own turn.
+            let _workspace = app.workspace.gate.lock().await;
             let _control = app.control.lock().await;
-            guard.check(app)?;
+            active(app, id, guard)?;
+            if guard.autonomous
+                && !mode.requires_tools()
+                && app.router.config().guards.ai_driven
+                && crate::stimulus::has_unseen_notes(&app.db.lock())?
+            {
+                app.db.lock().execute(
+                    "UPDATE execution_goals SET status='cancelled',transcript='[]',updated_at=?,
+                        error='刚收到了新近况，已放下旧稿，等待重新判断。' WHERE id=?",
+                    params![data::now(), id],
+                ).map_err(|e| e.to_string())?;
+                receipt.complete();
+                return Ok(None);
+            }
+            write_result(app, id, mode, &objective, &text, &status)?;
             if let Some(reply) = &reply {
                 app.db.complete_chat(reply, &text, &refs)?;
             } else if mode == TaskMode::Communicate || !guard.autonomous {
@@ -626,6 +642,17 @@ pub(crate) async fn finish(
     let _workspace = app.workspace.gate.lock().await;
     let _control = app.control.lock().await;
     active(app, id, guard)?;
+    write_result(app, id, mode, objective, text, status)
+}
+
+fn write_result(
+    app: &App,
+    id: &str,
+    mode: TaskMode,
+    objective: &str,
+    text: &str,
+    status: &str,
+) -> AppResult<()> {
     let dir = app.workspace.root.join(".results");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{id}.md"));

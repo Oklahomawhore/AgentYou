@@ -40,6 +40,20 @@ const NOTES: &str = "FROM memories m LEFT JOIN memory_provenance p ON p.memory_i
         SELECT 1 FROM memory_revisions r JOIN memories n ON n.id=r.new_id WHERE r.old_id=m.id
     )";
 
+/// A read-only check. Leave newer notes for the next observation.
+pub(crate) fn has_unseen_notes(db: &Connection) -> AppResult<bool> {
+    db.query_row(
+        &format!(
+            "SELECT EXISTS(SELECT 1 {NOTES} AND m.rowid > (
+                SELECT COALESCE(json_extract(revision,'$.note'),0)
+                FROM stimulus_cursor WHERE id=1))"
+        ),
+        [],
+        |row| row.get(0),
+    )
+    .map_err(err)
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Evidence {

@@ -8,6 +8,8 @@ Lin is coming to pick you up for a book swap. Later, you paste a notice moving t
 
 A draft has no tools. Its text is saved in a local Markdown file and Activity. The conversation view also shows the two most recent finished private drafts and recent notes as separate items. They do not enter the chat log or the delivery queue. Copying the text puts it on your clipboard. Only you can send it to Lin. A draft cannot trigger a new decision on its own. If cloud calls are enabled, selected text may still reach the model provider.
 
+Suppose you add “Lin already knows” while a draft or unsolicited message is still being generated. Before saving or delivering that text, the host checks for newer notes under the same lock used to save an update. If a note arrived, it cancels the unpublished result without a retry and leaves the note for the next check. Even an unrelated note can delay a result. This does not retract earlier messages or discard a draft that has already been saved.
+
 [Try both plans](https://oklahomawhore.github.io/AgentYou/?lang=en) or run the [Rust replay](../crates/yourself-server/src/replay_test.rs). Both use fixed provider replies. The test checks the observations, records and delivery behavior. A live model may make a different choice.
 
 ## One starting point, independent histories
