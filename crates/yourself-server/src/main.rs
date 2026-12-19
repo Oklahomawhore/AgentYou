@@ -1,77 +1,145 @@
-use std::path::PathBuf;
-use yourself_server::service::{app_router, App};
+use std::{
+    env,
+    io::{self, Read},
+    path::{Path, PathBuf},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use yourself_server::{
+    journal::{self, Journal},
+    model::Models,
+    tick,
+    world::World,
+    Result,
+};
+
+const USAGE: &str = r#"AgentYou · a process with its own journal
+
+Run    agentyou (--local MODEL [--port 1234] | --teamo) [--web] [--once]
+                [--data-dir DIR] [--context FILE | --fork-from DIR]
+Read   agentyou (--journal | --work STEP) [--data-dir DIR]
+
+A fresh process needs no task. Leave it running or use --once for one due turn.
+The default directory is .local/life. No HTTP listener or message channel.
+--local connects only to http://127.0.0.1:PORT/v1/chat/completions.
+--teamo sends history excerpts to TeamoRouter using TEAMOROUTER_API_KEY.
+        JEV_MODEL and LLM_MODEL override jev-1.14.0 and deepseek-flash.
+--web   enables public Wikipedia reads, including model-chosen search terms.
+--context copies a short UTF-8 background once. Use only non-sensitive text.
+--fork-from copies the recorded history to a new directory. No model keys.
+--journal prints completed turns as JSON Lines. --work prints one edition.
+Stop with Ctrl+C. Resume with the same directory and no origin flags."#;
+
+fn now() -> Result<i64> {
+    Ok(SystemTime::now()
+        .duration_since(UNIX_EPOCH)?
+        .as_secs()
+        .try_into()?)
+}
+
+fn origin(path: &Path) -> Result<String> {
+    if !path.is_file()
+        || path.is_symlink()
+        || !matches!(
+            path.extension().and_then(|s| s.to_str()),
+            Some("txt" | "md")
+        )
+    {
+        return Err("provide a regular UTF-8 .txt or .md file".into());
+    }
+    let mut text = String::new();
+    std::fs::File::open(path)?
+        .take(16_385)
+        .read_to_string(&mut text)?;
+    if text.trim().is_empty() || text.len() > 16_384 || text.contains('\0') {
+        return Err("background must contain 1 to 16384 bytes of text".into());
+    }
+    Ok(text)
+}
 
 #[tokio::main]
 async fn main() {
-    if let Err(error) = run().await {
-        eprintln!("AgentYou: {error}");
+    if let Err(e) = run().await {
+        eprintln!("AgentYou: {e}");
         std::process::exit(1);
     }
 }
-async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let mut port = 4317u16;
-    let mut data_dir = PathBuf::from(".local");
-    let mut context = None;
-    let mut fork = None;
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
-            "--port" if i + 1 < args.len() => {
-                port = args[i + 1].parse()?;
-                i += 2;
-            }
-            "--data-dir" if i + 1 < args.len() => {
-                data_dir = PathBuf::from(&args[i + 1]);
-                i += 2;
-            }
-            "--context" if i + 1 < args.len() && context.is_none() && fork.is_none() => {
-                context = Some(PathBuf::from(&args[i + 1]));
-                i += 2;
-            }
-            "--fork-from" if i + 1 < args.len() && context.is_none() && fork.is_none() => {
-                fork = Some(PathBuf::from(&args[i + 1]));
-                i += 2;
-            }
-            "--context" | "--fork-from" => {
-                return Err("Supply one path for either --context or --fork-from, once.".into());
-            }
+
+async fn run() -> Result<()> {
+    let mut args = env::args().skip(1).peekable();
+    if args.peek().is_none() {
+        println!("{USAGE}");
+        return Ok(());
+    }
+    let mut directory = PathBuf::from(".local/life");
+    let (mut context, mut parent) = (None, None);
+    let (mut local, mut port) = (None, None);
+    let (mut hosted, mut web, mut once) = (false, false, false);
+    let (mut journal, mut work) = (false, None);
+    let mut seen = std::collections::HashSet::new();
+    while let Some(flag) = args.next() {
+        if !seen.insert(flag.clone()) {
+            return Err("repeated option".into());
+        }
+        let mut value = || {
+            args.next()
+                .filter(|v| !v.starts_with("--") && !v.is_empty())
+                .ok_or("missing argument")
+        };
+        match flag.as_str() {
             "--version" => {
                 println!("AgentYou {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
-            "--help" => {
-                println!(
-                    "yourself-server [--version] [--port 4317] [--data-dir .local] [--context personal.md | --fork-from instance-dir]\n--context copies one UTF-8 .md or .txt file.\n--fork-from copies current memories, completed chats, directions and preferences from a local instance.\nBoth need a fresh data directory and start with cloud calls disabled. Omit both to reopen. Listens on 127.0.0.1 only."
-                );
+            "--help" | "-h" => {
+                println!("{USAGE}");
                 return Ok(());
             }
-            _ => return Err("Unknown argument; use --help".into()),
+            "--data-dir" => directory = PathBuf::from(value()?),
+            "--context" => context = Some(PathBuf::from(value()?)),
+            "--fork-from" => parent = Some(PathBuf::from(value()?)),
+            "--local" => local = Some(value()?),
+            "--port" => port = Some(value()?.parse::<u16>()?),
+            "--teamo" => hosted = true,
+            "--once" => once = true,
+            "--web" => web = true,
+            "--journal" => journal = true,
+            "--work" => work = Some(value()?.parse::<i64>()?),
+            _ => return Err("unknown option, see --help".into()),
         }
     }
-    let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).await?;
-    let actual_port = listener.local_addr()?.port();
-    if let Some(source) = context {
-        let count = yourself_server::bootstrap::seed(&data_dir, &source)?;
-        println!("Saved {count} local context fragment(s). External model calls are off.");
+    if journal || work.is_some() {
+        if journal == work.is_some() || seen.len() > 1 + usize::from(seen.contains("--data-dir")) {
+            return Err("use only --journal or --work with an optional data directory".into());
+        }
+        return journal::print(&directory, work, &mut io::stdout().lock());
     }
-    if let Some(source) = fork {
-        let (memories, messages) = yourself_server::bootstrap::fork(&data_dir, &source)?;
-        println!("Forked {memories} memories and {messages} historical messages. No keys, channels or jobs were copied. External model calls are off.");
-    }
-    let app = App::open(&data_dir, actual_port).await?;
-    let feishu = yourself_server::feishu::start(app.clone());
-    let weixin = yourself_server::weixin::start(app.clone());
-    let heartbeat = yourself_server::heartbeat::start(app.clone());
-    println!("AgentYou is ready at http://127.0.0.1:{actual_port}");
-    axum::serve(listener, app_router(app.clone()))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
-    feishu.abort();
-    weixin.abort();
-    heartbeat.abort();
-    app.mind.shutdown().await?;
-    Ok(())
+    let models = match (local, hosted) {
+        (Some(model), false) => Models::local(port.unwrap_or(1234), &model)?,
+        (None, true) if port.is_none() => Models::teamo(
+            env::var("TEAMOROUTER_API_KEY")
+                .map_err(|_| "set TEAMOROUTER_API_KEY for hosted inference")?,
+            env::var("JEV_MODEL").unwrap_or_else(|_| "jev-1.14.0".into()),
+            env::var("LLM_MODEL").unwrap_or_else(|_| "deepseek-flash".into()),
+        )?,
+        _ => return Err("choose --local MODEL or --teamo, see --help".into()),
+    };
+    let world = World::new(web)?;
+    let seed = context.as_deref().map(origin).transpose()?;
+    let history = Journal::open(&directory, seed.as_deref(), parent.as_deref())?;
+    let running = async {
+        loop {
+            if let Some(turn) = tick(&history, &world, &models, now()?).await? {
+                println!("{}", serde_json::to_string(&turn)?);
+                if once && turn.outcome["kind"] == "failed" {
+                    return Err("turn failed, see the journal".into());
+                }
+            }
+            if once {
+                return Ok(());
+            }
+            let delay = (history.due()? - now()?).clamp(1, 60);
+            tokio::time::sleep(Duration::from_secs(delay as u64)).await;
+        }
+    };
+    tokio::select! {done=running=>done, signal=tokio::signal::ctrl_c()=>{signal?;Ok(())}}
 }

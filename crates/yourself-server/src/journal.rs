@@ -1,0 +1,333 @@
+use crate::{model::Attention, Plan, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::{
+    fs::{self, File, OpenOptions},
+    io::Write,
+    path::Path,
+    time::Duration,
+};
+
+const DB: &str = "life.sqlite";
+const DAY: i64 = 86_400;
+const DAILY_LIMIT: i64 = 48;
+
+#[derive(Debug, Serialize)]
+pub struct Turn {
+    pub step: i64,
+    pub at: i64,
+    pub time: String,
+    pub cause: &'static str,
+    pub next_at: i64,
+    pub model: String,
+    pub attention: Option<Attention>,
+    pub sights: Value,
+    pub plan: Option<Plan>,
+    pub outcome: Value,
+}
+
+pub struct Journal {
+    db: Connection,
+    _writer: File,
+}
+
+fn reader(dir: &Path) -> Result<Connection> {
+    let db = Connection::open_with_flags(dir.join(DB), OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    db.busy_timeout(Duration::from_secs(3))?;
+    db.execute_batch("PRAGMA trusted_schema=OFF")?;
+    Ok(db)
+}
+
+pub fn print(dir: &Path, step: Option<i64>, out: &mut impl Write) -> Result<()> {
+    let db = reader(dir)?;
+    if let Some(id) = step {
+        let text = work(&db, id)?.ok_or("no work at that step")?;
+        writeln!(out, "{text}")?;
+    } else {
+        let mut stmt = db.prepare("SELECT entry FROM turns WHERE done ORDER BY id")?;
+        for line in stmt.query_map([], |r| r.get::<_, String>(0))? {
+            writeln!(out, "{}", line?)?;
+        }
+    }
+    Ok(())
+}
+
+fn work(db: &Connection, id: i64) -> Result<Option<String>> {
+    Ok(db
+        .query_row(
+            "SELECT entry->>'$.plan.action.text' FROM turns WHERE id=? AND done
+        AND entry->>'$.outcome.kind'='written'",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
+impl Journal {
+    pub fn open(dir: &Path, origin: Option<&str>, parent: Option<&Path>) -> Result<Self> {
+        if origin.is_some() && parent.is_some() {
+            return Err("choose a single origin".into());
+        }
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.recursive(true).create(dir)?;
+        if dir.join(DB).is_symlink() || dir.join("life.sqlite.lock").is_symlink() {
+            return Err("use a journal without symlinks".into());
+        }
+        let writer = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join("life.sqlite.lock"))?;
+        writer
+            .try_lock_exclusive()
+            .map_err(|_| "another process holds this journal")?;
+        let mut db = Connection::open(dir.join(DB))?;
+        db.busy_timeout(Duration::from_secs(3))?;
+        db.execute_batch("PRAGMA trusted_schema=OFF;
+            CREATE TABLE IF NOT EXISTS point(id INTEGER PRIMARY KEY CHECK(id=1),origin TEXT NOT NULL,inherited INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS turns(id INTEGER PRIMARY KEY, at INTEGER NOT NULL, due INTEGER NOT NULL, done INTEGER NOT NULL, entry TEXT NOT NULL);")?;
+        let tx = db.transaction()?;
+        let exists: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM point)", [], |r| r.get(0))?;
+        if exists && (origin.is_some() || parent.is_some()) {
+            return Err("origin and fork require a fresh journal".into());
+        }
+        if !exists {
+            if let Some(source) = parent {
+                // A single read transaction sees a stable prefix even while the
+                // parent is between deciding and recording its result.
+                let mut copy = reader(source)?;
+                let snapshot = copy.transaction()?;
+                let seed: String =
+                    snapshot.query_row("SELECT origin FROM point WHERE id=1", [], |r| r.get(0))?;
+                let mut stmt =
+                    snapshot.prepare("SELECT id,at,due,entry FROM turns WHERE done ORDER BY id")?;
+                let mut rows = stmt.query([])?;
+                while let Some(row) = rows.next()? {
+                    tx.execute(
+                        "INSERT INTO turns VALUES(?,?,?,1,?)",
+                        params![
+                            row.get::<_, i64>(0)?,
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, i64>(2)?,
+                            row.get::<_, String>(3)?
+                        ],
+                    )?;
+                }
+                tx.execute(
+                    "INSERT INTO point SELECT 1,?,COALESCE(MAX(id),0) FROM turns",
+                    [seed],
+                )?;
+            } else {
+                tx.execute("INSERT INTO point VALUES(1,?,-1)", [origin.unwrap_or("")])?;
+            }
+        }
+        // A claim outlives a process. Don't pay for a second call, or manufacture
+        // a finished piece, when the previous result was never committed.
+        tx.execute("UPDATE turns SET done=1,entry=json_set(entry,'$.outcome.kind','interrupted') WHERE done=0",[])?;
+        tx.commit()?;
+        Ok(Self {
+            db,
+            _writer: writer,
+        })
+    }
+
+    pub fn work(&self, id: i64) -> Result<Option<String>> {
+        work(&self.db, id)
+    }
+
+    pub fn entry(&self, id: i64) -> Result<Option<Value>> {
+        let row: Option<String> = self
+            .db
+            .query_row("SELECT entry FROM turns WHERE id=? AND done", [id], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        Ok(row.map(|raw| serde_json::from_str(&raw)).transpose()?)
+    }
+
+    pub fn due(&self) -> Result<i64> {
+        Ok(self.db.query_row(
+            "SELECT COALESCE((SELECT due FROM turns ORDER BY id DESC LIMIT 1),0)",
+            [],
+            |r| r.get(0),
+        )?)
+    }
+
+    pub(crate) fn claim(&self, now: i64, model: String) -> Result<Option<Turn>> {
+        let (last, at, due, done): (i64, i64, i64, bool) = self
+            .db
+            .query_row(
+                "SELECT id,at,due,done FROM turns ORDER BY id DESC LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?
+            .unwrap_or((0, 0, 0, true));
+        let inherited: i64 = self
+            .db
+            .query_row("SELECT inherited FROM point", [], |r| r.get(0))?;
+        let cause = if !done || now < at {
+            return Ok(None);
+        } else if last == inherited {
+            "fork"
+        } else if last == 0 {
+            "birth"
+        } else if now / DAY > at / DAY {
+            "day"
+        } else if now >= due {
+            "due"
+        } else {
+            return Ok(None);
+        };
+        let time = self.db.query_row(
+            "SELECT strftime('%Y-%m-%dT%H:%M:%SZ',?,'unixepoch')",
+            [now],
+            |r| r.get(0),
+        )?;
+        let turn = Turn {
+            step: last + 1,
+            at: now,
+            time,
+            cause,
+            next_at: self.deadline(now, 60, 1)?,
+            model,
+            attention: None,
+            sights: Value::Null,
+            plan: None,
+            outcome: json!({"kind":"pending"}),
+        };
+        self.db.execute(
+            "INSERT INTO turns VALUES(?,?,?,0,?)",
+            params![turn.step, now, turn.next_at, serde_json::to_string(&turn)?],
+        )?;
+        Ok(Some(turn))
+    }
+
+    fn deadline(&self, now: i64, minutes: u32, claiming: i64) -> Result<i64> {
+        let today = now / DAY * DAY;
+        let count: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM turns WHERE at>=? AND id>(SELECT inherited FROM point)",
+            [today],
+            |r| r.get(0),
+        )?;
+        Ok(if count + claiming >= DAILY_LIMIT {
+            today + DAY
+        } else {
+            (now + i64::from(minutes) * 60).min(today + DAY)
+        })
+    }
+
+    pub(crate) fn finish(&self, turn: &mut Turn, minutes: u32) -> Result<()> {
+        turn.next_at = self.deadline(turn.at, minutes, 0)?;
+        let rows = self.db.execute(
+            "UPDATE turns SET done=1,due=?,entry=? WHERE id=? AND done=0",
+            params![turn.next_at, serde_json::to_string(turn)?, turn.step],
+        )?;
+        if rows != 1 {
+            return Err("turn already settled".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn scene(&self, current: &Turn) -> Result<Value> {
+        let origin: String = self
+            .db
+            .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
+        let mut scene = json!({"utc":current.time,"cause":current.cause,"step":current.step,
+            "origin":origin,"today":current.sights});
+        if current.cause == "due" {
+            let raw: Option<String> = self
+                .db
+                .query_row(
+                    "SELECT entry->'$.sights' FROM turns WHERE done AND at>=?
+                 AND json_type(entry,'$.sights')='object' ORDER BY id DESC LIMIT 1",
+                    [current.at / DAY * DAY],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(raw) = raw {
+                scene["today"] = serde_json::from_str(&raw)?;
+            }
+        }
+        // A long outage or a series of Jev rests should not evict the last
+        // deliberate direction with the short recent-history window.
+        let purpose: Option<(String, String)> = self
+            .db
+            .query_row(
+                "SELECT entry->>'$.plan.aim',entry->>'$.plan.next' FROM turns WHERE done
+             AND json_type(entry,'$.plan')='object' AND entry->>'$.outcome.kind'!='failed'
+             ORDER BY id DESC LIMIT 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((aim, next)) = purpose {
+            scene["purpose"] = json!({"aim":aim,"next":next});
+        }
+        let method: Option<(i64, String)> = self
+            .db
+            .query_row(
+                "SELECT id-1,entry->>'$.plan.method' FROM turns WHERE done
+             AND json_type(entry,'$.plan.method')='text' AND entry->>'$.outcome.kind'!='failed'
+             ORDER BY id DESC LIMIT 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((source, hypothesis)) = method.filter(|(_, s)| !s.is_empty()) {
+            scene["method"] = json!({"from_step":source,"hypothesis":hypothesis});
+        }
+        // Six titles make older work discoverable even after many turns of
+        // reading or rest. The body enters view only on an explicit recall.
+        let mut works = self.db.prepare(
+            "SELECT id,entry->>'$.plan.action.title' FROM turns
+            WHERE done AND entry->>'$.outcome.kind'='written' ORDER BY id DESC LIMIT 6",
+        )?;
+        let titles = works.query_map([], |r| {
+            Ok(json!({"step":r.get::<_,i64>(0)?,"title":r.get::<_,String>(1)?}))
+        })?;
+        scene["works"] = json!(titles.collect::<rusqlite::Result<Vec<_>>>()?);
+        let mut index = Vec::new();
+        let mut stmt = self
+            .db
+            .prepare("SELECT entry FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
+        let mut rows = stmt.query([])?;
+        while let Some(row) = rows.next()? {
+            let t: Value = serde_json::from_str(&row.get::<_, String>(0)?)?;
+            if index.is_empty() {
+                scene["last"] =
+                    json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"]});
+                if t["outcome"]["kind"] == "recalled" {
+                    let step = t["outcome"]["step"].as_i64().ok_or("invalid recall")?;
+                    if let Some(older) = self.entry(step)? {
+                        scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"]});
+                    }
+                }
+            }
+            let action = &t["plan"]["action"];
+            let mut summary = json!({"step":t["step"], "result":t["outcome"]["kind"]});
+            if let Some(aim) = t["plan"]["aim"].as_str() {
+                summary["aim"] = json!(aim.chars().take(80).collect::<String>());
+            }
+            if let Some(title) = t["outcome"].get("title").or_else(|| action.get("title")) {
+                summary["title"] = title.clone();
+            }
+            if let Some(query) = action.get("query") {
+                summary["query"] = query.clone();
+                if let Some(pages) = t["outcome"]["pages"].as_array() {
+                    summary["matches"] = json!(pages.len());
+                }
+            }
+            index.push(summary);
+        }
+        scene["recent_newest_first"] = json!(index);
+        Ok(scene)
+    }
+}

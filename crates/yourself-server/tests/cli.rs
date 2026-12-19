@@ -1,0 +1,62 @@
+use std::{fs, process::Command};
+use tempfile::tempdir;
+
+const EXE: &str = env!("CARGO_BIN_EXE_agentyou");
+
+#[test]
+fn no_daemon_inbox_or_credentials_on_the_default_path() {
+    let dir = tempdir().unwrap();
+    let run = |args: &[&str]| {
+        Command::new(EXE)
+            .current_dir(dir.path())
+            .env_remove("TEAMOROUTER_API_KEY")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let help = run(&[]);
+    assert!(help.status.success());
+    assert!(String::from_utf8(help.stdout)
+        .unwrap()
+        .contains("No HTTP listener"));
+    for args in [
+        &["--port", "4317"][..],
+        &["--teamo"],
+        &["--local", "x", "--teamo"],
+        &["--journal", "--web"],
+        &["--local", "x", "--context", "nonexistent.md"],
+        &["--chat", "hello"],
+        &["--prompt", "make me a list"],
+        &["--work", "1"],
+    ] {
+        assert!(!run(args).status.success());
+    }
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn first_transport_failure_is_durable_and_does_not_touch_legacy_data() {
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("app.sqlite"), b"untouched").unwrap();
+    let socket = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = socket.local_addr().unwrap().port().to_string();
+    drop(socket);
+    let run = |args: &[&str]| {
+        Command::new(EXE)
+            .current_dir(dir.path())
+            .args(["--data-dir", "."])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let output = run(&["--local", "test", "--once", "--port", &port]);
+    assert!(!output.status.success());
+    let record: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(record["outcome"]["kind"], "failed");
+    assert_eq!(record["cause"], "birth");
+    assert_eq!(run(&["--journal"]).stdout, output.stdout);
+    assert_eq!(
+        fs::read(dir.path().join("app.sqlite")).unwrap(),
+        b"untouched"
+    );
+}

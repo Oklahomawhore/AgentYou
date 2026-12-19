@@ -1,3 +1,4 @@
 [workspace]
 members = ["crates/mind-runtime", "crates/yourself-server"]
+default-members = ["crates/yourself-server"]
 resolver = "2"
