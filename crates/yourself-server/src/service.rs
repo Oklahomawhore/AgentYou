@@ -275,7 +275,11 @@ pub fn app_router(app: Arc<App>) -> Router {
         )
         .route(
             "/health",
-            get(|| async { Json(json!({"status":"ok","service":"yourself","version":"0.2.0"})) }),
+            get(|| async {
+                Json(
+                    json!({"status":"ok","service":"yourself","version":env!("CARGO_PKG_VERSION")}),
+                )
+            }),
         )
         .route("/api/state", get(state))
         .route("/api/calls/{id}", get(call_trace))
@@ -364,7 +368,11 @@ async fn security(State(app): State<Arc<App>>, request: Request, next: Next) -> 
     response
 }
 async fn index(State(app): State<Arc<App>>) -> Html<String> {
-    Html(include_str!("../../../web/index.html").replace("__SESSION_TOKEN__", &app.token))
+    Html(
+        include_str!("../../../web/index.html")
+            .replace("__SESSION_TOKEN__", &app.token)
+            .replace("__APP_VERSION__", env!("CARGO_PKG_VERSION")),
+    )
 }
 async fn js() -> impl IntoResponse {
     (
