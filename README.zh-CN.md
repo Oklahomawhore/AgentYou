@@ -18,7 +18,9 @@
 
 ## 从个人上下文开始
 
-在 macOS 或 Linux 上准备好稳定版 Rust、Git 和本机编译工具。管理界面目前为简体中文。
+**Apple 芯片 Mac** 可以从 [GitHub Releases](https://github.com/Oklahomawhore/AgentYou/releases) 下载命令行包，按照[双实例练习](docs/TRY.md)体验。预编译程序采用临时签名，未经过 Apple 公证。也可以用源码构建。
+
+**从源码启动**需要在 macOS 或 Linux 上准备稳定版 Rust、Git 和本机编译工具。管理界面目前为简体中文。
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git

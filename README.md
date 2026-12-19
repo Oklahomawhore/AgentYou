@@ -18,7 +18,9 @@ The browser replay uses fictional notes and scripted model responses. It runs of
 
 ## Start with your context
 
-Use a recent stable Rust toolchain, Git and a native build toolchain on macOS or Linux. The local app currently uses Simplified Chinese. The interactive replay is bilingual.
+**Apple Silicon Mac** · [Download the command-line package on GitHub](https://github.com/Oklahomawhore/AgentYou/releases) and follow [the two-instance exercise](docs/TRY.md). The prebuilt executable has an ad hoc signature and no Apple notarization. You can also build from source.
+
+**From source on macOS or Linux** · Use a recent stable Rust toolchain, Git and a native build toolchain. The local app uses Simplified Chinese. The browser replay is bilingual.
 
 ```sh
 git clone https://github.com/Oklahomawhore/AgentYou.git
