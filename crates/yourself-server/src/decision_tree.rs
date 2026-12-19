@@ -9,7 +9,10 @@ use serde_json::{json, Value};
 use std::sync::{atomic::Ordering, Arc};
 pub const BRANCHES: [&str; 4] = ["message", "continue_interest", "explore", "no_action"];
 pub fn init(app: &App) -> AppResult<()> {
-    app.db.lock().execute_batch("CREATE TABLE IF NOT EXISTS decision_preferences(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,revision TEXT NOT NULL); INSERT OR IGNORE INTO decision_preferences VALUES(1,'{\"message\":50,\"continue_interest\":50,\"explore\":50,\"no_action\":50}',''); CREATE TABLE IF NOT EXISTS decision_paths(run_id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,branch TEXT NOT NULL,intention TEXT NOT NULL);").map_err(|e|e.to_string())
+    init_schema(&app.db.lock())
+}
+pub(crate) fn init_schema(db: &rusqlite::Connection) -> AppResult<()> {
+    db.execute_batch("CREATE TABLE IF NOT EXISTS decision_preferences(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,revision TEXT NOT NULL); INSERT OR IGNORE INTO decision_preferences VALUES(1,'{\"message\":50,\"continue_interest\":50,\"explore\":50,\"no_action\":50}',''); CREATE TABLE IF NOT EXISTS decision_paths(run_id TEXT PRIMARY KEY,created_at INTEGER NOT NULL,branch TEXT NOT NULL,intention TEXT NOT NULL);").map_err(|e|e.to_string())
 }
 pub fn public(app: &App) -> AppResult<Value> {
     let db = app.db.lock();
@@ -200,7 +203,7 @@ pub(crate) async fn feedback(
         let mut observations = json!({"purpose":state["purpose"],"persona":state["persona"],"current_event":state["current_event"]});
         {
             let db = app.db.lock();
-            let mut q=db.prepare("SELECT created_at,content FROM messages WHERE role='user' AND status='done' AND rowid>? ORDER BY rowid DESC LIMIT 4").map_err(|e|e.to_string())?;
+            let mut q=db.prepare("SELECT created_at,content FROM messages WHERE role='user' AND status='done' AND mode!='history' AND rowid>? ORDER BY rowid DESC LIMIT 4").map_err(|e|e.to_string())?;
             observations["new_user_feedback"]=json!(q.query_map([user_after],|r|Ok(json!({"time":r.get::<_,i64>(0)?,"text":data::short(&r.get::<_,String>(1)?,300)}))).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?);
             let mut q=db.prepare(&format!("SELECT created_at,payload FROM workspace_events WHERE rowid>? AND {} ORDER BY rowid DESC LIMIT 3",crate::stimulus::TOOL_FILTER)).map_err(|e|e.to_string())?;
             observations["explore_feedback"]=json!(q.query_map([tool_after],|r|Ok(json!({"time":r.get::<_,i64>(0)?,"result":data::short(&r.get::<_,String>(1)?,350)}))).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?);

@@ -1,4 +1,4 @@
-//! Personal context comes from an explicit --context file or a scoped, authorized import.
+//! One-time personal snapshots and scoped, authorized imports.
 use crate::{
     data::{self, AppResult},
     feishu,
@@ -6,7 +6,7 @@ use crate::{
     service::{self, App},
 };
 use axum::{extract::State, response::Response, Json};
-use rusqlite::{params, OptionalExtension};
+use rusqlite::{params, params_from_iter, Connection, OpenFlags, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -58,6 +58,10 @@ pub fn seed(dir: &Path, source: &Path) -> AppResult<usize> {
             replaces: vec![],
         })
         .collect();
+    fresh_database(dir)?.store_classified(&data::id(), "起始上下文", &items, &[])
+}
+
+fn fresh_database(dir: &Path) -> AppResult<data::Database> {
     if let Some(parent) = dir.parent() {
         std::fs::create_dir_all(parent).map_err(err)?;
     }
@@ -66,7 +70,7 @@ pub fn seed(dir: &Path, source: &Path) -> AppResult<usize> {
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder.create(dir).map_err(|e| match e.kind() {
         std::io::ErrorKind::AlreadyExists => {
-            "起始上下文只能写入新目录。继续原实例时去掉 --context，或用 --data-dir 指定另一个目录。"
+            "起始上下文只能写入新目录。继续原实例时去掉 --context 或 --fork-from，或用 --data-dir 指定另一个目录。"
                 .to_owned()
         }
         _ => err(e),
@@ -79,12 +83,129 @@ pub fn seed(dir: &Path, source: &Path) -> AppResult<usize> {
     };
     settings.guards.cloud_allowed = false;
     db.save_settings(&settings)?;
-    db.store_classified(&data::id(), "起始上下文", &items, &[])
+    Ok(db)
+}
+
+/// Read one committed instant, including when the parent is running. Never open
+/// the parent through Database::open: its startup recovery would interrupt work.
+pub fn fork(dir: &Path, source: &Path) -> AppResult<(usize, usize)> {
+    let source = source.canonicalize().map_err(err)?;
+    let path = source.join("app.sqlite");
+    if !path.symlink_metadata().map_err(err)?.is_file() {
+        return Err("源实例需要本地常规数据库文件。".into());
+    }
+    let dir = std::path::absolute(dir).map_err(err)?;
+    let mut origin = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(err)?;
+    origin
+        .execute_batch("PRAGMA trusted_schema=OFF;")
+        .map_err(err)?;
+    let snapshot = origin.transaction().map_err(err)?;
+    let (drive, preference): (String, String) = snapshot
+        .query_row(
+            "SELECT a.payload,p.payload FROM agent_drive a,decision_preferences p
+         WHERE a.id=1 AND p.id=1 AND NOT EXISTS(SELECT 1 FROM pending_erasure)",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .map_err(|_| "请提供已初始化的 AgentYou 实例，并先完成待处理的删除。")?;
+    // Resolve the actual destination parent, including symlinks and '..', before
+    // writing any personal data. Keep the new instance outside the source workspace.
+    let parent = dir.parent().ok_or("请指定新的数据目录。")?;
+    let name = dir.file_name().ok_or("请指定新的数据目录。")?;
+    std::fs::create_dir_all(parent).map_err(err)?;
+    let parent = parent.canonicalize().map_err(err)?;
+    if parent.starts_with(&source) {
+        return Err("请在源实例目录之外创建分身。".into());
+    }
+    let dest = fresh_database(&parent.join(name))?;
+    let mut db = dest.lock();
+    let tx = db.transaction().map_err(err)?;
+    let copy = |read: &str, write: &str| -> rusqlite::Result<usize> {
+        let mut input = snapshot.prepare(read)?;
+        let mut output = tx.prepare(write)?;
+        let columns = input.column_count();
+        let mut rows = input.query([])?;
+        let mut count = 0;
+        while let Some(row) = rows.next()? {
+            let values = (0..columns)
+                .map(|i| row.get::<_, rusqlite::types::Value>(i))
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            count += output.execute(params_from_iter(values))?;
+        }
+        Ok(count)
+    };
+    let memories = copy(
+        "SELECT id,kind,content,created_at FROM memories m WHERE NOT EXISTS (
+            SELECT 1 FROM memory_revisions r JOIN memories n ON n.id=r.new_id WHERE r.old_id=m.id
+         ) AND (kind NOT IN ('profile_self','profile_user') OR m.rowid=(
+            SELECT rowid FROM memories WHERE kind=m.kind ORDER BY created_at DESC,rowid DESC LIMIT 1
+         )) ORDER BY m.rowid",
+        "INSERT INTO memories VALUES(?,?,?,?)",
+    )
+    .map_err(err)?;
+    // Completed turns are history. In particular, never copy a proactive delivery flag.
+    let messages = copy(
+        "SELECT id,role,content,created_at,reply_to FROM messages m WHERE status='done'
+         AND (role='assistant' OR (role='user' AND id IN (
+            SELECT reply_to FROM messages WHERE role='assistant' AND status='done'
+         ))) ORDER BY m.rowid",
+        "INSERT INTO messages VALUES(?,?,?,'done','history',?,NULL,?)",
+    )
+    .map_err(err)?;
+    // A suggestion can depend on a note through a job we deliberately left behind.
+    // Collapse those paths to edges between retained records, for later erasure.
+    tx.execute_batch("CREATE TEMP TABLE edges(kind,owner,source,PRIMARY KEY(owner,source,kind))")
+        .map_err(err)?;
+    copy(
+        "SELECT owner_type,owner_id,source_id FROM dependencies",
+        "INSERT INTO edges VALUES(?,?,?)",
+    )
+    .map_err(err)?;
+    tx.execute_batch(
+        "WITH RECURSIVE kept(id) AS (SELECT id FROM memories UNION SELECT id FROM messages),
+         links(kind,owner,source) AS (
+            SELECT kind,owner,source FROM edges WHERE owner IN kept AND kind IN ('memory','message')
+            UNION
+            SELECT l.kind,l.owner,e.source FROM links l JOIN edges e ON l.source=e.owner
+            WHERE l.source NOT IN kept
+         )
+         INSERT INTO dependencies SELECT * FROM links WHERE source IN kept;
+         DROP TABLE temp.edges;",
+    )
+    .map_err(err)?;
+    tx.execute(
+        "INSERT INTO memory_provenance SELECT id,id,0,'实例快照',created_at FROM memories",
+        [],
+    )
+    .map_err(err)?;
+    let cursor = crate::stimulus::Evidence::read(&tx)?;
+    tx.execute(
+        "UPDATE stimulus_cursor SET revision=? WHERE id=1",
+        [serde_json::to_string(&cursor).map_err(err)?],
+    )
+    .map_err(err)?;
+    tx.execute(
+        "UPDATE agent_drive SET payload=?,reviewed_event=? WHERE id=1",
+        params![drive, cursor.revision()],
+    )
+    .map_err(err)?;
+    crate::decision_tree::init_schema(&tx)?;
+    tx.execute(
+        "UPDATE decision_preferences SET payload=?,revision=? WHERE id=1",
+        params![preference, cursor.revision()],
+    )
+    .map_err(err)?;
+    tx.commit().map_err(err)?;
+    Ok((memories, messages))
 }
 
 pub fn init(app: &App) -> AppResult<()> {
     app.db.lock().execute_batch("CREATE TABLE IF NOT EXISTS bootstrap_prompt(id INTEGER PRIMARY KEY CHECK(id=1),choice TEXT NOT NULL);
-        INSERT OR IGNORE INTO bootstrap_prompt SELECT 1,'seeded' WHERE EXISTS(SELECT 1 FROM memory_provenance WHERE origin='起始上下文');
+        INSERT OR IGNORE INTO bootstrap_prompt SELECT 1,'seeded' WHERE EXISTS(SELECT 1 FROM memory_provenance WHERE origin IN ('起始上下文','实例快照')) OR EXISTS(SELECT 1 FROM messages WHERE mode='history');
         CREATE TABLE IF NOT EXISTS bootstrap_runs(job_id TEXT PRIMARY KEY,scope TEXT NOT NULL,revoked INTEGER NOT NULL DEFAULT 0,loaded INTEGER NOT NULL DEFAULT 0,report TEXT NOT NULL DEFAULT '');
         CREATE TABLE IF NOT EXISTS bootstrap_paths(job_id TEXT NOT NULL,path TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',note TEXT NOT NULL DEFAULT '',PRIMARY KEY(job_id,path));
         CREATE TABLE IF NOT EXISTS bootstrap_chunks(id TEXT PRIMARY KEY,job_id TEXT NOT NULL,origin TEXT NOT NULL,body TEXT NOT NULL,decision TEXT);

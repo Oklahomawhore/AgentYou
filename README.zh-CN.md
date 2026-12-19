@@ -30,8 +30,19 @@ cargo run --locked -p yourself-server -- --context examples/personal.md --data-d
 
 - **换成自己的资料**。使用去掉敏感内容的 UTF-8 文本，支持单个 `.md` 或 `.txt` 文件，最大 2 MB。选择全新的数据目录。程序只读取一次，参考[家庭相册示例](examples/personal.md)。
 - **保留已经积累的经历**。用 Ctrl+C 停止，下次执行 `cargo run --locked -p yourself-server -- --data-dir .local/album`。再次带上 `--context` 时，程序会拒绝覆盖已有目录。
-- **从同一刻分出另一份实例**。再次执行首次启动命令，换一个数据目录并加上 `--port 4318`。两份实例的记忆、目标、消息和设置相互独立。
 - **在终端验证演示**。在仓库目录运行 `cargo test --locked -p yourself-server --lib replay_a_day -- --nocapture`。
+
+## 从这一刻分出另一个实例
+
+让原来的实例继续运行。在「记忆」里补一条近况，保存后另开一个终端。
+
+```sh
+cargo run --locked -p yourself-server -- --fork-from .local/album --data-dir .local/branch --port 4318
+```
+
+打开[第二份实例](http://127.0.0.1:4318)，刚才补的近况也在这里。现在给两份实例各加一条不同的线索，就能看到各自的记录开始分开。此后的修改、删除都只影响当前实例。重开分身时去掉 `--fork-from .local/album`。
+
+快照带走当时有效的记忆、已完成的对话、当前方向和偏好。旧对话标注为「分身前」。新实例的工作空间为空，外部调用关闭，不继承模型密钥、渠道账号、待发消息或运行中的任务。对话和笔记本身可能包含敏感信息，请分别保管两份数据。[查看快照范围](docs/REACTIVE.md#forking-an-existing-instance)。
 
 ## 主动也是响应
 

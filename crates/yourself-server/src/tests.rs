@@ -3796,3 +3796,163 @@ async fn snapshot_adds_local_context_while_cloud_is_disabled() {
     assert!(h.fake.requests.lock().unwrap().is_empty());
     h.close().await;
 }
+
+#[tokio::test]
+async fn fork_takes_committed_context_from_a_running_instance_without_replaying_it() {
+    let root = TempDir::new().unwrap();
+    let dir = root.path().canonicalize().unwrap();
+    let parent_dir = dir.join("family album");
+    let child_dir = dir.join("另一份");
+    let parent = App::open(&parent_dir, 4317).await.unwrap();
+    let db = &parent.db;
+    let mut settings = db.settings().unwrap();
+    settings.teamorouter.api_key = TEST_KEY.into();
+    settings.api_key = TEST_KEY.into();
+    settings.guards.cloud_allowed = true;
+    settings.persona_notes = "private setting".into();
+    db.save_settings(&settings).unwrap();
+    let old = db.add_memory("user_note", "Unconfirmed date", &[]).unwrap();
+    let keep = db
+        .add_memory("user_note", "July at the ferry", &[])
+        .unwrap();
+    db.lock()
+        .execute("INSERT INTO memory_revisions VALUES(?,?)", [&old, &keep])
+        .unwrap();
+    db.lock()
+        .execute(
+            "UPDATE agent_drive SET payload=?",
+            [
+                json!({"long_term":"Save our family photos","medium_term":"","short_term":""})
+                    .to_string(),
+            ],
+        )
+        .unwrap();
+    db.lock()
+        .execute(
+            "UPDATE decision_preferences SET payload=json_set(payload,'$.message',42)",
+            [],
+        )
+        .unwrap();
+    for value in ["balanced", "concise"] {
+        db.commit_adaptation(
+            &data::id(),
+            &[("user".into(), json!({"preferences":{"expression":value}}))],
+        )
+        .unwrap();
+    }
+    let reply = db.begin_chat(&data::id(), "Where?").unwrap().unwrap();
+    db.complete_chat(&reply, "By the river.", std::slice::from_ref(&keep))
+        .unwrap();
+    db.lock().execute("INSERT INTO messages VALUES('prior','assistant','Older suggestion','done','proactive',?,NULL,NULL)",[data::now()]).unwrap();
+    db.lock()
+        .execute(
+            "INSERT INTO dependencies VALUES ('message','prior','past-work'),('job','past-work',?)",
+            [&keep],
+        )
+        .unwrap();
+    db.begin_chat(&data::id(), "Unfinished turn").unwrap();
+    db.create_job("reminder", "Do not repeat", 0).unwrap();
+    std::fs::write(parent.workspace.root.join("secret.txt"), "parent only").unwrap();
+    // The parent keeps its uncommitted write, the fork sees the previous consistent snapshot.
+    db.lock()
+        .execute_batch(
+            "BEGIN IMMEDIATE; INSERT INTO memories VALUES('later','user_note','New fact',1);",
+        )
+        .unwrap();
+    assert_eq!(
+        crate::bootstrap::fork(&child_dir, &parent_dir).unwrap(),
+        (2, 3)
+    );
+    db.lock().execute_batch("COMMIT").unwrap();
+    assert!(crate::bootstrap::fork(&child_dir, &parent_dir).is_err());
+    assert!(crate::bootstrap::fork(&parent.workspace.root.join("nested"), &parent_dir).is_err());
+    let child = App::open(&child_dir, 4318).await.unwrap();
+    let config = child.router.config();
+    assert!(!config.guards.cloud_allowed);
+    assert!(config.api_key.is_empty() && config.teamorouter.api_key.is_empty());
+    assert_ne!(config.persona_notes, "private setting");
+    assert!(config.primary_channel == data::PrimaryChannel::Local);
+    assert_eq!(
+        crate::bootstrap::public(&child).unwrap()["needs_prompt"],
+        false
+    );
+    assert!(!child.workspace.root.join("secret.txt").exists());
+    assert!(child.db.jobs().unwrap().is_empty());
+    assert!(child.db.calls().unwrap().is_empty());
+    assert!(crate::execution::list(&child).unwrap().is_empty());
+    let messages = child.db.messages(10).unwrap();
+    assert_eq!(messages.len(), 3);
+    assert!(messages
+        .iter()
+        .all(|m| m["mode"] == "history" && m["status"] == "done"));
+    assert_eq!(messages[2]["content"], "Older suggestion");
+    assert!(crate::skills::sources(&child.db)
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert_eq!(crate::decision_tree::public(&child).unwrap()["message"], 42);
+    assert_eq!(
+        child.db.adaptive_profiles().unwrap()["user"]["preferences"]["expression"],
+        "concise"
+    );
+    let (state, _) = child.loop_state().unwrap();
+    assert_eq!(state["purpose"]["long_term"], "Save our family photos");
+    assert!(state.to_string().contains("July at the ferry"));
+    assert!(state.to_string().contains("分身前的历史对话"));
+    for absent in [
+        "Unconfirmed date",
+        "New fact",
+        "Unfinished turn",
+        "Do not repeat",
+        TEST_KEY,
+    ] {
+        assert!(!state.to_string().contains(absent));
+    }
+    let observe = |time| {
+        crate::stimulus::observe(&child.db.lock(), time, &data::id(), &[], "")
+            .unwrap()
+            .unwrap()
+    };
+    assert_eq!(observe(0)["changes"], json!(["day"]));
+    child
+        .db
+        .add_memory("user_note", "New account", &[])
+        .unwrap();
+    assert_eq!(observe(60_000)["changes"], json!(["note"]));
+    child
+        .db
+        .forget_memory(&keep, &child.workspace.root)
+        .unwrap();
+    assert!(!child
+        .db
+        .messages(10)
+        .unwrap()
+        .iter()
+        .any(|m| m["id"] == reply));
+    assert!(
+        !child
+            .db
+            .messages(10)
+            .unwrap()
+            .iter()
+            .any(|m| m["id"] == "prior"),
+        "a message derived through a job must follow its original evidence"
+    );
+    let pending = dir.join("during-erasure");
+    assert!(crate::bootstrap::fork(&pending, &child_dir).is_err());
+    assert!(!pending.exists());
+    assert!(db.messages(10).unwrap().iter().any(|m| m["id"] == reply));
+    assert!(db
+        .messages(10)
+        .unwrap()
+        .iter()
+        .any(|m| m["status"] == "pending"));
+    assert_eq!(db.jobs().unwrap()[0]["status"], "queued");
+    assert_eq!(
+        db.relevant_memories("New fact", 1).unwrap()[0]["id"],
+        "later"
+    );
+    parent.mind.shutdown().await.unwrap();
+    child.mind.shutdown().await.unwrap();
+}
