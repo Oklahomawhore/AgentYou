@@ -2,21 +2,21 @@
 
 A direct message and a background change both reach the same [task selector](../crates/yourself-server/src/execution.rs). They have different obligations. A user turn enters the dialogue path immediately. In the background, Jev can choose `no_action` before a goal exists. An unchanged observation never reaches Jev.
 
-## One day, one example
+## From a person's context to an independent goal
 
-Suppose you are following a stable release. You tell AgentYou that a preview would be distracting. A public feed lists the preview. Jev can decide to wait. The next refresh contains the same title, so the host skips the decision entirely. When a new title appears, Jev sees what changed, the current direction, recent conversations and finished work. It can still wait, communicate, explore or choose delegated workspace work. The language model defines a goal only after that choice.
+Someone is assembling a family album. The only new input is a note that the location in a photograph is uncertain. No task has been assigned. The new note reaches the same selector as a conversation. Jev may wait, prepare a private draft, communicate, explore or choose delegated workspace work. A language model then proposes a concrete goal for the selected mode. One example is to prepare a question for the next family visit that would verify the place name.
 
-This is an example of a possible judgment. There is no guarantee a particular source covers a release. The agent has no subscription to arbitrary repositories.
+In **draft** mode the runtime gives the model no tools. The resulting text appears under Activity and in a local Markdown file. It never enters chat or the delivery queue. A draft cannot trigger its own next decision. The selected cloud provider can still receive context and generated text. The language model's output is a proposal, not proof of a fact or of an external action.
 
 ## The two checks
 
-1. **Can the loop run?** Select TeamoRouter with a [versioned Jev decision model](https://teamorouter.com/zh/docs/jev-api) such as `jev-1.14.0` and a separate chat model. Older profiles keep the `jev` alias. If your provider requires a version, update that field in Settings. It checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.
+1. **Can the loop run?** Select TeamoRouter with a [versioned Jev decision model](https://teamorouter.com/zh/docs/jev-api) such as `jev-1.14.0` and a separate chat model. Older profiles keep the `jev` alias. If your provider requires a version, update that field in Settings. The host checks the loop switch, key, cloud permission, pause state, budget, active conversation and outstanding work. Direct replies and queued goals have their own paths.
 2. **What changed?** A SQLite transaction advances the next check, stores the input cursor and records the reasons for an actual run. Checks with no changes increment one counter. They create no model traces, messages or new goals. If a decision fails after the transaction, the error remains visible. Check the activity and explicitly wake it again or wait for a new signal. This avoids replaying an ambiguous action.
 
 | Signal | Evidence used by the host |
 | --- | --- |
 | `user` | A completed user message. An assistant reply cannot reinforce itself. |
-| `note` | A newly retained user note or manually submitted memory. |
+| `note` | A user note, a retained manual submission or a retained item from a completed personal import. Superseded records are excluded. |
 | `tool` | A tool result from user work. The dedicated goal executor already handles results of autonomous work. |
 | `world` | A new headline or repository name relative to the previous snapshot. Title order, fetch timestamps and counts do not create events. A returning title may be considered new after it leaves a snapshot. |
 | `direction` | A newly configured public topic or ongoing exploration goal. |

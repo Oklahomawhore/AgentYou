@@ -14,6 +14,7 @@ struct Fake {
     heartbeat_action: StdMutex<String>,
     tree_intention: StdMutex<String>,
     tree_signal: StdMutex<String>,
+    scripted_goal: StdMutex<Option<(String, String)>>,
     jev_transient: AtomicUsize,
     slow_background: std::sync::atomic::AtomicBool,
     entered: tokio::sync::Notify,
@@ -141,8 +142,16 @@ async fn fake_completion(
             .as_str()
             .is_some_and(|s| s.contains("为已选定任务类型拟定一个具体目标"))
     });
+    let scripted_goal = fake.scripted_goal.lock().unwrap().clone();
     let message = if goal_definition {
-        json!({"role":"assistant","content":json!({"objective":if *fake.heartbeat_action.lock().unwrap()=="organize" {"读取工作空间现状并整理摘要"} else {"主动向用户分享一个简短、有依据的观察"}}).to_string()})
+        let objective = match &scripted_goal {
+            Some((goal, _)) => goal.as_str(),
+            None if *fake.heartbeat_action.lock().unwrap() == "organize" => {
+                "读取工作空间现状并整理摘要"
+            }
+            None => "主动向用户分享一个简短、有依据的观察",
+        };
+        json!({"role":"assistant","content":json!({"objective":objective}).to_string()})
     } else if loop_fixture && body["tools"].is_array() && tool_count < 3 {
         let (name, args) = match tool_count {
             0 => ("Write", json!({"path":"loop.txt","content":"before\n"})),
@@ -166,7 +175,9 @@ async fn fake_completion(
         json!({"role":"assistant","tool_calls":[{"id":"inspect","type":"function","function":{"name":"Read","arguments":"{\"path\":\"fixture.txt\"}"}}]})
     } else if skill_fixture && body["tools"].is_array() {
         json!({"role":"assistant","tool_calls":[{"id":"skill_fixture","type":"function","function":{"name":"SkillSave","arguments":json!({"name":"verified-output","description":"Validate actual outputs","instructions":"Read output, compare to expectations, report mismatches and stop on errors.","source_ids":["skill-guidance"]}).to_string()}}]})
-    } else if workspace_fixture && body["tools"].is_array() && !tool_reply {
+    } else if (workspace_fixture && body["tools"].is_array() && !tool_reply)
+        || body["model"] == "unexpected-tool-fixture"
+    {
         json!({"role":"assistant","content":null,"tool_calls":[{"id":"tool_fixture","type":"function","function":{"name":"Write","arguments":"{\"path\":\"fixture.txt\",\"content\":\"tool pipeline works\"}"}}]})
     } else if remember && body.get("tools").is_some() && !tool_reply {
         json!({"role":"assistant","content":null,"tool_calls":[{"id":"call_fixture_1","type":"function","function":{"name":"remember","arguments":"{\"content\":\"用户喜欢简洁的回答。\"}"}}]})
@@ -174,6 +185,8 @@ async fn fake_completion(
         json!({"role":"assistant","content":json!({"benefit":0.96,"novelty":0.95,"interruption":0.02,"interest":0.9,"goal_congruence":0.85,"surprise":0.5,"evidence_sufficient":0.96}).to_string()})
     } else if body["model"] == "empty" {
         json!({"role":"assistant","content":""})
+    } else if let Some((_, result)) = scripted_goal {
+        json!({"role":"assistant","content":result})
     } else {
         json!({"role":"assistant","content":"这是本地契约测试生成的结果。"})
     };
@@ -266,6 +279,7 @@ async fn fake_jev(
                     } else {
                         match heartbeat_action.as_str() {
                             "message" => "communicate",
+                            "draft" => "draft",
                             "organize" | "explore" => "explore",
                             _ => "no_action",
                         }
@@ -1990,10 +2004,10 @@ async fn hierarchical_context_keeps_persona_memory_and_chronology_distinct() {
         .unwrap();
     let (layers, refs) = h.app.loop_state().unwrap();
     assert_eq!(layers["persona"]["identity"]["created_at"], created);
-    assert_eq!(
-        layers["persona"]["identity"]["human_age_years"],
-        Value::Null
-    );
+    let identity = &layers["persona"]["identity"];
+    assert_eq!(identity["kind"], "personal_agent");
+    assert!(identity["record_time"]["created"].is_string());
+    assert!(identity.get("human_age_years").is_none());
     assert_eq!(
         layers["long_term_memory"]["retrieved_memories"]
             .as_array()
@@ -2249,12 +2263,13 @@ async fn dialogue_and_loop_share_memory_but_not_world_or_internal_work() {
     assert!(state.to_string().contains("SHARED_PREFERENCE"));
     assert!(!refs.is_empty());
     assert!(state["world_context"].is_object());
+    assert!(state["world_context"].get("role_setting").is_none());
+    assert!(state.get("loop_opening").is_none());
     assert!(serde_json::to_string(&internal)
         .unwrap()
-        .contains("欢迎来到这个世界"));
+        .contains("SHARED_PREFERENCE"));
     assert!(state.to_string().contains("PRIVATE_LOOP_DRAFT"));
     for excluded in [
-        "欢迎来到这个世界",
         "world_context",
         "daily_news",
         "hourly_hot_topics",
@@ -3462,4 +3477,114 @@ fn reactive_cursor_survives_real_database_reopen_and_rolled_back_claims() {
     assert!(!record.contains("private fixture"));
     assert!(record.contains("note"));
     tx.commit().unwrap();
+}
+
+#[tokio::test]
+async fn context_only_draft_needs_neither_a_user_task_nor_a_tool_or_delivery() {
+    let h = reactive_harness().await;
+    let start = next_morning(&h);
+    let detail = "我想把家里以前在渡口的照片整理成相册。地点还没有核实。";
+    let goal = "根据相册资料整理一个待核实的问题";
+    let draft = "照片标了渡口，但地点还没确定。可以问家人那座渡口叫什么。";
+    let job = data::id();
+    h.app.db.lock().execute(
+        "INSERT INTO jobs(id,kind,objective,status,due_at,created_at) VALUES(?,'cold_start','已授权的资料','done',?,?)",
+        rusqlite::params![job,start,start]).unwrap();
+    h.app
+        .db
+        .store_classified(
+            &data::id(),
+            "album.md",
+            &[crate::memory::Item {
+                text: detail.into(),
+                kind: Some("plan".into()),
+                replaces: vec![],
+            }],
+            &[job],
+        )
+        .unwrap();
+    let note = h.app.db.memories().unwrap()[0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    *h.fake.heartbeat_action.lock().unwrap() = "draft".into();
+    *h.fake.scripted_goal.lock().unwrap() = Some((goal.into(), draft.into()));
+    assert!(h.app.router.config().exploration_goal.is_empty());
+    crate::heartbeat::tick(&h.app, start).await.unwrap();
+    let goals = crate::execution::list(&h.app).unwrap();
+    assert_eq!(goals.len(), 1);
+    let result = &goals[0];
+    assert_eq!(result["mode"], "draft");
+    assert_eq!(result["autonomous"], true);
+    assert_eq!(result["status"], "done");
+    assert_eq!(result["objective"], goal);
+    assert_eq!(result["output"], draft);
+    let path = std::path::Path::new(result["result_path"].as_str().unwrap());
+    assert!(std::fs::read_to_string(path).unwrap().contains(draft));
+    let requests = h.fake.requests.lock().unwrap().clone();
+    let mode = requests
+        .iter()
+        .find(|r| r["questions"]["mode"].is_object())
+        .unwrap();
+    let current = &mode["state"]["context"]["current_event"];
+    assert_eq!(current["new_notes"][0]["kind"], "plan");
+    assert_eq!(current["new_notes"][0]["text"], detail);
+    assert!(mode["questions"]["mode"]["criteria"]["draft"].is_string());
+    assert_eq!(mode["state"]["tool_sets"]["draft"], json!([]));
+    assert!(requests.iter().all(|r| r.get("tools").is_none()));
+    crate::heartbeat::tick(&h.app, start + 60_000)
+        .await
+        .unwrap();
+    assert_eq!(h.fake.requests.lock().unwrap().len(), requests.len());
+    assert!(h.app.db.messages(1).unwrap().is_empty());
+    for table in ["workspace_events", "outbox", "execution_steps"] {
+        assert_eq!(
+            h.app
+                .db
+                .lock()
+                .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r
+                    .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+    }
+    h.app
+        .db
+        .forget_memory(&note, &h.app.workspace.root)
+        .unwrap();
+    assert!(!path.exists());
+    let erased = &crate::execution::list(&h.app).unwrap()[0];
+    assert_eq!(erased["status"], "cancelled");
+    assert_eq!(erased["retryable"], false);
+    assert!(!erased.to_string().contains("渡口"));
+    let url = format!("/api/goals/{}/retry", result["id"].as_str().unwrap());
+    assert_eq!(
+        h.request("POST", &url, json!({})).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    h.close().await;
+}
+
+#[tokio::test]
+async fn draft_rejects_unrequested_tools_even_if_the_model_returns_them() {
+    let h = reactive_harness().await;
+    let guard = crate::execution::RunContext::capture(&h.app, true);
+    h.app.router.settings.write().unwrap().teamorouter.model = "unexpected-tool-fixture".into();
+    let id = crate::execution::create(
+        &h.app,
+        crate::execution::TaskMode::Draft,
+        "Draft a question",
+        vec![json!({"role":"user","content":"a photo with no date"})],
+        &[],
+        None,
+        &guard,
+    )
+    .unwrap();
+    let err = crate::execution::run(&h.app, &id, &guard, 1)
+        .await
+        .unwrap_err();
+    assert!(err.contains("未执行工具"));
+    assert!(!h.app.workspace.root.join("fixture.txt").exists());
+    assert!(h.app.db.messages(1).unwrap().is_empty());
+    h.close().await;
 }

@@ -129,7 +129,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self { primary_channel: PrimaryChannel::default(), provider: Provider::default(), teamorouter: TeamoConfig::default(), api_key: String::new(), model: "openai/gpt-4.1-mini".into(), decision_model: "openai/gpt-4.1-mini".into(),
-            persona_notes: "你是知微，一个原创数字角色。好奇、坦诚，重视求证，尊重对方的注意力。用自然中文交流。".into(),
+            persona_notes: "你是知微，用户的个人 Agent。根据已有上下文主动判断，区分事实、推断和未知。用自然中文交流。".into(),
             max_tokens: 2048, daily_call_limit: 80, web_search: false, exploration_goal: String::new(), exploration_interval_minutes: 0,
             guards: Guards { cloud_allowed: true, ..Guards::default() } }
     }
@@ -319,9 +319,7 @@ impl Database {
                 |r| r.get(0),
             )
             .map_err(err)?;
-        Ok(
-            json!({"kind":"original","created_at":created,"existence_seconds":(now()-created).max(0)/1000,"human_age_years":null,"development":"Starts without autobiographical experience; user understanding and self preferences develop from sourced interaction, not elapsed time alone. Base model knowledge is not personal experience."}),
-        )
+        Ok(json!({"kind":"personal_agent","created_at":created}))
     }
     pub fn settings(&self) -> AppResult<Settings> {
         let raw: Option<String> = self
