@@ -169,7 +169,7 @@ pub(crate) fn create(
     guard.check(app)?;
     let id = data::id();
     let instructions = match mode {
-        TaskMode::Draft => "只给草稿正文。写给别人时，像用户本人给熟人发一条简短消息。直接叫对方的名字。若原来的安排已不合适，先讲清哪件事不用麻烦对方了，再说原因。新机会可以先商量。照原文写时间，不虚构细节，不擅自另约时间或承诺。两句话内写完。私人笔记只写给用户自己。不使用工具，不联系任何人。".to_owned(),
+        TaskMode::Draft => "只给草稿正文。写给别人时，像用户本人给熟人发一条简短消息。直接叫对方的名字。若原来的安排已不合适，先讲清哪件事不用麻烦对方了，再说原因。照原文写时间，不虚构细节，不擅自另约时间或承诺。说清变化和影响就停下，最多两句话。私人笔记只写给用户自己。不使用工具，不联系任何人。".to_owned(),
         TaskMode::Communicate if guard.autonomous => "只对用户本人说，简短说明你发现的具体影响和可以做的一件事。仅依据记录，不猜测他人心理，不虚构经历，不向别人喊话，不要求回复。".to_owned(),
         TaskMode::Communicate => "只依据已提供的上下文回复。不要虚构工具结果或已经发生的事。".to_owned(),
         TaskMode::Code | TaskMode::Explore => format!(
@@ -570,9 +570,15 @@ fn no_action(app: &App, run_id: &str) -> AppResult<()> {
 fn note_goal(proposal: &Value, earlier: &[&str], objective: &str) -> Option<String> {
     let name = match proposal.get("recipient")? {
         Value::Null => return Some(objective.into()), // a document for the user
-        Value::String(name) if !name.trim().is_empty() => name.as_str(),
+        Value::String(name) if !name.trim().is_empty() => name.trim(),
         _ => return None,
     };
+    if matches!(
+        name.to_ascii_lowercase().as_str(),
+        "我" | "我自己" | "自己" | "本人" | "i" | "me" | "myself"
+    ) {
+        return None;
+    }
     let quote = proposal["quote"].as_str()?.trim();
     let quote = quote.strip_prefix("我之前记下：").unwrap_or(quote).trim();
     let resolved = proposal["resolved"].as_str()?.trim();

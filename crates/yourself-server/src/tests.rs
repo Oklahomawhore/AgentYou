@@ -3623,11 +3623,13 @@ async fn recall_draft_keeps_recent_notes_even_when_the_wording_changed() {
 
 #[tokio::test]
 async fn reactive_recipient_needs_an_original_quote_not_a_generated_connection() {
-    let plan = "宋老师周二带队去郊游。我周三自己去植物园。";
+    let plan = "宋老师周二带队去郊游。我周三自己去植物园。I will go alone.";
     for proposal in [
         json!({"recipient":"宋老师","quote":"宋老师带队去植物园。"}),
         json!({"recipient":"宋老师","quote":"我周三自己去植物园。"}),
-        json!({"recipient":"宋老师","quote":plan}),
+        json!({"recipient":"宋老师","quote":"宋老师周二带队去郊游。我周三自己去植物园。"}),
+        json!({"recipient":"我","quote":"我周三自己去植物园。"}),
+        json!({"recipient":" I ","quote":"I will go alone."}),
         json!({"recipient":"宋老师","quote":"宋老师周二带队去郊游。","resolved":"已说好周五再去"}),
         json!({"recipient":"","quote":"自己去植物园"}),
         json!({}),
