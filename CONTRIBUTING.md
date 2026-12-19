@@ -26,11 +26,12 @@ Use stable Rust with rustfmt and Clippy, a native build toolchain, and Python 3.
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
+cargo run --locked -p yourself-server -- --version
 (cd reference && python3 -m unittest discover -s tests -q)
 python3 -m unittest discover -s scripts -q
 ```
 
-For browser changes, also run `node --check web/app.js`, `node --check docs/demo/replay.js` and `node --test scripts/browser.test.mjs` with Node.js 22+ and Chrome/Chromium available. The normal tests use fixtures. The `scripts/check_jev*.py` utilities are separate **live** probes that use configured credentials and may cost money.
+For browser changes, also run `node --check web/app.js`, `node --check docs/demo/day.js`, `node --check docs/demo/replay.js` and `node --test scripts/browser.test.mjs` with Node.js 22+ and Chrome/Chromium available. Outside the default macOS location, set `YOURSELF_CHROMIUM` to the browser executable. The normal tests use fixtures. The `scripts/check_jev*.py` utilities are separate **live** probes that use configured credentials and may cost money.
 
 ## Open a pull request
 
