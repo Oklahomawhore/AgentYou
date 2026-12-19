@@ -3956,3 +3956,58 @@ async fn fork_takes_committed_context_from_a_running_instance_without_replaying_
     parent.mind.shutdown().await.unwrap();
     child.mind.shutdown().await.unwrap();
 }
+
+#[tokio::test]
+async fn recall_local_search_finds_and_removes_records_beyond_the_recent_view() {
+    let h = reactive_harness().await;
+    let db = &h.app.db;
+    let text = format!("{}青石渡 / Old ferry ticket", "手记。".repeat(500));
+    let target = db.add_memory("user_note", &text, &[]).unwrap();
+    let stale = db.add_memory("user_note", "青石渡的旧推测", &[]).unwrap();
+    db.lock()
+        .execute(
+            "INSERT INTO memory_revisions VALUES(?,?)",
+            [&stale, &target],
+        )
+        .unwrap();
+    db.lock()
+        .execute(
+            "WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<220)
+         INSERT INTO memories SELECT 'other-'||i, 'user_note','阅读记录 '||i, ?+i FROM n",
+            [data::now()],
+        )
+        .unwrap();
+    assert!(!db.memories().unwrap().iter().any(|m| m["id"] == target));
+    let before = crate::stimulus::Evidence::read(&db.lock()).unwrap();
+    let endpoint = "/api/memories/search";
+    for cue in ["青石渡", "渡", "FERRY", "票据 ferry"] {
+        let (status, result) = h.request("POST", endpoint, json!({"query":cue})).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(result["items"].as_array().unwrap().len(), 1);
+        assert_eq!(result["items"][0]["content"], text);
+        assert_eq!(result["more"], false);
+    }
+    let (_, many) = h
+        .request("POST", endpoint, json!({"query":"阅读记录"}))
+        .await;
+    assert_eq!(many["items"].as_array().unwrap().len(), 30);
+    assert_eq!(many["more"], true);
+    for query in ["  ".to_string(), "界".repeat(721)] {
+        assert_eq!(
+            h.request("POST", endpoint, json!({"query":query})).await.0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+    assert_eq!(crate::stimulus::Evidence::read(&db.lock()).unwrap(), before);
+    assert!(h.fake.requests.lock().unwrap().is_empty());
+    assert!(db.calls().unwrap().is_empty());
+    assert_eq!(
+        h.request("DELETE", &format!("/api/memories/{target}"), json!({}))
+            .await
+            .0,
+        StatusCode::OK
+    );
+    let (_, result) = h.request("POST", endpoint, json!({"query":"ferry"})).await;
+    assert_eq!(result["items"], json!([]));
+    h.close().await;
+}

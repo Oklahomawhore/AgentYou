@@ -7,6 +7,7 @@ const kinds = {task_update:['任务进展','完成、阻塞或提醒到期时联
 const jobKinds = {self_review:'自主整理',autonomous_message:'主动消息候选',knowledge_search:'公开百科检索',cold_start:'冷启动整理',task:'文字工作',research:'研究探索',reflection:'对话反思',reminder:'定时提醒',curiosity:'好奇提问',check_in:'轻量问候'};
 const states = {queued:'等待执行',running:'正在处理',done:'已完成',failed:'未完成',cancelled:'已取消',pending:'等待回复',unknown:'状态未知',skipped:'Jev 选择等待',blocked:'需要处理阻塞'};
 const reasons = {jev_action:'Jev 判定当前行动',weighted_appraisal:'候选具有新增价值，通过评估',cooldown:'仍在冷却期',daily_budget:'已达到主动联系配额',kind_not_authorized:'该类主动联系未授权',quiet_or_busy:'免打扰或忙碌中',no_candidate:'没有需要主动告知的候选',user_initiated:'用户主动对话，交给对话模型',cloud_not_authorized:'外部调用未授权',paused:'服务已暂停',semantic_gate:'价值或打扰风险未达到要求',evidence_not_ready:'证据不足，等待核实',decision_unavailable:'评估失败，未主动联系',state_changed_during_decision:'上下文已变化，放弃旧结果',candidate_already_evaluated:'候选已经处理'};
+let memorySearch=null, searchVersion=0;
 let data=null, view='chat', messageSignature='', listSignatures={}, settingsLoaded=false, polling=false, sending=false, toastTimer;
 const escape = (value) => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rich(text){return String(text??'').split(/(https?:\/\/[^\s<>"）)]+)/g).map((part,i)=>i%2?`<a href="${escape(part)}" target="_blank" rel="noopener noreferrer">${escape(part)}</a>`:escape(part)).join('');}
@@ -21,7 +22,7 @@ async function api(path, options={}) {
 }
 const post=(path,body={})=>api(path,{method:'POST',body:JSON.stringify(body)});
 async function action(button, fn){const old=button?.disabled;if(button)button.disabled=true;try{await fn();}catch(e){toast(e.message,true);}finally{if(button)button.disabled=old;}}
-function navigate(next){if(!names[next])next='chat';view=next;location.hash=next;$$('.view').forEach(el=>el.hidden=el.id!==`view-${next}`);$$('[data-view]').forEach(el=>{const active=el.dataset.view===next;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});$('#page-name').textContent=names[next];if(next==='settings'&&data&&!settingsLoaded)loadSettings();renderLists();}
+function navigate(next){if(!names[next])next='chat';if(view==='memories'&&next!==view)clearMemorySearch();view=next;location.hash=next;$$('.view').forEach(el=>el.hidden=el.id!==`view-${next}`);$$('[data-view]').forEach(el=>{const active=el.dataset.view===next;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});$('#page-name').textContent=names[next];if(next==='settings'&&data&&!settingsLoaded)loadSettings();renderLists();}
 $$('[data-view]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.view)));
 $$('[data-go]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.go)));
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
@@ -72,16 +73,73 @@ function renderMessages(){
   container.innerHTML=data.messages.map(m=>`<article class="message ${m.role==='user'?'user':'assistant'}" data-id="${escape(m.id)}"><div class="avatar" aria-hidden="true">${m.role==='user'?'我':'知'}</div><div class="message-body"><div class="message-label">${m.role==='user'?'你':'知微'}${m.mode==='proactive'?'<span class="tag">主动联系</span>':m.mode==='history'?'<span class="tag">分身前</span>':''}<time>${time(m.created_at)}</time></div>${m.status==='pending'?`${m.content?`<div class="message-content">${rich(m.content)}</div>`:''}<div class="thinking-label">${m.content?'正在回复':'正在思考'}<span class="thinking-dots">...</span></div>`:m.status==='failed'?`<div class="message-error">${escape(m.error||'本次生成未完成。')}<button class="text-button" data-retry-message="${escape(m.reply_to||'')}">重新发送</button></div>`:`<div class="message-content">${rich(m.content)}</div>`}</div></article>`).join('');
   if(nearBottom&&view==='chat')requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'auto'}));
 }
+function clearMemorySearch() {
+  searchVersion++;
+  memorySearch = null;
+  $('#memory-query').value = '';
+  renderLists();
+}
+
+async function findMemories() {
+  const query = $('#memory-query').value.trim();
+  if (!query) return clearMemorySearch();
+  const version = ++searchVersion;
+  const result = await post('memories/search',{query});
+  if (version !== searchVersion) return;
+  memorySearch = {...result,query};
+  renderLists();
+}
+
+$('#memory-search').addEventListener('submit',e=>{
+  e.preventDefault();
+  action(e.submitter,findMemories);
+});
+$('#memory-search').addEventListener('reset',()=>{
+  clearMemorySearch();
+  $('#memory-query').focus();
+});
+$('#memory-query').addEventListener('input',()=>{
+  searchVersion++;
+  if (memorySearch) {
+    memorySearch=null;
+    renderLists();
+  }
+});
+
+function memoryText(m,profileText) {
+  if (m.kind.startsWith('profile_')) {
+    try {
+      const profile=JSON.parse(m.content);
+      return escape(profileText(profile)+'\n对话依据：'+(profile.evidence_excerpt||''));
+    } catch { return escape(m.content); }
+  }
+  if (!memorySearch) return rich(m.content);
+  const query=memorySearch.query;
+  const at=m.content.toLowerCase().indexOf(query.toLowerCase());
+  if(at<0) return rich(m.content);
+  const end=at+query.length;
+  const start=Math.max(0,at-100), stop=Math.min(m.content.length,end+140);
+  const match=escape(m.content.slice(start,at))+'<mark>'+escape(m.content.slice(at,end))+'</mark>'+escape(m.content.slice(end,stop));
+  if (!start && stop===m.content.length) return match;
+  return (start?'…':'')+match+(stop<m.content.length?'…':'')+
+    '<details><summary>查看完整原文</summary>'+rich(m.content)+'</details>';
+}
+
 function renderLists(){if(!data)return;
   if(view==='memories'){
-    const key=JSON.stringify(data.memories);if(listSignatures.memories===key)return;listSignatures.memories=key;
+    const key=JSON.stringify([data.memories,memorySearch]);if(listSignatures.memories===key)return;listSignatures.memories=key;
     const dimensions={expression:'表达详略',initiative:'主动程度',evidence:'求证倾向',disagreement:'不同意见的表达'};
     const values={concise:'简洁',balanced:'适中',detailed:'详细',reserved:'克制',proactive:'积极',exploratory:'探索',verify_first:'先核实',gentle:'温和',direct:'直接'};
     function profileText(p){return Object.entries(p.preferences||{}).map(([k,v])=>`${dimensions[k]||k}：${values[v]||v}`).join(' · ');}
     $('#adaptive-profiles').innerHTML=['user','self'].map(subject=>{const p=data.profiles?.[subject]||{};return `<h3>${subject==='user'?'对你的理解':'知微的行动偏好'}</h3><p>${escape(profileText(p))}</p><p class="field-help">${p.version?'Jev 根据对话更新 · '+time(p.updated_at):'初始设定，尚未形成新的偏好版本'}</p>${Object.entries(p.observations||{}).map(([k,v])=>`<p class="field-help">待观察：${escape(dimensions[k])} → ${escape(values[v.value])}（${v.count} 次依据）</p>`).join('')}`;}).join('')+'<p class="field-help">临时观察不改变生效偏好。当前对话要求优先，联系节奏由 Jev 根据记忆与反馈判断。下方保留版本及对话依据；删除旧版本也会清除依赖它形成的后续版本。</p>';
-    $('#memories-summary').textContent=`${data.memories.length} 条记忆`;
+    const shown=memorySearch?.items ?? data.memories;
+    $('#archive-title').textContent=memorySearch?'查找结果':'记忆档案与偏好版本';
+    $('#memory-search button[type=reset]').hidden=!memorySearch;
+    $('#memories-summary').textContent=memorySearch
+      ? (memorySearch.more?'显示前 30 条，请补充线索':shown.length+' 条匹配')
+      : (shown.length===200?'最近 200 条':shown.length+' 条记忆');
     const labels={self_experience:'自身经历与反馈',self_belief:'自身理解（待验证）',profile_user:'用户理解版本',profile_self:'行动偏好版本',user_note:'你告诉知微的事',reflection:'有依据的反思',source_knowledge:'来源知识',belief:'暂定理解',plan:'尚未发生的计划'};
-    $('#memories-list').innerHTML=data.memories.length?data.memories.map(m=>`<article class="memory-item"><div class="item-top"><div class="item-meta"><span class="status-tag">${labels[m.kind]||escape(m.kind)}${m.superseded?' · 已被新理解替代':''}</span><time>${time(m.created_at)}</time></div><div>${m.kind.startsWith("profile_")?`<button class="text-button" data-restore-profile="${escape(m.id)}">恢复此版本</button>`:''}<button class="text-button danger" data-forget="${escape(m.id)}">删除</button></div></div><div class="memory-content">${rich(m.kind.startsWith("profile_")?(()=>{try{const p=JSON.parse(m.content);return profileText(p)+"\n对话依据："+(p.evidence_excerpt||"");}catch{return m.content;}})():m.content)}</div>${m.source?`<p class="field-help">来源：${escape(m.source)}</p>`:''}</article>`).join(''):'<div class="empty-state"><strong>给记忆留一点空间</strong>添加一条偏好或约定。知微会在之后的对话中参考它。</div>';
+    $('#memories-list').innerHTML=shown.length?shown.map(m=>`<article class="memory-item"><div class="item-top"><div class="item-meta"><span class="status-tag">${labels[m.kind]||escape(m.kind)}${m.superseded?' · 已被新理解替代':''}</span><time>${time(m.created_at)}</time></div><div>${m.kind.startsWith("profile_")?`<button class="text-button" data-restore-profile="${escape(m.id)}">恢复此版本</button>`:''}<button class="text-button danger" data-forget="${escape(m.id)}">删除</button></div></div><div class="memory-content">${memoryText(m,profileText)}</div>${m.source?`<p class="field-help">来源：${escape(m.source)}</p>`:''}</article>`).join(''):memorySearch?'<div class="empty-state"><strong>没有匹配的记录</strong>试试原文中的人名、地名或短语。</div>':'<div class="empty-state"><strong>给记忆留一点空间</strong>添加一条偏好或约定。知微会在之后的对话中参考它。</div>';
   }
   if(view==='activity'){
     $('#execution-goals').innerHTML=(data.execution_goals||[]).map(g=>`<article class="memory-item"><div class="item-top"><span class="status-tag">${g.autonomous?'自主目标 · ':'用户请求 · '}${escape(directionLabels[g.mode]||g.mode)} · ${states[g.status]||escape(g.status)} · ${g.steps} 步</span><time>${time(g.updated_at)}</time></div><p>${escape(g.objective)}</p>${g.output?`<div class="memory-content">${rich(g.output)}</div>`:''}${g.result_path?`<p class="field-help">结果文件：${escape(g.result_path)}</p>`:''}${g.error?`<p class="field-help">${escape(g.error)}</p>`:''}${['queued','running'].includes(g.status)?`<button class="text-button danger" data-goal-action="cancel" data-goal-id="${escape(g.id)}">取消目标</button>`:''}${g.retryable?`<button class="text-button" data-goal-action="retry" data-goal-id="${escape(g.id)}">检查后继续</button>`:''}</article>`).join('')||'<p class="field-help">目标将在此显示；执行结果同时保存到工作空间。</p>';
@@ -108,8 +166,8 @@ $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const text=$('#
 $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!$('#send').disabled)$('#chat-form').requestSubmit();}});
 $('#stop-chat').addEventListener('click',e=>action(e.currentTarget,async()=>{await post('chat/cancel');await refresh();toast('已停止生成，可以继续下一条消息。');}));
 $('#messages').addEventListener('click',e=>{const suggestion=e.target.closest('[data-suggestion]');if(suggestion){$('#chat-input').value=suggestion.dataset.suggestion;$('#chat-input').focus();}const retry=e.target.closest('[data-retry-message]');if(retry){const m=data.messages.find(m=>m.id===retry.dataset.retryMessage);if(m)send(m.content);}});
-$('#memory-form').addEventListener('submit',e=>{e.preventDefault();action($('#memory-form button[type=submit]'),async()=>{const result=await post('memories',{content:$('#memory-input').value.trim(),skip_classification:$('#save-memory').dataset.local==='true'});$('#memory-input').value='';await refresh();toast(result.retained==null?'记忆已保存':`Jev 已整理，保留 ${result.retained} 条记忆。`);});});
-$('#memories-list').addEventListener('click',e=>{const button=e.target.closest('[data-forget]');if(button)action(button,async()=>{if(!confirm('删除这条记忆及依赖它生成的反思、回复与任务成果？进行中的相关生成也会失效。'))return;const result=await api(`memories/${button.dataset.forget}`,{method:'DELETE'});await refresh();toast(`已清除 ${result.removed} 条记忆及关联记录`);});});
+$('#memory-form').addEventListener('submit',e=>{e.preventDefault();action($('#memory-form button[type=submit]'),async()=>{const result=await post('memories',{content:$('#memory-input').value.trim(),skip_classification:$('#save-memory').dataset.local==='true'});$('#memory-input').value='';clearMemorySearch();await refresh();toast(result.retained==null?'记忆已保存':`Jev 已整理，保留 ${result.retained} 条记忆。`);});});
+$('#memories-list').addEventListener('click',e=>{const button=e.target.closest('[data-forget]');if(button)action(button,async()=>{if(!confirm('删除这条记忆及依赖它生成的反思、回复与任务成果？进行中的相关生成也会失效。'))return;const result=await api(`memories/${encodeURIComponent(button.dataset.forget)}`,{method:'DELETE'});if(memorySearch)await findMemories();await refresh();toast(`已清除 ${result.removed} 条记忆及关联记录`);});});
 $('#reflect').addEventListener('click',e=>action(e.currentTarget,async()=>{if(!data.messages.length&&!data.memories.length){toast('先留下一些对话或记忆，再整理反思。');return;}await post('jobs',{kind:'reflection',objective:'整理最近的对话与已保存记忆，记录有依据的理解和待验证问题。',delay_minutes:0});await refresh();toast('反思任务已创建，Jev 将判断是否保留成果。');}));
 $('#refresh').addEventListener('click',()=>refresh());
 navigate(location.hash.slice(1)||'chat');refresh();setInterval(refresh,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
