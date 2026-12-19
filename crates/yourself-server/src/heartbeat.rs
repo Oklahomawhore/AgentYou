@@ -532,7 +532,11 @@ pub async fn encyclopedia(topic: &str) -> AppResult<String> {
         .timeout(Duration::from_secs(25))
         .connect_timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent("YourSelf/0.2 (personal knowledge research)")
+        .user_agent(concat!(
+            "AgentYou/",
+            env!("CARGO_PKG_VERSION"),
+            " (personal knowledge research)"
+        ))
         .build()
         .map_err(err)?;
     let mut r = client

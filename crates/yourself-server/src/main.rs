@@ -36,9 +36,13 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             "--context" | "--fork-from" => {
                 return Err("Supply one path for either --context or --fork-from, once.".into());
             }
+            "--version" => {
+                println!("AgentYou {}", env!("CARGO_PKG_VERSION"));
+                return Ok(());
+            }
             "--help" => {
                 println!(
-                    "yourself-server [--port 4317] [--data-dir .local] [--context personal.md | --fork-from instance-dir]\n--context copies one UTF-8 .md or .txt file.\n--fork-from copies current memories, completed chats, directions and preferences from a local instance.\nBoth need a fresh data directory and start with cloud calls disabled. Omit both to reopen. Listens on 127.0.0.1 only."
+                    "yourself-server [--version] [--port 4317] [--data-dir .local] [--context personal.md | --fork-from instance-dir]\n--context copies one UTF-8 .md or .txt file.\n--fork-from copies current memories, completed chats, directions and preferences from a local instance.\nBoth need a fresh data directory and start with cloud calls disabled. Omit both to reopen. Listens on 127.0.0.1 only."
                 );
                 return Ok(());
             }
