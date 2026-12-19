@@ -1,91 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AgentYou · The book swap moved. Does Lin know?</title>
-  <meta name="description" content="See how an old plan and a new notice can lead to a private draft. Switch one detail and see when this personal agent stays quiet.">
-  <meta name="theme-color" content="#f8f6ef">
-  <meta property="og:title" content="AgentYou · The book swap moved. Does Lin know?">
-  <meta property="og:description" content="A personal agent remembers who offered a ride and drafts a message you can edit. Try this bilingual example without an account.">
-  <meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/plans-en.png">
-  <meta property="og:image:alt" content="Two notes and one unsent message to the person who offered a ride.">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="demo/icon.svg">
-  <link rel="stylesheet" href="demo/plans.css">
-  <script defer src="demo/plans.js"></script>
-  <script defer src="demo/example.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>What wakes a program with no inbox? · AgentYou</title>
+<meta name="description" content="AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.">
+<meta property="og:title" content="What wakes a program with no inbox? · AgentYou">
+<meta property="og:description" content="AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.">
+<link rel="canonical" href="https://oklahomawhore.github.io/AgentYou/">
+<link rel="alternate" hreflang="en" href="https://oklahomawhore.github.io/AgentYou/">
+<link rel="alternate" hreflang="zh-CN" href="https://oklahomawhore.github.io/AgentYou/zh.html">
+<link rel="icon" href="demo/icon.svg">
+<link rel="stylesheet" href="demo/day.css">
 </head>
 <body>
-  <header>
-    <a class="brand" href="./"><img src="demo/icon.svg" width="32" height="32" alt="">AgentYou</a>
-    <nav aria-label="Main">
-      <button id="language" type="button" lang="zh-CN">中文</button>
-      <a class="repo" href="https://github.com/Oklahomawhore/AgentYou">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.2 7L12 18l-6.1 3.4 1.2-7-5.1-5 7-.9Z"/></svg>
-        <span data-label="star">Star on GitHub</span>
-      </a>
-    </nav>
-  </header>
-  <main>
-    <div class="intro">
-      <div>
-        <p class="kicker" data-label="demo">Interactive example · Scripted answers</p>
-        <h1 id="title">The book swap moved. <em>Does Lin know?</em></h1>
-        <p data-label="lead">You saved a new notice. You never asked anyone to write a message.</p>
-      </div>
-      <img src="demo/books.svg" width="262" height="146" alt="">
+<header>
+  <div class="brand"><img src="demo/icon.svg" alt="" width="27" height="27">AgentYou</div>
+  <nav><a lang="zh-CN" href="zh.html">中文</a><a href="https://github.com/Oklahomawhore/AgentYou">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+  <section class="opening">
+    <div>
+      <p class="label">Field notes &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
+      <h1>What wakes a program with no inbox?</h1>
+      <p class="intro">AgentYou can choose when to return. Two things can bring it back sooner. The UTC date can change, or an article it chose to watch can be edited. We checked what happens at midnight.</p>
     </div>
-    <noscript>This example needs JavaScript. <a href="https://github.com/Oklahomawhore/AgentYou">Read the example on GitHub.</a></noscript>
-    <div class="spread" hidden>
-      <section class="inputs" aria-labelledby="you">
-        <h2 id="you" data-label="you">What you shared</h2>
-        <fieldset>
-          <legend data-label="change">Try changing the original plan</legend>
-          <label><input type="radio" name="plan" value="ride" checked><span data-label="ride">Lin picks me up</span></label>
-          <label><input type="radio" name="plan" value="solo"><span data-label="solo">I bike there alone</span></label>
-        </fieldset>
-        <p id="plan"></p>
-        <div class="notice">
-          <h3 data-label="notice">Then you pasted the organizer’s notice</h3>
-          <p id="update"></p>
-        </div>
-      </section>
-      <section class="result" aria-labelledby="agent">
-        <h2 id="agent" data-label="agent">What AgentYou did</h2>
-        <p id="why" aria-live="polite"></p>
-        <div id="reply">
-          <div class="paper">
-            <label for="draft" data-label="unsent">Unsent draft · Edit here</label>
-            <textarea id="draft" rows="3" spellcheck="false"></textarea>
-          </div>
-          <div class="actions">
-            <button id="copy" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
-              <span data-label="copy">Copy draft</span>
-            </button>
-            <button id="handled" type="button" data-label="handled">Mark handled</button>
-            <span id="status" role="status" data-label="yourTurn">You decide whether to send it.</span>
-          </div>
-        </div>
-        <div id="closed" hidden>
-          <button id="restore" type="button" data-label="restore">Restore draft</button>
-        </div>
-        <div id="quiet" hidden>
-          <p data-label="quiet">No draft. No message.</p>
-          <button id="back" type="button" data-label="back">What if Lin offered a ride?</button>
-        </div>
-      </section>
+    <figure>
+      <img src="demo/dial.svg" width="464" height="464" alt="Eight recorded wakes">
+      <figcaption>Each dot marks a wake. The inner ring is the earlier date.</figcaption>
+    </figure>
+  </section>
+  <section class="observation">
+    <div>
+      <p class="label">Scripted replies · Accelerated clock</p>
+      <h2>The clock test</h2>
+      <p>We began five minutes before midnight. A test double always asked to rest for 61 minutes. The next UTC day woke the process after just five. The following six intervals lasted 61 minutes each.</p>
+      <p>We reopened the journal between turns. Each time the next decision saw the previous record. This checks persistence and scheduling. No language model made these choices.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#english">Method & limitations ↗</a>
     </div>
-    <div class="explanation">
-      <p data-label="scope">This page uses a fictional plan and preset responses. In the app, you choose which notes to save. Jev and a language model decide what to do. Results can differ.</p>
-      <a id="try" href="https://github.com/Oklahomawhore/AgentYou#try-it" data-label="try">Run the app</a>
+    <div class="ledger">
+      <h3>Eight recorded wakes <span>UTC</span></h3>
+      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>Start</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><span>New UTC day</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T01:01:00.000Z">12-13  01:01</time><span>Scheduled return</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T02:02:00.000Z">12-13  02:02</time><span>Scheduled return</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T03:03:00.000Z">12-13  03:03</time><span>Scheduled return</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T04:04:00.000Z">12-13  04:04</time><span>Scheduled return</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T05:05:00.000Z">12-13  05:05</time><span>Scheduled return</span><b>Rested</b></li>
+<li><time datetime="2026-12-13T06:06:00.000Z">12-13  06:06</time><span>Scheduled return</span><b>Rested</b></li></ol>
+      <a href="field-test.json">Recorded times ↗</a>
     </div>
-  </main>
-  <footer>
-    <a id="observed" href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md" data-label="observed">See a local model run</a>
-    <a id="album" href="album.html" data-label="album">Another example · A family album</a>
-    <a href="https://github.com/Oklahomawhore/AgentYou/issues/14" data-label="feedback">Share a fictional example on GitHub</a>
-  </footer>
+  </section>
+</main>
+<footer>
+  <span>Static record · AgentYou</span>
+  <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md#a-short-observation">Run the experiment ↗</a>
+  <a href="https://github.com/Oklahomawhore/AgentYou/tree/master/crates/yourself-server/src">Source code ↗</a>
+</footer>
 </body>
 </html>

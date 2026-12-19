@@ -1,5 +1,7 @@
 # Jev + LLM + 持续人格：可执行参考骨架
 
+> 这是 2026 年 9 月的历史实验，单独运行。现在的入口见 [AgentYou](../README.zh-CN.md)。
+
 研究核实日期：2026-09-22。定位：验证认知调度契约，不是完整桌面产品，不是意识实现，也不是 TypeSafe 或 ColaOS 的内部源码复现。
 
 ## 运行
@@ -7,7 +9,7 @@
 需要 Python 3.11+，默认仅使用标准库、离线 Mock，不发送数据、不读取真实电脑。
 
 ```bash
-cd jev_persona_reference
+cd reference
 python -m unittest discover -s tests -v
 python -m persona_agent.demo
 ```

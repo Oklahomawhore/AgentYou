@@ -1,22 +1,21 @@
 ---
-name: Context case · 上下文案例
-about: A fictional situation where the agent should act, revise a draft, or wait / 用虚构情境说明何时该行动、修正或等待
-title: "[Context] "
+name: An observation · 一次观察
+about: Report a decision, a repeated action, a missed wake or a restart / 记录一次决定、重复行动、错过的唤醒或重启
+title: "[Observation] "
 ---
 
-Use fictional details only. Leave out real names, private messages, keys, traces and screenshots of your records.
-请使用虚构资料。不要上传真实姓名、私聊、密钥、模型调用记录或私人截图。
+Use a fresh run without personal context. Keep keys, raw requests, full journals and local databases private.
+请用没有私人背景的新目录复现。不要附上密钥、原始请求、完整记录或数据库。
 
-### What did the agent know? · 当时有哪些依据？
+### Version, model and clock · 版本、模型和时钟
 
-### What changed? · 后来发生了什么？
+Mention any simulated model, network or clock.
+请标明模型、网络或时间里哪些用了模拟。
 
-### What would be a useful next step? · 你希望下一步怎么做？
+### What was visible at this wake? · 这次醒来能看到什么？
 
-Waiting is a valid answer. Include any uncertainty or limit on what the agent may do.
-等待也可以。请说清还不知道什么、哪些行动没有得到授权。
+### What did it choose and what actually happened? · 它选了什么，实际做成了什么？
 
-### How could we check the result? · 怎样核对结果？
+### What was still there next time? · 下一次醒来时还留下了什么？
 
-For example, look for a saved caption with no invented date, zero outgoing messages, or an unchanged file.
-例如，草稿保留未知年份、没有发出消息，或某份文件保持原样。
+### How can someone else check it? · 别人怎么复核？
