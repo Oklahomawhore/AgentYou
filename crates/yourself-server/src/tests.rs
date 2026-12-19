@@ -3588,3 +3588,117 @@ async fn draft_rejects_unrequested_tools_even_if_the_model_returns_them() {
     assert!(h.app.db.messages(1).unwrap().is_empty());
     h.close().await;
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn snapshot_branches_share_only_the_initial_context_and_diverge_offline() {
+    let root = tempfile::Builder::new()
+        .prefix("agent-snapshot-")
+        .tempdir()
+        .unwrap();
+    let path = root.path().canonicalize().unwrap();
+    let source = path.join("person.md");
+    let a = path.join("one");
+    let b = path.join("two");
+    let seed = include_str!("../../../examples/personal.md");
+    std::fs::write(&source, seed).unwrap();
+    for dir in [&a, &b] {
+        assert_eq!(crate::bootstrap::seed(dir, &source).unwrap(), 1);
+    }
+    std::fs::write(&source, "New text must not sync").unwrap();
+    assert!(crate::bootstrap::seed(&a, &source).is_err());
+    let left = App::open(&a, 4317).await.unwrap();
+    let right = App::open(&b, 4318).await.unwrap();
+    let first = &left.db.memories().unwrap()[0];
+    let second = &right.db.memories().unwrap()[0];
+    assert_eq!(first["content"], seed);
+    assert_eq!(first["content"], second["content"]);
+    assert_ne!(first["id"], second["id"]);
+    for app in [&left, &right] {
+        let settings = app.router.config();
+        assert!(settings.active_key().is_empty());
+        assert!(!settings.guards.cloud_allowed);
+        assert!(settings.primary_channel == data::PrimaryChannel::Local);
+        assert_eq!(
+            crate::bootstrap::public(app).unwrap()["needs_prompt"],
+            false
+        );
+        assert!(app.db.jobs().unwrap().is_empty());
+        assert_eq!(app.db.memories().unwrap()[0]["source"], "起始上下文");
+        assert!(app
+            .dialogue_context()
+            .unwrap()
+            .0
+            .iter()
+            .any(|m| m.to_string().contains("渡口")));
+        assert!(app.loop_state().unwrap().0.to_string().contains("渡口"));
+        crate::heartbeat::tick(app, data::now() + 90_000)
+            .await
+            .unwrap();
+        assert!(app.db.calls().unwrap().is_empty());
+    }
+    left.db
+        .add_memory("user_note", "妈妈说那时渡口还没有名字。", &[])
+        .unwrap();
+    assert_eq!(left.db.memories().unwrap().len(), 2);
+    assert_eq!(right.db.memories().unwrap().len(), 1);
+    right
+        .db
+        .forget_memory(second["id"].as_str().unwrap(), &right.workspace.root)
+        .unwrap();
+    assert!(right.db.memories().unwrap().is_empty());
+    assert_eq!(left.db.memories().unwrap().len(), 2);
+    left.mind.shutdown().await.unwrap();
+    right.mind.shutdown().await.unwrap();
+    drop((left, right));
+    std::fs::remove_file(source).unwrap();
+    let reopened = App::open(&a, 4317).await.unwrap();
+    assert_eq!(reopened.db.memories().unwrap().len(), 2);
+    assert!(!reopened.router.config().guards.cloud_allowed);
+    reopened.mind.shutdown().await.unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn snapshot_validation_creates_no_data_for_invalid_or_linked_sources() {
+    let root = tempfile::Builder::new()
+        .prefix("agent-snapshot-")
+        .tempdir()
+        .unwrap();
+    let path = root.path().canonicalize().unwrap();
+    let dir = path.join("instance");
+    for (file, content) in [
+        ("empty.md", ""),
+        ("binary.txt", "A\0B"),
+        (".env", "SECRET"),
+        ("notes.key", "SECRET"),
+        ("notes.txt", "real"),
+    ] {
+        std::fs::write(path.join(file), content).unwrap();
+        if file != "notes.txt" {
+            assert!(crate::bootstrap::seed(&dir, &path.join(file)).is_err());
+        }
+    }
+    let linked = path.join("shortcut.md");
+    std::os::unix::fs::symlink(path.join("notes.txt"), &linked).unwrap();
+    assert!(crate::bootstrap::seed(&dir, &linked).is_err());
+    assert!(!dir.exists());
+    std::fs::write(path.join("notes.txt"), "中".repeat(700_000)).unwrap();
+    assert!(crate::bootstrap::seed(&dir, &path.join("notes.txt")).is_err());
+    assert!(!dir.exists());
+}
+
+#[tokio::test]
+async fn snapshot_adds_local_context_while_cloud_is_disabled() {
+    let h = Harness::new().await;
+    use_jev(&h).await;
+    h.app.router.settings.write().unwrap().guards.cloud_allowed = false;
+    let (status, response) = h
+        .request("POST", "/api/memories", json!({"content":"周日回家。"}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{response}");
+    assert!(response["id"].is_string());
+    assert_eq!(h.app.db.memories().unwrap()[0]["content"], "周日回家。");
+    assert!(h.fake.requests.lock().unwrap().is_empty());
+    h.close().await;
+}
