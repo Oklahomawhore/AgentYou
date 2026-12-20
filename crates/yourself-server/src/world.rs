@@ -205,6 +205,7 @@ pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, u64> {
         &scene["recalled"]["update"]["article"],
         &scene["last"]["result"],
         &scene["recalled"]["result"],
+        &scene["earlier_read"]["result"],
     ] {
         for item in std::iter::once(source).chain(source["pages"].as_array().into_iter().flatten())
         {

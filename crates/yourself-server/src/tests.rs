@@ -934,9 +934,10 @@ async fn mismatched_title_and_id_never_open_an_unrelated_page() -> Result<()> {
 #[test]
 fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
     let scene = json!({
-        "today":{"pages":[{"title":"Coincidence","page":8},{"title":"Island","page":7}]},
+        "today":{"pages":[{"title":"Coincidence","page":8},{"title":"Island","page":7},{"title":"Former","page":11}]},
         "last":{"result":{"pages":[{"title":"Coincidence","page":9},{"title":"Island","page":7}]}},
-        "recalled":{"result":{"title":"Coincidence","page":8}}
+        "recalled":{"result":{"title":"Coincidence","page":8}},
+        "earlier_read":{"result":{"title":"Former","page":12}}
     });
     let available = world::read_options(&scene);
     assert_eq!(available.len(), 1);
@@ -1084,6 +1085,46 @@ async fn a_phrase_can_recover_and_revise_an_edition_outside_both_windows() -> Re
     assert_eq!(fork.find("Harbour")?, Some(27));
     assert_eq!(parent.find("Harbour")?, Some(5));
     assert_eq!(fork.find("blue door")?, Some(5));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_remembered_article_can_be_read_again_after_it_leaves_the_feed() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let read = json!({"kind":"read","title":"Public page"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(read.clone()),
+        article(8, 3, "Yesterday's introduction."),
+        json!({"tfa":{"pageid":9,"title":"Lake"}}),
+        completion(json!({"kind":"find","text":"notes about Public page"})),
+        completion(read.clone()),
+        article(8, 5, "Today's introduction."),
+    ]);
+    let models = Models::local(port, "test")?;
+    let world = World::fixture(port);
+    let original = tick(&history, &world, &models, 86300).await?.unwrap();
+    let miss = tick(&history, &world, &models, original.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(miss.cause, "day");
+    assert_eq!(miss.outcome["kind"], "not_recalled");
+    let fresh = tick(&history, &world, &models, miss.next_at)
+        .await?
+        .unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    let scene = requests[5].scene();
+    assert_eq!(scene["earlier_read"]["result"], original.outcome);
+    assert_eq!(
+        scene["read_actions"],
+        json!([{"kind":"read","title":"Lake"}, read])
+    );
+    assert_eq!(requests.len(), 7);
+    assert!(requests[6].line.contains("pageids=8"));
+    assert_eq!(fresh.outcome["revision"], 5);
+    assert_eq!(history.entry(1)?.unwrap()["outcome"]["revision"], 3);
+    assert_eq!(history.entry(2)?.unwrap()["outcome"], miss.outcome);
     Ok(())
 }
 
