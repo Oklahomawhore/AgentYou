@@ -724,6 +724,143 @@ fn read_and_watch() -> Value {
 }
 
 #[tokio::test]
+async fn a_section_is_a_separate_read_and_a_watch_compares_that_section() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let read = json!({"kind":"read","title":"Public page"});
+    let long = "潮".repeat(4000);
+    let text = format!("Intro.\n\n== Empty ==\n\n=== 水位 ===\n{long}unseen\n\n== Other ==\nprivate paragraph\n\n== Twice ==\nA\n\n== Twice ==\nB");
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(read.clone()),
+        article(8, 3, &text),
+        answer(
+            json!({"aim":"check the tide","next":"check again","minutes":120,
+            "action":{"kind":"read","title":"Public page","section":"水位","watch":true}}),
+        ),
+        article(8, 3, &text),
+        article(8, 4, "New intro.\n\n== Other ==\nStill here."),
+        article(
+            8,
+            5,
+            &format!(
+                "New intro.{}\n\n== 水位 ==\n退潮。",
+                (1..=14)
+                    .map(|i| format!("\n== Topic {i} ==\nContent."))
+                    .collect::<String>()
+            ),
+        ),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let first = tick(&history, &web, &models, 0).await?.unwrap();
+    assert_eq!(first.outcome["excerpt"], "Intro.");
+    assert_eq!(first.outcome["sections"], json!(["水位", "Other"]));
+    assert_eq!(history.find("潮")?, None);
+    let second = tick(&history, &web, &models, first.next_at).await?.unwrap();
+    assert_eq!(second.outcome["section"], "水位");
+    assert_eq!(second.outcome["excerpt"], long);
+    assert_eq!(history.find("潮")?, Some(2));
+    assert_eq!(history.find("unseen")?, None);
+    assert_eq!(history.find("private paragraph")?, None);
+    drop(history);
+    let h = Journal::open(dir.path(), None, None)?;
+    assert!(tick(&h, &web, &models, 3000).await?.is_none());
+    assert_eq!(h.due()?, second.next_at);
+    let third = tick(&h, &web, &models, 4800).await?.unwrap();
+    assert_eq!(third.cause, "revision");
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 8);
+    assert_eq!(calls[1].scene()["read_actions"], json!([read]));
+    let options = calls[3].scene();
+    assert_eq!(
+        options["last"]["result"]["sections"],
+        json!(["水位", "Other"])
+    );
+    assert_eq!(
+        options["read_actions"],
+        json!([read,
+        {"kind":"read","title":"Public page","section":"水位"},
+        {"kind":"read","title":"Public page","section":"Other"}])
+    );
+    assert!(!options.to_string().contains("private paragraph"));
+    assert_eq!(calls[2].line, calls[4].line);
+    let scene = calls[7].scene();
+    assert_eq!(scene["last"]["result"]["excerpt"], long);
+    assert_eq!(scene["update"]["article"]["section"], "水位");
+    assert_eq!(scene["update"]["article"]["excerpt"], "退潮。");
+    assert_eq!(
+        scene["update"]["article"]["sections"]
+            .as_array()
+            .unwrap()
+            .len(),
+        12
+    );
+    assert_eq!(scene["update"]["article"]["sections"][0], "Topic 1");
+    assert_eq!(scene["update"]["excerpt_changed"], true);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_unlisted_section_does_not_fetch_or_fall_back_to_the_intro() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(json!({"kind":"read","title":"Public page","section":"Guess"})),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 1, "Intro.\n\n== Tide ==\nHigh."),
+        completion(json!({"kind":"read","title":"Public page","section":"Water"})),
+        completion(json!({"kind":"read","title":"Public page","section":"Tide"})),
+        article(8, 2, "Intro.\n\n== Tide ==\nA\n\n== Tide ==\nB"),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let guess = tick(&history, &web, &models, 0).await?.unwrap();
+    assert_eq!(guess.outcome["kind"], "failed");
+    let read = tick(&history, &web, &models, guess.next_at).await?.unwrap();
+    assert_eq!(read.outcome["kind"], "read");
+    let wrong = tick(&history, &web, &models, read.next_at).await?.unwrap();
+    assert_eq!(wrong.outcome["kind"], "failed");
+    let changed = tick(&history, &web, &models, wrong.next_at).await?.unwrap();
+    assert_eq!(changed.outcome["kind"], "failed");
+    assert!(changed.outcome["error"]
+        .as_str()
+        .unwrap()
+        .contains("section"));
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 7);
+    let retry = calls[5].scene();
+    assert_eq!(retry["last"]["action"]["section"], "Water");
+    assert_eq!(retry["earlier_read"]["result"], read.outcome);
+    assert_eq!(retry["earlier_read"]["step"], 2);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_oversized_article_still_has_a_bounded_intro() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 1, &"x".repeat(257000)),
+        article(8, 2, "Short introduction."),
+    ]);
+    let t = tick(&h, &World::fixture(port), &Models::local(port, "test")?, 0)
+        .await?
+        .unwrap();
+    assert_eq!(t.outcome["excerpt"], "Short introduction.");
+    assert_eq!(t.outcome["revision"], 2);
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 4);
+    assert!(calls[3].line.contains("exintro=1"));
+    assert!(calls[3].line.contains("exchars=960"));
+    Ok(())
+}
+
+#[tokio::test]
 async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<()> {
     let dir = tempdir()?;
     let history = Journal::open(dir.path(), None, None)?;
@@ -941,7 +1078,7 @@ fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
     });
     let available = world::read_options(&scene);
     assert_eq!(available.len(), 1);
-    assert_eq!(available["Island"], 7);
+    assert_eq!(available["Island"].id, 7);
 }
 
 #[tokio::test]

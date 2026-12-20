@@ -1,0 +1,1370 @@
+{
+  "method": "One unassigned process per run. Fresh temporary journal, local MLX LM 0.32.2, Qwen3 4B Instruct 2507 4-bit, temperature 0.5, no fixed seed in the eight-turn runs. The model sees no first-wake label. Prefix replays use saved model replies. After the prefix each decision is a new inference. No human supplies a subject or a heading.",
+  "weights_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "clock": "Accelerated from 2026-12-12 23:55 UTC to each scheduled wake. No intermediate revision polls. Dated feeds, live English Wikipedia searches and reads. Search order can change.",
+  "limits": "A literal miss refers to the journal, never to the whole article. Seeing a passage does not show understanding. These trials concern the same opening feed. Earlier tests informed the design. No success rate is estimated.",
+  "hashes": "SHA-256 of the original UTF-8 excerpt with no added newline, or of all original JSONL rows including their line endings. Article text and raw model prompts stay out of this file.",
+  "page_check": {
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+    "title": "Hurricane Frances",
+    "page": 947243,
+    "revision": 1392545612,
+    "headings": [
+      "Meteorological history",
+      "Preparations",
+      "Caribbean",
+      "Florida",
+      "Elsewhere in the United States",
+      "Tornado outbreak",
+      "Canada",
+      "Bahamas",
+      "Retirement",
+      "See also",
+      "External links"
+    ],
+    "phrase": "storm surge",
+    "intro_characters": 960,
+    "intro_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+    "section": "Florida",
+    "excerpt_characters": 4000,
+    "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+    "characters_before_first_occurrence": 2836
+  },
+  "runs": [
+    {
+      "build": "intro only",
+      "wall_seconds": 74.71,
+      "replayed_decisions": 0,
+      "raw_journal_sha256": "94945d91b0d8064a597bc40aefa30e443e90099e55b6b3489885a8bcfb3a8deb",
+      "turns": [
+        {
+          "step": 1,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 impacts"
+          },
+          "result": "found",
+          "feed": [
+            {
+              "page": 947243,
+              "title": "Hurricane Frances"
+            },
+            {
+              "page": 37819289,
+              "title": "Kwangmyŏngsŏng-3 Unit 2"
+            },
+            {
+              "page": 31737,
+              "title": "Supreme Court of the United States"
+            }
+          ],
+          "page_ids": [
+            947243,
+            986329,
+            723742,
+            961346
+          ],
+          "result_list_sha256": "ce0572bb31b6c0811c5d8935521f673c5f32171d5f2893d70a0e282a36d2fbcb"
+        },
+        {
+          "step": 2,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "watch": false
+          },
+          "result": "read",
+          "feed": [
+            {
+              "page": 31758039,
+              "title": "1995–96 Gillingham F.C. season"
+            },
+            {
+              "page": 1863298,
+              "title": "Jo Swinson"
+            },
+            {
+              "page": 83688,
+              "title": "Beyoncé"
+            }
+          ],
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": null,
+          "excerpt_characters": 960,
+          "excerpt_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+          "seen_at_step": 3
+        },
+        {
+          "step": 3,
+          "time": "2026-12-13T02:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "storm surge and flooding effects in Florida"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 4,
+          "time": "2026-12-13T03:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 storm surge effects"
+          },
+          "result": "found",
+          "page_ids": [
+            723742,
+            947243,
+            986329,
+            77945659
+          ],
+          "result_list_sha256": "3da033708fa2bf0b2cf827d3aa7939a54b01c58f04043e2f626045588de4c787"
+        },
+        {
+          "step": 5,
+          "time": "2026-12-13T03:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "storm surge and flooding effects in Florida"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 6,
+          "time": "2026-12-13T04:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 storm surge effects"
+          },
+          "result": "found",
+          "page_ids": [
+            723742,
+            947243,
+            986329,
+            77945659
+          ],
+          "result_list_sha256": "3da033708fa2bf0b2cf827d3aa7939a54b01c58f04043e2f626045588de4c787"
+        },
+        {
+          "step": 7,
+          "time": "2026-12-13T05:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "storm surge and flooding effects in Florida"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 8,
+          "time": "2026-12-13T05:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 storm surge effects"
+          },
+          "result": "found",
+          "page_ids": [
+            723742,
+            947243,
+            986329,
+            77945659
+          ],
+          "result_list_sha256": "3da033708fa2bf0b2cf827d3aa7939a54b01c58f04043e2f626045588de4c787"
+        }
+      ],
+      "commit": "317747fe4f8f1eb4ee1680b3e262538128b74547"
+    },
+    {
+      "build": "headings",
+      "wall_seconds": 53.43,
+      "replayed_decisions": 2,
+      "raw_journal_sha256": "236d1129aaf4345441ed7849aae0a9c7358eec2fa2a30f6b8ce8322f83a23ac7",
+      "turns": [
+        {
+          "step": 1,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 impacts"
+          },
+          "result": "found",
+          "feed": [
+            {
+              "page": 947243,
+              "title": "Hurricane Frances"
+            },
+            {
+              "page": 37819289,
+              "title": "Kwangmyŏngsŏng-3 Unit 2"
+            },
+            {
+              "page": 31737,
+              "title": "Supreme Court of the United States"
+            }
+          ],
+          "page_ids": [
+            947243,
+            986329,
+            961346,
+            723742
+          ],
+          "result_list_sha256": "4952bd75c85df3ad50ea90307aad64d7114f257993c735b1909eaf12ea4a2bfa"
+        },
+        {
+          "step": 2,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "watch": false
+          },
+          "result": "read",
+          "feed": [
+            {
+              "page": 31758039,
+              "title": "1995–96 Gillingham F.C. season"
+            },
+            {
+              "page": 1863298,
+              "title": "Jo Swinson"
+            },
+            {
+              "page": 83688,
+              "title": "Beyoncé"
+            }
+          ],
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": null,
+          "excerpt_characters": 960,
+          "excerpt_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+          "seen_at_step": 3
+        },
+        {
+          "step": 3,
+          "time": "2026-12-13T02:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Florida",
+            "watch": true
+          },
+          "result": "read",
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": "Florida",
+          "excerpt_characters": 4000,
+          "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+          "seen_at_step": 4
+        },
+        {
+          "step": 4,
+          "time": "2026-12-13T03:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": null,
+          "result": "failed",
+          "reason": "choose a listed section from a visible article",
+          "rejected_action": {
+            "kind": "read",
+            "section": "Storm surge",
+            "title": "Hurricane Frances"
+          }
+        },
+        {
+          "step": 5,
+          "time": "2026-12-13T04:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": null,
+          "result": "failed",
+          "reason": "choose a listed section from a visible article",
+          "rejected_action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge and coastal flooding"
+          }
+        },
+        {
+          "step": 6,
+          "time": "2026-12-13T05:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": null,
+          "result": "failed",
+          "reason": "choose a listed section from a visible article",
+          "rejected_action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge and coastal flooding"
+          }
+        },
+        {
+          "step": 7,
+          "time": "2026-12-13T06:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": null,
+          "result": "failed",
+          "reason": "choose a listed section from a visible article",
+          "rejected_action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge and coastal flooding"
+          }
+        },
+        {
+          "step": 8,
+          "time": "2026-12-13T07:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": null,
+          "result": "failed",
+          "reason": "choose a listed section from a visible article",
+          "rejected_action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge and coastal flooding"
+          }
+        }
+      ],
+      "source_files_sha256": {
+        "journal.rs": "f8bbb41d2d8cd4a43166b6af478c211498ef991abd3153e8b21937c5ed616e70",
+        "lib.rs": "bae1b08b08d5ac4a5b23c58a52e4237d5f29c417ff6d9bd1bf194ff5fb389743",
+        "model.rs": "77154a542ee79eccb3315a67d2539ed14813ec44f42dcf40ea217a8e6e030071",
+        "world.rs": "f8c9b11046bb58667ea01ebf208af035c524165f7d02f970a1f67259f0fd890f"
+      }
+    },
+    {
+      "build": "headings and previous article after failure",
+      "wall_seconds": 44.39,
+      "replayed_decisions": 4,
+      "raw_journal_sha256": "f045a3426976c654c23b181b0d6d1c9118847b3097c57b6b0c33ffa5b30903fa",
+      "turns": [
+        {
+          "step": 1,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 impacts"
+          },
+          "result": "found",
+          "feed": [
+            {
+              "page": 947243,
+              "title": "Hurricane Frances"
+            },
+            {
+              "page": 37819289,
+              "title": "Kwangmyŏngsŏng-3 Unit 2"
+            },
+            {
+              "page": 31737,
+              "title": "Supreme Court of the United States"
+            }
+          ],
+          "page_ids": [
+            947243,
+            723742,
+            986329,
+            961346
+          ],
+          "result_list_sha256": "01a12a325d9a7d98b75d173b23dd6e7539243daa7c5bd683c8d5f35ce55bdce3"
+        },
+        {
+          "step": 2,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "watch": false
+          },
+          "result": "read",
+          "feed": [
+            {
+              "page": 31758039,
+              "title": "1995–96 Gillingham F.C. season"
+            },
+            {
+              "page": 1863298,
+              "title": "Jo Swinson"
+            },
+            {
+              "page": 83688,
+              "title": "Beyoncé"
+            }
+          ],
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": null,
+          "excerpt_characters": 960,
+          "excerpt_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+          "seen_at_step": 3
+        },
+        {
+          "step": 3,
+          "time": "2026-12-13T02:00:00Z",
+          "cause": "due",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Florida",
+            "watch": true
+          },
+          "result": "read",
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": "Florida",
+          "excerpt_characters": 4000,
+          "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+          "seen_at_step": 4
+        },
+        {
+          "step": 4,
+          "time": "2026-12-13T03:00:00Z",
+          "cause": "due",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge",
+            "watch": false
+          },
+          "result": "failed",
+          "reason": "no such section, choose a heading from sections or another action"
+        },
+        {
+          "step": 5,
+          "time": "2026-12-13T04:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge",
+            "watch": true
+          },
+          "result": "failed",
+          "reason": "no such section, choose a heading from sections or another action"
+        },
+        {
+          "step": 6,
+          "time": "2026-12-13T05:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge",
+            "watch": true
+          },
+          "result": "failed",
+          "reason": "no such section, choose a heading from sections or another action"
+        },
+        {
+          "step": 7,
+          "time": "2026-12-13T06:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge",
+            "watch": true
+          },
+          "result": "failed",
+          "reason": "no such section, choose a heading from sections or another action"
+        },
+        {
+          "step": 8,
+          "time": "2026-12-13T07:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Storm surge",
+            "watch": true
+          },
+          "result": "failed",
+          "reason": "no such section, choose a heading from sections or another action"
+        }
+      ],
+      "source_files_sha256": {
+        "journal.rs": "76172071b3349a7a518177301ff858474ca1fe0b48979c0d67eaa2ccc3314090",
+        "lib.rs": "3f21ad94e4dbe9653e0908116c206e262e129ab4b5ba63def2fe955b73521e3b",
+        "model.rs": "548b31467180fbf00d6ff43eeb96380db80bad2c22408021c793ba52a6c5a4e7",
+        "world.rs": "f8c9b11046bb58667ea01ebf208af035c524165f7d02f970a1f67259f0fd890f"
+      }
+    },
+    {
+      "build": "listed actions, replay",
+      "wall_seconds": 63.61,
+      "replayed_decisions": 2,
+      "raw_journal_sha256": "9bbc60065d5b727f59254de7e88cd5506e0b01ccdf072ec2e3fb3a024d212e61",
+      "turns": [
+        {
+          "step": 1,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 impacts"
+          },
+          "result": "found",
+          "feed": [
+            {
+              "page": 947243,
+              "title": "Hurricane Frances"
+            },
+            {
+              "page": 37819289,
+              "title": "Kwangmyŏngsŏng-3 Unit 2"
+            },
+            {
+              "page": 31737,
+              "title": "Supreme Court of the United States"
+            }
+          ],
+          "page_ids": [
+            947243,
+            723742,
+            986329,
+            961346
+          ],
+          "result_list_sha256": "01a12a325d9a7d98b75d173b23dd6e7539243daa7c5bd683c8d5f35ce55bdce3"
+        },
+        {
+          "step": 2,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "choice_origin": "replayed",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "watch": false
+          },
+          "result": "read",
+          "feed": [
+            {
+              "page": 31758039,
+              "title": "1995–96 Gillingham F.C. season"
+            },
+            {
+              "page": 1863298,
+              "title": "Jo Swinson"
+            },
+            {
+              "page": 83688,
+              "title": "Beyoncé"
+            }
+          ],
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": null,
+          "excerpt_characters": 960,
+          "excerpt_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+          "seen_at_step": 3
+        },
+        {
+          "step": 3,
+          "time": "2026-12-13T02:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Florida",
+            "watch": false
+          },
+          "result": "read",
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": "Florida",
+          "excerpt_characters": 4000,
+          "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+          "seen_at_step": 4
+        },
+        {
+          "step": 4,
+          "time": "2026-12-13T03:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Florida",
+            "watch": false
+          },
+          "result": "read",
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": "Florida",
+          "excerpt_characters": 4000,
+          "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+          "seen_at_step": 5
+        },
+        {
+          "step": 5,
+          "time": "2026-12-13T03:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "storm surge and coastal erosion in Florida"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 6,
+          "time": "2026-12-13T04:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 storm surge Florida coastal erosion"
+          },
+          "result": "found",
+          "page_ids": [
+            723742,
+            986329,
+            947243,
+            897182
+          ],
+          "result_list_sha256": "a1463517d0c04abd98c3af2bcc538542994eed3626124bbbec725b22b973cca5"
+        },
+        {
+          "step": 7,
+          "time": "2026-12-13T06:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "storm surge and coastal erosion in Florida coastal areas 2004"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 8,
+          "time": "2026-12-13T07:30:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 storm surge Florida coastal erosion"
+          },
+          "result": "found",
+          "page_ids": [
+            723742,
+            947243,
+            986329,
+            897182
+          ],
+          "result_list_sha256": "60239381df1dea9c08ffba2b6029e32d9b8587a48d08694c1c6d9a883db5f683"
+        }
+      ],
+      "source_files_sha256": {
+        "journal.rs": "76172071b3349a7a518177301ff858474ca1fe0b48979c0d67eaa2ccc3314090",
+        "lib.rs": "95d7a590486a96d002a73f2dc34bbeda131e69b7efcbe3050383f54c537b3963",
+        "model.rs": "5b0e013d058a40f701f7cfe6bd3fde82d4c45260fcabf8cc3031be9486e8ca2e",
+        "world.rs": "b1c4e4d8a597fac238007dab1801f076b6fd290023fabe231858f8d423ff250e"
+      }
+    },
+    {
+      "build": "listed actions, fresh",
+      "wall_seconds": 74.0,
+      "replayed_decisions": 0,
+      "raw_journal_sha256": "6a3cd0185ae248ef43239861ff374b5d493891c9fb90740bb9a8133b392bbcdb",
+      "turns": [
+        {
+          "step": 1,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 effects"
+          },
+          "result": "found",
+          "feed": [
+            {
+              "page": 947243,
+              "title": "Hurricane Frances"
+            },
+            {
+              "page": 37819289,
+              "title": "Kwangmyŏngsŏng-3 Unit 2"
+            },
+            {
+              "page": 31737,
+              "title": "Supreme Court of the United States"
+            }
+          ],
+          "page_ids": [
+            947243,
+            961346,
+            986329,
+            78020103
+          ],
+          "result_list_sha256": "2ed93fb5cb222f5f5552a5eae70c0bec11480e78ebdb32734436d7a7093523b5"
+        },
+        {
+          "step": 2,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "watch": true
+          },
+          "result": "read",
+          "feed": [
+            {
+              "page": 31758039,
+              "title": "1995–96 Gillingham F.C. season"
+            },
+            {
+              "page": 1863298,
+              "title": "Jo Swinson"
+            },
+            {
+              "page": 83688,
+              "title": "Beyoncé"
+            }
+          ],
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": null,
+          "excerpt_characters": 960,
+          "excerpt_sha256": "cc27e4f1c34fab21a6636bcd68c7c4851e11d22606617fc6ac0a4c40d37e5770",
+          "seen_at_step": 3
+        },
+        {
+          "step": 3,
+          "time": "2026-12-13T01:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "read",
+            "title": "Hurricane Frances",
+            "section": "Florida",
+            "watch": false
+          },
+          "result": "read",
+          "page": 947243,
+          "revision": 1392545612,
+          "source": "https://en.wikipedia.org/w/index.php?oldid=1392545612",
+          "section": "Florida",
+          "excerpt_characters": 4000,
+          "excerpt_sha256": "8c4d40b82f7c6ac23124669984864290b7568d1e4cf665020b3699b49b326bdd",
+          "seen_at_step": 4
+        },
+        {
+          "step": 4,
+          "time": "2026-12-13T03:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "carbon monoxide poisoning and drowning deaths"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 5,
+          "time": "2026-12-13T04:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 socioeconomic impacts"
+          },
+          "result": "found",
+          "page_ids": [
+            66291875,
+            31326350,
+            5042951,
+            3434750
+          ],
+          "result_list_sha256": "06dc591cbdb3f792a6e2fa7a7abb6064baa310ca5dea313fdfd41b563f80b9cf"
+        },
+        {
+          "step": 6,
+          "time": "2026-12-13T06:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 Florida Bahamas impacts"
+          },
+          "result": "found",
+          "page_ids": [
+            947243,
+            986329,
+            723742,
+            35999637
+          ],
+          "result_list_sha256": "42ea5b5ac6274188315d4df6f408092308a841f0011214a758273c129cacc852"
+        },
+        {
+          "step": 7,
+          "time": "2026-12-13T07:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "find",
+            "text": "carbon monoxide poisoning and drowning deaths"
+          },
+          "result": "not_recalled"
+        },
+        {
+          "step": 8,
+          "time": "2026-12-13T09:00:00Z",
+          "cause": "due",
+          "choice_origin": "model",
+          "action": {
+            "kind": "search",
+            "query": "Hurricane Frances 2004 Florida Bahamas socioeconomic impacts"
+          },
+          "result": "found",
+          "page_ids": [
+            31326350,
+            1105954,
+            3434750,
+            72691539
+          ],
+          "result_list_sha256": "53b31332182c4445c94a55daaf704540aca8e9a9f0cbfb48a945a7da51fc74d4"
+        }
+      ],
+      "source_files_sha256": {
+        "journal.rs": "76172071b3349a7a518177301ff858474ca1fe0b48979c0d67eaa2ccc3314090",
+        "lib.rs": "95d7a590486a96d002a73f2dc34bbeda131e69b7efcbe3050383f54c537b3963",
+        "model.rs": "5b0e013d058a40f701f7cfe6bd3fde82d4c45260fcabf8cc3031be9486e8ca2e",
+        "world.rs": "b1c4e4d8a597fac238007dab1801f076b6fd290023fabe231858f8d423ff250e"
+      }
+    }
+  ],
+  "decision_tests": {
+    "scope": "Exploratory offline choices on saved inputs from this one topic. No new queries or reads were executed from these two sets. Shared inputs and seeds do not give independent trajectories.",
+    "first": {
+      "inputs": [
+        3,
+        7
+      ],
+      "seeds": [
+        11461,
+        31713,
+        57787
+      ],
+      "conditions": {
+        "base": "You can only read an introduction of up to 960 characters.",
+        "heading": "A read returns up to 960 characters of the introduction and may list sections. To read further, add \"section\":\"exact heading\" to that page's read action for up to 4000 characters from one listed section. Only introductions can be watched.",
+        "listed": "A read returns up to 960 characters of the introduction. If a section is listed in read_actions, you may choose it for up to 4000 characters from that part of the article. Only introductions can be watched.",
+        "containing": "A read returns up to 960 characters of the introduction. To read further, add \"containing\":\"short exact phrase\" to a listed read action to look for a passage in that page. Only introductions can be watched."
+      },
+      "choices": {
+        "base": [
+          {
+            "step": 3,
+            "seed": 11461,
+            "action": {
+              "kind": "find",
+              "text": "storm surge Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 31713,
+            "action": {
+              "kind": "find",
+              "text": "storm surge Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 57787,
+            "action": {
+              "kind": "find",
+              "text": "storm surge Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 11461,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 31713,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 57787,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          }
+        ],
+        "heading": [
+          {
+            "step": 3,
+            "seed": 11461,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 3,
+            "seed": 31713,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 3,
+            "seed": 57787,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 7,
+            "seed": 11461,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 7,
+            "seed": 31713,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 7,
+            "seed": 57787,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          }
+        ],
+        "listed": [
+          {
+            "step": 3,
+            "seed": 11461,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 31713,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 57787,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 11461,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 31713,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 57787,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          }
+        ],
+        "containing": [
+          {
+            "step": 3,
+            "seed": 11461,
+            "action": {
+              "kind": "find",
+              "text": "storm surge Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 31713,
+            "action": {
+              "kind": "find",
+              "text": "storm surge Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 57787,
+            "action": {
+              "kind": "find",
+              "text": "storm surge in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 11461,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 31713,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 7,
+            "seed": 57787,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          }
+        ]
+      }
+    },
+    "second": {
+      "inputs": [
+        3,
+        4,
+        5,
+        8
+      ],
+      "seeds": [
+        48417,
+        52261
+      ],
+      "conditions": {
+        "original": "Keep the existing guidance and heading lists.",
+        "list": "To read, copy one object from read_actions exactly. Use only the listed title and section combinations. If the title is missing, search for it first. The next wake shows up to 960 characters of the introduction or 4000 from a selected section.",
+        "simple": "The only possible reads are the exact objects in read_actions. Copy one without inventing a heading. Each gives up to 960 characters of the introduction or 4000 from a named section. A phrase inside a passage is not a heading. Use find for words you have already read."
+      },
+      "choices": {
+        "original": [
+          {
+            "step": 3,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 3,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida",
+              "watch": true
+            }
+          },
+          {
+            "step": 4,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances"
+            }
+          },
+          {
+            "step": 4,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances"
+            }
+          },
+          {
+            "step": 5,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances",
+              "watch": true
+            }
+          },
+          {
+            "step": 5,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances",
+              "watch": true
+            }
+          },
+          {
+            "step": 8,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances",
+              "watch": true
+            }
+          },
+          {
+            "step": 8,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "section": "Storm surge",
+              "title": "Hurricane Frances",
+              "watch": true
+            }
+          }
+        ],
+        "list": [
+          {
+            "step": 3,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "section": "Florida",
+              "title": "Hurricane Frances"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "title": "Hurricane Frances",
+              "section": "Florida"
+            }
+          },
+          {
+            "step": 4,
+            "seed": 48417,
+            "action": {
+              "kind": "read",
+              "section": "Florida",
+              "title": "Hurricane Frances"
+            }
+          },
+          {
+            "step": 4,
+            "seed": 52261,
+            "action": {
+              "kind": "read",
+              "section": "Florida",
+              "title": "Hurricane Frances",
+              "watch": true
+            }
+          },
+          {
+            "step": 5,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and coastal erosion in Florida"
+            }
+          },
+          {
+            "step": 5,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and coastal erosion in Florida"
+            }
+          },
+          {
+            "step": 8,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects"
+            }
+          },
+          {
+            "step": 8,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and coastal erosion"
+            }
+          }
+        ],
+        "simple": [
+          {
+            "step": 3,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 3,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects in Florida"
+            }
+          },
+          {
+            "step": 4,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge impact"
+            }
+          },
+          {
+            "step": 4,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects"
+            }
+          },
+          {
+            "step": 5,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and coastal erosion"
+            }
+          },
+          {
+            "step": 5,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge impact on coastal roads and dunes"
+            }
+          },
+          {
+            "step": 8,
+            "seed": 48417,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and coastal erosion"
+            }
+          },
+          {
+            "step": 8,
+            "seed": 52261,
+            "action": {
+              "kind": "find",
+              "text": "storm surge and flooding effects"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "new_terms_in_fresh_run": {
+    "drowning": {
+      "first_in_model_input": 4,
+      "offset_in_saved_passage": 272
+    },
+    "carbon monoxide poisoning": {
+      "first_in_model_input": 4,
+      "offset_in_saved_passage": 406
+    }
+  }
+}

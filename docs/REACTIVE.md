@@ -33,11 +33,19 @@ The 0.6.2 release reported a generic format error. The [parser on the main branc
 
 We replayed the rejected response on both builds, then forked each failed journal. Across eight paired seeds per model, the next decisions used the same clock and differed in input only by that explanation. Qwen3 4B retrieved the second piece eight times per build. SmolLM3 3B retrieved the first piece seven times and returned invalid JSON once per build. The more specific error did not improve the success count in these trials.
 
+## What can it read?
+
+A web read starts with a visible title. The host resolves the page ID and asks the [MediaWiki TextExtracts API](https://www.mediawiki.org/wiki/Extension:TextExtracts#API) for plain text with wiki-style headings. A response larger than 256,000 bytes stops the download. For an introduction the host then tries once with the old intro-only request. A section read cannot substitute an introduction.
+
+An introduction yields at most 960 characters and the first twelve distinct, unambiguous headings with text of their own. Empty sections and repeated headings are skipped. Each heading becomes a possible read. Only if the model chooses one does the host fetch the page again and return up to 4,000 characters under that exact heading, stopping at the next heading. The section name stays out of the Wikipedia request. The receipt links to the revision returned by that read.
+
+The remaining body paragraphs stay out of the journal, both model inputs and local phrase lookups. If a section request fails, the next observation can show the most recent successful read with that exact article title in `earlier_read`. It remains an old observation. A lookup alone makes no request to Wikipedia.
+
 ## When a page changes
 
 A read can include `"watch":true`. For a successful read, that one page can wake the process before the scheduled alarm. With `--web` enabled the host checks at most once every 30 minutes, starting 30 minutes after the read. It reserves the interval in SQLite before making the request. A restart cannot speed this up.
 
-The article must have the same id and a strictly newer revision. An unchanged version, stale response, unrelated article or network failure leaves the existing alarm intact and makes no inference call. A confirmed change causes a `revision` wake. The host compares the two retrieved excerpts, up to 960 characters each. A revision elsewhere on the page can leave the visible text identical. Both models see `excerpt_changed`. The language model also sees the two excerpts. The watch expires on the next turn. It cannot cross the daily limit or start a chain of inherited checks in a fork.
+The article must have the same id and a strictly newer revision. An unchanged version, stale response, unrelated article or network failure leaves the existing alarm intact and makes no inference call. A confirmed change causes a `revision` wake. The host compares two excerpts of the same passage. For a section watch it must still find the exact heading once. A missing or ambiguous heading leaves the alarm in place. An edit elsewhere on the page can leave the visible text identical. Both models see `excerpt_changed`. The language model also sees the two excerpts. The watch expires on the next turn. It cannot cross the daily limit or start a chain of inherited checks in a fork.
 
 ## What a lookup leaves behind
 
@@ -66,13 +74,13 @@ The lookup leaves the previous outcome intact and makes no network request. With
 | Action | Result that can be checked |
 | --- | --- |
 | Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
-| Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal keeps up to 960 characters of the introduction with a revision link. |
+| Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
 | Recall | The id of a completed step. The next turn shows its action and result. A Jev rest defers this until the next decision. |
-| Find | A literal phrase of up to 120 characters. The newest matching title, written text or article introduction supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |
+| Find | A literal phrase of up to 120 characters. The newest matching title, written text or saved article excerpt supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |
 | Rest | No new work. A scheduled return still exists. |
 
-The [network adapter](../crates/yourself-server/src/world.rs) uses fixed destinations and follows no redirects. The [MediaWiki REST search API](https://www.mediawiki.org/wiki/API:REST_API/Reference) and [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts#API) supply leads and introductions. The software identifies itself to Wikimedia. Web pages and earlier writing enter as observations. Language models can still misunderstand them. A receipt confirms a read or a write, never the truth of a generated sentence.
+The [network adapter](../crates/yourself-server/src/world.rs) uses fixed destinations and follows no redirects. The [MediaWiki REST search API](https://www.mediawiki.org/wiki/API:REST_API/Reference) and [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts#API) supply search results and article text. The software identifies itself to Wikimedia. Web pages and earlier writing enter as observations. Language models can still misunderstand them. A receipt confirms a read or a write, never the truth of a generated sentence.
 
 ## Time and persistence
 
