@@ -209,3 +209,32 @@ test('the phrase experiment separates scripted history, blank starts and repeate
   assert.equal(new Set(queries).size, 1);
   assert.deepEqual(web.wakes.filter(w => w.same_results_as).map(w => w.same_results_as), [1, 6]);
 });
+
+test('the public sample preserves the first seven steps and leaves the eighth open', async () => {
+  const data = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));
+  const { run, comparison, sample_check: check } = data;
+  const digest = rows => createHash('sha256').update(rows.map(r => JSON.stringify(r) + '\n').join('')).digest('hex');
+  assert.equal(digest(run.turns), run.jsonl_sha256);
+  assert.equal(digest(run.turns.slice(0, 7)), check.first_seven_jsonl_sha256);
+  assert.deepEqual(comparison.inherited_steps, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(check.turns.length, 2);
+  for (const t of check.turns) {
+    assert.equal(t.step, 8);
+    assert.equal(t.cause, 'fork');
+    assert.equal(t.outcome.kind, 'not_recalled');
+    assert.equal(t.next_at - t.at, 1800);
+  }
+  const trials = comparison.pairs;
+  assert.equal(trials.length, 6);
+  assert.ok(trials.every(p => p.baseline.outcome.kind === 'not_recalled'));
+  const drafts = trials.filter(p => p.candidate.outcome.kind === 'written').map(p => p.candidate.action);
+  assert.equal(new Set(drafts.map(d => d.text)).size, 3);
+  assert.equal(new Set(drafts.map(d => d.title)).size, 1);
+  for (const file of ['index.html', 'zh.html']) {
+    const section = pages[file].split('<section class="observation" id="seven">')[1].split('</section>')[0];
+    assert.equal(section.match(/<details>/g).length, 5);
+    for (const work of [run.turns[0].plan.action, run.turns[1].plan.action, ...drafts]) {
+      assert.ok(section.includes(work.text));
+    }
+  }
+});

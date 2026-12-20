@@ -8,11 +8,11 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` | `AgentYou-0.6.1-macos-arm64.zip` |
-| `Linux x86_64` | `AgentYou-0.6.1-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.1-linux-arm64.zip` |
+| `Darwin arm64` | `AgentYou-0.6.2-macos-arm64.zip` |
+| `Linux x86_64` | `AgentYou-0.6.2-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.2-linux-arm64.zip` |
 
-在解压后的目录打开终端。压缩包里只有程序、说明和许可文件，模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
+在解压后的目录打开终端。程序包里有程序、说明、许可文件和一份七步样本。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
 **用源码。** 在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
 
@@ -32,6 +32,22 @@
 - 添加 `--once` 只检查一次。一般情况下，时间没到就退出。如果模型上次读文章时主动选择了关注，且距上次读取或检查已满 30 分钟，联网时可以核对一次版本。只有确认出现更新的版本，才会提前调用模型。下一轮开始时，关注自动结束。
 - 从已经存在的一小段经历开始时，可以在第一次启动时加 `--context origin.md`。只读取普通 UTF-8 文本，扩展名 `.txt` 或 `.md`，最多 16,384 字节。请用非敏感材料。
 - 选择托管推理时，用 `--teamo` 替代 `--local MODEL --port 1234`。从环境变量读取 `TEAMOROUTER_API_KEY`。默认判定模型为 `jev-1.14.0`，写作模型为 `deepseek-flash`，可通过 `JEV_MODEL`、`LLM_MODEL` 设置。部分记录会传给服务商，每轮最多两次模型请求，可能收费。请勿把密钥放进参数、背景或仓库。
+
+## 从第八步开始
+
+0.6.2 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+
+```sh
+./agentyou --work 2 --data-dir first-seven
+./agentyou --local MODEL --port 1234 --fork-from first-seven --data-dir .local/eighth --once
+./agentyou --journal --data-dir .local/eighth
+```
+
+第一条命令无需模型就能读原稿。第二条用真实时钟从第八步开始，只做一次决定。最后一条列出继承的七步和新增的一步。看末行的 `step`、`cause` 和 `outcome`。第八步的起因应是 `fork`，结果由这次实际执行决定。模型也可能休息、找不到原文或提交无效动作。
+
+我们用本机 Qwen3 4B 试了两次。一个分身查“寂静中的嗡鸣”，另一个查“从第一次呼吸到第一个光点出现之间的变化”。两次都没找到那一整句，都决定半小时后再回来。两次都没有改动这七步。[两份真实回答](lookup-history.json)在 `sample_check` 里。
+
+要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
 ## 看实际结果
 
@@ -84,3 +100,19 @@ Run `uname -sm` and choose the matching ZIP in the table above. Verify its diges
 ### Replicate the local setup
 
 On Apple Silicon with Python 3.12, use the `python3.12 -m venv` block above. It pins MLX LM 0.32.2 and a specific model revision. The download is about 2.3 GB. Keep the test server on loopback. In another terminal, start `./agentyou --local default_model --port 58736 --web` or run the `wakes` command above from a source checkout. The accelerated example uses a disposable journal. Its output goes to stdout. Omit `--web` for the offline comparison. Stop the model server with Ctrl+C when done.
+
+### Start at step eight
+
+All three 0.6.2 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+
+```sh
+./agentyou --work 2 --data-dir first-seven
+./agentyou --local MODEL --port 1234 --fork-from first-seven --data-dir .local/eighth --once
+./agentyou --journal --data-dir .local/eighth
+```
+
+The first command prints the second piece without a model. The second runs one decision using the system clock and a local model. The third lists the seven inherited entries and the new one. Check the last line for step 8, cause `fork` and the actual outcome. The model may rest, miss a lookup or return an invalid action.
+
+Two trials with local Qwen3 4B both missed a phrase. One looked for “the hum in the silence”, the other for a transition from breath to light. Both chose to return in half an hour and left the sample untouched. See `sample_check` in [the record](lookup-history.json).
+
+Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.

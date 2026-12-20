@@ -1,16 +1,18 @@
 """A fixed loopback reply tests accelerated time and durable state, offline."""
 import json
 import subprocess
+import sys
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class ClockTest(unittest.TestCase):
-    def test_eight_restarts(self):
+    def run_with_model(self, command):
         scenes = []
 
         class Model(BaseHTTPRequestHandler):
@@ -37,15 +39,19 @@ class ClockTest(unittest.TestCase):
             thread.start()
             try:
                 result = subprocess.run(
-                    ["cargo", "run", "--quiet", "--locked", "--example", "wakes",
-                     "--", "clock-fixture", str(server.server_port), "1797119700"],
+                    ["cargo", "run", "--quiet", "--locked", *command(str(server.server_port))],
                     cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True, timeout=180,
                 )
             finally:
                 server.shutdown()
                 thread.join()
 
-        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        return [json.loads(line) for line in result.stdout.splitlines()], scenes
+
+    def test_eight_restarts(self):
+        rows, scenes = self.run_with_model(
+            lambda port: ["--example", "wakes", "--", "clock-fixture", port, "1797119700"]
+        )
         self.assertEqual((len(rows), len(scenes)), (8, 8))
         self.assertEqual([row["cause"] for row in rows], ["birth", "day"] + ["due"] * 6)
         self.assertEqual(rows[1]["time"], "2026-12-13T00:00:00Z")
@@ -62,3 +68,31 @@ class ClockTest(unittest.TestCase):
                     "elapsed_seconds": 300 if number == 2 else 3660,
                     "requested_minutes": 61,
                 })
+
+    def test_public_sample_stops_before_the_eighth_decision(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "first-seven"
+            branch = Path(tmp) / "branch"
+            script = [sys.executable, ROOT / "scripts" / "first_seven.py"]
+            subprocess.run(script, cwd=tmp, check=True, capture_output=True)
+            db = source / "life.sqlite"
+            before = db.read_bytes()
+            self.assertNotEqual(subprocess.run(script, cwd=tmp, capture_output=True).returncode, 0)
+
+            rows, scenes = self.run_with_model(lambda port: [
+                "--", "--local", "fixture", "--port", port, "--once",
+                "--fork-from", source, "--data-dir", branch,
+            ])
+            self.assertEqual(len(scenes), 1)
+            self.assertEqual((rows[0]["step"], rows[0]["cause"]), (8, "fork"))
+            self.assertEqual(rows[0]["outcome"], {"kind": "rested"})
+            self.assertEqual(scenes[0]["last"]["step"], 7)
+            self.assertEqual([work["step"] for work in scenes[0]["works"]], [2, 1])
+            self.assertFalse(scenes[0]["web"])
+            self.assertEqual(db.read_bytes(), before)
+            journal = subprocess.check_output([
+                "cargo", "run", "--quiet", "--locked", "--", "--journal", "--data-dir", branch,
+            ], cwd=ROOT, timeout=180)
+            original = json.loads((ROOT / "docs" / "lookup-history.json").read_bytes())
+            self.assertEqual([json.loads(line) for line in journal.splitlines()],
+                             original["run"]["turns"][:7] + rows)

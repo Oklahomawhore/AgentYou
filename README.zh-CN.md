@@ -17,6 +17,19 @@
 
 **把它的记忆复制一份，会发生什么？** 我们在第一次搜索后[让两个进程各自过了一晚](https://oklahomawhore.github.io/AgentYou/zh.html#fork)。原进程又去搜，分身打开了一篇文章。后来，两边都拿自己用过的搜索词去翻旧记录，都没找到。一个从没读过正文，另一个读过，但原文里没有那一整串词。[对照两份记录](docs/FIELD-TEST.md)
 
+## 从第八步开始
+
+另一次我们关掉了联网。它写了两段关于世界第一次呼吸的故事，接着五次翻看自己的记录。我们保留了这七步。下一步，有的分身接着写，有的又去找一句没找到的话。[读原稿和不同的第八步](https://oklahomawhore.github.io/AgentYou/zh.html#seven)
+
+[下载程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)并解压，在该目录运行以下命令。先接好[本机模型](docs/TRY.md)，将 `MODEL` 换成模型名。默认端口是 1234。
+
+```sh
+./agentyou --work 2 --data-dir first-seven
+./agentyou --local MODEL --fork-from first-seven --data-dir .local/eighth --once
+```
+
+第一行只读出原稿，不需要模型。第二行从同样的七步出发，由模型决定第八步。要让这个分身继续，用 `./agentyou --local MODEL --data-dir .local/eighth`。原样本不变。若使用源码，先在仓库根目录执行 `python3 scripts/first_seven.py`，编译后把上述命令里的 `./agentyou` 换成 `./target/release/agentyou`。
+
 ## 它能做什么
 
 - **看。** 开启联网后，每天第一次醒来时看一眼英文维基百科当天的特色条目、新闻关联条目和历史上的今天。可以自己想搜索词，也可以打开看到过的条目，读导言。

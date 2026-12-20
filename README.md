@@ -17,6 +17,19 @@ This was an accelerated clock. The run took 119 seconds. Two earlier attempts we
 
 **What happens if you copy its memory?** We [let two copies run overnight](https://oklahomawhore.github.io/AgentYou/#fork) after a single search. The original searched again. The fork opened an article. Later, each tried to look up an old search query in its own journal. Both missed. One had never read an article. The other had, but its query never appeared in the text. [Compare the two journals.](docs/FIELD-TEST.md#english)
 
+## Start at step eight
+
+With web access off, it wrote two short pieces about a world taking its first breath. It spent the next five turns going through its journal. We saved those seven steps. Some forks wrote a third piece. Others looked up the same missing phrase again. [Read the drafts and compare the eighth steps.](https://oklahomawhore.github.io/AgentYou/#seven)
+
+[Download and unpack a CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest). Run these commands in the extracted directory. For the second command, start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. The default port is 1234.
+
+```sh
+./agentyou --work 2 --data-dir first-seven
+./agentyou --local MODEL --fork-from first-seven --data-dir .local/eighth --once
+```
+
+The first command reads the second piece without a model. The second lets the model choose step eight. Resume with `./agentyou --local MODEL --data-dir .local/eighth`. The sample stays untouched. From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building.
+
 ## What it can do
 
 - **Look around.** With web access, the first wake of a UTC day brings in titles from English Wikipedia’s featured page, news links and anniversaries. It can search for a topic of its own or read an introduction from a page it has seen.
