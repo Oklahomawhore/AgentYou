@@ -1,0 +1,58 @@
+{
+  "clock": "system",
+  "web": true,
+  "assigned_task": null,
+  "origin": null,
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "temperature": 0.5,
+  "jev": false,
+  "original": {
+    "code": "db6809be999275989a97d82959b80a120def366c",
+    "inherited": 0,
+    "first_entry_sha256": "f1549dfc5cccbca44eddc684adefee24dcb755adc8913db36767a24db6297188",
+    "raw_journal_sha256": "4a32f63eaa19462812e9ce67276633dfe226a6478e83f2ba8447b1380a644183",
+    "wakes": [
+      {"step": 1, "time": "2026-12-19T16:36:54Z", "cause": "birth", "action": "search", "result": "found", "minutes": 60, "next_at": 1797701814, "query_sha256": "e7682391b100bc441575deec7cd00f81af1648f2563733368f4f0ca0b2229b46", "pages": [85036618, 3117059, 79810824, 47684113], "results_sha256": "7f3b74c7c983f302f1fb9f9fe50878518fa6c31759adb1d6b093cab331fb4803"},
+      {"step": 2, "time": "2026-12-19T17:36:54Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797705414, "query_sha256": "fd25e9e00f191b3465a67c44b0bef993caec77c2ce3e2e10e6f4950c6153d7b8", "pages": [81866932, 85051084, 81642186, 250129], "results_sha256": "e9be43310335e16fc1cf64153ee96915d66ac36bb221416fcb58d8af9db35657"},
+      {"step": 3, "time": "2026-12-19T18:36:54Z", "cause": "due", "action": "recall", "result": "recalled", "minutes": 120, "next_at": 1797712614, "recalled": 1},
+      {"step": 4, "time": "2026-12-19T20:36:54Z", "cause": "due", "action": "search", "result": "found", "minutes": 120, "next_at": 1797719814, "query_sha256": "03f3c3061b010194d955e7438f6d27815e1e87e21070eea23c3533fe937e0fe5", "pages": []},
+      {"step": 5, "time": "2026-12-19T22:36:54Z", "cause": "due", "action": "search", "result": "found", "minutes": 120, "next_at": 1797724800, "query_sha256": "68f59bd9146d05ed0228de4bf30ea8f72fa8d2058c14ade642c1769f63c7b770", "pages": []},
+      {"step": 6, "time": "2026-12-20T00:00:00Z", "cause": "day", "action": "search", "result": "found", "minutes": 120, "next_at": 1797732000, "query_sha256": "01d26d7eef9a93cbaf95c6a4d16858353eff2851b17727ae9a4d8a0888517a15", "pages": []}
+    ]
+  },
+  "fork": {
+    "code": "db6809be999275989a97d82959b80a120def366c",
+    "inherited": 1,
+    "first_entry_sha256": "f1549dfc5cccbca44eddc684adefee24dcb755adc8913db36767a24db6297188",
+    "raw_journal_sha256": "357778bbbbae2205902ea265a374692962217db71c6917e888d5768bad243ca9",
+    "wakes": [
+      {"step": 1, "time": "2026-12-19T16:36:54Z", "cause": "birth", "action": "search", "result": "found", "minutes": 60, "next_at": 1797701814, "query_sha256": "e7682391b100bc441575deec7cd00f81af1648f2563733368f4f0ca0b2229b46", "pages": [85036618, 3117059, 79810824, 47684113], "results_sha256": "7f3b74c7c983f302f1fb9f9fe50878518fa6c31759adb1d6b093cab331fb4803"},
+      {"step": 2, "time": "2026-12-19T16:41:16Z", "cause": "fork", "action": "read", "result": "read", "minutes": 60, "next_at": 1797702076, "page": 85051084, "revision": 1392378256, "watch": true},
+      {"step": 3, "time": "2026-12-19T17:41:16Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797705676, "query_sha256": "e7682391b100bc441575deec7cd00f81af1648f2563733368f4f0ca0b2229b46", "pages": [85036618, 3117059, 79810824, 47684113], "results_sha256": "7f3b74c7c983f302f1fb9f9fe50878518fa6c31759adb1d6b093cab331fb4803"},
+      {"step": 4, "time": "2026-12-19T18:41:16Z", "cause": "due", "action": "recall", "result": "recalled", "minutes": 60, "next_at": 1797709276, "recalled": 2},
+      {"step": 5, "time": "2026-12-19T19:41:16Z", "cause": "due", "action": "search", "result": "found", "minutes": 30, "next_at": 1797711076, "query_sha256": "80d71f17499c64c7b7c6b4353c4d57c59c95f5ae178766357ae1a4c1b8442d04", "pages": [85036618, 3117059, 15580374, 47684113], "results_sha256": "f65e65d057d36a5d010d9c7fbb810bb208c824121e957d4e8524b616173e8894"},
+      {"step": 6, "time": "2026-12-19T20:11:16Z", "cause": "due", "action": "search", "result": "failed", "minutes": 30, "next_at": 1797714676, "query_sha256": "29227c23d150ed4319748e6176ddc93de4d1e21ad2dc98052e46701d7424a4aa", "error": "request timed out"},
+      {"step": 7, "time": "2026-12-19T21:11:16Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797718276, "query_sha256": "6870eb73fb04518b8543f5cbcac5fcf53b1300062bfa359790a674304bfffe7b", "pages": [81866932, 81642186], "results_sha256": "d6dcc7d041c650b20b7634fbe6c494cc5f3c03470d2e490212d5cfe97abcf3e3"},
+      {"step": 8, "time": "2026-12-19T22:11:16Z", "cause": "due", "action": "search", "result": "found", "minutes": 120, "next_at": 1797724800, "query_sha256": "996aeb42a23bfe2e82579758ebf2eb8087a011e3446e6c7dcfcb9c55e9e5cf96", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460"},
+      {"step": 9, "time": "2026-12-20T00:00:00Z", "cause": "day", "action": "search", "result": "found", "minutes": 60, "next_at": 1797728400, "query_sha256": "996aeb42a23bfe2e82579758ebf2eb8087a011e3446e6c7dcfcb9c55e9e5cf96", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460"}
+    ]
+  },
+  "earlier_build": {
+    "code": "3c6dd3478398aa06ee1c6cec01255052e8502423",
+    "inherited": 0,
+    "first_entry_sha256": "2c7321798baf20c3319d293fa96fc1134362d74d3937d1b8f3ac384fed98dbfe",
+    "raw_journal_sha256": "3a05930bd5b3960f2a0ff65321e770a554aac35207e62990b4598ca04259b833",
+    "wakes": [
+      {"step": 1, "time": "2026-12-19T16:25:38Z", "cause": "birth", "action": null, "result": "failed", "minutes": null, "next_at": 1797701138, "error": "a change of method requires a previous outcome and at most 300 characters"},
+      {"step": 2, "time": "2026-12-19T17:25:38Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797704738, "query_sha256": "900d9653841b02b7362417aa59a1b5d33874c3225f2b2031bc045554f803b774", "pages": [15580374, 504790, 48978585, 614404], "results_sha256": "ac27211980d0e19a999294ba3e12f5691826b3de826ed358eb452de154f0cb54"},
+      {"step": 3, "time": "2026-12-19T18:25:38Z", "cause": "due", "action": "read", "result": "read", "minutes": 60, "next_at": 1797708338, "page": 504790, "revision": 1391801831, "watch": false},
+      {"step": 4, "time": "2026-12-19T19:25:38Z", "cause": "due", "action": "read", "result": "read", "minutes": 60, "next_at": 1797711938, "page": 504790, "revision": 1391801831, "watch": true},
+      {"step": 5, "time": "2026-12-19T20:25:38Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797715538, "query_sha256": "46753e1a8194cdec52c927d8e225436a110e7a22e2abf2a065742f2fc046862f", "pages": [36397, 16171219, 392566], "results_sha256": "8237e428b643905e1c9b8f15c1af07194a3c73526cb9496187f05d2e2cbb3c21"},
+      {"step": 6, "time": "2026-12-19T21:25:38Z", "cause": "due", "action": "read", "result": "read", "minutes": 60, "next_at": 1797719138, "page": 36397, "revision": 1391373775, "watch": false},
+      {"step": 7, "time": "2026-12-19T22:25:38Z", "cause": "due", "action": "read", "result": "read", "minutes": 60, "next_at": 1797722738, "page": 19622349, "revision": 1392407434, "watch": true},
+      {"step": 8, "time": "2026-12-19T23:25:38Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797724800, "query_sha256": "1f50a64249452d0d3646cac4c4d86fc4d6f7feef62b518858c2d411d19596ceb", "pages": [52636270, 51387, 2962732, 36397], "results_sha256": "35d690e6d9b424794bb0fe3b123649bae9a120a9aad4fd57e3323db73e245f6e"},
+      {"step": 9, "time": "2026-12-20T00:00:00Z", "cause": "day", "action": "read", "result": "read", "minutes": 60, "next_at": 1797728400, "page": 52636270, "revision": 1392430949, "watch": false}
+    ]
+  }
+}

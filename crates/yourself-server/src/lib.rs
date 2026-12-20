@@ -161,6 +161,11 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
     let result = act(world, &plan, &options).await;
     turn.plan = Some(plan);
     turn.outcome = result?;
+    // Compare only what was visible, including order and snippets.
+    if turn.outcome["kind"] == "found" && turn.outcome["pages"] == scene["last"]["result"]["pages"]
+    {
+        turn.outcome["same_results_as"] = scene["last"]["step"].clone();
+    }
     // Keep the dated event separate from the article. Tomorrow's feed may
     // have replaced the only explanation of why this page appeared.
     if turn.outcome["kind"] == "read" {

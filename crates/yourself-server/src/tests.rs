@@ -706,3 +706,71 @@ async fn a_long_note_cannot_erase_a_finished_work_or_flood_the_next_prompt() -> 
     assert_eq!(view["last"]["action"]["text"], "Still here.");
     Ok(())
 }
+
+#[tokio::test]
+async fn both_models_see_empty_and_repeated_searches_after_restart() -> Result<()> {
+    let dir = tempdir()?;
+    let mut replies = vec![json!({"tfa":{"pageid":2,"title":"Featured"}})];
+    for pages in [
+        json!([]),
+        json!([{"id":87,"title":"Echo","excerpt":"one"}]),
+        json!([{"id":87,"title":"Echo","excerpt":"one"}]),
+        json!([{"id":87,"title":"Echo","excerpt":"two"}]),
+    ] {
+        replies.extend([
+            direction("continue"),
+            completion(json!({"kind":"search","query":"echo"})),
+            json!({"pages":pages}),
+        ]);
+    }
+    replies.push(direction("rest"));
+    let (port, calls) = fixture(replies);
+    let models = Models::fixture(port);
+    let world = World::fixture(port);
+    for i in 0..5 {
+        let history = Journal::open(dir.path(), None, None)?;
+        let turn = tick(&history, &world, &models, i * 1200).await?.unwrap();
+        if i == 0 {
+            assert_eq!(turn.outcome, json!({"kind":"no_matches","pages":[]}));
+            assert_eq!(turn.next_at, 1200);
+        }
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests[4].body["state"]["last_result"], "no_matches");
+    assert_eq!(requests[5].scene()["last"]["result"]["kind"], "no_matches");
+    assert_eq!(requests[4].body["state"]["recent"][0]["matches"], 0);
+    assert_eq!(
+        requests[10].body["state"]["recent"][0]["same_results_as"],
+        2
+    );
+    assert_eq!(requests[11].scene()["last"]["result"]["same_results_as"], 2);
+    assert!(requests[13].body["state"]["recent"][0]
+        .get("same_results_as")
+        .is_none());
+    Ok(())
+}
+
+#[test]
+fn a_fork_understands_an_old_empty_search_without_rewriting_it() -> Result<()> {
+    let dir = tempdir()?;
+    let parent = Journal::open(dir.path(), None, None)?;
+    let mut old = parent.claim(0, "old".into(), None)?.unwrap();
+    old.outcome = json!({"kind":"found","pages":[]});
+    parent.finish(&mut old, 30)?;
+    let child = Journal::open(&dir.path().join("child"), None, Some(dir.path()))?;
+    let mut recall = child.claim(1, "new".into(), None)?.unwrap();
+    assert_eq!(
+        child.scene(&recall)?["last"]["result"]["kind"],
+        "no_matches"
+    );
+    recall.outcome = json!({"kind":"recalled","step":1});
+    child.finish(&mut recall, 1)?;
+    let next = child.claim(61, "new".into(), None)?.unwrap();
+    assert_eq!(
+        child.scene(&next)?["recalled"]["result"]["kind"],
+        "no_matches"
+    );
+    assert_eq!(child.entry(1)?, parent.entry(1)?);
+    assert_eq!(child.entry(1)?.unwrap()["outcome"], old.outcome);
+    Ok(())
+}

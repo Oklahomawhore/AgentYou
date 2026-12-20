@@ -68,6 +68,19 @@ fn work(db: &Connection, id: i64) -> Result<Option<String>> {
         .optional()?)
 }
 
+// Early journals used "found" even for an empty list. Interpret these for
+// the next decision without altering a single byte of the original record.
+fn observed(mut entry: Value) -> Value {
+    if entry["outcome"]["kind"] == "found"
+        && entry["outcome"]["pages"]
+            .as_array()
+            .is_some_and(Vec::is_empty)
+    {
+        entry["outcome"]["kind"] = json!("no_matches");
+    }
+    entry
+}
+
 impl Journal {
     pub fn open(dir: &Path, origin: Option<&str>, parent: Option<&Path>) -> Result<Self> {
         if origin.is_some() && parent.is_some() {
@@ -342,12 +355,12 @@ impl Journal {
             .prepare("SELECT entry FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
-            let t: Value = serde_json::from_str(&row.get::<_, String>(0)?)?;
+            let t = observed(serde_json::from_str(&row.get::<_, String>(0)?)?);
             if index.is_empty() {
                 scene["last"] = json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]});
                 if t["outcome"]["kind"] == "recalled" {
                     let step = t["outcome"]["step"].as_i64().ok_or("invalid recall")?;
-                    if let Some(older) = self.entry(step)? {
+                    if let Some(older) = self.entry(step)?.map(observed) {
                         scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"],"update":older["update"]});
                     }
                 }
@@ -364,6 +377,9 @@ impl Journal {
                 summary["query"] = query.clone();
                 if let Some(pages) = t["outcome"]["pages"].as_array() {
                     summary["matches"] = json!(pages.len());
+                    if let Some(prior) = t["outcome"].get("same_results_as") {
+                        summary["same_results_as"] = prior.clone();
+                    }
                 }
             }
             index.push(summary);

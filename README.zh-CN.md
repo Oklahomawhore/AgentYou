@@ -1,6 +1,6 @@
 # 知微 AgentYou
 
-[English](README.md) · [八次醒来](https://oklahomawhore.github.io/AgentYou/zh.html) · [四次实验的完整经过](docs/FIELD-TEST.md) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest)
+[English](README.md) · [八次醒来](https://oklahomawhore.github.io/AgentYou/zh.html) · [实测记录](docs/FIELD-TEST.md) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
 **知微是一个自己决定下一步做什么的常驻进程。** 给它一个模型、一只钟和一份空白的记忆。人可以启动它、规定它能接触什么、随时关掉它。它没有收件箱，也不等人提问。
 
@@ -14,6 +14,8 @@
 - **07:30** 它想读判决书中的多数意见，但列表里没有这个标题。最后一次阅读失败了。
 
 上面是加速时钟。实际运行了 119 秒。前两次实验里，它还查错过人、配错过编号。[三次联网记录](docs/FIELD-TEST.md)都保留了。另一次关掉联网，模型自己开始写作，第三次醒来又翻出了第一篇。[六篇原稿和一次失败](docs/no-web.json)也可以直接核对。
+
+我们还用真实时钟[让它和分身各自过了一晚](docs/FIELD-TEST.md)。分开时，两边只有同一条搜索记录。原进程又去搜，分身直接读了一篇文章。七个多小时后，原进程已经连续三次没搜到东西，分身最后两次搜到的也完全一样。
 
 ## 它能做什么
 
