@@ -13,9 +13,12 @@ const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 function comparison(c) {
-  const { original: { wakes: a }, fork: { wakes: b }, resumed } = night;
+  const { original: { wakes: a }, fork: { wakes: b }, resumed, after_a_day: later } = night;
   const stamp = w => `<time datetime="${esc(w.time)}">${esc(w.time.slice(5, 16).replace('T', ' '))}</time>`;
-  const rows = [[a[1], b[1]], [a[2], b[3]], [a.at(-1), b.at(-1)], [resumed.original[0], resumed.fork[2]]];
+  const rows = [
+    [a[1], b[1]], [a[2], b[3]], [a.at(-1), b.at(-1)],
+    [resumed.original[0], resumed.fork[2]], [later.original[0], later.fork[1]]
+  ];
   const lines = rows.map((pair, i) => {
     const cells = pair.map((w, j) => `<td>${stamp(w)}${esc(c.choices[i][j])}</td>`);
     const pause = i === 3 ? `<tr><td colspan="2">${esc(c.gap)}</td></tr>` : '';
@@ -121,6 +124,7 @@ function archive(locale) {
       <h2>${c.splitTitle}</h2>
       <p>${c.origin}</p>
       <p>${c.reunion}</p>
+      <p>${c.nextDay}</p>
     </div>
     <div class="ledger branches">
       ${comparison(c)}

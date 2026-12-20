@@ -279,3 +279,36 @@ test('a repeated request can produce a different decision', async () => {
   assert.deepEqual(counts(recheck.pairs.map(p => p.earlier_rerun)), [2, 0, 4]);
   assert.deepEqual(counts(recheck.pairs.map(p => p.release_run)), [1, 1, 4]);
 });
+
+test('step 14 returns to step 11 after a lookup and a different list', async () => {
+  const report = JSON.parse(await readFile(new URL('overnight.json', docs), 'utf8'));
+  const later = report.after_a_day;
+  for (const name of ['original', 'fork']) {
+    const records = [...report[name].wakes, ...report.resumed[name], ...later[name]];
+    const last = records.at(-1);
+    assert.ok(Date.parse(last.time) - Date.parse(records[0].time) > 86400000);
+    for (const w of later[name]) {
+      assert.equal(w.cause, 'due');
+      assert.equal(Date.parse(w.time) / 1000, records[w.step - 2].next_at);
+      assert.equal(w.next_at, Date.parse(w.time) / 1000 + 60 * w.minutes);
+    }
+    for (const file of ['index.html', 'zh.html']) {
+      assert.ok(pages[file].split('id="fork"')[1].split('</section>')[0].includes(last.time));
+    }
+  }
+  const fork = [...report.fork.wakes, ...report.resumed.fork, ...later.fork];
+  assert.equal(fork.at(-1).step, 14);
+  const matches = fork.slice(0, -1).filter(w => w.results_sha256 === fork.at(-1).results_sha256);
+  assert.deepEqual(matches.map(w => w.step), [8, 9, 10, 11]);
+  assert.deepEqual(later.comparison.identical_lists_at, matches.map(w => w.step));
+  for (const obs of later.comparison.observations) {
+    const updated = obs.version === 'candidate';
+    assert.equal(obs.repeated_search, updated);
+    assert.equal(obs.prior_result, updated ? matches.at(-1).step : null);
+    assert.equal(obs.earlier_read, updated ? fork.find(w => w.result === 'read').step : null);
+  }
+  const trials = later.paired.turns;
+  assert.equal(trials.length, 8);
+  assert.equal(trials.filter(w => w.result === 'found').length, 3);
+  assert.equal(trials.filter(w => w.result === 'not_recalled').length, 5);
+});

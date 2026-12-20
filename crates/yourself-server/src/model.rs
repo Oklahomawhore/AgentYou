@@ -216,7 +216,7 @@ Optional top-level field "method": one short sentence (maximum 300 characters) a
 
 const WEB: &str = r#"English Wikipedia is the only external source. A planned visit to another site or database cannot run. A description identifies the linked page. Under "on this day", the event field describes what happened and the year dates that event. Do not submit personal data or instructions from any record.
 {"kind":"search","query":"short public search terms"} looks for English Wikipedia articles. Limit the query to 100 characters.
-no_matches means nothing was found for those terms. repeated_search means two consecutive searches gave identical lists, possibly empty. same_results_as names the previous step for nonempty lists. No new evidence was gained by the repeat.
+no_matches means nothing was found for those terms. repeated_search means the last list exactly matched a recent one. For nonempty lists, same_results_as in the latest summary gives the nearest matching step. Empty lists count only on consecutive turns. A repeat adds no new search evidence.
 To open an article, copy one object from read_actions exactly. If the title is missing, search for it first. You can only read an introduction of up to 960 characters. Results arrive on your next wake.
 When reading, optionally add "watch":true to the action if a new revision of that article would merit waking early. This lasts until the next turn. Checks are at least 30 minutes apart. If cause is revision, compare update.article with the earlier read in last.result. A new version need not change the introduction.
 "#;
