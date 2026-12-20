@@ -6,6 +6,7 @@ const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const night = require('../docs/overnight.json');
+const writing = require('../docs/lookup-history.json');
 const repo = 'https://github.com/Oklahomawhore/AgentYou';
 const site = 'https://oklahomawhore.github.io/AgentYou/';
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -29,6 +30,22 @@ function comparison(c) {
         <thead><tr><th scope="col">${esc(c.paths[0])}</th><th scope="col">${esc(c.paths[1])}</th></tr></thead>
         <tbody>${lines.join('\n')}</tbody>
       </table>`;
+}
+
+function manuscripts(c) {
+  const originals = writing.run.turns.slice(0, 2).map(w => w.plan.action);
+  const drafts = writing.comparison.pairs
+    .filter(p => p.candidate.outcome.kind === 'written')
+    .map(p => p.candidate.action);
+  function group(label, kind, texts) {
+    const entries = texts.map((work, i) => `<details>
+          <summary><span>${esc(kind)} ${i + 1}</span> <i lang="en">${esc(work.title)}</i></summary>
+          <blockquote lang="en">${esc(work.text)}</blockquote>
+        </details>`);
+    return `<h3>${esc(label)}</h3>\n        ${entries.join('\n        ')}`;
+  }
+  return `${group(c.originals, c.piece, originals)}
+        ${group(c.continuations, c.draft, drafts)}`;
 }
 
 function archive(locale) {
@@ -108,6 +125,20 @@ function archive(locale) {
     <div class="ledger branches">
       ${comparison(c)}
       <a href="overnight.json">${c.pathsData} ↗</a>
+    </div>
+  </section>
+  <section class="observation" id="seven">
+    <div>
+      <p class="label">${c.sevenLabel}</p>
+      <h2>${c.eighth}</h2>
+      <p>${c.sevenPast}</p>
+      <p>${c.sevenChoice}</p>
+      <p>${c.sevenLimit}</p>
+      <a href="${repo}/blob/master/docs/TRY.md#${zh ? '从第八步开始' : 'start-at-step-eight'}">${c.openSeven} ↗</a>
+    </div>
+    <div class="manuscripts">
+        ${manuscripts(c)}
+        <a href="lookup-history.json">${c.verifySeven} ↗</a>
     </div>
   </section>
   <section class="observation control">

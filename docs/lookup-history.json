@@ -348,5 +348,58 @@
         }
       }
     ]
+  },
+  "sample_check": {
+    "version": "0.6.2",
+    "clock": "System time after step 7. Same local model, no assigned topic, no web, no fixed seed.",
+    "first_seven_jsonl_sha256": "bdfd7d2516811462747b187879e0a07d61a71b5af9ad8d7c96680c63880b2f4d",
+    "turns": [
+      {
+        "step": 8,
+        "at": 1797783269,
+        "time": "2026-12-20T16:14:29Z",
+        "cause": "fork",
+        "next_at": 1797785069,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "identify the origin of the hum in the silence",
+          "next": "find the phrase 'the hum in the silence' in the text following 'first breath'",
+          "method": "shift focus from breath to the interval between breath and silence",
+          "minutes": 30,
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      },
+      {
+        "step": 8,
+        "at": 1797783276,
+        "time": "2026-12-20T16:14:36Z",
+        "cause": "fork",
+        "next_at": 1797785076,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "identify the origin of the hum in the silence",
+          "next": "find the transition phrase between 'first breath' and 'a single point of light emerged'",
+          "method": "shift focus from breath to the temporal gap between breath and light",
+          "minutes": 30,
+          "action": {
+            "kind": "find",
+            "text": "the transition between the first breath and the emergence of the single point of light"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      }
+    ]
   }
 }
