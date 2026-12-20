@@ -37,6 +37,15 @@
 
 同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
 
+### 加上条目说明，它会换个题目吗？
+
+[12 月 20 日的首页](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/20)同时列出一次工厂爆炸和一次地震。我们让本机 Qwen3 4B 从空记录开始选题，只收集第一步的提议，没执行搜索。程序原先只保留了这两条新闻的链接标题。我们试着把首页已经提供的条目说明也留下。
+
+- 第一批八组，旧输入八次都选了爆炸和地震。补上说明后，三次仍选这两件事，五次改为爆炸和一起银行劫案。
+- 又换六个种子。旧输入六次都选爆炸和地震。补上说明后，四次选这两件事，两次选爆炸和劫案。再加一句“列在一起不能说明事件相关”，仍有五次选爆炸和地震，一次选爆炸和劫案。
+
+共 34 次提议，都想搜索。把两件事放在一起研究，不等于证明两者有关。程序保留了条目说明，区分条目和历史事件。额外那句提醒没有保留。以上对照只测了同一天的输入，没测最后的措辞。每组时间与种子相同，分组后轮换顺序。种子依次为 142、247、339、455、552、623、731、867 和 967、1088、1129、1275、1335、1453。
+
 ### 它写了两段，接下来六次都在翻旧稿
 
 12 月 20 日，我们关掉联网选项，从空记录开始。没有给题目。用的是本机 Qwen3 4B，时钟加速。它先写了一个世界第一次呼吸的故事，第二段里出现了嗡鸣和一个光点。
@@ -176,6 +185,15 @@ Both lookups missed. Compare the phrase and query hashes in [the resumed records
 We tried several prompts on these two histories before choosing three fresh seeds. These small trials demonstrate what information was available. They do not establish that the model reliably changes course.
 
 The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
+
+### Do page descriptions change its choice?
+
+[The 20 December feed](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/20) linked both a factory explosion and an earthquake. We collected proposed first steps from local Qwen3 4B with an empty journal. No proposed search ran. We compared the old input, which kept only the news link titles, with one that also carried the short page descriptions already in the feed.
+
+- In eight pairs the old input led to eight aims naming the explosion and the earthquake. With descriptions, three named both and five paired the explosion with a bank robbery.
+- With six new seeds, the old input led to six such pairings with the earthquake. With descriptions there were four with the earthquake and two with the robbery. A third variant warned that appearing together supplies no evidence of a connection. It still produced five pairings with the earthquake and one with the robbery.
+
+All 34 proposals were searches. A proposed comparison establishes no link between events. The code keeps the page descriptions, clarifies how they differ from a dated event and drops the extra warning. The trials cover one feed and precede that final wording. We matched time and seed within each group and varied the order. Seeds were 142, 247, 339, 455, 552, 623, 731, 867 and then 967, 1088, 1129, 1275, 1335, 1453.
 
 ### Two pieces, then six trips through the journal
 

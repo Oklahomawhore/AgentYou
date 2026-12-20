@@ -148,7 +148,11 @@ async fn real_http_paths_carry_results_to_the_next_turn_not_credentials() -> Res
     let dir = tempdir()?;
     let history = Journal::open(dir.path(), None, None)?;
     let (port, calls) = fixture(vec![
-        json!({"tfa":{"pageid":2,"title":"Featured"},"news":[{"links":[{"pageid":4,"title":"News"}]}],"onthisday":[{"year":1955,"pages":[{"pageid":3,"title":"Some_Anniversary"}]}]}),
+        json!({
+            "tfa":{"pageid":2,"title":"Featured","description":"茶".repeat(161)},
+            "news":[{"links":[{"pageid":4,"title":"News","description":"  Mountain lake  "}]}],
+            "onthisday":[{"year":1955,"text":"First visit.","pages":[{"pageid":3,"title":"Some_Anniversary","description":"  "}]}]
+        }),
         direction("change"),
         completion(json!({"kind":"search","query":"echo & sound"})),
         json!({"pages":[{"id":87,"title":"Echo","excerpt":"a <span class=\"searchmatch\">sound</span>"}]}),
@@ -172,7 +176,13 @@ async fn real_http_paths_carry_results_to_the_next_turn_not_credentials() -> Res
         requests[5].scene()["today"]["pages"][1]["section"],
         "news link"
     );
-    assert_eq!(requests[8].scene()["today"]["pages"][2]["year"], 1955);
+    let pages = &requests[8].scene()["today"]["pages"];
+    assert_eq!(requests[1].body["state"]["today"]["pages"], *pages);
+    assert_eq!(pages[0]["description"], "茶".repeat(160));
+    assert_eq!(pages[1]["description"], "Mountain lake");
+    assert_eq!(pages[2]["year"], 1955);
+    assert_eq!(pages[2]["event"], "First visit.");
+    assert!(pages[2].get("description").is_none());
     assert!(requests[3].line.contains("q=echo+%26+sound"));
     assert_eq!(requests[1].body["state"]["wikipedia"], true);
     assert!(requests[2].guide().contains("English Wikipedia"));
@@ -628,7 +638,7 @@ async fn a_dated_event_survives_a_change_of_feed_without_becoming_article_text()
     let h = Journal::open(root.path(), None, None)?;
     let event = "A bridge reopened after repairs.";
     let (port, calls) = fixture(vec![
-        json!({"onthisday":[{"year":1955,"text":event,"pages":[{"pageid":87,"title":"Public_page"}]}]}),
+        json!({"onthisday":[{"year":1955,"text":event,"pages":[{"pageid":87,"title":"Public_page","description":"Town on a river"}]}]}),
         completion(json!({"kind":"read","title":"Public page"})),
         article(87, 9, "This article describes the town."),
         json!({"tfa":{"pageid":42,"title":"Tomorrow"}}),
@@ -638,6 +648,8 @@ async fn a_dated_event_survives_a_change_of_feed_without_becoming_article_text()
     let web = World::fixture(port);
     let first = tick(&h, &web, &models, 86_100).await?.unwrap();
     assert_eq!(first.sights["pages"][0]["event"], event);
+    assert_eq!(first.sights["pages"][0]["description"], "Town on a river");
+    assert_eq!(h.find("Town on a river")?, None);
     assert_eq!(first.outcome["excerpt"], "This article describes the town.");
     let next = tick(&h, &web, &models, 86_400).await?.unwrap();
     assert_eq!(next.cause, "day");
