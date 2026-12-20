@@ -11,6 +11,12 @@ There is one foreground process per directory. No HTTP listener, polling inbox o
 5. **Act.** The host validates a single typed action. The model can read, search, write, find a phrase, recall a step or rest. It has no shell, arbitrary URL, messaging channel, account or facility for altering its own permissions.
 6. **Commit.** One durable update records the chosen plan, actual outcome and next wake. A completed piece of writing and its receipt live together. A timeout or failed validation leaves a failure record and a one-hour delay. Earlier successful work remains intact. A failed plan cannot install a new method.
 
+## Who named the first wake?
+
+The first journal entry still says `"cause":"birth"`. The host omits that field from the initial observation sent to Jev and the language model. The language model already sees `"step":1`, the empty history, the clock, any starting background and the available tools. A supplied background can contain the word “birth” and reaches the model unchanged. Later causes such as `day`, `due`, `revision` and `fork` retain their meaning, including a fork of an empty journal.
+
+In 0.6.2 the label reached the models. In a [controlled comparison](FIELD-TEST.md#who-picked-the-subject) Qwen2.5 1.5B echoed it in 11 of 12 goals. The effect need not be literal. In our first Qwen3 4B comparison, all 12 goals included “first breath” when given the label, versus none in either comparison group. We observed that phrase after seeing the results and tested it again on other clock values. Removing one cue leaves many others in the instructions, model and observation.
+
 ## When the daily feed is unavailable
 
 A failed observation stays in the journal. After an hour, the next web-enabled wake can try again. Each further failure starts another hour of waiting. A new UTC day gets its own first attempt. A successful observation lasts for the day.

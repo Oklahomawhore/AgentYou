@@ -99,6 +99,18 @@ footer span { margin-right: auto; }
   nav { gap: 12px; }
   .brand img { width: 23px; height: 23px; }
 }
+#first h3 { border-bottom: 1px solid var(--rule); }
+#first caption { font-size: 15px; padding: 12px 0 6px; color: var(--accent); }
+#first th:first-child { width: 36%; text-align: left; padding-left: 0; }
+#first th { padding: 10px 3px; font-weight: 500; }
+#first tbody th { border-block: 1px solid var(--rule); }
+#first td { font: 16px var(--mono); vertical-align: middle; }
+#first td[colspan] { font-family: inherit; font-size: 15px; line-height: 1.45; padding-block: 15px; }
+#first td:first-of-type:not([colspan]) { color: var(--accent); font-weight: 600; }
+@media (max-width: 420px) {
+  #first th { font-size: 13px; }
+  #first th:first-child { width: 35%; }
+}
 @media print {
   :root { background: white; color: black; }
   nav { display: none; }

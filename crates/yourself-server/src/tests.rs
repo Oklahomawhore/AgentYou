@@ -114,6 +114,14 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     assert_eq!(requests[0].body["model"], "jev-1.14.0");
     assert_eq!(requests[0].body["questions"]["direction"]["type"], "choice");
     assert!(requests[1].line.contains("/v1/chat/completions"));
+    // "birth" is a journal label. It can suggest a topic all by itself.
+    assert_eq!(reloaded.entry(1)?.unwrap()["cause"], "birth");
+    assert_eq!(requests[1].scene()["step"], 1);
+    assert!(requests[0].body["state"].get("cause").is_none());
+    assert!(requests[1].scene().get("cause").is_none());
+    assert_eq!(requests[2].body["state"]["cause"], "day");
+    assert_eq!(requests[3].scene()["cause"], "day");
+    assert_eq!(requests[4].body["state"]["cause"], "day");
     assert_eq!(requests[1].scene()["origin"], "");
     assert!(requests[1].scene().get("timing").is_none());
     assert!(requests[0].body["state"]["timing"].is_null());
@@ -183,6 +191,8 @@ async fn real_http_paths_carry_results_to_the_next_turn_not_credentials() -> Res
     );
     let pages = &requests[8].scene()["today"]["pages"];
     assert_eq!(requests[1].body["state"]["today"]["pages"], *pages);
+    assert_eq!(requests[4].body["state"]["cause"], "due");
+    assert_eq!(requests[5].scene()["cause"], "due");
     assert_eq!(pages[0]["description"], "茶".repeat(160));
     assert_eq!(pages[1]["description"], "Mountain lake");
     assert_eq!(pages[2]["year"], 1955);
@@ -255,9 +265,10 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     let root = tempdir()?;
     let parent = root.path().join("a");
     let child = root.path().join("b");
-    let h = Journal::open(&parent, Some("From a previous season"), None)?;
+    let h = Journal::open(&parent, Some("The birth of a star"), None)?;
     assert!(Journal::open(&parent, None, None).is_err());
     let mut first = h.claim(10, "model".into(), None)?.unwrap();
+    assert_eq!(h.scene(&first)?["origin"], "The birth of a star");
     first.plan = Some(serde_json::from_value(
         json!({"aim":"life","next":"return","minutes":10,"action":writing("Shared","winter",None)}),
     )?);
@@ -270,7 +281,8 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     assert!(fork.entry(pending.step)?.is_none());
     let mut own = fork.claim(610, "other model".into(), None)?.unwrap();
     assert_eq!(own.cause, "fork");
-    assert_eq!(fork.scene(&own)?["origin"], "From a previous season");
+    assert_eq!(fork.scene(&own)?["cause"], "fork");
+    assert_eq!(fork.scene(&own)?["origin"], "The birth of a star");
     assert_eq!(fork.scene(&own)?["timing"], json!({"elapsed_seconds":600}));
     own.plan = Some(serde_json::from_value(
         json!({"aim":"summer","next":"return","minutes":10,"action":writing("New","summer",Some(1))}),

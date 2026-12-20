@@ -59,6 +59,28 @@
       <a href="field-test.json">核对八次决定 ↗</a>
     </div>
   </section>
+  <section class="observation" id="first">
+    <div>
+      <p class="label">空白启动 · 关闭联网</p>
+      <h2>这算谁出的题？</h2>
+      <p>Qwen2.5 从空白记录开始，没联网，写下的第一段话却是想研究各地的生育习俗。没人给它出题。我们回头看了代码，发现程序把首次启动叫作 birth。</p>
+      <p>把时间和随机种子固定，分别用 birth、start，或省略这个字段。看到 birth 时，Qwen2.5 在 12 次里有 11 次把它写进了目标。另两组一次也没有。现在这个标签只留在日志里。</p>
+      <p>Qwen3 没用 birth 这个词，却反复写“第一次呼吸”。换四个时刻和 12 个新种子再试，看到 birth 的那组有 10 次把这句话写进目标。其中 6 次休息，4 次动笔。</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#这算谁出的题">实验方法和局限 ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3>每组 12 次</h3>
+      <table>
+        <caption>回答里出现 birth 的次数</caption>
+        <thead><tr><th scope="col">本机模型</th><th scope="col">birth</th><th scope="col">start</th><th scope="col">省略</th></tr></thead>
+        <tbody><tr><th scope="row">Qwen2.5 1.5B</th><td>11</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Qwen3 4B</th><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">SmolLM3 3B</th><td>11</td><td>0</td><td>0</td></tr></tbody>
+        <tbody><tr><td colspan="4">单独复验 · 目标中出现 first breath 的次数</td></tr><tr><th scope="row">Qwen3 4B</th><td>10</td><td>0</td><td>0</td></tr></tbody>
+      </table>
+      <a href="first-wake.json">核对 144 份回答 ↗</a>
+    </div>
+  </section>
   <section id="fork" class="observation">
     <div>
       <p class="label">真实时钟 · 本机 Qwen3 4B</p>

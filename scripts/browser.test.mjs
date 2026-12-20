@@ -312,3 +312,51 @@ test('step 14 returns to step 11 after a lookup and a different list', async () 
   assert.equal(trials.filter(w => w.result === 'found').length, 3);
   assert.equal(trials.filter(w => w.result === 'not_recalled').length, 5);
 });
+
+test('first-wake replies cover all three labels for each clock and seed', async () => {
+  const data = JSON.parse(await readFile(new URL('first-wake.json', docs), 'utf8'));
+  const hash = s => createHash('sha256').update(s).digest('hex');
+  for (const { record, jsonl_sha256 } of [...data.linux.rows, ...data.linux.recheck]) {
+    assert.equal(hash(JSON.stringify(record) + '\n'), jsonl_sha256);
+    assert.equal(record.at, Date.parse(record.time) / 1000);
+    if (record.outcome.kind === 'failed') assert.equal(record.plan, null);
+    const minutes = record.outcome.kind === 'failed' ? 60 : record.plan.minutes;
+    assert.equal(record.next_at, record.at + 60 * minutes);
+  }
+  assert.deepEqual(data.linux.rows.map(r => [r.record.cause, r.record.outcome.kind]),
+    [['birth', 'written'], ['fork', 'not_recalled']]);
+  assert.deepEqual(data.linux.recheck.map(r => r.record.outcome.kind), ['written', 'failed']);
+  const tags = ['birth', 'start', 'omit'];
+  const totals = [];
+  for (const series of data.series) {
+    assert.equal(series.runs.length, 36);
+    const orders = new Map();
+    for (let i = 0; i < series.runs.length; i += 3) {
+      const block = series.runs.slice(i, i + 3);
+      assert.equal(new Set(block.map(r => r.utc)).size, 1);
+      assert.equal(new Set(block.map(r => r.seed)).size, 1);
+      assert.deepEqual(block.map(r => r.condition).sort(), [...tags].sort());
+      const order = block.map(r => r.condition).join('/');
+      orders.set(order, (orders.get(order) || 0) + 1);
+    }
+    assert.equal(new Set(series.runs.map(r => r.seed)).size, 12);
+    assert.deepEqual([...orders.values()], [2, 2, 2, 2, 2, 2]);
+    for (const r of series.runs) {
+      assert.equal(hash(r.message), r.message_sha256);
+      if (r.outcome.kind !== 'failed') {
+        assert.equal(r.finish, 'stop');
+        const action = JSON.parse(r.message).action.kind;
+        assert.equal(r.outcome.kind, { write: 'written', rest: 'rested' }[action]);
+      }
+    }
+    const counts = predicate => tags.map(tag => series.runs.filter(r => r.condition === tag && predicate(r)).length);
+    totals.push([counts(r => /birth/i.test(r.message)),
+      counts(r => r.outcome.kind !== 'failed' && /first breath/i.test(JSON.parse(r.message).aim))]);
+  }
+  const follow = data.series[3];
+  assert.equal(follow.phase, 'follow-up');
+  assert.equal(new Set(follow.runs.map(r => r.utc)).size, 4);
+  const first = data.series[1].runs;
+  assert.ok(follow.runs.every(r => !first.some(s => s.utc === r.utc || s.seed === r.seed)));
+  assert.deepEqual(totals, [[[11,0,0],[0,0,0]],[[0,0,0],[12,0,0]],[[11,0,0],[0,0,0]],[[0,0,0],[10,0,0]]]);
+});

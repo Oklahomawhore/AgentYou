@@ -2,6 +2,28 @@
 
 [English](#english)
 
+## 这算谁出的题？
+
+给 Qwen2.5 1.5B 一份空记录，断开外网。它写下了一段研究各地生育习俗的打算。人没说过这几个字，但程序把第一次启动写成了 `"cause":"birth"`。模型能读到它。
+
+每个模型用 12 个随机种子，每个种子跑三遍。三遍的时刻相同，只改首次启动的标记。我们轮换了三种输入的顺序。表中数字是 12 份回答里含有 `birth` 的份数，忽略大小写。
+
+| 本机模型 | 保留 birth | 换成 start | 省略字段 |
+| --- | ---: | ---: | ---: |
+| Qwen2.5 1.5B | 11 | 0 | 0 |
+| Qwen3 4B | 0 | 0 | 0 |
+| SmolLM3 3B | 11 | 0 | 0 |
+
+6 份回答没通过程序校验，也计入总数。SmolLM3 占 5 份，Qwen2.5 占 1 份。SmolLM3 的第 34、35 份回答都达到了长度上限。这时测试时间用完，我们重新加载模型，只补做了第 36 次，前 35 份回答全部保留。
+
+Qwen2.5 有 11 次直接把这个词写进目标。拿种子 6104 那一组来说，看到 `birth` 时，它想研究自己的出生怎样影响了自己和周围的世界。去掉这个字段，它想找些创作灵感。
+
+**原来那篇《第一次呼吸》呢？** Qwen3 一次也没照抄 `birth`。但保留这个字段时，12 份目标里全有 `first breath`，另外 24 份都没有。我们看到回答后才注意到这点。于是换了 12 个种子和四个时刻，预先决定只在程序接受的目标里数这个短语。失败也计入总数。按上表的列序，结果分别是 10、0、0 次。提到这个短语的 10 次里，6 次选择休息，4 次写作。只凭当初那篇故事，无法分清是谁给了它灵感。
+
+[原始回答和四条 Linux 记录](first-wake.json)分开放在 `series` 和 `linux` 中。生成的文字未经事实核验。有一篇声称附有案例和专家意见，但程序压根没查过资料。
+
+0.6.2 的日志和输入都有这个标签。现在程序保留日志，首次判断时不给 Jev 和语言模型看这个字段。实际模型对照只用了本机语言模型。Jev 的输入用本机模拟接口核过。
+
 ## 从同一段记忆出发，过一晚会怎样？
 
 北京时间 12 月 20 日 00:36:54，我们用本机 Qwen3 和一份空记录启动程序，允许它读英文维基百科。它搜了一次，给自己定了一小时后的闹钟。4 分 22 秒后，我们用 `--fork-from` 把已经写完的一步复制给另一个进程。我们没有给任何一方安排接下来要做的事。
@@ -189,6 +211,28 @@ cargo run --locked --example wakes -- default_model 58736 1797119700 --web
 **Jev。** 这次用本机模拟接口检查了继续、转向、休息和失败四条路径。没有用真实密钥，也没有测试托管服务的判断质量。
 
 ## English
+
+### Who picked the subject?
+
+We started Qwen2.5 1.5B on Linux with no web access and an empty journal. It wrote a plan to study birth customs. We supplied no topic. The program had supplied `"cause":"birth"` as the reason for its first wake.
+
+For each seed we sent the same first observation three ways. We held the clock fixed and used each of the six possible orders twice. Our first measure counted replies containing the letters `birth`, ignoring case. Each cell covers 12 replies, including incomplete ones.
+
+| Local model | birth | start | Field omitted |
+| --- | ---: | ---: | ---: |
+| Qwen2.5 1.5B | 11 | 0 | 0 |
+| Qwen3 4B | 0 | 0 | 0 |
+| SmolLM3 3B | 11 | 0 | 0 |
+
+Five SmolLM3 replies and one Qwen2.5 reply failed validation. SmolLM3 reached the token limit on calls 34 and 35. The test stopped on its time limit. Only call 36 ran with a freshly loaded model. We kept all earlier replies.
+
+All 11 matches for Qwen2.5 occurred in the chosen aim. With seed 6104, the model aimed to “Explore the impact of my birth on my life and the world around me.” Without the field, it chose to “Explore new ideas and sources for inspiration.”
+
+**What about the story called “first breath”?** Qwen3 never repeated `birth`. After reading the replies, we noticed `first breath` in all 12 aims with that label and none of the other 24. We then specified the phrase in advance and tested 12 new seeds at four other times. We counted matches only in accepted aims and kept rejected plans in the denominator. The follow-up counts in the same column order were 10, 0 and 0. Of those ten, six chose to rest and four wrote something. The original story alone cannot tell us where its subject came from.
+
+[Inspect the messages and outcomes](first-wake.json). The four one-step Linux observations are separate from the 144 fixed-input comparisons. A stored text can be a plan or an invention. One mentioned case studies and expert opinions that the process had never obtained.
+
+[0.6.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.6.2) sent the label to the models. The current source keeps the journal entry and omits the field from both initial requests. We tested Jev requests with a local fixture. The comparisons used only the local language models.
 
 ### One shared memory, seven hours apart
 

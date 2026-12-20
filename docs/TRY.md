@@ -1,6 +1,6 @@
 # 运行与复核
 
-[English](#english)
+[English](#english) · [Linux CPU](#linux-cpu)
 
 ## 启动
 
@@ -111,6 +111,34 @@ HF_HUB_OFFLINE=1 mlx_lm.server --model .local/smollm3 --host 127.0.0.1 --port 58
 cargo run --locked --example wakes -- default_model 58736 1797119700 --web
 ```
 
+## Linux CPU
+
+先安装 [llama.cpp b13537](https://github.com/ggml-org/llama.cpp/releases/tag/b13537) 的 `llama-server`。在新目录中下载并核对约 1.1 GB 的 [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9)。下载后，我们在 Linux arm64 断网容器里分别试过空白启动和分身，限用两核 CPU 和 2 GiB 内存。历史更长时可能需要更多内存。
+
+Install `llama-server` from the release above. In a new directory, download and verify the 1.1 GB model. After the download, we tested a fresh start and a fork in a Linux arm64 container with external networking off, limited to two CPUs and 2 GiB of memory. Longer histories may need more memory.
+
+```sh
+file=qwen2.5-1.5b-instruct-q4_k_m.gguf
+curl -fL --proto '=https' -o "$file" \
+  "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/$file" &&
+printf '%s  %s\n' 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e "$file" | sha256sum -c - &&
+llama-server --offline -m "$file" --alias qwen2.5 --host 127.0.0.1 --port 58736 \
+  -ngl 0 -t 2 -tb 2 -np 1 -c 8192 --no-webui --cors-origins http://127.0.0.1:58736
+```
+
+在解压后的程序目录另开终端，第一行从空白开始，第二行从七步样本分出新进程。每次用新目录。
+
+In another terminal in the extracted AgentYou directory, the first command starts from an empty journal and the second inherits seven entries. Use fresh destinations each time.
+
+```sh
+./agentyou --local qwen2.5 --port 58736 --data-dir .local/blank-cpu --once
+./agentyou --local qwen2.5 --port 58736 --fork-from first-seven --data-dir .local/fork-cpu --once
+```
+
+在第二次试跑中，分身的计划未通过校验。`--once` 在记录失败后会以非零状态退出。可以用 `./agentyou --journal --data-dir .local/fork-cpu` 查看结果。原样本没有改变。
+
+On the second trial the fork submitted an invalid plan. `--once` exits with a nonzero status after recording a failure. Inspect the result with `./agentyou --journal --data-dir .local/fork-cpu`. [All four observations](first-wake.json) are in `linux`.
+
 ## English
 
 Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Apple Silicon executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
@@ -122,6 +150,8 @@ Run `uname -sm` and choose the matching ZIP in the table above. Verify its diges
 5. Stop each process with Ctrl+C. Resume in the same working directory with its original `--data-dir`. Omit the one-time `--fork-from` and `--context` flags.
 
 ### Replicate the local setup
+
+For Linux, use the [CPU setup](#linux-cpu) above.
 
 On Apple Silicon with Python 3.12, run the [virtual environment setup](#复现实验使用的本机模型) above. Choose one model block. Both use MLX LM 0.32.2 and pinned weights. Qwen3 4B needs a download of about 2.3 GB. SmolLM3 3B needs about 1.7 GB and uses `enable_thinking=false`. Keep the server on loopback for local experiments. Stop it with Ctrl+C before changing models and when finished.
 
