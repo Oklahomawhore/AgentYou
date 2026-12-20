@@ -774,3 +774,79 @@ fn a_fork_understands_an_old_empty_search_without_rewriting_it() -> Result<()> {
     assert_eq!(child.entry(1)?.unwrap()["outcome"], old.outcome);
     Ok(())
 }
+
+#[tokio::test]
+async fn a_phrase_can_recover_and_revise_an_edition_outside_both_windows() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let rest = completion(json!({"kind":"rest"}));
+    let mut responses = vec![rest.clone(); 25];
+    responses[4] = completion(writing("Harbour", "Glass bells above a blue door.", None));
+    for entry in &mut responses[6..13] {
+        *entry = completion(writing("Hills", "A different place.", None));
+    }
+    responses.push(completion(json!({"kind":"find","text":"glass bells"})));
+    responses.push(completion(writing(
+        "Harbour",
+        "Glass bells above the tide.",
+        Some(5),
+    )));
+    let (port, requests) = fixture(responses);
+    let models = Models::local(port, "test")?;
+    let parent = Journal::open(dir.path(), None, None)?;
+    for i in 0..25 {
+        tick(&parent, &world, &models, i * 1200).await?.unwrap();
+    }
+    let path = dir.path().join("fork");
+    let fork = Journal::open(&path, None, Some(dir.path()))?;
+    let found = tick(&fork, &world, &models, 30_000).await?.unwrap();
+    assert_eq!(found.outcome, json!({"kind":"recalled","step":5}));
+    drop(fork);
+    let fork = Journal::open(&path, None, None)?;
+    tick(&fork, &world, &models, found.next_at).await?.unwrap();
+    let calls: Vec<_> = requests.try_iter().collect();
+    let before = calls[25].scene();
+    assert!(!before.to_string().contains("Harbour"));
+    let recent = before["recent_newest_first"].as_array().unwrap();
+    assert_eq!(recent.len(), 16);
+    assert_eq!(recent[0]["aim"], "collect echoes");
+    assert_eq!(recent.iter().filter(|s| s.get("aim").is_some()).count(), 1);
+    assert_eq!(calls[26].scene()["recalled"]["step"], 5);
+    assert_eq!(fork.work(5)?, parent.work(5)?);
+    assert_eq!(fork.find("Harbour")?, Some(27));
+    assert_eq!(parent.find("Harbour")?, Some(5));
+    assert_eq!(fork.find("blue door")?, Some(5));
+    Ok(())
+}
+
+#[tokio::test]
+async fn finding_an_old_read_is_local_literal_and_ignores_plans() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), Some("glass bells"), None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public page"}}),
+        read_and_watch(),
+        article(8, 3, "桥下有水。"),
+        completion(json!({"kind":"find","text":"桥下"})),
+        completion(json!({"kind":"find","text":"glass bells"})),
+        completion(json!({"kind":"find","text":"  "})),
+    ]);
+    let models = Models::local(port, "test")?;
+    tick(&h, &World::fixture(port), &models, 0).await?.unwrap();
+    let offline = World::new(false)?;
+    let hit = tick(&h, &offline, &models, 14400).await?.unwrap();
+    assert_eq!(hit.outcome["step"], 1);
+    let miss = tick(&h, &offline, &models, hit.next_at).await?.unwrap();
+    assert_eq!(miss.outcome["kind"], "not_recalled");
+    assert_eq!(miss.next_at, hit.next_at + 1200);
+    let bad = tick(&h, &offline, &models, miss.next_at).await?.unwrap();
+    assert_eq!(bad.outcome["kind"], "failed");
+    assert_eq!(h.find("public page")?, Some(1));
+    for query in ["%", "_", "glass bells", "collect echoes"] {
+        assert_eq!(h.find(query)?, None);
+    }
+    let seen: Vec<_> = calls.try_iter().collect();
+    assert_eq!(seen[4].scene()["recalled"]["result"]["revision"], 3);
+    assert!(seen[5].scene()["recalled"].is_null());
+    Ok(())
+}

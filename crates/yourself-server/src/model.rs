@@ -106,6 +106,8 @@ impl Models {
         if !scene["last"].is_null() {
             instructions.push_str(METHOD);
         }
+        instructions.push_str(r#"Start your response with {"aim": and return exactly one JSON object. Fill in this structure with your own choices, using an integer for minutes.
+{"aim":"...","next":"...","minutes":N,"action":{"kind":"..."}}"#);
         let body = json!({"model":self.llm,"messages":[
             {"role":"system","content":instructions},
             {"role":"user","content":serde_json::to_string(scene)?}
@@ -184,6 +186,7 @@ Return one JSON object. Use only the fields described here.
 {"kind":"write","title":"a short title","text":"the actual original piece, not a plan to write it","revises":null}
 For a revision, use the step number of a written work whose text is in last or recalled, and provide the changed text. Recall it first if only the title is visible. Keep title under 120 characters and text under 4000. Each edition is preserved.
 {"kind":"recall","step":1} retrieves a past step by number for the next turn.
+{"kind":"find","text":"a phrase you remember"} retrieves the newest written piece or article introduction containing the phrase in its title or text. Use up to 120 characters. This searches your journal, including steps no longer listed. A match appears in recalled on your next wake. not_recalled means nothing matched.
 {"kind":"rest"} leaves the work untouched.
 "#;
 
