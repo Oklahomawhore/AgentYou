@@ -268,7 +268,7 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     let h = Journal::open(&parent, Some("The birth of a star"), None)?;
     assert!(Journal::open(&parent, None, None).is_err());
     let mut first = h.claim(10, "model".into(), None)?.unwrap();
-    assert_eq!(h.scene(&first)?["origin"], "The birth of a star");
+    assert_eq!(h.scene(&first)?.0["origin"], "The birth of a star");
     first.plan = Some(serde_json::from_value(
         json!({"aim":"life","next":"return","minutes":10,"action":writing("Shared","winter",None)}),
     )?);
@@ -281,9 +281,10 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     assert!(fork.entry(pending.step)?.is_none());
     let mut own = fork.claim(610, "other model".into(), None)?.unwrap();
     assert_eq!(own.cause, "fork");
-    assert_eq!(fork.scene(&own)?["cause"], "fork");
-    assert_eq!(fork.scene(&own)?["origin"], "The birth of a star");
-    assert_eq!(fork.scene(&own)?["timing"], json!({"elapsed_seconds":600}));
+    let (scene, _) = fork.scene(&own)?;
+    assert_eq!(scene["cause"], "fork");
+    assert_eq!(scene["origin"], "The birth of a star");
+    assert_eq!(scene["timing"], json!({"elapsed_seconds":600}));
     own.plan = Some(serde_json::from_value(
         json!({"aim":"summer","next":"return","minutes":10,"action":writing("New","summer",Some(1))}),
     )?);
@@ -321,7 +322,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     tick(&h, &offline, &local, 1200).await?;
     let mut turn = h.claim(1260, "test".into(), None)?.unwrap();
     assert_eq!(
-        h.scene(&turn)?["recalled"]["action"]["text"],
+        h.scene(&turn)?.0["recalled"]["action"]["text"],
         "An overlong piece"
     );
     turn.outcome = json!({"kind":"rested"});
@@ -347,7 +348,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     assert_eq!(calls[2].scene()["purpose"]["next"], "cut");
     assert_eq!(calls[2].scene()["works"][0]["step"], 1);
     let after = h.claim(2520, "test".into(), None)?.unwrap();
-    assert!(h.scene(&after)?["method"].is_null());
+    assert!(h.scene(&after)?.0["method"].is_null());
     assert_eq!(h.work(1)?.unwrap(), "An overlong piece");
     Ok(())
 }
@@ -497,7 +498,7 @@ async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() ->
         "A blackbird"
     );
     let after_rest = h.claim(7200, "test".into(), None)?.unwrap();
-    assert!(h.scene(&after_rest)?.get("recalled").is_none());
+    assert!(h.scene(&after_rest)?.0.get("recalled").is_none());
     Ok(())
 }
 
@@ -531,7 +532,7 @@ async fn a_model_cannot_choose_an_unseen_page_or_report_its_own_success() -> Res
     let calls: Vec<_> = requests.try_iter().collect();
     assert_eq!(calls.len(), 9);
     for (request, prefix) in calls[2..].iter().zip([
-        "Invalid read fields",
+        "Invalid read fields. Include only kind, title, optional section and optional boolean watch.",
         "Invalid plan fields",
         "Invalid write fields",
         "Invalid rest fields",
@@ -1068,6 +1069,71 @@ async fn mismatched_title_and_id_never_open_an_unrelated_page() -> Result<()> {
     Ok(())
 }
 
+#[tokio::test]
+async fn a_second_search_keeps_the_first_titles_without_repeating_old_snippets() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let read = json!({"kind":"read","title":"Public page"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        completion(json!({"kind":"search","query":"first"})),
+        json!({"pages":[{"id":8,"title":"Public page","excerpt":"Old search snippet"},
+                        {"id":2,"title":"Shared name"}]}),
+        completion(json!({"kind":"search","query":"next"})),
+        json!({"pages":[{"id":9,"title":"River"},{"id":3,"title":"Shared name"}]}),
+        completion(read.clone()),
+        article(8, 5, "Current introduction."),
+    ]);
+    let models = Models::local(port, "test")?;
+    let world = World::fixture(port);
+    let first = tick(&h, &world, &models, 0).await?.unwrap();
+    let second = tick(&h, &world, &models, first.next_at).await?.unwrap();
+    assert_eq!(h.find("Public page")?, None);
+    let opened = tick(&h, &world, &models, second.next_at).await?.unwrap();
+    let calls: Vec<_> = calls.try_iter().collect();
+    let scene = calls[5].scene();
+    assert_eq!(
+        scene["read_actions"],
+        json!([
+            {"kind":"read","title":"Lake"}, read, {"kind":"read","title":"River"}
+        ])
+    );
+    assert!(!scene.to_string().contains("Old search snippet"));
+    assert_eq!(scene["has_text"], false);
+    assert_eq!(opened.outcome["kind"], "read");
+    assert_eq!(opened.outcome["revision"], 5);
+    assert_eq!(calls.len(), 7);
+    assert!(calls[6].line.contains("pageids=8"));
+    assert_eq!(h.find("Old search snippet")?, None);
+    assert_eq!(h.find("Public page")?, Some(3));
+    Ok(())
+}
+
+#[test]
+fn at_most_two_nonempty_searches_within_sixteen_turns_remain_open() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    for i in 1..=19 {
+        let mut turn = history.claim(i * 60, "old".into(), None)?.unwrap();
+        if i >= 17 {
+            let (scene, hits) = history.scene(&turn)?;
+            let available = world::read_options(&scene, &hits);
+            assert!(!available.contains_key("1"));
+            assert_eq!(available.contains_key("2"), i <= 18);
+            assert_eq!(available["3"].id, 3);
+            assert!(!available.contains_key("Invented"));
+        }
+        turn.outcome = match i {
+            1..=3 => json!({"kind":"found","pages":[{"page":i,"title":i.to_string()}]}),
+            4 => json!({"kind":"failed","pages":[{"page":4,"title":"Invented"}]}),
+            5 => json!({"kind":"no_matches","pages":[]}),
+            _ => json!({"kind":"rested"}),
+        };
+        history.finish(&mut turn, 1)?;
+    }
+    Ok(())
+}
+
 #[test]
 fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
     let scene = json!({
@@ -1076,7 +1142,7 @@ fn titles_with_multiple_ids_are_unavailable_even_after_a_recall() {
         "recalled":{"result":{"title":"Coincidence","page":8}},
         "earlier_read":{"result":{"title":"Former","page":12}}
     });
-    let available = world::read_options(&scene);
+    let available = world::read_options(&scene, &[]);
     assert_eq!(available.len(), 1);
     assert_eq!(available["Island"].id, 7);
 }
@@ -1166,14 +1232,14 @@ fn a_fork_understands_an_old_empty_search_without_rewriting_it() -> Result<()> {
     let child = Journal::open(&dir.path().join("child"), None, Some(dir.path()))?;
     let mut recall = child.claim(1, "new".into(), None)?.unwrap();
     assert_eq!(
-        child.scene(&recall)?["last"]["result"]["kind"],
+        child.scene(&recall)?.0["last"]["result"]["kind"],
         "no_matches"
     );
     recall.outcome = json!({"kind":"recalled","step":1});
     child.finish(&mut recall, 1)?;
     let next = child.claim(61, "new".into(), None)?.unwrap();
     assert_eq!(
-        child.scene(&next)?["recalled"]["result"]["kind"],
+        child.scene(&next)?.0["recalled"]["result"]["kind"],
         "no_matches"
     );
     assert_eq!(child.entry(1)?, parent.entry(1)?);
@@ -1492,7 +1558,7 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
             history.finish(&mut turn, 1)?;
         }
         let last = history.claim((gap + 2) * 60, "new".into(), None)?.unwrap();
-        let scene = history.scene(&last)?;
+        let (scene, _) = history.scene(&last)?;
         assert_eq!(scene["repeated_search"] == true, repeat);
         let prior = &scene["recent_newest_first"][0]["same_results_as"];
         if repeat && pages[0].is_object() {

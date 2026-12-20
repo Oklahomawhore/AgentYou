@@ -61,6 +61,8 @@ In a [loopback test](../crates/yourself-server/src/tests.rs), two simulated Jev 
 
 ## When an old title comes up again
 
+With the web enabled, the model can open a title from either of the two most recent nonempty searches in the last 16 steps. The host reuses the recorded page IDs to build the choices. It leaves out titles shared by different IDs. This adds at most eight titles, no old snippets and no network calls. Only a subsequent read can add an excerpt to the journal. [A test with two searches](../crates/yourself-server/src/tests.rs) covers an older result and a name collision.
+
 When the last turn was a search, the journal checks its results against the other 15 turns in the recent window, newest first. The entire list must match, including order, page IDs, titles, links and snippets. Both models see `repeated_search` and the latest summary’s `same_results_as` identifies the nearest match. Two empty lists count only on adjacent turns and carry no step number.
 
 For example, step 14 returned the same list as steps 8–11. Step 12 was a lookup and step 13 returned a different list. The latest summary points to step 11. The stored result for step 14 stays unchanged. [See the two histories](overnight.json).
@@ -74,7 +76,7 @@ The lookup leaves the previous outcome intact and makes no network request. With
 | Action | Result that can be checked |
 | --- | --- |
 | Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
-| Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
+| Read | The model selects a title from the current observations, recent searches, a recalled result or a resurfaced article. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
 | Recall | The id of a completed step. The next turn shows its action and result. A Jev rest defers this until the next decision. |
 | Find | A literal phrase of up to 120 characters. The newest matching title, written text or saved article excerpt supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |

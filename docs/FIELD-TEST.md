@@ -187,6 +187,10 @@ Qwen2.5 有 11 次直接把这个词写进目标。拿种子 6104 那一组来�
 
 [五次试跑及两组离线对照](read-sections.json)都用了同一个起点。沿用回答时重新请求网页，结果顺序可能改变。每轮实际运行时间、沿用了哪几步、网上读到哪一版和失败原因都保留了。加速时钟跳过两次醒来之间的改版检查。0.6.2 的可执行文件只读导言。
 
+**搜完另一遍，还能读上一遍看见的文章吗？** 换成 12 月 10 日的首页后，本机 Qwen3 从空白开始搜了四次。它想读的条目在第二、三次都出现过，第四次消失了。接下来四次它都想打开这篇文章。[当时的程序](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91)四次都在发出请求前拒绝了它。
+
+现在它还能选最近 16 步内最后两次搜到的条目。我们分别恢复到四次失败前，逐次重放当时的选择。四次都向本机模拟网页请求了正确的条目编号。另换 12 月 8 日的首页，用真网络从头跑了八步。它搜了六次，读了一篇，在本地查了一次，没有主动重开旧结果。两次从头跑都用加速时钟。
+
 ### 如何复核
 
 [本机模型与启动说明](TRY.md) · [实验程序](../crates/yourself-server/examples/wakes.rs) · [运行时的判断规则](REACTIVE.md)
@@ -409,6 +413,10 @@ This run took 74 seconds on an accelerated clock. Four searches, one introductio
 | List each available action | First two | Read Florida twice, then looked for coastal erosion. No requests were rejected. Both local lookups missed. |
 
 [Five runs and two sets of offline choices](read-sections.json) share one starting point. Even when replaying a saved reply, the program fetched live pages and result order could change. The file identifies the replayed steps, timings, revisions and failures. The accelerated clock skips revision checks between wakes. The 0.6.2 binaries read introductions only.
+
+**Can it open a result after another search?** Starting empty on the Dec 10 feed, local Qwen3 made four searches. A title appeared in the second and third lists and disappeared from the fourth. It tried to open that title four times. The [previous build](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91) rejected all four before making a request.
+
+The last two nonempty searches within 16 steps now stay available. We restored each of the four histories separately and replayed that decision. All four requested the correct page ID from a local fixture. In a fresh run with the Dec 8 feed and live Wikipedia, the model searched six times, read once and made one local lookup. It never chose an older result. Both fresh runs used an accelerated clock.
 
 ### How to repeat the setup
 
