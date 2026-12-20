@@ -17,7 +17,25 @@
 
 [两份记录的时间、动作和结果](overnight.json)保留了旧程序的标签。它把零条结果也记成了 `found`，虽然列表里一项也没有。现在，没搜到会记成 `no_matches`，网络出错会记成 `failed`。连续两次搜到的列表完全相同时，程序会指出上一次的步数。测试确认了模型能看到这些区别。它下回会不会换个办法，还要再观察。
 
-同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。以下四次短实验用的是加速时钟。
+同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
+
+### 还记得几个字，能找回原文吗？
+
+我们在一份**人为编写的测试记录**里放了这样一句话。
+
+> 白瓷碗倒扣在井沿上，碗底压着半张火车票。
+
+这句话在第 3 步。到第 25 步，记录里只说想续写那篇提到“白瓷碗”的短文，忘了标题和编号。模型眼前只有最近 16 步和 6 个作品标题，里面没有那篇短文。
+
+- 我们用 [Qwen2.5 1.5B](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit/tree/8b403126fc14f14cfc99bb4cfa72ecbc129ea677) 做了六组对照。每组把同一份记录分给两个程序，用同一个随机种子。[0.6.0](https://github.com/Oklahomawhore/AgentYou/tree/v0.6.0) 需要知道编号。它的六次回答都没通过格式校验。
+- [改过的程序](https://github.com/Oklahomawhore/AgentYou/commit/52794b12455d3d947ba44878de17579433da0255)允许按词查找，把重复的目标只列一次，并补充了输出格式。三次返回了 `{"kind":"find","text":"白瓷碗"}`，都找到了第 3 步。另外三次格式错误。
+- 我们从第一次命中的记录再分出一份。下一次模型确实收到了带有“半张火车票”的原文。它的回答没通过校验，没有续写。
+
+这只能说明程序能找回旧稿。测试用的愿望是我们写的。我们先在相同场景下试过不同提示，再换六个种子对照。样本很小，几项改动也同时发生，无法据此推断通常的成功率。
+
+**没有题目的对照。** 同一个小模型在新版程序里从空白开始六次，四次存下了 36 到 69 个字符的文字，其中有些只像题目。两次想找自己的出生记录，什么也没找到。另一次打开网络，使用加速时钟。八步里，它六次提交相同的搜索词，找回一次旧搜索，还有一次格式错误。程序两次指出刚拿到的结果完全重复。模型仍然继续搜。
+
+[逐次记录](recall-check.json) · [无需模型即可验证的测试](../crates/yourself-server/src/tests.rs)
 
 ## 没有人给它题目，它做了什么？
 
@@ -108,7 +126,21 @@ We used the system clock. The original made six decisions. The fork inherited th
 
 [Times, actions and results](overnight.json) retain the original `found` label even for an empty list. Today an empty search produces `no_matches`. A timeout produces `failed`. Identical consecutive nonempty lists point back to the previous step. Tests check the feedback sent to the models. We have yet to see whether this changes their choices.
 
-The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The four shorter experiments below used an accelerated clock.
+The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
+
+### Can it find a sentence without the step number?
+
+In a **scripted history** we put a sentence about a white porcelain bowl at step 3. Half a train ticket was tucked under the bowl. At step 25 a note expressed a wish to continue the piece but remembered only “白瓷碗” (white porcelain bowl). The six visible work titles and sixteen recent summaries no longer included step 3.
+
+- We forked that history for six paired trials with [Qwen2.5 1.5B](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit/tree/8b403126fc14f14cfc99bb4cfa72ecbc129ea677). A loopback proxy set the same sampling seed for both builds in each pair. All six [0.6.0](https://github.com/Oklahomawhore/AgentYou/tree/v0.6.0) replies failed format checks.
+- [The next build](https://github.com/Oklahomawhore/AgentYou/commit/52794b12455d3d947ba44878de17579433da0255) added literal lookup, showed each repeated aim once and illustrated the required reply structure. The model chose `{"kind":"find","text":"白瓷碗"}` three times. Each retrieved step 3. The other three replies failed validation.
+- We forked the first successful trial once more. The next request included the original sentence with the half ticket. That reply was invalid. No continuation was written.
+
+We supplied the desire to revisit the piece. We explored prompt variants on this scenario before comparing the builds with six new seeds. Several things changed together. A small test like this cannot estimate a general success rate.
+
+**Without a task.** In six blank starts the newer build stored four strings of 36 to 69 characters, some little more than titles. Twice the model looked for a record of its own birth and found nothing. In a separate accelerated web run it made the same search six times, recalled a search once and returned one invalid plan. Twice it received explicit feedback about identical consecutive results. It kept searching.
+
+[Per-trial outcomes](recall-check.json) · [Deterministic tests](../crates/yourself-server/src/tests.rs)
 
 ### What happened without an assignment?
 

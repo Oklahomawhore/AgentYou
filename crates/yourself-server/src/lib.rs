@@ -44,6 +44,9 @@ pub enum Action {
     Recall {
         step: i64,
     },
+    Find {
+        text: String,
+    },
     Rest {},
 }
 
@@ -101,6 +104,7 @@ impl Plan {
                     }
             }
             Action::Recall { step } => history.entry(*step)?.is_some(),
+            Action::Find { text } => bounded(text, 120),
             Action::Rest {} => true,
         };
         if !allowed {
@@ -113,6 +117,7 @@ impl Plan {
 /// Every effect here is a read. A work comes into existence only when its text
 /// and its receipt commit together in the journal. The model cannot set receipts.
 async fn act(
+    history: &Journal,
     world: &World,
     plan: &Plan,
     options: &std::collections::BTreeMap<String, u64>,
@@ -127,6 +132,10 @@ async fn act(
         }
         Action::Write { .. } => Ok(json!({"kind":"written"})),
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
+        Action::Find { text } => Ok(match history.find(text)? {
+            Some(step) => json!({"kind":"recalled","step":step}),
+            None => json!({"kind":"not_recalled"}),
+        }),
         Action::Rest {} => Ok(json!({"kind":"rested"})),
     }
 }
@@ -158,7 +167,7 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
     let plan = models.choose(&scene).await?;
     plan.check(history, &scene)?;
     let minutes = plan.minutes;
-    let result = act(world, &plan, &options).await;
+    let result = act(history, world, &plan, &options).await;
     turn.plan = Some(plan);
     turn.outcome = result?;
     // Compare only what was visible, including order and snippets.

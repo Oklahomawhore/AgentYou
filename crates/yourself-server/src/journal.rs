@@ -169,6 +169,25 @@ impl Journal {
         Ok(row.map(|raw| serde_json::from_str(&raw)).transpose()?)
     }
 
+    // Search only text actually written or read. A plan, failed action or
+    // earlier query mentioning the phrase must not become its own evidence.
+    pub(crate) fn find(&self, text: &str) -> Result<Option<i64>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT id FROM turns WHERE done AND CASE entry->>'$.outcome.kind'
+                WHEN 'written' THEN instr(lower(entry->>'$.plan.action.title'),lower(?1))
+                                 OR instr(lower(entry->>'$.plan.action.text'),lower(?1))
+                WHEN 'read' THEN instr(lower(entry->>'$.outcome.title'),lower(?1))
+                              OR instr(lower(entry->>'$.outcome.excerpt'),lower(?1))
+                ELSE 0 END
+             ORDER BY id DESC LIMIT 1",
+                [text],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     pub fn due(&self) -> Result<i64> {
         Ok(self.db.query_row(
             "SELECT COALESCE((SELECT due FROM turns ORDER BY id DESC LIMIT 1),0)",
@@ -350,6 +369,9 @@ impl Journal {
         })?;
         scene["works"] = json!(titles.collect::<rusqlite::Result<Vec<_>>>()?);
         let mut index = Vec::new();
+        // Keep every outcome. Quoting the same aim sixteen times can drown
+        // out the latest choice without telling the model anything new.
+        let mut aims = std::collections::HashSet::new();
         let mut stmt = self
             .db
             .prepare("SELECT entry FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
@@ -368,7 +390,10 @@ impl Journal {
             let action = &t["plan"]["action"];
             let mut summary = json!({"step":t["step"], "result":t["outcome"]["kind"]});
             if let Some(aim) = t["plan"]["aim"].as_str() {
-                summary["aim"] = json!(aim.chars().take(80).collect::<String>());
+                let excerpt = aim.chars().take(80).collect::<String>();
+                if aims.insert(excerpt.clone()) {
+                    summary["aim"] = json!(excerpt);
+                }
             }
             if let Some(title) = t["outcome"].get("title").or_else(|| action.get("title")) {
                 summary["title"] = title.clone();

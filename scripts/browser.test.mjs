@@ -151,3 +151,24 @@ test('two real clocks diverge after one inherited search, then meet at midnight'
     assert.equal(fork.wakes.at(-1)[key], fork.wakes.at(-2)[key]);
   }
 });
+
+test('the phrase experiment separates scripted history, blank starts and repeated searches', async () => {
+  const data = JSON.parse(await readFile(new URL('recall-check.json', docs), 'utf8'));
+  const { paired_test: paired, empty_start: blank, unassigned_web_run: web } = data;
+  for (const trial of [paired, blank]) {
+    for (const seed of paired.seeds) {
+      const pair = trial.wakes.filter(w => w.seed === seed);
+      assert.deepEqual(pair.map(w => w.version).sort(), ['candidate', 'published']);
+    }
+  }
+  const hits = paired.wakes.filter(w => w.retrieved === 3);
+  assert.equal(hits.length, 3);
+  assert.ok(hits.every(w => w.action === 'find' && w.text === '白瓷碗' && paired.step_3.text.includes(w.text)));
+  assert.equal(paired.wakes.at(-1).from_seed, hits[0].seed);
+  assert.equal(paired.wakes.at(-1).result, 'failed');
+  assert.deepEqual(blank.wakes.filter(w => w.result === 'written').map(w => [...w.text].length), [36, 47, 69, 54]);
+  const queries = web.wakes.filter(w => w.action === 'search').map(w => w.query);
+  assert.equal(queries.length, 6);
+  assert.equal(new Set(queries).size, 1);
+  assert.deepEqual(web.wakes.filter(w => w.same_results_as).map(w => w.same_results_as), [1, 6]);
+});

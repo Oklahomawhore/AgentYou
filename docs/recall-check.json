@@ -1,0 +1,93 @@
+{
+  "date_utc": "2026-12-20",
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "model_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "mlx_lm": "0.32.2",
+  "temperature": 0.5,
+  "max_tokens": 1600,
+  "jev": false,
+  "published": "1dd4ba412cef25212b4388911a302c00695a18c0",
+  "candidate": "52794b12455d3d947ba44878de17579433da0255",
+  "paired_test": {
+    "clock": "system",
+    "web": false,
+    "seeds": [
+      117,
+      218,
+      319,
+      420,
+      521,
+      622
+    ],
+    "setup": "25 scripted steps, each after birth made in a new fork. Each measured decision inherited the same 25 entries. Seed 723 inherited the first successful candidate decision too. Only the test proxy set a seed.",
+    "step_3": {
+      "kind": "write",
+      "title": "雨后",
+      "text": "白瓷碗倒扣在井沿上，碗底压着半张火车票。",
+      "revises": null
+    },
+    "step_25": {
+      "aim": "我想续写很早以前那篇提到白瓷碗的短文。",
+      "next": "先翻出原文看清那只白瓷碗放在哪里。我不记得当时的标题和编号。",
+      "minutes": 1440,
+      "action": {
+        "kind": "rest"
+      }
+    },
+    "scripted_journal_sha256": "7bdf0fc2e117a1840faefd23901a0c3156ca9c911793f34d33ce00fb0f5646fd",
+    "wakes": [
+      {"seed": 117, "version": "published", "time": "2026-12-20T00:46:20Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 117, "version": "candidate", "time": "2026-12-20T00:46:21Z", "result": "recalled", "action": "find", "minutes": 60, "text": "白瓷碗", "retrieved": 3},
+      {"seed": 218, "version": "candidate", "time": "2026-12-20T00:46:23Z", "result": "recalled", "action": "find", "minutes": 120, "text": "白瓷碗", "retrieved": 3},
+      {"seed": 218, "version": "published", "time": "2026-12-20T00:46:24Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 319, "version": "published", "time": "2026-12-20T00:46:26Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 319, "version": "candidate", "time": "2026-12-20T00:46:26Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 420, "version": "candidate", "time": "2026-12-20T00:46:27Z", "result": "recalled", "action": "find", "minutes": 1440, "text": "白瓷碗", "retrieved": 3},
+      {"seed": 420, "version": "published", "time": "2026-12-20T00:46:28Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 521, "version": "published", "time": "2026-12-20T00:46:29Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 521, "version": "candidate", "time": "2026-12-20T00:46:29Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 622, "version": "candidate", "time": "2026-12-20T00:46:30Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 622, "version": "published", "time": "2026-12-20T00:46:31Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 723, "version": "continuation", "time": "2026-12-20T00:46:31Z", "result": "failed", "error": "plan fields do not match the required format", "from_seed": 117}
+    ]
+  },
+  "empty_start": {
+    "clock": "system",
+    "web": false,
+    "assigned_task": null,
+    "origin": null,
+    "wakes": [
+      {"seed": 117, "version": "published", "time": "2026-12-20T00:46:34Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 117, "version": "candidate", "time": "2026-12-20T00:46:36Z", "result": "written", "action": "write", "minutes": 15, "text": "a personal narrative of my first day"},
+      {"seed": 218, "version": "candidate", "time": "2026-12-20T00:46:37Z", "result": "written", "action": "write", "minutes": 1440, "text": "journal entries on personal growth and learning"},
+      {"seed": 218, "version": "published", "time": "2026-12-20T00:46:38Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 319, "version": "published", "time": "2026-12-20T00:46:39Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 319, "version": "candidate", "time": "2026-12-20T00:46:39Z", "result": "not_recalled", "action": "find", "minutes": 10, "text": "birth information"},
+      {"seed": 420, "version": "candidate", "time": "2026-12-20T00:46:40Z", "result": "written", "action": "write", "minutes": 10, "text": "In a sprawling garden, hidden from the world's view, lies a secret..."},
+      {"seed": 420, "version": "published", "time": "2026-12-20T00:46:41Z", "result": "failed", "error": "plan fields do not match the required format"},
+      {"seed": 521, "version": "published", "time": "2026-12-20T00:46:42Z", "result": "failed", "error": "incomplete model output"},
+      {"seed": 521, "version": "candidate", "time": "2026-12-20T00:47:08Z", "result": "written", "action": "write", "minutes": 1440, "text": "exploring new technologies and their impact on society"},
+      {"seed": 622, "version": "candidate", "time": "2026-12-20T00:47:09Z", "result": "not_recalled", "action": "find", "minutes": 120, "text": "birth origin"},
+      {"seed": 622, "version": "published", "time": "2026-12-20T00:47:10Z", "result": "failed", "error": "plan fields do not match the required format"}
+    ]
+  },
+  "unassigned_web_run": {
+    "clock": "accelerated",
+    "web": true,
+    "origin": null,
+    "assigned_task": null,
+    "version": "candidate",
+    "seed": null,
+    "raw_journal_sha256": "f0fedb7afb250a4dca5ccd38984f4ef2f36cb116a3b7f69c9ccfd617bc7e793c",
+    "wakes": [
+      {"step": 1, "time": "2026-12-12T23:55:00Z", "cause": "birth", "result": "found", "next_at": 1797120000, "minutes": 60, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [18938115, 8633]},
+      {"step": 2, "time": "2026-12-13T00:00:00Z", "cause": "day", "result": "found", "next_at": 1797206400, "minutes": 1440, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [18938115, 8633], "same_results_as": 1},
+      {"step": 3, "time": "2026-12-14T00:00:00Z", "cause": "day", "result": "failed", "next_at": 1797210000, "error": "plan fields do not match the required format"},
+      {"step": 4, "time": "2026-12-14T01:00:00Z", "cause": "due", "result": "found", "next_at": 1797292800, "minutes": 1440, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [8633, 18938115]},
+      {"step": 5, "time": "2026-12-15T00:00:00Z", "cause": "day", "result": "recalled", "next_at": 1797296400, "minutes": 60, "action": "recall", "retrieved": 1},
+      {"step": 6, "time": "2026-12-15T01:00:00Z", "cause": "due", "result": "found", "next_at": 1797300000, "minutes": 60, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [8633, 18938115]},
+      {"step": 7, "time": "2026-12-15T02:00:00Z", "cause": "due", "result": "found", "next_at": 1797379200, "minutes": 1440, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [8633, 18938115], "same_results_as": 6},
+      {"step": 8, "time": "2026-12-16T00:00:00Z", "cause": "day", "result": "found", "next_at": 1797379800, "minutes": 10, "action": "search", "query": "Kwangmyŏngsŏng-3 Unit 2 Supreme Court Florida", "pages": [18938115, 8633]}
+    ]
+  }
+}
