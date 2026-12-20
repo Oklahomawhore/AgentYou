@@ -17,6 +17,12 @@ A read can include `"watch":true`. For a successful read, that one page can wake
 
 The article must have the same id and a strictly newer revision. An unchanged version, stale response, unrelated article or network failure leaves the existing alarm intact and makes no inference call. A confirmed change causes a `revision` wake. The host compares the two retrieved excerpts, up to 960 characters each. A revision elsewhere on the page can leave the visible text identical. Both models see `excerpt_changed`. The language model also sees the two excerpts. The watch expires on the next turn. It cannot cross the daily limit or start a chain of inherited checks in a fork.
 
+## What a lookup leaves behind
+
+In the language model’s recent summaries, a local lookup keeps its exact `phrase`, even on a miss. A successful lookup or recall records the step it returned in `recalled_step`. Jev receives the step number where available and omits the `phrase` field. Aims can still mention the same words.
+
+If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise the piece the model must see its text, for example by recalling step 2. Following the links is its own choice. [See the eight turns and six pairs.](lookup-history.json)
+
 ## When an old title comes up again
 
 Two consecutive searches can return exactly the same ordered results, including two empty lists. The next observation marks this as `repeated_search`. On that wake, or after a phrase lookup returns `not_recalled`, the journal checks whether the latest query contains a complete title it read before. The title must be bounded by spaces or the ends of the query. SQLite ignores ASCII case. Only the most recent matching read appears in `earlier_read`, with its original step, excerpt and revision link.

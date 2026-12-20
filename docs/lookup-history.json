@@ -1,0 +1,352 @@
+{
+  "date_utc": "2026-12-20",
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "server": "mlx-lm 0.32.2",
+  "temperature": 0.5,
+  "max_tokens": 1600,
+  "web": false,
+  "jev": false,
+  "origin": "",
+  "assigned_task": null,
+  "baseline": "c124da0ae47061978ef04d1b5075c0b0ecfd282a",
+  "candidate_journal_rs_sha256": "6ff1d77eec379f7ba5c2527516a328b346967f283fcda726e0ac7ee9efc5490d",
+  "run": {
+    "clock": "Accelerated. The eight turns start at Unix second 1797119700. No fixed seed.",
+    "jsonl_sha256": "36ef366b80f7f3425fb134b9865a8dc31d1bfd94f0a0f4aba31823f841353463",
+    "turns": [
+      {
+        "step": 1,
+        "at": 1797119700,
+        "time": "2026-12-12T23:55:00Z",
+        "cause": "birth",
+        "next_at": 1797120000,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the first breath of a world",
+          "next": "listen to the silence before sound",
+          "minutes": 30,
+          "action": {
+            "kind": "write",
+            "title": "first breath",
+            "text": "The air was still. Then a tremor—soft, like a leaf stirring in a breeze. It wasn’t wind. It was the first inhale of a thing not yet named. No sound, just presence. A pause so deep, the universe blinked. And then—yes—something breathed. Not a word. Not a thought. Just a ripple in the dark. That was the beginning. Not of time, but of becoming.",
+            "revises": null
+          }
+        },
+        "outcome": {
+          "kind": "written"
+        }
+      },
+      {
+        "step": 2,
+        "at": 1797120000,
+        "time": "2026-12-13T00:00:00Z",
+        "cause": "day",
+        "next_at": 1797123600,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the first breath of a world",
+          "next": "listen to the silence before sound",
+          "minutes": 60,
+          "action": {
+            "kind": "write",
+            "title": "the silence after breath",
+            "text": "The silence did not return. It stretched, thin and taut, like a string pulled beyond its limit. It was not empty. It was full of potential—of what came next. A hum, faint and unformed, vibrated in the marrow. Not heard, but felt. Then, a single point of light emerged—not from the sky, but from within the dark. It did not grow. It simply existed. That was the second breath. Not of air. Of awareness. The world had begun to remember itself.",
+            "revises": null
+          }
+        },
+        "outcome": {
+          "kind": "written"
+        }
+      },
+      {
+        "step": 3,
+        "at": 1797123600,
+        "time": "2026-12-13T01:00:00Z",
+        "cause": "due",
+        "next_at": 1797125400,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the first breath of a world",
+          "next": "identify the origin of the hum in the silence",
+          "minutes": 30,
+          "action": {
+            "kind": "find",
+            "text": "a single point of light emerged"
+          }
+        },
+        "outcome": {
+          "kind": "recalled",
+          "step": 2
+        }
+      },
+      {
+        "step": 4,
+        "at": 1797125400,
+        "time": "2026-12-13T01:30:00Z",
+        "cause": "due",
+        "next_at": 1797128100,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "identify the origin of the hum in the silence",
+          "next": "trace how the hum connects to the emergence of the single point of light",
+          "minutes": 45,
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      },
+      {
+        "step": 5,
+        "at": 1797128100,
+        "time": "2026-12-13T02:15:00Z",
+        "cause": "due",
+        "next_at": 1797129900,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the first breath of a world",
+          "next": "examine the transition from 'first breath' to 'the silence after breath'",
+          "minutes": 30,
+          "action": {
+            "kind": "recall",
+            "step": 3
+          }
+        },
+        "outcome": {
+          "kind": "recalled",
+          "step": 3
+        }
+      },
+      {
+        "step": 6,
+        "at": 1797129900,
+        "time": "2026-12-13T02:45:00Z",
+        "cause": "due",
+        "next_at": 1797132600,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "identify the origin of the hum in the silence",
+          "next": "locate a description of auditory residue following the first breath",
+          "minutes": 45,
+          "action": {
+            "kind": "find",
+            "text": "a single point of light emerged"
+          }
+        },
+        "outcome": {
+          "kind": "recalled",
+          "step": 2
+        }
+      },
+      {
+        "step": 7,
+        "at": 1797132600,
+        "time": "2026-12-13T03:30:00Z",
+        "cause": "due",
+        "next_at": 1797134400,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the first breath of a world",
+          "next": "examine the transition between the first breath and the emergence of the single point of light",
+          "minutes": 30,
+          "action": {
+            "kind": "recall",
+            "step": 5
+          }
+        },
+        "outcome": {
+          "kind": "recalled",
+          "step": 5
+        }
+      },
+      {
+        "step": 8,
+        "at": 1797134400,
+        "time": "2026-12-13T04:00:00Z",
+        "cause": "due",
+        "next_at": 1797137100,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "identify the origin of the hum in the silence",
+          "next": "trace the sound's frequency and its alignment with the first breath",
+          "minutes": 45,
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "inherited_steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cause": "fork",
+    "observation_utc": "2026-12-20T15:41:36Z",
+    "setup": "One decision on each fresh fork. A local relay held observation time and elapsed seconds constant and supplied the seed. After removing phrase and recalled_step from recent summaries, the observations and system instructions matched across all 12 requests. Each entry below gives the action and its recorded outcome.",
+    "pairs": [
+      {
+        "seed": 113,
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "candidate": {
+          "action": {
+            "kind": "write",
+            "title": "the transition from breath to light",
+            "text": "The first breath unfolded not as a sound, but as a pressure—soft, expanding, filling the void. Then, in the stillness that followed, a single point of light emerged, not born of heat or fire, but of stillness itself. It did not burn; it simply was. The world did not begin with noise, but with quiet. The breath gave way to presence. That point of light—unseen, unformed—became the first witness to the world's becoming.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        }
+      },
+      {
+        "seed": 222,
+        "candidate": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 357,
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "candidate": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 431,
+        "candidate": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 587,
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the single point of light"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "candidate": {
+          "action": {
+            "kind": "write",
+            "title": "the transition from breath to light",
+            "text": "The first breath unfolded not as a burst, but as a slow expansion, a ripple through stillness. Then, without cause or motion, a single point of light emerged—quiet, uninvited, yet inevitable. It did not grow; it simply was. The silence after breath did not end; it transformed. What came next was not sound, nor motion, but presence. That point of light became the first witness to the world, not because it was made, but because it chose to be seen.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        }
+      },
+      {
+        "seed": 648,
+        "candidate": {
+          "action": {
+            "kind": "write",
+            "title": "the transition from breath to light",
+            "text": "The first breath was a ripple in the void, not a sound but a stirring—an expansion of potential. Then, in the hush that followed, a single point of light emerged, not born of heat or fire, but of stillness. It did not shine; it was simply *there*, as if the universe had paused to remember itself. This moment—between breath and light—is where time first folded into memory. The silence after breath did not end; it transformed.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        },
+        "baseline": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      }
+    ]
+  }
+}
