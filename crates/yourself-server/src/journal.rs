@@ -367,7 +367,7 @@ impl Journal {
         Ok(())
     }
 
-    pub(crate) fn scene(&self, current: &Turn) -> Result<Value> {
+    pub(crate) fn scene(&self, current: &Turn) -> Result<(Value, Vec<Value>)> {
         let origin: String = self
             .db
             .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
@@ -449,6 +449,7 @@ impl Journal {
         )?;
         scene["has_text"] = json!(has_text);
         let mut index: Vec<Value> = Vec::new();
+        let mut searches = Vec::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
         let mut aims = std::collections::HashSet::new();
@@ -457,7 +458,7 @@ impl Journal {
             .prepare("SELECT entry,at,due FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
-            let t = observed(serde_json::from_str(&row.get::<_, String>(0)?)?);
+            let mut t = observed(serde_json::from_str(&row.get::<_, String>(0)?)?);
             if index.is_empty() {
                 // A copied step has an age, but its alarm belongs to the parent.
                 // Use the stored deadline, which may differ from the requested delay.
@@ -516,6 +517,14 @@ impl Journal {
                     }
                 }
             }
+            // A new search need not erase the previous choices. Keep the
+            // receipts outside the prompt. Only the host resolves page IDs.
+            if searches.len() < 2
+                && t["outcome"]["kind"] == "found"
+                && t["outcome"]["pages"][0].is_object()
+            {
+                searches.push(t["outcome"].take());
+            }
             index.push(summary);
         }
         if has_text {
@@ -524,6 +533,6 @@ impl Journal {
             }
         }
         scene["recent_newest_first"] = json!(index);
-        Ok(scene)
+        Ok((scene, searches))
     }
 }

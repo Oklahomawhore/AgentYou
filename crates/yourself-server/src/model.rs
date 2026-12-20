@@ -160,7 +160,7 @@ fn field_hint(text: &str) -> &'static str {
         Some("write") => {
             "Invalid write fields. Include only kind, title, text and optional revises."
         }
-        Some("read") => "Invalid read fields. Include only kind, title and optional boolean watch.",
+        Some("read") => "Invalid read fields. Include only kind, title, optional section and optional boolean watch.",
         Some("search") => "Invalid search fields. Include only kind and query.",
         Some("rest") => "Invalid rest fields. Include only kind.",
         _ => "Invalid action fields. Use one object with a listed kind.",

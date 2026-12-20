@@ -152,7 +152,7 @@ async fn act(
 }
 
 async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Models) -> Result<u32> {
-    let mut scene = history.scene(turn)?;
+    let (mut scene, searches) = history.scene(turn)?;
     if world.online() && scene["today"].is_null() {
         turn.sights = match world.today(&turn.time).await {
             Ok(value) => value,
@@ -168,7 +168,7 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
         return Ok(360);
     }
     scene["attention"] = json!(attention);
-    let options = world::read_options(&scene);
+    let options = world::read_options(&scene, &searches);
     if world.online() {
         let mut actions: Vec<_> = options
             .keys()
