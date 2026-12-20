@@ -99,6 +99,7 @@ impl Models {
     }
 
     pub(crate) async fn choose(&self, scene: &Value) -> Result<Plan> {
+        let has_history = !scene["last"].is_null();
         let mut instructions = String::from(GUIDE);
         if scene["web"] == true {
             instructions.push_str(WEB);
@@ -106,14 +107,18 @@ impl Models {
         if scene["has_text"] == true {
             instructions.push_str(FIND);
         }
-        if !scene["last"].is_null() {
+        if has_history {
             instructions.push_str(HISTORY);
         }
         if !scene["earlier_read"].is_null() {
             instructions.push_str("earlier_read is an old Wikipedia introduction. Its title appears in your last query. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
         }
         instructions.push_str(r#"Start your response with {"aim": and return exactly one JSON object. Fill in this structure with your own choices, using an integer for minutes.
-{"aim":"...","next":"...","minutes":N,"action":{"kind":"..."}}"#);
+{"aim":"...","#);
+        if has_history {
+            instructions.push_str(r#""method":"...","#);
+        }
+        instructions.push_str(r#""next":"...","minutes":N,"action":{"kind":"..."}}"#);
         let body = json!({"model":self.llm,"messages":[
             {"role":"system","content":instructions},
             {"role":"user","content":serde_json::to_string(scene)?}

@@ -316,6 +316,13 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     }
     tick(&h, &offline, &local, 2460).await?;
     let calls: Vec<_> = requests.try_iter().collect();
+    // The final example should agree with the optional field in the guide.
+    for (i, call) in calls.iter().enumerate() {
+        let example = call.guide().lines().last().unwrap().replace(":N", ":1");
+        let plan: Plan =
+            serde_json::from_str(&example.replace(r#""kind":"...""#, r#""kind":"rest""#))?;
+        assert_eq!(plan.method.is_some(), i != 0);
+    }
     assert_eq!(
         calls[2].scene()["method"],
         json!({"from_step":1,"hypothesis":method})
