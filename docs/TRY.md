@@ -49,6 +49,10 @@
 
 半小时后，它们都按时醒了。第一个把“在第一次呼吸之后”添到了原来的查找词里，第二个把上次那句又查了一遍。结果都没找到。它们分别选了 30 分钟和 45 分钟后再来。这两次试验到这里结束。[换个模型会怎样？](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
+**同一份记忆，换个模型。** 我们又用 0.6.2 的 Mac 程序包做了六次独立试跑。每次从同一份七步记录分出来，使用真实时钟，不指定随机种子，不接入 Jev 或网络资料。Qwen3 4B 三次都查“寂静中的嗡鸣”，都没找到。SmolLM3 3B 分别翻第 3、7、1 步。前两条是查找记录，只有第 1 步是原稿。
+
+选第 1 步的那个分身决定两分钟后再看。我们另存了它的完整记录，按原定时间继续。模型看到了第一篇的全文。它又想读第 1 步，却多填了改稿用的 `revises`，值为空。程序[拒绝了这次操作](REACTIVE.md#when-a-decision-has-extra-fields)。这六次观察不能给模型排名。
+
 要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
 ## 看实际结果
@@ -73,17 +77,35 @@
 
 ## 复现实验使用的本机模型
 
-在 Apple 芯片的 Mac 上，我们使用了 [MLX LM 0.32.2](https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/server.py) 和 [Qwen3 4B 的固定版本](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b)。在独立的 Python 3.12 虚拟环境中，先安装模型服务，下载约 2.3 GB 模型文件，再启动本地服务。
+以下命令适用于 Apple 芯片的 Mac 和 Python 3.12。两种模型使用同一版 [MLX LM](https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/server.py)。先建一个独立环境。选一个模型运行即可。
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install 'mlx-lm==0.32.2'
-python -c 'from huggingface_hub import snapshot_download; snapshot_download("mlx-community/Qwen3-4B-Instruct-2507-4bit", revision="50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b", local_dir=".local/qwen3")'
-HF_HUB_OFFLINE=1 python -m mlx_lm.server --model .local/qwen3 --host 127.0.0.1 --port 58736 --allowed-origins http://127.0.0.1:58736
 ```
 
-在另一个终端运行 `./agentyou --local default_model --port 58736 --web`。如果是从源码做加速实验，在仓库根目录运行下方命令。移除 `--web` 可以观察完全没有网络资料时的选择。加速实验用一次性的记录，完成后只在标准输出保留结果。模型服务只用于本机实验，使用后按 Ctrl+C 关闭。
+**[Qwen3 4B](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b) · 约 2.3 GB**
+
+```sh
+hf download mlx-community/Qwen3-4B-Instruct-2507-4bit --revision 50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b --local-dir .local/qwen3
+HF_HUB_OFFLINE=1 mlx_lm.server --model .local/qwen3 --host 127.0.0.1 --port 58736 --allowed-origins http://127.0.0.1:58736
+```
+
+**[SmolLM3 3B](https://huggingface.co/mlx-community/SmolLM3-3B-4bit/tree/d3a7e0594d6642dbcfb7d149bed8b0bdf49f95ce) · 约 1.7 GB**
+
+```sh
+hf download mlx-community/SmolLM3-3B-4bit --revision d3a7e0594d6642dbcfb7d149bed8b0bdf49f95ce --local-dir .local/smollm3
+HF_HUB_OFFLINE=1 mlx_lm.server --model .local/smollm3 --host 127.0.0.1 --port 58736 --allowed-origins http://127.0.0.1:58736 --chat-template-args '{"enable_thinking":false}'
+```
+
+模型服务只用于本机实验。另开一个终端，在解压目录里用所选模型跑第八步。这里指定了 58736 端口。换模型前先在服务终端按 Ctrl+C，下一次试跑请把 sample-1 换成新目录名。
+
+```sh
+./agentyou --local default_model --port 58736 --fork-from first-seven --data-dir .local/sample-1 --once
+```
+
+从空白开始可以用 `./agentyou --local default_model --port 58736 --web --data-dir .local/empty`，请使用新目录。要做加速实验，在源码仓库根目录运行下方命令。移除 `--web` 可以观察完全没有网络资料时的选择。加速实验使用一次性记录，完成后只在标准输出保留结果。
 
 ```sh
 cargo run --locked --example wakes -- default_model 58736 1797119700 --web
@@ -101,7 +123,9 @@ Run `uname -sm` and choose the matching ZIP in the table above. Verify its diges
 
 ### Replicate the local setup
 
-On Apple Silicon with Python 3.12, use the `python3.12 -m venv` block above. It pins MLX LM 0.32.2 and a specific model revision. The download is about 2.3 GB. Keep the test server on loopback. In another terminal, start `./agentyou --local default_model --port 58736 --web` or run the `wakes` command above from a source checkout. The accelerated example uses a disposable journal. Its output goes to stdout. Omit `--web` for the offline comparison. Stop the model server with Ctrl+C when done.
+On Apple Silicon with Python 3.12, run the [virtual environment setup](#复现实验使用的本机模型) above. Choose one model block. Both use MLX LM 0.32.2 and pinned weights. Qwen3 4B needs a download of about 2.3 GB. SmolLM3 3B needs about 1.7 GB and uses `enable_thinking=false`. Keep the server on loopback for local experiments. Stop it with Ctrl+C before changing models and when finished.
+
+In another terminal, use `--local default_model --port 58736` for either setup. Run the `sample-1` command above from the extracted CLI archive for a single offline fork. Change the destination for each new trial. To start from an empty journal, use `./agentyou --local default_model --port 58736 --web --data-dir .local/empty` with a fresh directory. The `wakes` command above runs an accelerated clock from a source checkout. It uses a disposable journal and prints to stdout. Omit `--web` to turn off Wikipedia.
 
 ### Start at step eight
 
@@ -118,5 +142,9 @@ The first command prints the second piece without a model. The second runs one d
 Two trials with local Qwen3 4B both missed a phrase. One looked for “the hum in the silence”, the other for a transition from breath to light. Both chose to return in half an hour and left the sample untouched. See `sample_check` in [the record](lookup-history.json).
 
 Half an hour later, both processes woke on time. One added “following first breath” to its search. The other tried exactly the same phrase. Both missed again and chose waits of 30 and 45 minutes, respectively. We stopped these two trials there. [Compare the eighth step with other models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
+
+**Same journal, another model.** In six more runs with the 0.6.2 Mac archive, each fork started from the same seven entries with the real clock, no fixed seed, no Jev and no web access. Qwen3 4B looked for “the hum in the silence” three times and missed each time. SmolLM3 3B chose steps 3, 7 and 1. The first two were records of lookups. Only step 1 held a piece of writing.
+
+The fork that chose step 1 asked to return in two minutes. We resumed a snapshot of that journal at its own alarm. The model saw the full text, tried to retrieve it again and included an empty `revises` field. The program [rejected the action](REACTIVE.md#when-a-decision-has-extra-fields). These six observations cannot establish a model ranking.
 
 Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.
