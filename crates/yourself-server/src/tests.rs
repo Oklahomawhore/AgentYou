@@ -1031,3 +1031,91 @@ async fn repeated_searches_can_surface_an_old_read_but_never_turn_it_into_a_new_
     assert!(requests[16].body["state"]["earlier_title"].is_null());
     Ok(())
 }
+
+#[tokio::test]
+async fn a_fork_recognizes_returning_results_without_modifying_the_search() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let a = json!({"id":9,"title":"A","excerpt":"old"});
+    let b = json!({"id":8,"title":"B","excerpt":"other"});
+    let mut replies = vec![json!({"tfa":{"pageid":2,"title":"Featured"}})];
+    for pages in [
+        json!([a]),
+        json!([a]),
+        Value::Null,
+        json!([a, b]),
+        json!([b, a]),
+        json!([{"id":9,"title":"A","excerpt":"changed"}]),
+        json!([a]),
+    ] {
+        if pages.is_null() {
+            replies.push(completion(json!({"kind":"recall","step":2})));
+        } else {
+            replies.push(completion(json!({"kind":"search","query":"a topic"})));
+            replies.push(json!({"pages":pages}));
+        }
+    }
+    replies.extend([direction("continue"), completion(json!({"kind":"rest"}))]);
+    let (port, calls) = fixture(replies);
+    let local = Models::local(port, "test")?;
+    let world = World::fixture(port);
+    for step in 0..7 {
+        tick(&history, &world, &local, step * 1200).await?.unwrap();
+    }
+    let receipt = history.entry(7)?.unwrap();
+    assert!(receipt["outcome"].get("same_results_as").is_none());
+    drop(history);
+    let copy = Journal::open(&dir.path().join("copy"), None, Some(dir.path()))?;
+    tick(&copy, &World::new(false)?, &Models::fixture(port), 7300)
+        .await?
+        .unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    let brief = &requests[requests.len() - 2].body["state"];
+    let full = requests.last().unwrap().scene();
+    assert_eq!(brief["repeated_search"], true);
+    assert_eq!(brief["recent"][0]["same_results_as"], 2);
+    assert_eq!(full["repeated_search"], true);
+    assert_eq!(full["recent_newest_first"][0]["same_results_as"], 2);
+    assert_eq!(full["last"]["result"], receipt["outcome"]);
+    assert_eq!(copy.entry(7)?.unwrap(), receipt);
+    // One result, two in opposite order, or an updated snippet are distinct.
+    for request in requests.iter().filter(|r| r.body["messages"].is_array()) {
+        let scene = request.scene();
+        if matches!(scene["step"].as_i64(), Some(4..=7)) {
+            assert!(scene.get("repeated_search").is_none());
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Result<()> {
+    for (pages, gap, repeat) in [
+        (json!([]), 0, true),
+        (json!([]), 1, false),
+        (json!([{"page":3}]), 14, true),
+        (json!([{"page":3}]), 15, false),
+    ] {
+        let dir = tempdir()?;
+        let history = Journal::open(dir.path(), None, None)?;
+        for i in 0..=gap + 1 {
+            let mut turn = history.claim(i * 60, "old".into(), None)?.unwrap();
+            turn.outcome = if i == 0 || i == gap + 1 {
+                json!({"kind":"found","pages":pages})
+            } else {
+                json!({"kind":"rested"})
+            };
+            history.finish(&mut turn, 1)?;
+        }
+        let last = history.claim((gap + 2) * 60, "new".into(), None)?.unwrap();
+        let scene = history.scene(&last)?;
+        assert_eq!(scene["repeated_search"] == true, repeat);
+        let prior = &scene["recent_newest_first"][0]["same_results_as"];
+        if repeat && pages[0].is_object() {
+            assert_eq!(prior, 1);
+        } else {
+            assert!(prior.is_null());
+        }
+    }
+    Ok(())
+}

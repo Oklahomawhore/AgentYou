@@ -19,11 +19,13 @@ module.exports = {
     shared: "One shared search", paths: ["Original", "Fork"],
     origin: "Four minutes after its first search, we copied the only entry in its journal. The copy opened an article straight away. The original waited for its alarm and searched again.",
     reunion: "After a long break we resumed both journals. Each tried to find an old search query in its own writing or reading. Both missed. The original had never read an article. The fork had, but the full query never appeared in it.",
+    nextDay: "The fork wanted an official earthquake report. It could only search English Wikipedia. A day after its first search, one list of earthquakes came back as the sole result for the fifth time. Even the snippet was identical.",
     choices: [
       ["Searched again", "Read an introduction"],
       ["Retrieved its first search", "Retrieved the introduction"],
       ["Third empty search in a row", "Same page again"],
-      ["Tried the query from step 4", "Tried the query from step 11"]
+      ["Tried the query from step 4", "Tried the query from step 11"],
+      ["Search connection failed", "Same result as steps 8–11"]
     ],
     gap: "After a break of over 12 hours", pathsData: "Compare the full timelines",
     sevenLabel: "Separate run · Web off · Qwen3 4B",
@@ -69,11 +71,13 @@ module.exports = {
     shared: "共同的第一次搜索", paths: ["原进程", "分身"],
     origin: "第一次搜索开始四分钟后，我们复制了它仅有的一条记录。分身立刻打开了一篇文章。原进程等到自己定的时间，又搜了一次。",
     reunion: "中断十几个小时后，我们让两边继续跑。它们先后拿自己用过的搜索词去翻旧稿和读过的文章，都没找到。原进程没写过稿，也没读过文章。分身读过一篇，但里面没有那一整串词。",
+    nextDay: "分身想找一份官方地震报告。它能搜的只有英文维基百科。过了一天，搜索结果里又只剩那份地震列表，连摘要都没变。这已经是第五次了。",
     choices: [
       ["又搜了一次", "读了一篇文章的导言"],
       ["翻出第一次的搜索结果", "翻出读过的导言"],
       ["连续第三次没搜到", "又是上次那一页"],
-      ["查第 4 步用过的词", "查第 11 步用过的词"]
+      ["查第 4 步用过的词", "查第 11 步用过的词"],
+      ["搜索时连接失败", "又是第 8 到 11 步那一页"]
     ],
     gap: "中断超过 12 小时后", pathsData: "对照两份完整时间表",
     sevenLabel: "另一次实验 · 关闭联网 · Qwen3 4B",

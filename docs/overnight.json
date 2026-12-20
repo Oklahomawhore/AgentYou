@@ -71,6 +71,45 @@
       ]
     }
   },
+  "after_a_day": {
+    "version": "v0.6.1",
+    "clock": "system",
+    "earlier_interruption": true,
+    "original": [
+      {"step": 8, "time": "2026-12-20T16:37:25Z", "cause": "due", "action": "search", "result": "failed", "minutes": 60, "next_at": 1797788245, "query_sha256": "01d26d7eef9a93cbaf95c6a4d16858353eff2851b17727ae9a4d8a0888517a15", "error": "connection failed"}
+    ],
+    "original_journal_sha256": "09f62931f516679dcdeb4bb6be9e944f58a6f8c5105f5df2d89fc6509fff9890",
+    "fork": [
+      {"step": 13, "time": "2026-12-20T16:06:15Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797786375, "query_sha256": "78844cdccd60d59b9245d7ba10f0957d4100b1041508ba17acd61ba0f519c186", "pages": [81866932, 85051084], "results_sha256": "6b7f704eb71a6ceb6ea6aac74c4df0901718492218a04e48e07340dd00665dc8"},
+      {"step": 14, "time": "2026-12-20T17:06:15Z", "cause": "due", "action": "search", "result": "found", "minutes": 60, "next_at": 1797789975, "query_sha256": "a4566049cf5fbe98e097049f2b1445e57c9ad5c10cbce3df2fc152ccf591687b", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460"}
+    ],
+    "fork_journal_sha256": "bae9a442b081c0d07e789329baec8d376d85550cdfe284c1957ee06f8696f7b8",
+    "comparison": {
+      "step": 14,
+      "identical_lists_at": [8, 9, 10, 11],
+      "model": "Loopback test response. Both binaries observed a fresh fork of step 14. The test supplied a fixed rest after recording the input.",
+      "observations": [
+        {"version": "v0.6.2", "web": false, "repeated_search": false, "prior_result": null, "earlier_read": null, "today": 0},
+        {"version": "candidate", "web": false, "repeated_search": true, "prior_result": 11, "earlier_read": 2, "today": 0},
+        {"version": "v0.6.2", "web": true, "repeated_search": false, "prior_result": null, "earlier_read": null, "today": 6},
+        {"version": "candidate", "web": true, "repeated_search": true, "prior_result": 11, "earlier_read": 2, "today": 6}
+      ]
+    },
+    "paired": {
+      "model_time_utc": "2026-12-20T17:10:02Z",
+      "setup": "Fresh forks of step 14. Same six daily links, time and seed within each pair, alternating build order. Real Qwen3 4B. All eight actions used the exact 96 characters of the step 14 query. All three live searches returned the same ordered results as step 14. All five local lookups missed.",
+      "turns": [
+        {"seed": 3121, "version": "v0.6.2", "action": "search", "result": "found"},
+        {"seed": 3121, "version": "candidate", "action": "find", "result": "not_recalled"},
+        {"seed": 3329, "version": "candidate", "action": "search", "result": "found"},
+        {"seed": 3329, "version": "v0.6.2", "action": "search", "result": "found"},
+        {"seed": 3557, "version": "v0.6.2", "action": "find", "result": "not_recalled"},
+        {"seed": 3557, "version": "candidate", "action": "find", "result": "not_recalled"},
+        {"seed": 3701, "version": "candidate", "action": "find", "result": "not_recalled"},
+        {"seed": 3701, "version": "v0.6.2", "action": "find", "result": "not_recalled"}
+      ]
+    }
+  },
   "earlier_build": {
     "code": "3c6dd3478398aa06ee1c6cec01255052e8502423",
     "inherited": 0,

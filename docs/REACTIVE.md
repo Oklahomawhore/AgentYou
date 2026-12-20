@@ -25,7 +25,11 @@ If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise 
 
 ## When an old title comes up again
 
-Two consecutive searches can return exactly the same ordered results, including two empty lists. The next observation marks this as `repeated_search`. On that wake, or after a phrase lookup returns `not_recalled`, the journal checks whether the latest query contains a complete title it read before. The title must be bounded by spaces or the ends of the query. SQLite ignores ASCII case. Only the most recent matching read appears in `earlier_read`, with its original step, excerpt and revision link.
+When the last turn was a search, the journal checks its results against the other 15 turns in the recent window, newest first. The entire list must match, including order, page IDs, titles, links and snippets. Both models see `repeated_search` and the latest summary’s `same_results_as` identifies the nearest match. Two empty lists count only on adjacent turns and carry no step number.
+
+For example, step 14 returned the same list as steps 8–11. Step 12 was a lookup and step 13 returned a different list. The latest summary points to step 11. The stored result for step 14 stays unchanged. [See the two histories](overnight.json).
+
+On a repeat, or after a phrase lookup returns `not_recalled`, the journal checks whether the latest query contains a complete title it read before. The title must be bounded by spaces or the ends of the query. SQLite ignores ASCII case. Only the most recent matching read appears in `earlier_read`, with its original step, excerpt and revision link.
 
 The previous outcome stays intact. No new request, corroboration, watch or alarm comes from this lookup. The language model can still repeat itself. See the [two journals and paired trials](FIELD-TEST.md#english).
 
@@ -33,7 +37,7 @@ The previous outcome stays intact. No new request, corroboration, watch or alarm
 
 | Action | Result that can be checked |
 | --- | --- |
-| Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. Consecutive nonempty lists identical down to order and snippets carry `same_results_as` with the previous step number. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
+| Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
 | Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal keeps up to 960 characters of the introduction with a revision link. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
 | Recall | The id of a completed step. Its action and result enter the next turn. |

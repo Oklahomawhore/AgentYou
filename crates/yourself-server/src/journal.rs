@@ -404,7 +404,7 @@ impl Journal {
             |r| r.get(0),
         )?;
         scene["has_text"] = json!(has_text);
-        let mut index = Vec::new();
+        let mut index: Vec<Value> = Vec::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
         let mut aims = std::collections::HashSet::new();
@@ -436,14 +436,19 @@ impl Journal {
                         scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"],"update":older["update"]});
                     }
                 }
-            }
-            // Includes consecutive empty results and journals from before
-            // the host began recording same_results_as.
-            if index.len() == 1
-                && t["outcome"]["pages"].is_array()
-                && t["outcome"]["pages"] == scene["last"]["result"]["pages"]
-            {
-                scene["repeated_search"] = json!(true);
+            } else if let Some(pages) = t["outcome"]["pages"].as_array() {
+                // Newest first. Keep the nearest exact match in the summary,
+                // leaving the actual receipt intact. Empty lists have no
+                // specific page in common, so only compare adjacent ones.
+                if scene["repeated_search"] != true
+                    && (index.len() == 1 || !pages.is_empty())
+                    && Some(pages) == scene["last"]["result"]["pages"].as_array()
+                {
+                    scene["repeated_search"] = json!(true);
+                    if !pages.is_empty() {
+                        index[0]["same_results_as"] = t["step"].clone();
+                    }
+                }
             }
             let action = &t["plan"]["action"];
             let mut summary = json!({"step":t["step"], "result":t["outcome"]["kind"]});

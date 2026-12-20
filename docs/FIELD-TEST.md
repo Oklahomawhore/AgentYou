@@ -37,6 +37,18 @@
 
 同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
 
+### 隔了两步，它还能认出同一页吗？
+
+北京时间 12 月 21 日，我们用 [0.6.1](https://github.com/Oklahomawhore/AgentYou/releases/tag/v0.6.1) 的 Mac 程序让这两份记录继续。两边的记录都跨过了 24 小时，中间有前文提到的停机。
+
+- 00:06:15，分身第 13 步搜到两个条目。一个在第 11 步出现过，另一个在第 2 步读过导言。
+- 00:37:25，原进程第 8 步想找两地的地质构造资料。连接失败，没有拿到结果。
+- 01:06:15，分身第 14 步只搜到一个条目。列表和第 8、9、10、11 步一模一样，连摘要都没变。
+
+把分身前 14 步复制出来，用测试接口查看下一轮输入。0.6.2 只比较相邻两次结果，漏掉了这一次。新程序从最近 16 步里认出了第 11 步，还带回了第 2 步读过的导言。导言有原来的版本号，不能当成新证据。开关联网各检查了一次。测试接口都只回答休息。
+
+**看见重复之后呢？** 我们又用本机 Qwen3 4B 从这份历史跑了四组对照。每组的时刻、种子和当天的六条线索相同，轮换先运行的版本。八次都照搬了第 14 步的 96 个字符。0.6.2 两次上网，两次翻记录。新程序一次上网，三次翻记录。三次搜索都只拿到老结果，五次翻记录都没找到整句。没有一次拿到它想找的官方报告。[逐条结果和时间](overnight.json)在 `after_a_day` 里。
+
 ### 它会改变做法吗？
 
 原进程连续两次没搜到，分身则反复搜到同一页。我们复制了两边当时的记录，分别停在第 6 步和第 10 步。模型眼前都有一条自己先前写下的做法。程序一直允许它保留、替换或撤销这条做法，但[旧版](https://github.com/Oklahomawhore/AgentYou/tree/49131773bf3d492032077ab883523e599283ef0a)的填写示例里少了这一项。新版只在有过往记录时把它列出来。
@@ -212,6 +224,18 @@ Both lookups missed. Compare the phrase and query hashes in [the resumed records
 We tried several prompts on these two histories before choosing three fresh seeds. These small trials demonstrate what information was available. They do not establish that the model reliably changes course.
 
 The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
+
+### Would it recognize a result after two intervening turns?
+
+We resumed the two journals with the [0.6.1 Mac release](https://github.com/Oklahomawhore/AgentYou/releases/tag/v0.6.1). Both now span more than 24 hours, including the interruption above.
+
+- At 16:06:15 UTC on 20 December, the fork found two pages at step 13. One came up at step 11. It had read the other introduction at step 2.
+- At 16:37:25 the original tried to search for geological maps. The connection failed.
+- At 17:06:15 the fork got one page at step 14. The result list, down to the snippet, matched steps 8–11.
+
+We copied the fork’s first 14 entries and captured the next input using a test endpoint. Version 0.6.2 only compared adjacent results. The new build identified step 11 in the recent window. It also surfaced the introduction from step 2 with its original revision. It supplied no independent confirmation. We checked with web access on and off. The endpoint returned a fixed rest.
+
+**Did it change course?** In four pairs with local Qwen3 4B, we matched the time shown to the model, the seed and all six daily links. The builds alternated going first. All eight decisions reused the same 96 characters from step 14. Version 0.6.2 made two web searches and two local lookups. The new build made one web search and three local lookups. All three searches got the old result and all five lookups missed. None reached the official report it wanted. See [`after_a_day`](overnight.json) for the observations and outcomes.
 
 ### Can it change its approach?
 
