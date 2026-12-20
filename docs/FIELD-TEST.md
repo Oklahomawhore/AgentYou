@@ -2,6 +2,23 @@
 
 [English](#english)
 
+## 从同一段记忆出发，过一晚会怎样？
+
+北京时间 12 月 20 日 00:36:54，我们用本机 Qwen3 和一份空记录启动程序，允许它读英文维基百科。它搜了一次，给自己定了一小时后的闹钟。4 分 22 秒后，我们用 `--fork-from` 把已经写完的一步复制给另一个进程。我们没有给任何一方安排接下来要做的事。
+
+| 北京时间 | 原进程 | 分身 |
+| --- | --- | --- |
+| 00:41 到 01:41 | 到点又搜了一次，得到四个结果。 | 刚分出来就读了[一篇地震条目的导言](https://en.wikipedia.org/w/index.php?oldid=1392378256)，一小时后又去搜。 |
+| 02:36 到 02:41 | 调出了第 1 步的搜索结果。 | 调出了第 2 步读过的导言。 |
+| 03:41 到 06:36 | 换过搜索词，两次都没搜到。 | 搜了四次。第二次超时，一小时后再搜得到了两个结果。 |
+| 08:00，UTC 换日 | 又搜了一次，连续第三次没有结果。 | 重复了上一次搜索，得到同一条结果，连摘要也一样。 |
+
+两个进程都在真实时钟下运行。原进程一共走了 6 步。分身继承第 1 步后又走了 8 步。分身用 `--once` 跑完自己的第一步，再从同一目录继续。我们在换日后停掉了实验。两条轨迹合计 14 次独立决策。没有一次因网页修订提前醒来。
+
+[两份记录的时间、动作和结果](overnight.json)保留了旧程序的标签。它把零条结果也记成了 `found`，虽然列表里一项也没有。现在，没搜到会记成 `no_matches`，网络出错会记成 `failed`。连续两次搜到的列表完全相同时，程序会指出上一次的步数。测试确认了模型能看到这些区别。它下回会不会换个办法，还要再观察。
+
+同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。以下四次短实验用的是加速时钟。
+
 ## 没有人给它题目，它做了什么？
 
 我们选了本机模型、起始时间和可用动作。没有给它人物设定、研究目标、对话或待办。程序允许写作、回忆和休息。开启联网后，还能搜索和阅读英文维基百科。模型可以改变主意。每次醒来之前都会关闭再打开同一份数据库。
@@ -75,6 +92,23 @@ cargo run --locked --example wakes -- default_model 58736 1797119700 --web
 **Jev。** 这次用本机模拟接口检查了继续、转向、休息和失败四条路径。没有用真实密钥，也没有测试托管服务的判断质量。
 
 ## English
+
+### One shared memory, seven hours apart
+
+At 16:36:54 UTC on 19 December we started local Qwen3 with a blank journal and access to English Wikipedia. It made one search and chose to return in an hour. Four minutes and 22 seconds later we copied that single completed step with `--fork-from`. We gave neither process a task.
+
+| UTC | Original | Fork |
+| --- | --- | --- |
+| 16:41 to 17:41 | Searched again at its alarm. Four results. | Immediately read [an introduction about an earthquake](https://en.wikipedia.org/w/index.php?oldid=1392378256) and searched an hour later. |
+| 18:36 to 18:41 | Recalled its search from step 1. | Recalled its read from step 2. |
+| 19:41 to 22:36 | Tried two queries. Both returned empty lists. | Made four searches. The second timed out. An hour later it got two results. |
+| 00:00 on 20 December | Tried a third query and got another empty list. | Repeated its last query. It got the same single result, including the snippet. |
+
+We used the system clock. The original made six decisions. The fork inherited the first and made eight more, for 14 distinct decisions in all. We ran the fork’s first decision with `--once` and resumed it from the same directory. We stopped both after midnight. No article edit triggered a wake.
+
+[Times, actions and results](overnight.json) retain the original `found` label even for an empty list. Today an empty search produces `no_matches`. A timeout produces `failed`. Identical consecutive nonempty lists point back to the previous step. Tests check the feedback sent to the models. We have yet to see whether this changes their choices.
+
+The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The four shorter experiments below used an accelerated clock.
 
 ### What happened without an assignment?
 

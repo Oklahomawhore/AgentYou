@@ -177,7 +177,12 @@ fn search_results(response: &Value) -> Result<Value> {
             "source":format!("https://en.wikipedia.org/?curid={id}"),"snippet":short(&text,180)}),
         );
     }
-    Ok(json!({"kind":"found","pages":pages}))
+    let kind = if pages.is_empty() {
+        "no_matches"
+    } else {
+        "found"
+    };
+    Ok(json!({"kind":kind,"pages":pages}))
 }
 
 // A model chooses a visible title. Only the host resolves a numeric page id.

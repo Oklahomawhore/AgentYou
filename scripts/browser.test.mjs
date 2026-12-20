@@ -124,3 +124,30 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
     }
   });
 }
+
+test('two real clocks diverge after one inherited search, then meet at midnight', async () => {
+  const { clock, original, fork, earlier_build } = JSON.parse(await readFile(new URL('overnight.json', docs), 'utf8'));
+  assert.equal(clock, 'system');
+  assert.equal(fork.inherited, 1);
+  assert.equal(fork.first_entry_sha256, original.first_entry_sha256);
+  assert.deepEqual(fork.wakes[0], original.wakes[0]);
+  assert.equal(fork.wakes[1].cause, 'fork');
+  assert.notEqual(fork.wakes[1].action, original.wakes[1].action);
+  for (const { wakes } of [original, fork, earlier_build]) {
+    for (const [i, w] of wakes.entries()) {
+      const at = Date.parse(w.time) / 1000;
+      assert.equal(w.step, i + 1);
+      if (i && w.cause !== 'fork') assert.equal(at, wakes[i - 1].next_at);
+      const delay = w.result === 'failed' ? 60 : w.minutes;
+      assert.equal(w.next_at, Math.min(at + delay * 60, (Math.floor(at / 86400) + 1) * 86400));
+    }
+    assert.equal(wakes.at(-1).cause, 'day');
+    assert.equal(wakes.at(-1).time, '2026-12-20T00:00:00Z');
+  }
+  assert.deepEqual(original.wakes.slice(-3).map(w => w.pages), [[], [], []]);
+  assert.equal(fork.wakes[5].error, 'request timed out');
+  for (const key of ['query_sha256', 'results_sha256']) {
+    assert.match(fork.wakes.at(-1)[key], /^[a-f0-9]{64}$/);
+    assert.equal(fork.wakes.at(-1)[key], fork.wakes.at(-2)[key]);
+  }
+});

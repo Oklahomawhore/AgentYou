@@ -21,7 +21,7 @@ The article must have the same id and a strictly newer revision. An unchanged ve
 
 | Action | Result that can be checked |
 | --- | --- |
-| Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty result is possible. |
+| Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. Consecutive nonempty lists identical down to order and snippets carry `same_results_as` with the previous step number. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
 | Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal keeps up to 960 characters of the introduction with a revision link. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
 | Recall | The id of a completed step. Its action and result enter the next turn. |
