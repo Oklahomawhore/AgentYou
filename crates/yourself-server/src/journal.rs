@@ -410,11 +410,25 @@ impl Journal {
         let mut aims = std::collections::HashSet::new();
         let mut stmt = self
             .db
-            .prepare("SELECT entry FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
+            .prepare("SELECT entry,at,due FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
             let t = observed(serde_json::from_str(&row.get::<_, String>(0)?)?);
             if index.is_empty() {
+                // A copied step has an age, but its alarm belongs to the parent.
+                // Use the stored deadline, which may differ from the requested delay.
+                let previous: i64 = row.get(1)?;
+                let due: i64 = row.get(2)?;
+                let mut timing = json!({"elapsed_seconds":current.at.abs_diff(previous)});
+                if current.cause != "fork" {
+                    timing["requested_minutes"] = t["plan"]["minutes"].clone();
+                    if current.at > due {
+                        timing["late_by_seconds"] = json!(current.at.abs_diff(due));
+                    } else if current.at < due {
+                        timing["early_by_seconds"] = json!(current.at.abs_diff(due));
+                    }
+                }
+                scene["timing"] = timing;
                 scene["last"] = json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]});
                 if t["outcome"]["kind"] == "recalled" {
                     let step = t["outcome"]["step"].as_i64().ok_or("invalid recall")?;

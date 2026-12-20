@@ -110,6 +110,16 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     assert_eq!(requests[0].body["questions"]["direction"]["type"], "choice");
     assert!(requests[1].line.contains("/v1/chat/completions"));
     assert_eq!(requests[1].scene()["origin"], "");
+    assert!(requests[1].scene().get("timing").is_none());
+    assert!(requests[0].body["state"]["timing"].is_null());
+    // Midnight shortened the requested wait. The process was on time.
+    let midnight = json!({"elapsed_seconds":200,"requested_minutes":20});
+    assert_eq!(requests[2].body["state"]["timing"], midnight);
+    assert_eq!(requests[3].scene()["timing"], midnight);
+    assert_eq!(
+        requests[4].body["state"]["timing"],
+        json!({"elapsed_seconds":518400,"requested_minutes":20,"late_by_seconds":517200})
+    );
     assert!(requests[1].scene()["purpose"].is_null());
     assert_eq!(requests[0].body["state"]["wikipedia"], false);
     assert_eq!(requests[0].body["state"]["has_text"], false);
@@ -246,6 +256,7 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
     let mut own = fork.claim(610, "other model".into(), None)?.unwrap();
     assert_eq!(own.cause, "fork");
     assert_eq!(fork.scene(&own)?["origin"], "From a previous season");
+    assert_eq!(fork.scene(&own)?["timing"], json!({"elapsed_seconds":600}));
     own.plan = Some(serde_json::from_value(
         json!({"aim":"summer","next":"return","minutes":10,"action":writing("New","summer",Some(1))}),
     )?);
@@ -428,6 +439,11 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
     let calls: Vec<_> = requests.try_iter().collect();
     let seen = calls[4].scene();
     assert_eq!(seen["last"]["result"]["kind"], "failed");
+    // The failed read requested five minutes. The host used its one-hour delay.
+    assert_eq!(
+        seen["timing"],
+        json!({"elapsed_seconds":3600,"requested_minutes":5})
+    );
     assert_eq!(seen["purpose"]["aim"], "collect echoes");
     assert!(seen["method"].is_null());
     assert!(!seen.to_string().contains("Wrong result"));
@@ -531,6 +547,10 @@ async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<
     );
     let scene = requests[7].scene();
     assert_eq!(scene["cause"], "revision");
+    assert_eq!(
+        scene["timing"],
+        json!({"elapsed_seconds":7200,"requested_minutes":240,"early_by_seconds":7200})
+    );
     assert_eq!(scene["update"]["excerpt_changed"], true);
     assert_eq!(scene["last"]["result"]["excerpt"], "original");
     assert_eq!(scene["today"]["pages"][0]["page"], 87);

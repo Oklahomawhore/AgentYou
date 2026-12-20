@@ -148,7 +148,7 @@ fn valid_name(value: &str) -> bool {
 fn attention_request(model: &str, scene: &Value) -> Value {
     // Only the small decision view is sent to System One. Keep raw work and
     // source text available for the second model without expanding this view.
-    let state = json!({"time":scene["utc"],"cause":scene["cause"],"purpose":scene["purpose"],"method":scene["method"],
+    let state = json!({"time":scene["utc"],"timing":scene["timing"],"cause":scene["cause"],"purpose":scene["purpose"],"method":scene["method"],
         "last_result":scene["last"]["result"]["kind"], "today":scene["today"],
         "has_text":scene["has_text"],"wikipedia":scene["web"],
         "repeated_search":scene["repeated_search"],"earlier_title":scene["earlier_read"]["result"]["title"],
