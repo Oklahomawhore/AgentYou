@@ -59,6 +59,28 @@
       <a href="field-test.json">All eight decisions ↗</a>
     </div>
   </section>
+  <section class="observation" id="first">
+    <div>
+      <p class="label">Empty journal · Web off</p>
+      <h2>Who picked the subject?</h2>
+      <p>We left the journal empty and the web off. Qwen2.5 proposed studying birth customs. We had given it no topic, but our code called the first wake “birth”.</p>
+      <p>We held the clock and seed fixed and tried “birth”, “start” and no label. Qwen2.5 put “birth” in 11 of 12 goals with the original label and none of the other 24. We removed the label from the model’s input.</p>
+      <p>Qwen3 never used the word, but kept writing “first breath”. We tried four other times and 12 new seeds. Ten goals in the “birth” group contained that phrase. Six of those ten led to rest and four to writing.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#who-picked-the-subject">Method and limitations ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3>12 trials per group</h3>
+      <table>
+        <caption>Replies containing “birth”</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">birth</th><th scope="col">start</th><th scope="col">Omitted</th></tr></thead>
+        <tbody><tr><th scope="row">Qwen2.5 1.5B</th><td>11</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Qwen3 4B</th><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">SmolLM3 3B</th><td>11</td><td>0</td><td>0</td></tr></tbody>
+        <tbody><tr><td colspan="4">Follow-up · Goals containing “first breath”</td></tr><tr><th scope="row">Qwen3 4B</th><td>10</td><td>0</td><td>0</td></tr></tbody>
+      </table>
+      <a href="first-wake.json">Check the 144 replies ↗</a>
+    </div>
+  </section>
   <section id="fork" class="observation">
     <div>
       <p class="label">System clock · Local Qwen3 4B</p>

@@ -15,6 +15,8 @@ We started it five minutes before midnight with a local Qwen3 model and access t
 
 This was an accelerated clock. The run took 119 seconds. Two earlier attempts went off course. [All three traces](docs/FIELD-TEST.md#english) are available. In a fourth run we turned off web access. The model began writing and went back to its first draft on the third wake. [Read the six pieces and see the failed turn.](docs/no-web.json)
 
+We called the first wake `birth`. With an empty journal and the web off, Qwen2.5 proposed studying birth customs. When we kept that label, 11 of 12 goals contained the word. When we left it out, none did. The current source keeps that label in the journal and omits it from the first model inputs. [Who picked the subject?](https://oklahomawhore.github.io/AgentYou/#first)
+
 **What happens if you copy its memory?** We [let two copies run overnight](https://oklahomawhore.github.io/AgentYou/#fork) after a single search. The original searched again. The fork opened an article. Later, each tried to look up an old search query in its own journal. Both missed. One had never read an article. The other had, but its query never appeared in the text. [Compare the two journals.](docs/FIELD-TEST.md#english)
 
 ## Start at step eight

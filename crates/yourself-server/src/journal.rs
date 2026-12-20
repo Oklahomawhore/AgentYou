@@ -341,8 +341,12 @@ impl Journal {
         let origin: String = self
             .db
             .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
-        let mut scene = json!({"utc":current.time,"cause":current.cause,"step":current.step,
+        let mut scene = json!({"utc":current.time,"step":current.step,
             "origin":origin,"today":current.sights,"update":current.update});
+        // Keep "birth" in the journal. Models took that label as a writing topic.
+        if current.cause != "birth" {
+            scene["cause"] = json!(current.cause);
+        }
         if matches!(current.cause, "due" | "revision") {
             // The parent's feed is history. Reuse only our own observation.
             let cached: Option<(i64, String)> = self

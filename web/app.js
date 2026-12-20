@@ -6,6 +6,7 @@ const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const night = require('../docs/overnight.json');
+const firstWake = require('../docs/first-wake.json');
 const writing = require('../docs/lookup-history.json');
 const repo = 'https://github.com/Oklahomawhore/AgentYou';
 const site = 'https://oklahomawhore.github.io/AgentYou/';
@@ -49,6 +50,28 @@ function manuscripts(c) {
   }
   return `${group(c.originals, c.piece, originals)}
         ${group(c.continuations, c.draft, drafts)}`;
+}
+
+function firstObservations(c) {
+  const tags = ['birth', 'start', 'omit'];
+  const header = [c.model, 'birth', 'start', c.withheld]
+    .map(name => `<th scope="col">${esc(name)}</th>`).join('');
+  const rows = firstWake.series.map(series => {
+    const follow = series.phase === 'follow-up';
+    const answers = series.runs.filter(r => follow
+      ? r.outcome.kind !== 'failed' && /first breath/i.test(JSON.parse(r.message).aim)
+      : /birth/i.test(r.message));
+    const cells = tags.map(tag => `<td>${answers.filter(r => r.condition === tag).length}</td>`);
+    const name = follow ? c.recheck : series.model;
+    return `<tr><th scope="row">${esc(name)}</th>${cells.join('')}</tr>`;
+  });
+  return `<h3>${esc(c.answerCount)}</h3>
+      <table>
+        <caption>${esc(c.firstCount)}</caption>
+        <thead><tr>${header}</tr></thead>
+        <tbody>${rows.slice(0, 3).join('\n')}</tbody>
+        <tbody><tr><td colspan="4">${esc(c.secondCount)}</td></tr>${rows[3]}</tbody>
+      </table>`;
 }
 
 function archive(locale) {
@@ -116,6 +139,20 @@ function archive(locale) {
       <h3>${c.records} <span>UTC</span></h3>
       <ol>${rows.join('\n')}</ol>
       <a href="field-test.json">${c.data} ↗</a>
+    </div>
+  </section>
+  <section class="observation" id="first">
+    <div>
+      <p class="label">${c.cue}</p>
+      <h2>${c.whoChose}</h2>
+      <p>${c.linux}</p>
+      <p>${c.words}</p>
+      <p>${c.later}</p>
+      <a href="${repo}/blob/master/docs/FIELD-TEST.md#${zh ? '这算谁出的题' : 'who-picked-the-subject'}">${c.notes} ↗</a>
+    </div>
+    <div class="ledger branches">
+      ${firstObservations(c)}
+      <a href="first-wake.json">${c.replyData} ↗</a>
     </div>
   </section>
   <section id="fork" class="observation">
