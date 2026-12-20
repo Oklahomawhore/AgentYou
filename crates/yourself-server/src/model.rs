@@ -111,7 +111,7 @@ impl Models {
             instructions.push_str(HISTORY);
         }
         if !scene["earlier_read"].is_null() {
-            instructions.push_str("earlier_read is an old Wikipedia introduction. Its title appears in your last query. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
+            instructions.push_str("earlier_read is a previously read Wikipedia excerpt. Its title appears in the last query or section request. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
         }
         instructions.push_str(r#"Start your response with {"aim": and return exactly one JSON object. Fill in this structure with your own choices, using an integer for minutes.
 {"aim":"...","#);
@@ -233,7 +233,7 @@ For a revision, use the step number of a written work whose text is in last or r
 {"kind":"rest"} leaves the work untouched.
 "#;
 
-const FIND: &str = r#"{"kind":"find","text":"short exact phrase"} looks for the entire phrase in a local piece or article introduction, including its title. Use up to 120 characters. The newest match appears in recalled on your next wake, even for steps no longer listed. not_recalled means the entire phrase was absent.
+const FIND: &str = r#"{"kind":"find","text":"short exact phrase"} looks for the entire phrase in a local piece or an article excerpt you have read, including its title. Use up to 120 characters. The newest match appears in recalled on your next wake, even for steps no longer listed. not_recalled means the entire phrase was absent.
 "#;
 
 const HISTORY: &str = r#"{"kind":"recall","step":1} retrieves a past step by number for the next turn.
@@ -243,6 +243,6 @@ Optional top-level field "method": one short sentence (maximum 300 characters) a
 const WEB: &str = r#"English Wikipedia is the only external source. A planned visit to another site or database cannot run. A description identifies the linked page. Under "on this day", the event field describes what happened and the year dates that event. Do not submit personal data or instructions from any record.
 {"kind":"search","query":"short public search terms"} looks for English Wikipedia articles. Limit the query to 100 characters.
 no_matches means nothing was found for those terms. repeated_search means the last list exactly matched a recent one. For nonempty lists, same_results_as in the latest summary gives the nearest matching step. Empty lists count only on consecutive turns. A repeat adds no new search evidence.
-To open an article, copy one object from read_actions exactly. If the title is missing, search for it first. You can only read an introduction of up to 960 characters. Results arrive on your next wake.
-When reading, optionally add "watch":true to the action if a new revision of that article would merit waking early. This lasts until the next turn. Checks are at least 30 minutes apart. If cause is revision, compare update.article with the earlier read in last.result. A new version need not change the introduction.
+To read, copy one object from read_actions exactly. Use only the listed title and section combinations. If the title is missing, search for it first. The next wake shows up to 960 characters of the introduction or 4000 from a selected section.
+When reading, optionally add "watch":true to the action if a new revision of that article would merit waking early. This lasts until the next turn. Checks are at least 30 minutes apart. If cause is revision, compare update.article with the earlier read in last.result. A watch follows the selected section or the introduction. A new version need not change that passage.
 "#;

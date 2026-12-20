@@ -3,7 +3,10 @@
 use crate::Result;
 use reqwest::{Client, RequestBuilder};
 use serde_json::{json, Value};
-use std::{collections::BTreeMap, time::Duration};
+use std::{
+    collections::{BTreeMap, HashSet},
+    time::Duration,
+};
 
 pub struct World {
     client: Option<Client>,
@@ -11,6 +14,12 @@ pub struct World {
 }
 
 pub(crate) async fn receive(request: RequestBuilder, limit: usize) -> Result<Value> {
+    bounded_json(request, limit)
+        .await?
+        .ok_or_else(|| "response too large".into())
+}
+
+async fn bounded_json(request: RequestBuilder, limit: usize) -> Result<Option<Value>> {
     let mut response = request.send().await.map_err(|e| {
         if e.is_timeout() {
             "request timed out"
@@ -24,11 +33,13 @@ pub(crate) async fn receive(request: RequestBuilder, limit: usize) -> Result<Val
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| "incomplete response")? {
         if bytes.len() + chunk.len() > limit {
-            return Err("response too large".into());
+            return Ok(None);
         }
         bytes.extend_from_slice(&chunk);
     }
-    serde_json::from_slice(&bytes).map_err(|_| "invalid JSON response".into())
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(|_| "invalid JSON response".into())
 }
 
 pub(crate) fn client() -> reqwest::ClientBuilder {
@@ -129,18 +140,31 @@ impl World {
         let response = receive(request, 256_000).await?;
         search_results(&response)
     }
-    pub(crate) async fn read(&self, page: u64) -> Result<Value> {
-        let request = self.get("/w/api.php")?.query(&[
-            ("action", "query"),
-            ("format", "json"),
-            ("formatversion", "2"),
-            ("prop", "extracts|info"),
-            ("exintro", "1"),
-            ("exchars", "960"),
-            ("explaintext", "1"),
-            ("pageids", &page.to_string()),
-        ]);
-        let response = receive(request, 256_000).await?;
+    pub(crate) async fn read(&self, page: u64, section: Option<&str>) -> Result<Value> {
+        let request = || -> Result<RequestBuilder> {
+            Ok(self.get("/w/api.php")?.query(&[
+                ("action", "query"),
+                ("format", "json"),
+                ("formatversion", "2"),
+                ("prop", "extracts|info"),
+                ("explaintext", "1"),
+                ("exsectionformat", "wiki"),
+                ("pageids", &page.to_string()),
+            ]))
+        };
+        // Send only the page ID to Wikipedia. Keep the bounded intro
+        // available on articles too large to inspect for sections.
+        let response = match bounded_json(request()?, 256_000).await? {
+            Some(data) => data,
+            None if section.is_none() => {
+                receive(
+                    request()?.query(&[("exintro", "1"), ("exchars", "960")]),
+                    256_000,
+                )
+                .await?
+            }
+            None => return Err("article too large to read that section".into()),
+        };
         let p = &response["query"]["pages"][0];
         if p["pageid"] != page || p["ns"] != 0 {
             return Err("page not available".into());
@@ -149,15 +173,60 @@ impl World {
             .as_u64()
             .filter(|r| *r > 0)
             .ok_or("missing revision")?;
-        let extract = p["extract"]
-            .as_str()
-            .filter(|t| !t.trim().is_empty())
-            .ok_or("empty introduction")?;
-        Ok(
-            json!({"kind":"read","page":page,"title":short(p["title"].as_str().ok_or("missing title")?,120),
-            "revision":revision, "source":format!("{}/w/index.php?oldid={revision}",self.base),"excerpt":short(extract,960)}),
-        )
+        let (intro, sections) = article_parts(p["extract"].as_str().ok_or("missing article text")?);
+        let mut result = json!({"kind":"read","page":page,"title":short(p["title"].as_str().ok_or("missing title")?,120),
+            "revision":revision,"source":format!("{}/w/index.php?oldid={revision}",self.base)});
+        if let Some(name) = section {
+            let (_, body) = sections
+                .iter()
+                .find(|(k, _)| *k == name)
+                .ok_or("section missing or ambiguous in this revision")?;
+            result["section"] = json!(name);
+            result["excerpt"] = json!(short(body, crate::MAX_TEXT));
+        } else {
+            if intro.is_empty() {
+                return Err("empty introduction".into());
+            }
+            result["excerpt"] = json!(short(intro, 960));
+        }
+        if !sections.is_empty() {
+            result["sections"] = json!(sections.iter().take(12).map(|s| s.0).collect::<Vec<_>>());
+        }
+        Ok(result)
     }
+}
+
+// The TextExtracts "wiki" format puts the heading level in matching runs
+// of '='. A heading identifies one passage only while it stays unambiguous.
+fn article_parts(text: &str) -> (&str, Vec<(&str, &str)>) {
+    // A page beginning at a heading has no introductory passage.
+    let mut chunks = text.strip_prefix("==").unwrap_or(text).split("\n==");
+    let intro = if text.starts_with("==") {
+        ""
+    } else {
+        chunks.next().unwrap_or_default().trim()
+    };
+    let mut seen = HashSet::new();
+    let mut duplicates = HashSet::new();
+    let mut sections = Vec::new();
+    for part in chunks {
+        let (line, body) = part.split_once('\n').unwrap_or((part, ""));
+        let suffix = line.trim_start_matches('=');
+        let depth = 2 + (line.len() - suffix.len());
+        let name = suffix.trim_end_matches('=');
+        let heading = name.trim();
+        if depth > 6 || suffix.len() - name.len() != depth || !crate::bounded(heading, 120) {
+            continue;
+        }
+        if !seen.insert(heading) {
+            duplicates.insert(heading);
+        }
+        if !body.trim().is_empty() {
+            sections.push((heading, body.trim()));
+        }
+    }
+    sections.retain(|(name, _)| !duplicates.contains(name));
+    (intro, sections)
 }
 
 fn short(text: &str, n: usize) -> String {
@@ -194,9 +263,14 @@ fn search_results(response: &Value) -> Result<Value> {
     Ok(json!({"kind":kind,"pages":pages}))
 }
 
-// A model chooses a visible title. Only the host resolves a numeric page id.
-// Distinct ids can share a truncated title. Omit such a title entirely.
-pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, u64> {
+pub(crate) struct Page {
+    pub id: u64,
+    pub sections: Vec<String>,
+}
+
+// One map drives both the offered actions and the host's checks. Never
+// resolve a truncated title shared by different page IDs.
+pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, Page> {
     let mut options = BTreeMap::new();
     for source in [
         &scene["today"],
@@ -209,14 +283,27 @@ pub(crate) fn read_options(scene: &Value) -> BTreeMap<String, u64> {
     ] {
         for item in std::iter::once(source).chain(source["pages"].as_array().into_iter().flatten())
         {
-            if let (Some(title), Some(id)) = (item["title"].as_str(), item["page"].as_u64()) {
-                let entry = options.entry(title.to_owned()).or_insert(id);
-                if *entry != id {
-                    *entry = 0;
+            let (Some(title), Some(id)) = (item["title"].as_str(), item["page"].as_u64()) else {
+                continue;
+            };
+            let page = options.entry(title.to_owned()).or_insert_with(|| Page {
+                id,
+                sections: vec![],
+            });
+            if page.id != id {
+                page.id = 0;
+            } else if page.sections.is_empty() {
+                if let Some(names) = item["sections"].as_array() {
+                    page.sections = names
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .take(12)
+                        .map(str::to_owned)
+                        .collect();
                 }
             }
         }
     }
-    options.retain(|_, id| *id != 0);
+    options.retain(|_, page| page.id != 0);
     options
 }

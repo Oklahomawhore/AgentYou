@@ -170,6 +170,23 @@ Qwen2.5 有 11 次直接把这个词写进目标。拿种子 6104 那一组来�
 
 第五步有一篇 715 个字符的稿子没保存，原因是计划里写给下一轮的说明有 303 个字符，超了三个。我们[把存储和阅读长度分开](https://github.com/Oklahomawhore/AgentYou/commit/19a4796e47f8af0221825b7ac807007d38bc36ec)，用原来前五次模型返回的内容做了固定重放。第五步的稿子得以完整保存，说明保留了 303 个字符，下一轮只收到前 300 个。这个重放结果单列在 `replay`，原始第五步仍然是失败。
 
+### 读完导言以后
+
+**谁让它去查溺水？** 我们给一份空记录接上本机 Qwen3 4B 和英文维基百科。它在三条线索里选了飓风 Frances。午夜一过，首页换了。它打开自己刚搜到的[那篇文章](https://en.wikipedia.org/w/index.php?oldid=1392545612)，又从目录里挑了 `Florida`。
+
+前三次送给模型的内容都没有 `drowning` 和 `carbon monoxide poisoning`。第四次，它看到了佛州这一节，也第一次看见这两处文字。它随即去翻自己的记录，把两个词连在一起查。第七步又查了一次。两次都没找到，因为原文中这两处隔了一百多个字符。程序没法证明它理解了这段话。
+
+这一次用加速时钟跑了 74 秒，八步里搜了四次，读了一次导言和一节正文，在本地查了两次。没有人输入题目或指定章节。此前我们用同一天的首页改过阅读功能，下面是改动过程。
+
+| 试验 | 沿用先前的模型回答 | 随后发生了什么 |
+| --- | --- | --- |
+| [原先的程序](https://github.com/Oklahomawhore/AgentYou/commit/317747fe4f8f1eb4ee1680b3e262538128b74547) | 无 | 想查佛州的风暴潮。导言的 960 个字符里没有这几个字。随后三次上网搜到同一组条目，三次在本地没找到整句。 |
+| 给它看小标题 | 前两步 | 它打开了 `Florida`。这一节的前 4,000 个字符里有 `storm surge`。接下来五步都要读不存在的小节。 |
+| 选错时保留旧文和目录 | 前四步，含一次失败 | 后四步还是反复选了不存在的 `Storm surge`。 |
+| 把能读的小节逐条列成选项 | 前两步 | 它读了两次 `Florida`，又去查海岸侵蚀。没有请求被拒绝。两次本地查找都没命中。 |
+
+[五次试跑及两组离线对照](read-sections.json)都用了同一个起点。沿用回答时重新请求网页，结果顺序可能改变。每轮实际运行时间、沿用了哪几步、网上读到哪一版和失败原因都保留了。加速时钟跳过两次醒来之间的改版检查。0.6.2 的可执行文件只读导言。
+
 ### 如何复核
 
 [本机模型与启动说明](TRY.md) · [实验程序](../crates/yourself-server/examples/wakes.rs) · [运行时的判断规则](REACTIVE.md)
@@ -375,6 +392,23 @@ Each run began with a fresh journal. We changed the code between runs. Nobody su
 [Eight decisions and six pieces of writing](no-web.json) came from a fourth run. We removed `--web`. There was no writing assignment. At step 3 the model recalled its first piece, *The First Whisper*. Its next piece shifted from sound to touch. The seventh title says “Revised”. With `revises` set to null the program recorded a separate work. These texts are generated fiction.
 
 Step 5 lost a 715-character piece because a note for the next wake exceeded its 300-character limit by three. We [separated storage from the next prompt](https://github.com/Oklahomawhore/AgentYou/commit/19a4796e47f8af0221825b7ac807007d38bc36ec), then replayed the first five recorded model responses. The fifth piece survived in full, as did the 303-character note. The next prompt included the first 300 characters of the note. The fixed replay is recorded separately under `replay`. Step 5 still shows the original failure.
+
+### Past the introduction
+
+**Where did the word “drowning” come from?** We started local Qwen3 4B with an empty journal and access to English Wikipedia. It chose Hurricane Frances from three leads. At midnight the daily list changed. It opened [a page it had found](https://en.wikipedia.org/w/index.php?oldid=1392545612) and chose the Florida section.
+
+The first three model inputs contained neither “drowning” nor “carbon monoxide poisoning”. Both appeared in the fourth input, in the Florida passage. The model joined them in one phrase and looked it up in its journal. It tried again at step 7. Both lookups missed. The two expressions were over a hundred characters apart. The sequence cannot establish comprehension.
+
+This run took 74 seconds on an accelerated clock. Four searches, one introduction, one section and two local lookups. We supplied no topic or section name. We had already used this opening feed to develop the reading feature.
+
+| Trial | Earlier replies replayed | What the model did next |
+| --- | --- | --- |
+| [Intro only](https://github.com/Oklahomawhore/AgentYou/commit/317747fe4f8f1eb4ee1680b3e262538128b74547) | None | Wanted information on storm surge in Florida. The first 960 characters lacked the phrase. Three searches returned the same list. Three local lookups missed. |
+| Show headings | First two | Opened Florida. The first 4,000 characters included “storm surge”. Its next five requests named unavailable sections. |
+| Keep the excerpt and headings after a bad choice | First four, including the first failure | Asked for the nonexistent “Storm surge” heading four more times. |
+| List each available action | First two | Read Florida twice, then looked for coastal erosion. No requests were rejected. Both local lookups missed. |
+
+[Five runs and two sets of offline choices](read-sections.json) share one starting point. Even when replaying a saved reply, the program fetched live pages and result order could change. The file identifies the replayed steps, timings, revisions and failures. The accelerated clock skips revision checks between wakes. The 0.6.2 binaries read introductions only.
 
 ### How to repeat the setup
 

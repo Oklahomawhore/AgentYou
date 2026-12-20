@@ -32,6 +32,8 @@ pub enum Action {
     },
     Read {
         title: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        section: Option<String>,
         /// Allow this article to wake the process early, until the next turn.
         #[serde(default)]
         watch: bool,
@@ -80,7 +82,9 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
-            Action::Read { title, .. } => web && bounded(title, 120),
+            Action::Read { title, section, .. } => {
+                web && bounded(title, 120) && section.as_ref().is_none_or(|s| bounded(s, 120))
+            }
             Action::Write {
                 title,
                 text,
@@ -120,15 +124,22 @@ async fn act(
     history: &Journal,
     world: &World,
     plan: &Plan,
-    options: &std::collections::BTreeMap<String, u64>,
+    options: &std::collections::BTreeMap<String, world::Page>,
 ) -> Result<Value> {
     match &plan.action {
         Action::Search { query } => world.search(query).await,
-        Action::Read { title, .. } => {
+        Action::Read { title, section, .. } => {
             let page = options
                 .get(title)
                 .ok_or("title unavailable, choose from read_actions or search first")?;
-            world.read(*page).await
+            if let Some(name) = section {
+                if !page.sections.contains(name) {
+                    return Err(
+                        "no such section, choose a heading from sections or another action".into(),
+                    );
+                }
+            }
+            world.read(page.id, section.as_deref()).await
         }
         Action::Write { .. } => Ok(json!({"kind":"written"})),
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
@@ -159,10 +170,18 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
     scene["attention"] = json!(attention);
     let options = world::read_options(&scene);
     if world.online() {
-        scene["read_actions"] = json!(options
+        let mut actions: Vec<_> = options
             .keys()
             .map(|title| json!({"kind":"read","title":title}))
-            .collect::<Vec<_>>());
+            .collect();
+        for (title, page) in &options {
+            actions.extend(
+                page.sections
+                    .iter()
+                    .map(|name| json!({"kind":"read","title":title,"section":name})),
+            );
+        }
+        scene["read_actions"] = Value::Array(actions);
     }
     let plan = models.choose(&scene).await?;
     plan.check(history, &scene)?;
@@ -201,11 +220,12 @@ pub async fn tick(
     let mut update = None;
     if world.online() && now < history.due()? {
         if let Some((step, page, previous)) = history.reserve_check(now)? {
-            match world.read(page).await {
+            let prior = history.entry(step)?.ok_or("missing watched read")?;
+            let section = prior["outcome"]["section"].as_str();
+            match world.read(page, section).await {
                 Ok(article) if article["revision"].as_u64().is_some_and(|r| r > previous) => {
                     // An edit elsewhere on the page may leave all the text
                     // available to this process unchanged.
-                    let prior = history.entry(step)?.ok_or("missing watched read")?;
                     let changed = prior["outcome"]["excerpt"] != article["excerpt"];
                     update = Some(json!({"step":step,"previous":previous,
                         "excerpt_changed":changed,"article":article}));

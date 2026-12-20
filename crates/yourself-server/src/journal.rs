@@ -217,7 +217,12 @@ impl Journal {
     // between spaces in the query is a separate observation, with its source.
     fn earlier_read(&self, scene: &Value) -> Result<Option<Value>> {
         let last = &scene["last"];
-        let cue = if scene["repeated_search"] == true {
+        // If a heading was unavailable, keep the actual earlier page in view.
+        // Only the exact title can recover a section's source.
+        let retry = last["result"]["kind"] == "failed" && last["action"]["section"].is_string();
+        let cue = if retry {
+            last["action"]["title"].as_str()
+        } else if scene["repeated_search"] == true {
             last["action"]["query"].as_str()
         } else if last["result"]["kind"] == "not_recalled" {
             last["action"]["text"].as_str()
@@ -229,9 +234,10 @@ impl Journal {
             .db
             .query_row(
                 "SELECT entry FROM turns WHERE done AND entry->>'$.outcome.kind'='read'
-                 AND instr(' ' || lower(?1) || ' ', ' ' || lower(entry->>'$.outcome.title') || ' ')
+                 AND CASE WHEN ?2 THEN entry->>'$.outcome.title'=?1
+                     ELSE instr(' ' || lower(?1) || ' ', ' ' || lower(entry->>'$.outcome.title') || ' ') END
                  ORDER BY id DESC LIMIT 1",
-                [query],
+                params![query, retry],
                 |row| row.get(0),
             )
             .optional()?;
