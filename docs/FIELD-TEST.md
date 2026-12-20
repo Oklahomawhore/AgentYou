@@ -37,6 +37,19 @@
 
 同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
 
+### 它会改变做法吗？
+
+原进程连续两次没搜到，分身则反复搜到同一页。我们复制了两边当时的记录，分别停在第 6 步和第 10 步。模型眼前都有一条自己先前写下的做法。程序一直允许它保留、替换或撤销这条做法，但[旧版](https://github.com/Oklahomawhore/AgentYou/tree/49131773bf3d492032077ab883523e599283ef0a)的填写示例里少了这一项。新版只在有过往记录时把它列出来。
+
+初试时，示例里填空值的一版有一次格式错误。改成文字占位后，六次都写了新句子，其中一次提出的搜索词超长。我们换了三个随机种子（484、591、694），两份记录各跑三组，保持组内时刻和种子相同。每次都走实际的本机 Qwen3 4B 和程序校验。搜索访问当时在线的英文维基百科，按词查找只查本机。
+
+| 六次选择 | 没填做法 | 原话照抄 | 措辞有变 | 搜索有结果 | 搜索没结果 | 本机没找到 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 旧版 | 6 | 0 | 0 | 2 | 2 | 2 |
+| 新版 | 0 | 2 | 4 | 4 | 1 | 1 |
+
+每次结束后再复制一份，关掉联网，用测试接口核对下一次收到的内容。十二次都带上了实际结果和当时有效的做法。有一次，新做法是从断层图转去查历史地震，搜索结果里却有《土耳其》。分身依然没拿到想找的官方报告。换了说法、搜到条目，哪一项都不能单独算作进步。
+
 ### 加上条目说明，它会换个题目吗？
 
 [12 月 20 日的首页](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/20)同时列出一次工厂爆炸和一次地震。我们让本机 Qwen3 4B 从空记录开始选题，只收集第一步的提议，没执行搜索。程序原先只保留了这两条新闻的链接标题。我们试着把首页已经提供的条目说明也留下。
@@ -185,6 +198,19 @@ Both lookups missed. Compare the phrase and query hashes in [the resumed records
 We tried several prompts on these two histories before choosing three fresh seeds. These small trials demonstrate what information was available. They do not establish that the model reliably changes course.
 
 The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
+
+### Can it change its approach?
+
+We copied the original after step 6, following two empty searches, and the fork after step 10, following repeated results. Both had previously recorded an approach. The [old guide](https://github.com/Oklahomawhore/AgentYou/tree/49131773bf3d492032077ab883523e599283ef0a) allowed the model to keep, replace or retire it, but the output example omitted the optional field. The new example includes it after the first recorded turn.
+
+In preliminary trials a null example led to one malformed response. A text placeholder led to six new sentences and one overlong proposed query. We then used three fresh seeds (484, 591, 694) per history. Time and seed matched within each pair. Local Qwen3 4B made the choices. The executable validated them and ran searches against live English Wikipedia. Phrase lookups stayed local.
+
+| Six choices | Field omitted | Exact repeat | Wording changed | Search with hits | Empty search | Local miss |
+| --- | --- | --- | --- | --- | --- | --- |
+| Earlier | 6 | 0 | 0 | 2 | 2 | 2 |
+| Revised | 0 | 2 | 4 | 4 | 1 | 1 |
+
+We forked each result with web access off and captured the next request with a local fixture. All twelve carried the actual outcome and the current approach. One change shifted from maps to past seismic events and returned a page on Turkey. The fork still never obtained the official report it was looking for. A new sentence or a search hit alone tells us little about progress.
 
 ### Do page descriptions change its choice?
 
