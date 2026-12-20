@@ -5,10 +5,31 @@ const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
+const night = require('../docs/overnight.json');
 const repo = 'https://github.com/Oklahomawhore/AgentYou';
 const site = 'https://oklahomawhore.github.io/AgentYou/';
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+function comparison(c) {
+  const { original: { wakes: a }, fork: { wakes: b }, resumed } = night;
+  const stamp = w => `<time datetime="${esc(w.time)}">${esc(w.time.slice(5, 16).replace('T', ' '))}</time>`;
+  const rows = [[a[1], b[1]], [a[2], b[3]], [a.at(-1), b.at(-1)], [resumed.original[0], resumed.fork[2]]];
+  const lines = rows.map((pair, i) => {
+    const cells = pair.map((w, j) => `<td>${stamp(w)}${esc(c.choices[i][j])}</td>`);
+    const pause = i === 3 ? `<tr><td colspan="2">${esc(c.gap)}</td></tr>` : '';
+    return `${pause}<tr>${cells.join('')}</tr>`;
+  });
+  return `<h3>${esc(c.shared)} <span>${stamp(a[0])} UTC</span></h3>
+      <svg viewBox="0 0 400 32" width="400" height="32" aria-hidden="true">
+        <path d="M200 0v5q0 9-10 9h-80q-10 0-10 10v4M200 5q0 9 10 9h80q10 0 10 10v4" fill="none" stroke="currentColor"/>
+        <circle cx="100" cy="28" r="3"/><circle cx="300" cy="28" r="3"/>
+      </svg>
+      <table>
+        <thead><tr><th scope="col">${esc(c.paths[0])}</th><th scope="col">${esc(c.paths[1])}</th></tr></thead>
+        <tbody>${lines.join('\n')}</tbody>
+      </table>`;
+}
 
 function archive(locale) {
   const c = notes[locale];
@@ -75,6 +96,18 @@ function archive(locale) {
       <h3>${c.records} <span>UTC</span></h3>
       <ol>${rows.join('\n')}</ol>
       <a href="field-test.json">${c.data} ↗</a>
+    </div>
+  </section>
+  <section id="fork" class="observation">
+    <div>
+      <p class="label">${c.split}</p>
+      <h2>${c.splitTitle}</h2>
+      <p>${c.origin}</p>
+      <p>${c.reunion}</p>
+    </div>
+    <div class="ledger branches">
+      ${comparison(c)}
+      <a href="overnight.json">${c.pathsData} ↗</a>
     </div>
   </section>
   <section class="observation control">

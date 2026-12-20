@@ -188,6 +188,33 @@ impl Journal {
             .optional()?)
     }
 
+    // A phrase miss stays a miss. An old article whose entire title occurs
+    // between spaces in the query is a separate observation, with its source.
+    fn earlier_read(&self, scene: &Value) -> Result<Option<Value>> {
+        let last = &scene["last"];
+        let cue = if scene["repeated_search"] == true {
+            last["action"]["query"].as_str()
+        } else if last["result"]["kind"] == "not_recalled" {
+            last["action"]["text"].as_str()
+        } else {
+            None
+        };
+        let Some(query) = cue else { return Ok(None) };
+        let raw: Option<String> = self
+            .db
+            .query_row(
+                "SELECT entry FROM turns WHERE done AND entry->>'$.outcome.kind'='read'
+                 AND instr(' ' || lower(?1) || ' ', ' ' || lower(entry->>'$.outcome.title') || ' ')
+                 ORDER BY id DESC LIMIT 1",
+                [query],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(raw) = raw else { return Ok(None) };
+        let t: Value = serde_json::from_str(&raw)?;
+        Ok(Some(json!({"step":t["step"],"result":t["outcome"]})))
+    }
+
     pub fn due(&self) -> Result<i64> {
         Ok(self.db.query_row(
             "SELECT COALESCE((SELECT due FROM turns ORDER BY id DESC LIMIT 1),0)",
@@ -368,6 +395,15 @@ impl Journal {
             Ok(json!({"step":r.get::<_,i64>(0)?,"title":r.get::<_,String>(1)?}))
         })?;
         scene["works"] = json!(titles.collect::<rusqlite::Result<Vec<_>>>()?);
+        // Only a committed piece or an actual read can be found by phrase.
+        // A search result, an intention or an empty journal has no such text.
+        let has_text: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM turns WHERE done
+             AND entry->>'$.outcome.kind' IN ('read','written'))",
+            [],
+            |r| r.get(0),
+        )?;
+        scene["has_text"] = json!(has_text);
         let mut index = Vec::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
@@ -386,6 +422,14 @@ impl Journal {
                         scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"],"update":older["update"]});
                     }
                 }
+            }
+            // Includes consecutive empty results and journals from before
+            // the host began recording same_results_as.
+            if index.len() == 1
+                && t["outcome"]["pages"].is_array()
+                && t["outcome"]["pages"] == scene["last"]["result"]["pages"]
+            {
+                scene["repeated_search"] = json!(true);
             }
             let action = &t["plan"]["action"];
             let mut summary = json!({"step":t["step"], "result":t["outcome"]["kind"]});
@@ -408,6 +452,11 @@ impl Journal {
                 }
             }
             index.push(summary);
+        }
+        if has_text {
+            if let Some(read) = self.earlier_read(&scene)? {
+                scene["earlier_read"] = read;
+            }
         }
         scene["recent_newest_first"] = json!(index);
         Ok(scene)

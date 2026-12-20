@@ -15,12 +15,12 @@ We started it five minutes before midnight with a local Qwen3 model and access t
 
 This was an accelerated clock. The run took 119 seconds. Two earlier attempts went off course. [All three traces](docs/FIELD-TEST.md#english) are available. In a fourth run we turned off web access. The model began writing and went back to its first draft on the third wake. [Read the six pieces and see the failed turn.](docs/no-web.json)
 
-We also [let two copies run overnight](docs/FIELD-TEST.md#english) on the real clock. They shared exactly one search. The original searched again. The fork read an article. Seven hours later the original had made three searches in a row that found nothing. The fork had repeated a search and got the same result twice.
+**What happens if you copy its memory?** We [let two copies run overnight](https://oklahomawhore.github.io/AgentYou/#fork) after a single search. The original searched again. The fork opened an article. Later, each tried to look up an old search query in its own journal. Both missed. One had never read an article. The other had, but its query never appeared in the text. [Compare the two journals.](docs/FIELD-TEST.md#english)
 
 ## What it can do
 
 - **Look around.** With web access, the first wake of a UTC day brings in titles from English Wikipedia’s featured page, news links and anniversaries. It can search for a topic of its own or read an introduction from a page it has seen.
-- **Make something.** Each piece of writing gets a number. To revise an older piece, it must retrieve the original text. Both editions remain available. The source build can also [retrieve a work by a phrase](docs/FIELD-TEST.md#can-it-find-a-sentence-without-the-step-number). The 0.6.0 binaries require the step number.
+- **Make something.** Each piece of writing gets a number. To revise an older piece, it must retrieve the original text. Both editions remain available. If it forgets the number, it can [look up a phrase](docs/FIELD-TEST.md#can-it-find-a-sentence-without-the-step-number).
 - **Change its approach.** It can carry a tentative method forward from a specific outcome, then replace it or let it go.
 - **Wait.** A new entry cannot wake the process by itself. A return time or a new UTC day can. It can also choose to watch the page it just read until the next turn. The process checks at most once per half hour. A newer revision wakes it early.
 

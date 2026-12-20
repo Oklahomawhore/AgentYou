@@ -59,6 +59,29 @@
       <a href="field-test.json">All eight decisions ↗</a>
     </div>
   </section>
+  <section id="fork" class="observation">
+    <div>
+      <p class="label">System clock · Local Qwen3 4B</p>
+      <h2>What if we copy its memory?</h2>
+      <p>Four minutes after its first search, we copied the only entry in its journal. The copy opened an article straight away. The original waited for its alarm and searched again.</p>
+      <p>After a long break we resumed both journals. Each tried to find an old search query in its own writing or reading. Both missed. The original had never read an article. The fork had, but the full query never appeared in it.</p>
+    </div>
+    <div class="ledger branches">
+      <h3>One shared search <span><time datetime="2026-12-19T16:36:54Z">12-19 16:36</time> UTC</span></h3>
+      <svg viewBox="0 0 400 32" width="400" height="32" aria-hidden="true">
+        <path d="M200 0v5q0 9-10 9h-80q-10 0-10 10v4M200 5q0 9 10 9h80q10 0 10 10v4" fill="none" stroke="currentColor"/>
+        <circle cx="100" cy="28" r="3"/><circle cx="300" cy="28" r="3"/>
+      </svg>
+      <table>
+        <thead><tr><th scope="col">Original</th><th scope="col">Fork</th></tr></thead>
+        <tbody><tr><td><time datetime="2026-12-19T17:36:54Z">12-19 17:36</time>Searched again</td><td><time datetime="2026-12-19T16:41:16Z">12-19 16:41</time>Read an introduction</td></tr>
+<tr><td><time datetime="2026-12-19T18:36:54Z">12-19 18:36</time>Retrieved its first search</td><td><time datetime="2026-12-19T18:41:16Z">12-19 18:41</time>Retrieved the introduction</td></tr>
+<tr><td><time datetime="2026-12-20T00:00:00Z">12-20 00:00</time>Third empty search in a row</td><td><time datetime="2026-12-20T00:00:00Z">12-20 00:00</time>Same page again</td></tr>
+<tr><td colspan="2">After a break of over 12 hours</td></tr><tr><td><time datetime="2026-12-20T14:37:25Z">12-20 14:37</time>Tried the query from step 4</td><td><time datetime="2026-12-20T15:06:15Z">12-20 15:06</time>Tried the query from step 11</td></tr></tbody>
+      </table>
+      <a href="overnight.json">Compare the full timelines ↗</a>
+    </div>
+  </section>
   <section class="observation control">
     <div>
       <p class="label">Earlier runs</p>

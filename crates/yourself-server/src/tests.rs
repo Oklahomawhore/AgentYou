@@ -15,6 +15,10 @@ struct Request {
 }
 
 impl Request {
+    fn guide(&self) -> &str {
+        self.body["messages"][0]["content"].as_str().unwrap()
+    }
+
     fn scene(&self) -> Value {
         serde_json::from_str(self.body["messages"][1]["content"].as_str().unwrap()).unwrap()
     }
@@ -107,6 +111,14 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     assert!(requests[1].line.contains("/v1/chat/completions"));
     assert_eq!(requests[1].scene()["origin"], "");
     assert!(requests[1].scene()["purpose"].is_null());
+    assert_eq!(requests[0].body["state"]["wikipedia"], false);
+    assert_eq!(requests[0].body["state"]["has_text"], false);
+    for kind in ["recall", "find", "search"] {
+        assert!(!requests[1].guide().contains(&format!(r#""kind":"{kind}""#)));
+    }
+    assert_eq!(requests[2].body["state"]["has_text"], true);
+    assert!(requests[3].guide().contains(r#""kind":"find""#));
+    assert!(requests[3].guide().contains(r#""kind":"recall""#));
     assert_eq!(requests[3].scene()["attention"], "continue");
     assert_eq!(requests[3].scene()["purpose"]["next"], "try a shorter line");
     assert_eq!(
@@ -152,6 +164,15 @@ async fn real_http_paths_carry_results_to_the_next_turn_not_credentials() -> Res
     );
     assert_eq!(requests[8].scene()["today"]["pages"][2]["year"], 1955);
     assert!(requests[3].line.contains("q=echo+%26+sound"));
+    assert_eq!(requests[1].body["state"]["wikipedia"], true);
+    assert!(requests[2].guide().contains("English Wikipedia"));
+    assert!(!requests[2].guide().contains(r#""kind":"recall""#));
+    // A list of results can be recalled by number, but is not article text.
+    assert_eq!(requests[4].body["state"]["has_text"], false);
+    assert!(requests[5].guide().contains(r#""kind":"recall""#));
+    assert!(!requests[5].guide().contains(r#""kind":"find""#));
+    assert_eq!(requests[7].body["state"]["has_text"], true);
+    assert!(requests[8].guide().contains(r#""kind":"find""#));
     assert_eq!(
         requests[5].scene()["last"]["result"]["pages"][0]["snippet"],
         "a sound"
@@ -608,9 +629,8 @@ async fn a_dated_event_survives_a_change_of_feed_without_becoming_article_text()
         scene["last"]["result"]["on_this_day"],
         json!({"event":event,"year":1955,"source":first.sights["source"]})
     );
-    let guide = |i: usize| requests[i].body["messages"][0]["content"].as_str().unwrap();
-    assert!(!guide(1).contains("\"method\""));
-    assert!(guide(4).contains("\"method\""));
+    assert!(!requests[1].guide().contains("\"method\""));
+    assert!(requests[4].guide().contains("\"method\""));
     Ok(())
 }
 
@@ -744,6 +764,9 @@ async fn both_models_see_empty_and_repeated_searches_after_restart() -> Result<(
         2
     );
     assert_eq!(requests[11].scene()["last"]["result"]["same_results_as"], 2);
+    assert_eq!(requests[10].body["state"]["repeated_search"], true);
+    assert_eq!(requests[11].scene()["repeated_search"], true);
+    assert_ne!(requests[13].body["state"]["repeated_search"], true);
     assert!(requests[13].body["state"]["recent"][0]
         .get("same_results_as")
         .is_none());
@@ -829,6 +852,7 @@ async fn finding_an_old_read_is_local_literal_and_ignores_plans() -> Result<()> 
         article(8, 3, "桥下有水。"),
         completion(json!({"kind":"find","text":"桥下"})),
         completion(json!({"kind":"find","text":"glass bells"})),
+        completion(json!({"kind":"find","text":"notes about PUBLIC page in winter"})),
         completion(json!({"kind":"find","text":"  "})),
     ]);
     let models = Models::local(port, "test")?;
@@ -839,14 +863,88 @@ async fn finding_an_old_read_is_local_literal_and_ignores_plans() -> Result<()> 
     let miss = tick(&h, &offline, &models, hit.next_at).await?.unwrap();
     assert_eq!(miss.outcome["kind"], "not_recalled");
     assert_eq!(miss.next_at, hit.next_at + 1200);
-    let bad = tick(&h, &offline, &models, miss.next_at).await?.unwrap();
+    let partial = tick(&h, &offline, &models, miss.next_at).await?.unwrap();
+    assert_eq!(partial.outcome, json!({"kind":"not_recalled"}));
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    let bad = tick(&h, &offline, &models, partial.next_at).await?.unwrap();
     assert_eq!(bad.outcome["kind"], "failed");
     assert_eq!(h.find("public page")?, Some(1));
     for query in ["%", "_", "glass bells", "collect echoes"] {
         assert_eq!(h.find(query)?, None);
     }
     let seen: Vec<_> = calls.try_iter().collect();
+    assert_eq!(seen[3].scene()["has_text"], true);
+    assert!(!seen[3].guide().contains(r#""kind":"search""#));
+    assert!(seen[3].guide().contains(r#""kind":"find""#));
     assert_eq!(seen[4].scene()["recalled"]["result"]["revision"], 3);
     assert!(seen[5].scene()["recalled"].is_null());
+    assert!(seen[5].scene()["earlier_read"].is_null());
+    let next = seen[6].scene();
+    assert_eq!(next["last"]["result"], partial.outcome);
+    assert!(next["recalled"].is_null());
+    assert_eq!(
+        next["earlier_read"]["result"],
+        h.entry(1)?.unwrap()["outcome"]
+    );
+    assert!(next["read_actions"].is_null());
+    assert_eq!(seen.len(), 7);
+    Ok(())
+}
+
+#[tokio::test]
+async fn repeated_searches_can_surface_an_old_read_but_never_turn_it_into_a_new_hit() -> Result<()>
+{
+    let dir = tempdir()?;
+    let mut replies = vec![
+        json!({"tfa":{"pageid":8,"title":"Public page"}}),
+        direction("change"),
+        read_and_watch(),
+        article(8, 3, "Original introduction."),
+    ];
+    for query in [
+        "hidden public page",
+        "PUBLIC PAGE notes",
+        "public pages",
+        "something else",
+    ] {
+        replies.extend([
+            direction("continue"),
+            completion(json!({"kind":"search","query":query})),
+            json!({"pages":[]}),
+        ]);
+    }
+    replies.push(direction("rest"));
+    let (port, calls) = fixture(replies);
+    let local = Models::fixture(port);
+    let world = World::fixture(port);
+    let mut now = 0;
+    for _ in 0..6 {
+        let history = Journal::open(dir.path(), None, None)?;
+        now = tick(&history, &world, &local, now).await?.unwrap().next_at;
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 17);
+    assert!(requests[8].scene()["earlier_read"].is_null());
+    let scene = requests[11].scene();
+    assert_eq!(requests[10].body["state"]["earlier_title"], "Public page");
+    assert!(!requests[10]
+        .body
+        .to_string()
+        .contains("Original introduction."));
+    assert_eq!(scene["repeated_search"], true);
+    assert_eq!(
+        scene["last"]["result"],
+        json!({"kind":"no_matches","pages":[]})
+    );
+    assert!(scene["recalled"].is_null());
+    assert_eq!(scene["earlier_read"]["step"], 1);
+    assert_eq!(scene["earlier_read"]["result"]["revision"], 3);
+    assert_eq!(
+        scene["earlier_read"]["result"]["excerpt"],
+        "Original introduction."
+    );
+    assert!(requests[14].scene()["earlier_read"].is_null());
+    assert!(requests[16].body["state"]["earlier_title"].is_null());
     Ok(())
 }

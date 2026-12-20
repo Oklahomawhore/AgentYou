@@ -152,6 +152,43 @@ test('two real clocks diverge after one inherited search, then meet at midnight'
   }
 });
 
+test('the resumed journals distinguish an old title from a phrase match', async () => {
+  const { original, fork, resumed } = JSON.parse(await readFile(new URL('overnight.json', docs), 'utf8'));
+  for (const [name, snapshot] of Object.entries({ original, fork })) {
+    let last = snapshot.wakes.at(-1);
+    for (const w of resumed[name]) {
+      assert.equal(w.step, last.step + 1);
+      const at = Date.parse(w.time) / 1000;
+      assert.equal(w.late_by_seconds, at - last.next_at);
+      assert.equal(w.next_at, at + 60 * w.minutes);
+      if (w.action === 'search') {
+        assert.equal(w.same_results_as, last.step);
+        assert.equal(w.results_sha256, last.results_sha256);
+      }
+      last = w;
+    }
+    assert.equal(last.action, 'find');
+    assert.equal(last.result, 'not_recalled');
+    const input = resumed.request_check.observations.find(o => o.history === name);
+    assert.equal(input.through_step, last.step);
+    assert.equal(input.last_receipt, last.result);
+    assert.equal(input.candidate_find_visible, name === 'fork');
+    const source = input.candidate_earlier_read;
+    if (name === 'fork') assert.equal(fork.wakes[source.step - 1].revision, source.revision);
+    else assert.equal(source, null);
+    for (const file of ['index.html', 'zh.html']) {
+      const section = pages[file].split('<section id="fork"')[1].split('</section>')[0];
+      assert.ok(section.includes(last.time) && section.includes('href="overnight.json"'));
+    }
+  }
+  assert.equal(resumed.original[0].phrase_sha256, original.wakes[3].query_sha256);
+  assert.equal(resumed.fork[2].phrase_sha256, resumed.fork[1].query_sha256);
+  assert.equal(resumed.replay.pairs.length, 6);
+  for (const pair of resumed.replay.pairs) {
+    assert.ok(!resumed.replay.earlier_development_seeds.includes(pair.seed));
+  }
+});
+
 test('the phrase experiment separates scripted history, blank starts and repeated searches', async () => {
   const data = JSON.parse(await readFile(new URL('recall-check.json', docs), 'utf8'));
   const { paired_test: paired, empty_start: blank, unassigned_web_run: web } = data;
