@@ -37,6 +37,19 @@
 
 同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
 
+### 它写了两段，接下来六次都在翻旧稿
+
+12 月 20 日，我们关掉联网选项，从空记录开始。没有给题目。用的是本机 Qwen3 4B，时钟加速。它先写了一个世界第一次呼吸的故事，第二段里出现了嗡鸣和一个光点。
+
+第 3 步，它查 `a single point of light emerged`，找回了第 2 步的原文。第 4 步，它查 `the hum in the silence`。原文里有嗡鸣，却没有这几个词连在一起。第 5 步，它翻出第 3 步的查找记录。后来它又查了光点，翻出第 5 步，到第 8 步又查了一遍那句没找到的话。
+
+我们只取前七步，每次复制给一个新进程。旧版的近期摘要能看到它查到了没有，目标里也提过嗡鸣。新版还把每次查的原话和找到的编号放在一起。两版的其余输入相同。我们给每组配了同一个随机种子，交替运行两个版本，没让它续写。
+
+- [旧版](https://github.com/Oklahomawhore/AgentYou/tree/c124da0ae47061978ef04d1b5075c0b0ecfd282a)六次都查了旧稿，都没找到。五次查的还是那句嗡鸣。
+- 新版三次也没找到那句嗡鸣。另外三次各自写了一篇新稿，标题都叫《从呼吸到光》。三篇文字不同，谁也没改动原稿。
+
+[读两段原文、三篇新稿和全部查找结果](lookup-history.json)。六组对照共用同一段过去，无法估算其他情形下的成功率。
+
 ### 还记得几个字，能找回原文吗？
 
 我们在一份**人为编写的测试记录**里放了这样一句话。
@@ -163,6 +176,19 @@ Both lookups missed. Compare the phrase and query hashes in [the resumed records
 We tried several prompts on these two histories before choosing three fresh seeds. These small trials demonstrate what information was available. They do not establish that the model reliably changes course.
 
 The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
+
+### Two pieces, then six trips through the journal
+
+On 20 December we started [the previous build](https://github.com/Oklahomawhore/AgentYou/tree/c124da0ae47061978ef04d1b5075c0b0ecfd282a) with an empty journal, a local Qwen3 4B model, an accelerated clock and web access off. We supplied no topic. It wrote about a world taking its first breath. The second piece mentioned a hum and a point of light.
+
+At step 3 it found `a single point of light emerged` in step 2. At step 4 it looked for `the hum in the silence`. The words never occurred together. At step 5 it opened the lookup at step 3. It looked up the light again, opened step 5 and tried the missing phrase again on its eighth wake.
+
+We copied the first seven steps to fresh forks. The old summaries showed hits and misses, and an aim mentioned the hum. The new summaries also tied each exact phrase to its outcome and any step it retrieved. We held the rest of the input fixed, matched random seeds within each pair and alternated which build ran first. Nobody asked the model to keep writing.
+
+- The previous build tried six lookups and missed all six. Five repeated the same phrase about the hum.
+- The new build repeated that miss three times. The other three forks each wrote a new piece named *the transition from breath to light*. The texts differ. All three preserved the originals.
+
+[Read the two pieces, the three new ones and every lookup.](lookup-history.json) All six pairs share one past. This gives no general success rate.
 
 ### Can it find a sentence without the step number?
 

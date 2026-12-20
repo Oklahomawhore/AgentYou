@@ -901,6 +901,13 @@ async fn finding_an_old_read_is_local_literal_and_ignores_plans() -> Result<()> 
     assert!(seen[5].scene()["recalled"].is_null());
     assert!(seen[5].scene()["earlier_read"].is_null());
     let next = seen[6].scene();
+    let recent = &next["recent_newest_first"];
+    assert_eq!(recent[0]["phrase"], "notes about PUBLIC page in winter");
+    assert_eq!(recent[1]["phrase"], "glass bells");
+    assert!(recent[1].get("recalled_step").is_none());
+    assert_eq!(recent[2]["phrase"], "桥下");
+    assert_eq!(recent[2]["recalled_step"], 1);
+    assert!(recent[3].get("phrase").is_none());
     assert_eq!(next["last"]["result"], partial.outcome);
     assert!(next["recalled"].is_null());
     assert_eq!(
@@ -909,6 +916,43 @@ async fn finding_an_old_read_is_local_literal_and_ignores_plans() -> Result<()> 
     );
     assert!(next["read_actions"].is_null());
     assert_eq!(seen.len(), 7);
+    Ok(())
+}
+
+#[tokio::test]
+async fn recalling_a_lookup_keeps_the_link_without_reopening_the_work() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        direction("change"),
+        completion(writing("Morning", "Two blackbirds on a wire", None)),
+        direction("continue"),
+        completion(json!({"kind":"find","text":"blackbirds"})),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":2})),
+        direction("continue"),
+        completion(writing("Evening", "Only one remains", Some(1))),
+    ]);
+    let models = Models::fixture(port);
+    for step in 0..3 {
+        tick(&history, &world, &models, step * 1200).await?.unwrap();
+    }
+    // A reference to a work cannot authorize editing unseen text.
+    let turn = tick(&history, &world, &models, 3600).await?.unwrap();
+    assert_eq!(turn.outcome["kind"], "failed");
+    let requests: Vec<_> = calls.try_iter().collect();
+    let brief = &requests[6].body["state"]["recent"];
+    assert_eq!(brief[1]["recalled_step"], 1);
+    assert!(!requests[6].body.to_string().contains("blackbirds"));
+    let scene = requests[7].scene();
+    let recent = &scene["recent_newest_first"];
+    assert_eq!(recent[0]["recalled_step"], 2);
+    assert!(recent[0].get("phrase").is_none());
+    assert_eq!(recent[1]["phrase"], "blackbirds");
+    assert_eq!(recent[1]["recalled_step"], 1);
+    assert_eq!(scene["recalled"]["step"], 2);
+    assert!(!scene.to_string().contains("Two blackbirds"));
     Ok(())
 }
 

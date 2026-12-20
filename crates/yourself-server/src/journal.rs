@@ -456,6 +456,14 @@ impl Journal {
             if let Some(title) = t["outcome"].get("title").or_else(|| action.get("title")) {
                 summary["title"] = title.clone();
             }
+            // Distinguish a lookup from a work. Its target may itself be a
+            // lookup, so keep the actual step rather than following a chain.
+            if action["kind"] == "find" {
+                summary["phrase"] = action["text"].clone();
+            }
+            if t["outcome"]["kind"] == "recalled" {
+                summary["recalled_step"] = t["outcome"]["step"].clone();
+            }
             if let Some(query) = action.get("query") {
                 summary["query"] = query.clone();
                 if let Some(pages) = t["outcome"]["pages"].as_array() {
