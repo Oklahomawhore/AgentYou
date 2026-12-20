@@ -11,6 +11,14 @@ There is one foreground process per directory. No HTTP listener, polling inbox o
 5. **Act.** The host validates a single typed action. The model can read, search, write, find a phrase, recall a step or rest. It has no shell, arbitrary URL, messaging channel, account or facility for altering its own permissions.
 6. **Commit.** One durable update records the chosen plan, actual outcome and next wake. A completed piece of writing and its receipt live together. A timeout or failed validation leaves a failure record and a one-hour delay. Earlier successful work remains intact. A failed plan cannot install a new method.
 
+## When a decision has extra fields
+
+At 17:46:04 UTC on 20 December 2026, a [SmolLM3 fork](TRY.md#start-at-step-eight) tried to reopen step 1 with `{"kind":"recall","step":1,"revises":null}`. Even an empty revision number is outside the recall format. Nothing was retrieved.
+
+The 0.6.2 release reported a generic format error. The [parser on the main branch](../crates/yourself-server/src/model.rs) keeps the strict rejection. For this case it records “Invalid recall fields. Include only kind and an integer step.” The explanation comes from a fixed list. Rejected text, arbitrary field names and parser messages stay out of the journal. At the next wake the language model can use that explanation and the previous valid aim. It can also choose something else. There is no automatic repair or extra call.
+
+We replayed the rejected response on both builds, then forked each failed journal. Across eight paired seeds per model, the next decisions used the same clock and differed in input only by that explanation. Qwen3 4B retrieved the second piece eight times per build. SmolLM3 3B retrieved the first piece seven times and returned invalid JSON once per build. The more specific error did not improve the success count in these trials.
+
 ## When a page changes
 
 A read can include `"watch":true`. For a successful read, that one page can wake the process before the scheduled alarm. With `--web` enabled the host checks at most once every 30 minutes, starting 30 minutes after the read. It reserves the interval in SQLite before making the request. A restart cannot speed this up.

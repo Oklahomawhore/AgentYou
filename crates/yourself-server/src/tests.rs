@@ -81,7 +81,7 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     let world = World::new(false)?;
     let (port, calls) = fixture(vec![
         direction("change"),
-        completion(writing("Night", "The river runs on.", None)),
+        completion(json!({"kind":"write","title":"Night","text":"The river runs on."})),
         direction("continue"),
         completion(writing("Night II", "The river runs.", Some(1))),
         direction("rest"),
@@ -98,6 +98,11 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     assert_eq!(tomorrow.cause, "day");
     assert_eq!(reloaded.work(2)?.unwrap(), "The river runs.");
     assert_eq!(reloaded.work(1)?.unwrap(), "The river runs on.");
+    assert_eq!(
+        reloaded.entry(1)?.unwrap()["plan"]["action"],
+        writing("Night", "The river runs on.", None)
+    );
+    assert_eq!(reloaded.entry(2)?.unwrap()["plan"]["action"]["revises"], 1);
     let late = tick(&reloaded, &world, &models, 7 * 86_400).await?.unwrap();
     assert_eq!(late.step, 3);
     assert_eq!(late.outcome["kind"], "rested");
@@ -399,6 +404,49 @@ async fn unavailable_direction_does_not_fall_through_to_a_paid_writer() -> Resul
 }
 
 #[tokio::test]
+async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let offline = World::new(false)?;
+    let (port, requests) = fixture(vec![
+        completion(writing("Morning", "A blackbird", None)),
+        answer(json!({"aim":"discard me","next":"discard me","minutes":2,
+            "action":{"kind":"recall","step":1,"revises":null}})),
+        completion(json!({"kind":"recall","step":1})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let model = Models::local(port, "test")?;
+    tick(&h, &offline, &model, 0).await?.unwrap();
+    let bad = tick(&h, &offline, &model, 1200).await?.unwrap();
+    assert!(bad.plan.is_none());
+    assert_eq!(bad.outcome["kind"], "failed");
+    assert_eq!(
+        bad.outcome["error"],
+        "Invalid recall fields. Include only kind and an integer step."
+    );
+    assert_eq!(bad.next_at, 4800);
+    assert!(tick(&h, &offline, &model, 4799).await?.is_none());
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    assert!(!h.entry(2)?.unwrap().to_string().contains("discard me"));
+    let retry = tick(&h, &offline, &model, 4800).await?.unwrap();
+    assert_eq!(retry.outcome, json!({"kind":"recalled","step":1}));
+    tick(&h, &offline, &model, 6000).await?.unwrap();
+    let calls: Vec<_> = requests.try_iter().collect();
+    assert_eq!(calls.len(), 4);
+    let scene = calls[2].scene();
+    assert_eq!(scene["last"]["result"], bad.outcome);
+    assert_eq!(scene["purpose"]["aim"], "collect echoes");
+    assert!(!scene.to_string().contains("discard me"));
+    assert!(scene["recalled"].is_null());
+    assert_eq!(
+        calls[3].scene()["recalled"]["action"]["text"],
+        "A blackbird"
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_model_cannot_choose_an_unseen_page_or_report_its_own_success() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -412,18 +460,44 @@ async fn a_model_cannot_choose_an_unseen_page_or_report_its_own_success() -> Res
         ),
         completion(json!({"kind":"write","title":"draft","text":"hello","path":"user.dir"})),
         completion(json!({"kind":"rest","command":"unavailable"})),
+        completion(json!({"kind":"search","query":"private search","step":1})),
+        completion(json!({"kind":"find","text":"private phrase","method":"private note"})),
+        completion(json!({"kind":"private action"})),
         answer(json!({"aim":"x","next":"x","minutes":0,"action":{"kind":"rest"}})),
     ]);
     let local = Models::local(port, "test")?;
     let world = World::fixture(port);
-    for now in [0, 3600, 7200, 10800, 14400] {
+    for now in (0..8).map(|i| i * 3600) {
         let t = tick(&h, &world, &local, now).await?.unwrap();
         assert_eq!(t.outcome["kind"], "failed");
         assert!(t.plan.is_none());
         assert!(h.work(t.step)?.is_none());
     }
     let calls: Vec<_> = requests.try_iter().collect();
-    assert_eq!(calls.len(), 6);
+    assert_eq!(calls.len(), 9);
+    for (request, prefix) in calls[2..].iter().zip([
+        "Invalid read fields",
+        "Invalid plan fields",
+        "Invalid write fields",
+        "Invalid rest fields",
+        "Invalid search fields",
+        "Invalid find fields",
+        "Invalid action fields",
+    ]) {
+        let scene = request.scene();
+        let hint = scene["last"]["result"]["error"].as_str().unwrap();
+        assert!(hint.starts_with(prefix), "{hint}");
+        for private in [
+            "321",
+            "path",
+            "user.dir",
+            "command",
+            "unavailable",
+            "private",
+        ] {
+            assert!(!hint.contains(private));
+        }
+    }
     assert!(calls
         .iter()
         .skip(1)

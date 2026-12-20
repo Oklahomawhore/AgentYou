@@ -2,10 +2,10 @@
 //! sets its own concrete aim. Local mode does not impersonate Jev.
 use crate::{
     world::{client, receive},
-    Plan, Result,
+    Action, Plan, Result,
 };
 use reqwest::Client;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::time::Duration;
 
@@ -136,11 +136,34 @@ impl Models {
             .ok_or("missing model output")?;
         serde_json::from_str(text).map_err(|error| {
             if error.is_data() {
-                "plan fields do not match the required format".into()
+                field_hint(text).into()
             } else {
                 "invalid plan JSON".into()
             }
         })
+    }
+}
+
+// Keep the original strict parse authoritative. Never put rejected text or a
+// deserializer error (which can quote that text) into the next observation.
+fn field_hint(text: &str) -> &'static str {
+    let Ok(plan) = serde_json::from_str::<Value>(text) else {
+        return "invalid plan JSON";
+    };
+    let action = &plan["action"];
+    if Action::deserialize(action).is_ok() {
+        return "Invalid plan fields. Include only aim, next, integer minutes, action and optional method.";
+    }
+    match action["kind"].as_str() {
+        Some("recall") => "Invalid recall fields. Include only kind and an integer step.",
+        Some("find") => "Invalid find fields. Include only kind and text.",
+        Some("write") => {
+            "Invalid write fields. Include only kind, title, text and optional revises."
+        }
+        Some("read") => "Invalid read fields. Include only kind, title and optional boolean watch.",
+        Some("search") => "Invalid search fields. Include only kind and query.",
+        Some("rest") => "Invalid rest fields. Include only kind.",
+        _ => "Invalid action fields. Use one object with a listed kind.",
     }
 }
 
