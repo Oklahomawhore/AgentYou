@@ -65,6 +65,12 @@
 
 每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新版本的导言摘录。`excerpt_changed` 只比较两次实际读到的文字，每次最多 960 个字符。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
 
+### 休息过后，旧稿还在吗？
+
+在一项[模拟测试](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup)里，它写下“潮落”，后来想翻出这篇稿子。Jev 连续两次选了休息，中间过了午夜，程序也重启过。轮到语言模型时，它看到了上次休息的记录和当初写的“潮落”，于是能改成“潮涨”。这里的稿子和两个模型的回答都是测试预先写好的。
+
+翻到一条“查过第 5 步”的记录，只能看到这次查找。0.6.2 只会在查到的下一轮展示原文，遇到 Jev 休息就会错过它。
+
 ## 分身
 
 保持第一份程序运行。在另一个终端用新目录启动第二份，替换同一个模型名。
@@ -156,6 +162,10 @@ For Linux, use the [CPU setup](#linux-cpu) above.
 On Apple Silicon with Python 3.12, run the [virtual environment setup](#复现实验使用的本机模型) above. Choose one model block. Both use MLX LM 0.32.2 and pinned weights. Qwen3 4B needs a download of about 2.3 GB. SmolLM3 3B needs about 1.7 GB and uses `enable_thinking=false`. Keep the server on loopback for local experiments. Stop it with Ctrl+C before changing models and when finished.
 
 In another terminal, use `--local default_model --port 58736` for either setup. Run the `sample-1` command above from the extracted CLI archive for a single offline fork. Change the destination for each new trial. To start from an empty journal, use `./agentyou --local default_model --port 58736 --web --data-dir .local/empty` with a fresh directory. The `wakes` command above runs an accelerated clock from a source checkout. It uses a disposable journal and prints to stdout. Omit `--web` to turn off Wikipedia.
+
+### Retrieving an old draft
+
+In [a test with simulated responses](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup), the process wrote “Low tide” and later asked to see the draft. Jev chose rest twice. After midnight and a restart, the language model could still see the draft and revise it to “High tide”. A record of looking something up still contains only that lookup. In 0.6.2, the first Jev rest would have used up the chance to see the draft.
 
 ### Start at step eight
 

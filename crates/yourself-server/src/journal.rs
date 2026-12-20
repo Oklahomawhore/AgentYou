@@ -189,6 +189,30 @@ impl Journal {
             .optional()?)
     }
 
+    // Jev can pause before the language model sees the result of its lookup.
+    // Only skip those pauses. A rest chosen by the language model counts.
+    fn recalled(&self) -> Result<Option<Value>> {
+        let step: Option<i64> = self
+            .db
+            .query_row(
+                "SELECT entry->>'$.outcome.step' FROM (
+                    SELECT entry FROM turns WHERE done AND entry->>'$.attention' IS NOT 'rest'
+                    ORDER BY id DESC LIMIT 1
+                ) WHERE entry->>'$.outcome.kind'='recalled'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(step) = step else { return Ok(None) };
+        let Some(older) = self.entry(step)?.map(observed) else {
+            return Ok(None);
+        };
+        Ok(Some(json!({
+            "step": step, "action": older["plan"]["action"],
+            "result": older["outcome"], "update": older["update"]
+        })))
+    }
+
     // A phrase miss stays a miss. An old article whose entire title occurs
     // between spaces in the query is a separate observation, with its source.
     fn earlier_read(&self, scene: &Value) -> Result<Option<Value>> {
@@ -396,6 +420,9 @@ impl Journal {
         if let Some((source, hypothesis)) = method.filter(|(_, s)| !s.is_empty()) {
             scene["method"] = json!({"from_step":source,"hypothesis":hypothesis});
         }
+        if let Some(past) = self.recalled()? {
+            scene["recalled"] = past;
+        }
         // Six titles make older work discoverable even after many turns of
         // reading or rest. The body enters view only on an explicit recall.
         let mut works = self.db.prepare(
@@ -441,12 +468,6 @@ impl Journal {
                 }
                 scene["timing"] = timing;
                 scene["last"] = json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]});
-                if t["outcome"]["kind"] == "recalled" {
-                    let step = t["outcome"]["step"].as_i64().ok_or("invalid recall")?;
-                    if let Some(older) = self.entry(step)?.map(observed) {
-                        scene["recalled"] = json!({"step":step,"action":older["plan"]["action"],"result":older["outcome"],"update":older["update"]});
-                    }
-                }
             } else if let Some(pages) = t["outcome"]["pages"].as_array() {
                 // Newest first. Keep the nearest exact match in the summary,
                 // leaving the actual receipt intact. Empty lists have no

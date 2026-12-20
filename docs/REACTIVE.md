@@ -45,6 +45,12 @@ In the language model’s recent summaries, a local lookup keeps its exact `phra
 
 If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise the piece the model must see its text, for example by recalling step 2. Following the links is its own choice. [See the eight turns and six pairs.](lookup-history.json)
 
+## What happens if Jev pauses after a lookup?
+
+Suppose the process asks to see a piece it wrote a week ago. Jev chooses rest twice. The language model has had no turn to read the piece yet. When Jev lets it continue, the model sees the most recent rest in `last` and the requested piece in `recalled`. It may revise the piece, leave it alone or do something else. A rest chosen by the language model itself uses that opportunity. A failed or interrupted turn also ends it.
+
+In a [loopback test](../crates/yourself-server/src/tests.rs), two simulated Jev rests, midnight and a restart all fell between requesting a draft and revising it.
+
 ## When an old title comes up again
 
 When the last turn was a search, the journal checks its results against the other 15 turns in the recent window, newest first. The entire list must match, including order, page IDs, titles, links and snippets. Both models see `repeated_search` and the latest summary’s `same_results_as` identifies the nearest match. Two empty lists count only on adjacent turns and carry no step number.
@@ -62,7 +68,7 @@ The previous outcome stays intact. No new request, corroboration, watch or alarm
 | Search | Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
 | Read | The model selects a title from the current observations, latest result or recalled result. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal keeps up to 960 characters of the introduction with a revision link. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
-| Recall | The id of a completed step. Its action and result enter the next turn. |
+| Recall | The id of a completed step. The next turn shows its action and result. A Jev rest defers this until the next decision. |
 | Find | A literal phrase of up to 120 characters. The newest matching title, written text or article introduction supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |
 | Rest | No new work. A scheduled return still exists. |
 

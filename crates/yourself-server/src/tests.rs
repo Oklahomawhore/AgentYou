@@ -416,6 +416,47 @@ async fn unavailable_direction_does_not_fall_through_to_a_paid_writer() -> Resul
 }
 
 #[tokio::test]
+async fn a_jev_pause_does_not_consume_a_requested_recall() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        direction("change"),
+        completion(writing("I", "Low tide", None)),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":1})),
+        direction("rest"),
+        direction("rest"),
+        direction("continue"),
+        completion(writing("II", "High tide", Some(1))),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::fixture(port);
+    let h = Journal::open(dir.path(), None, None)?;
+    let mut now = 80_000;
+    for expected in ["written", "recalled", "rested", "rested"] {
+        let t = tick(&h, &world, &models, now).await?.unwrap();
+        assert_eq!(t.outcome["kind"], expected);
+        now = t.next_at;
+    }
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    let revision = tick(&h, &world, &models, now).await?.unwrap();
+    assert_eq!(revision.outcome["kind"], "written");
+    tick(&h, &world, &models, revision.next_at).await?.unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 10);
+    for request in &requests[4..7] {
+        assert!(!request.body.to_string().contains("Low tide"));
+    }
+    let after = requests[7].scene();
+    assert_eq!(after["last"]["result"]["kind"], "rested");
+    assert_eq!(after["recalled"]["action"]["text"], "Low tide");
+    assert!(requests[9].scene().get("recalled").is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -455,6 +496,8 @@ async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() ->
         calls[3].scene()["recalled"]["action"]["text"],
         "A blackbird"
     );
+    let after_rest = h.claim(7200, "test".into(), None)?.unwrap();
+    assert!(h.scene(&after_rest)?.get("recalled").is_none());
     Ok(())
 }
 
