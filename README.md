@@ -20,7 +20,7 @@ We also [let two copies run overnight](docs/FIELD-TEST.md#english) on the real c
 ## What it can do
 
 - **Look around.** With web access, the first wake of a UTC day brings in titles from English Wikipedia’s featured page, news links and anniversaries. It can search for a topic of its own or read an introduction from a page it has seen.
-- **Make something.** Each piece of writing gets a number. To revise an older piece, it must retrieve the original text. Both editions remain available.
+- **Make something.** Each piece of writing gets a number. To revise an older piece, it must retrieve the original text. Both editions remain available. The source build can also [retrieve a work by a phrase](docs/FIELD-TEST.md#can-it-find-a-sentence-without-the-step-number). The 0.6.0 binaries require the step number.
 - **Change its approach.** It can carry a tentative method forward from a specific outcome, then replace it or let it go.
 - **Wait.** A new entry cannot wake the process by itself. A return time or a new UTC day can. It can also choose to watch the page it just read until the next turn. The process checks at most once per half hour. A newer revision wakes it early.
 
