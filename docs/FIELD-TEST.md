@@ -72,6 +72,20 @@
 
 [读两段原文、三篇新稿和全部查找结果](lookup-history.json)。六组对照共用同一段过去，无法估算其他情形下的成功率。
 
+### 换回同一只钟，它还会写吗？
+
+我们保留了前七步、模型和六个随机种子，给每次判断看同一个时刻。用[当时的程序](https://github.com/Oklahomawhore/AgentYou/tree/6a52e9a6ed87105a18d9cb5f38ad007c5c386883)重跑时，发给模型的六份请求逐份核对过，校验值都和第一次相同。结果却变了。种子 648 第一次写了一篇，重跑时又去查“寂静中的嗡鸣”。另两篇重写的正文也变了。
+
+| 六次独立选择 | 写新稿 | 找回原稿 | 没找到整句 |
+| --- | ---: | ---: | ---: |
+| 首次保留查找原话的版本 | 3 | 0 | 3 |
+| 同一版本重跑 | 2 | 0 | 4 |
+| 0.6.2 | 1 | 1 | 4 |
+
+这次重跑时每组轮换先运行的版本。0.6.2 的输入示例里多了可选的做法。它一次用标题找回了第 2 篇，另一次又用了同一个标题写新稿，没标注为修订。样本小，同一版本的结果也有变化，不能据此给版本排名。两次重跑的逐条结果在 [`recheck`](lookup-history.json)。
+
+另两个分身使用真实时钟，没有固定随机种子。第八步它们都没查到整句。我们在原目录用 0.6.2 的 Mac 发布包继续。半小时后它们如期醒来，一个加长了查找词，一个原样再查。两次都没找到。[两次第九步](lookup-history.json)在 `sample_check.next_wakes` 中，顺序与第八步相同。原来那七条记录没有变化。
+
 ### 还记得几个字，能找回原文吗？
 
 我们在一份**人为编写的测试记录**里放了这样一句话。
@@ -233,6 +247,20 @@ We copied the first seven steps to fresh forks. The old summaries showed hits an
 - The new build repeated that miss three times. The other three forks each wrote a new piece named *the transition from breath to light*. The texts differ. All three preserved the originals.
 
 [Read the two pieces, the three new ones and every lookup.](lookup-history.json) All six pairs share one past. This gives no general success rate.
+
+### Same clock, same seeds. Would it write again?
+
+We kept the seven entries, the model, all six seeds and the time shown to the model. On a repeat with [the earlier build](https://github.com/Oklahomawhore/AgentYou/tree/6a52e9a6ed87105a18d9cb5f38ad007c5c386883), the digests of the six model requests matched the first run. The outputs varied. Seed 648 produced a piece the first time and another missed lookup on the repeat. Two other forks wrote again but the texts changed.
+
+| Six decisions | Wrote | Retrieved a piece | Missed a phrase |
+| --- | ---: | ---: | ---: |
+| First run with exact phrases in the summaries | 3 | 0 | 3 |
+| Repeat with the same build | 2 | 0 | 4 |
+| Version 0.6.2 | 1 | 1 | 4 |
+
+We alternated the two builds within the new pairs. The output example in 0.6.2 includes an optional method. One fork retrieved the second piece by title. Another wrote a new piece under that title without marking it as a revision. With a single shared past and variation within a build, these counts cannot rank the builds. See [`recheck`](lookup-history.json) for each decision.
+
+Two separate forks using the system clock and no fixed seed missed on step eight. We resumed both directories with the 0.6.2 Mac release. Half an hour later each woke on time. One extended its phrase. The other repeated its phrase. Both missed. [`sample_check.next_wakes`](lookup-history.json) lists step nine in the same order as step eight. The seven original entries stayed intact.
 
 ### Can it find a sentence without the step number?
 

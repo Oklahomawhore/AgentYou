@@ -238,3 +238,44 @@ test('the public sample preserves the first seven steps and leaves the eighth op
     }
   }
 });
+
+test('two forks return to their own journals at their chosen times', async () => {
+  const { run, sample_check: sample } = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));
+  assert.equal(sample.next_wakes.length, sample.turns.length);
+  for (const [i, wake] of sample.next_wakes.entries()) {
+    const earlier = sample.turns[i];
+    assert.equal(wake.step, earlier.step + 1);
+    assert.equal(wake.cause, 'due');
+    assert.equal(wake.at, earlier.next_at);
+    assert.equal(wake.at, Date.parse(wake.time) / 1000);
+    assert.equal(wake.next_at - wake.at, wake.plan.minutes * 60);
+    assert.equal(wake.plan.action.kind, 'find');
+    assert.equal(wake.plan.action.text === earlier.plan.action.text, i === 1);
+    assert.equal(wake.outcome.kind, 'not_recalled');
+    for (const turn of run.turns.slice(0, 2)) {
+      const { title, text } = turn.plan.action;
+      for (const source of [title, text]) {
+        assert.ok(!source.toLowerCase().includes(wake.plan.action.text.toLowerCase()));
+      }
+    }
+  }
+  assert.deepEqual(sample.next_wakes.map(w => w.plan.minutes), [30, 45]);
+});
+
+test('a repeated request can produce a different decision', async () => {
+  const { comparison, recheck } = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));
+  assert.equal(recheck.model_time_utc, comparison.observation_utc);
+  const seeds = pairs => pairs.map(p => p.seed);
+  assert.deepEqual(seeds(recheck.pairs), seeds(comparison.pairs));
+  for (const pair of recheck.pairs) {
+    for (const digest of [pair.earlier_request_sha256, pair.release_request_sha256]) {
+      assert.match(digest, /^[\da-f]{64}$/);
+    }
+    assert.notEqual(pair.earlier_request_sha256, pair.release_request_sha256);
+  }
+  const counts = turns => ['written', 'recalled', 'not_recalled'].map(
+    kind => turns.filter(t => t.outcome.kind === kind).length);
+  assert.deepEqual(counts(comparison.pairs.map(p => p.candidate)), [3, 0, 3]);
+  assert.deepEqual(counts(recheck.pairs.map(p => p.earlier_rerun)), [2, 0, 4]);
+  assert.deepEqual(counts(recheck.pairs.map(p => p.release_run)), [1, 1, 4]);
+});

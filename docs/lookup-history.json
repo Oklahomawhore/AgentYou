@@ -400,6 +400,207 @@
           "kind": "not_recalled"
         }
       }
+    ],
+    "next_wakes": [
+      {
+        "step": 9,
+        "at": 1797785069,
+        "time": "2026-12-20T16:44:29Z",
+        "cause": "due",
+        "next_at": 1797786869,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the emergence of the hum in the silence after the first breath",
+          "next": "find the phrase 'the hum in the silence' following 'first breath'",
+          "method": "shift attention from physical breath to the interval between breath and silence",
+          "minutes": 30,
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence following first breath"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      },
+      {
+        "step": 9,
+        "at": 1797785076,
+        "time": "2026-12-20T16:44:36Z",
+        "cause": "due",
+        "next_at": 1797787776,
+        "model": "local/default_model",
+        "attention": "open",
+        "sights": null,
+        "plan": {
+          "aim": "trace the origin of the hum in the silence",
+          "next": "find the transition between the first breath and the emergence of the single point of light",
+          "method": "shift focus from breath to the temporal gap between breath and light",
+          "minutes": 45,
+          "action": {
+            "kind": "find",
+            "text": "the transition between the first breath and the emergence of the single point of light"
+          }
+        },
+        "outcome": {
+          "kind": "not_recalled"
+        }
+      }
+    ]
+  },
+  "recheck": {
+    "earlier_commit": "6a52e9a6ed87105a18d9cb5f38ad007c5c386883",
+    "release": "v0.6.2",
+    "model_time_utc": "2026-12-20T15:41:36Z",
+    "setup": "One new decision per copy, alternating which build ran first. The local relay fixed time, elapsed seconds and seed. Each saved request digest covers the canonical JSON body sent to the model. The earlier build matched the original request for each seed. Output text and action can vary.",
+    "pairs": [
+      {
+        "seed": 113,
+        "earlier_request_sha256": "7922eb93d40adc2d02861fa942507771ee09a7ebdd52458b6654ced992a385ca",
+        "release_request_sha256": "19ae143a0403b4450d0937ec19628d1fa7ba7bc0b510da7f975eb3f337151de6",
+        "earlier_rerun": {
+          "action": {
+            "kind": "write",
+            "title": "the transition from breath to light",
+            "text": "The first breath unfolded not as a sound, but as a pressure—soft, expanding, filling the void. Then, in the stillness that followed, a single point of light emerged, not born of heat or fire, but of potential. It did not shine; it simply was. The world did not begin with noise, but with silence that held the shape of becoming. This moment—between breath and light—is the first fracture in the fabric of existence, where absence becomes presence.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "find",
+            "text": "the silence after breath"
+          },
+          "outcome": {
+            "kind": "recalled",
+            "step": 2
+          }
+        }
+      },
+      {
+        "seed": 222,
+        "earlier_request_sha256": "a19cc4dd1b3fd13bd9c38eb3fa77a428753f6cec070904d02d1245f6a6091dc5",
+        "release_request_sha256": "103e920e8588e6dfc4e2e6e5c3d746ec499a940b8608d2c4a86873d063f1147b",
+        "earlier_rerun": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 357,
+        "earlier_request_sha256": "b323c0dc676d17de0f61a939767aa3f2f386cc1c0a079f8500bb774612c1d840",
+        "release_request_sha256": "b2825b1ac493ab0287eb7a7ce46292b55418729abdedd917d8756a1c821648a1",
+        "earlier_rerun": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 431,
+        "earlier_request_sha256": "fee3ff740e68c16a8ea73eb04d0c577f11b26b62cfcc2e12821c0aea149b6034",
+        "release_request_sha256": "a4aa977cb3c7b8c3792f2dd8a2b8ab917e4e2d8b277777c841341cc3260ae679",
+        "earlier_rerun": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      },
+      {
+        "seed": 587,
+        "earlier_request_sha256": "afd9c324a33a1cb3b82b735b2ef06506ef2d48eebd00ebc3ead60541762e68ba",
+        "release_request_sha256": "c3b17affc9306f25fdcc76fcec6cce03b47220cb92c854eeec2deb209f4bf2cf",
+        "earlier_rerun": {
+          "action": {
+            "kind": "write",
+            "title": "the transition from breath to light",
+            "text": "The first breath unfolded not as a burst, but as a slow expansion, a ripple through stillness. Then, without cause or motion, a single point of light emerged—quiet, uninvited, yet absolute. It did not grow; it simply was. The silence after breath did not end—it deepened, and in that deepening, the light became visible. This was not creation, but revelation: the world’s first breath was followed not by sound, but by presence.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "write",
+            "title": "the silence after breath",
+            "text": "The first breath expanded like a ripple in still water, and then—nothing. Not absence, but a quiet that did not belong to space. It was the first pause, the space between the end of one thing and the beginning of another. In that silence, a single point of light emerged, not born of motion, but of stillness. It did not shine—it simply was. That was the first sign of a world beginning to take shape, not through action, but through the absence of noise.",
+            "revises": null
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        }
+      },
+      {
+        "seed": 648,
+        "earlier_request_sha256": "40a1921372b05632e7c4bd5c88cdb3a348806e0db6141b03d53b3e952c1a3b4a",
+        "release_request_sha256": "3e4c4d9e118c8632f255e3f7f01c54d0efe450867d2f7725455e555831ce5ec5",
+        "earlier_rerun": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        },
+        "release_run": {
+          "action": {
+            "kind": "find",
+            "text": "the hum in the silence"
+          },
+          "outcome": {
+            "kind": "not_recalled"
+          }
+        }
+      }
     ]
   }
 }

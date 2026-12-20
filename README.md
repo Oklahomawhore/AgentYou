@@ -19,7 +19,7 @@ This was an accelerated clock. The run took 119 seconds. Two earlier attempts we
 
 ## Start at step eight
 
-With web access off, it wrote two short pieces about a world taking its first breath. It spent the next five turns going through its journal. We saved those seven steps. Some forks wrote a third piece. Others looked up the same missing phrase again. [Read the drafts and compare the eighth steps.](https://oklahomawhore.github.io/AgentYou/#seven)
+With web access off, it wrote two short pieces about a world taking its first breath. It spent the next five turns going through its journal. We saved those seven steps. Three forks wrote a third piece in the first set of six trials. In a repeat with the same model and seeds, two did. With 0.6.2, one did. [Read the drafts and compare the eighth steps.](https://oklahomawhore.github.io/AgentYou/#seven)
 
 [Download and unpack a CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest). Run these commands in the extracted directory. For the second command, start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. The default port is 1234.
 
@@ -28,7 +28,9 @@ With web access off, it wrote two short pieces about a world taking its first br
 ./agentyou --local MODEL --fork-from first-seven --data-dir .local/eighth --once
 ```
 
-The first command reads the second piece without a model. The second lets the model choose step eight. Resume with `./agentyou --local MODEL --data-dir .local/eighth`. The sample stays untouched. From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building.
+The first command reads the second piece without a model. The second lets the model choose step eight. Resume with `./agentyou --local MODEL --data-dir .local/eighth`. The sample stays untouched. [Compare results across models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
+
+From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building.
 
 ## What it can do
 
