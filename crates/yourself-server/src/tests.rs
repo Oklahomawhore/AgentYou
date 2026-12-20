@@ -542,7 +542,7 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
 }
 
 #[tokio::test]
-async fn first_web_wake_after_an_offline_birth_keeps_even_an_empty_observation() -> Result<()> {
+async fn a_feed_error_after_an_offline_birth_expires_at_midnight() -> Result<()> {
     let root = tempdir()?;
     let history = Journal::open(root.path(), None, None)?;
     let rest = completion(json!({"kind":"rest"}));
@@ -556,15 +556,15 @@ async fn first_web_wake_after_an_offline_birth_keeps_even_an_empty_observation()
     ]);
     let models = Models::local(port, "model")?;
     let web = World::fixture(port);
-    let first = tick(&history, &World::new(false)?, &models, 0)
+    let first = tick(&history, &World::new(false)?, &models, 83_400)
         .await?
         .unwrap();
     assert!(first.sights.is_null());
-    let no_feed = tick(&history, &web, &models, 1200).await?.unwrap();
+    let no_feed = tick(&history, &web, &models, 84_600).await?.unwrap();
     assert_eq!(no_feed.sights["unavailable"], "no featured pages");
-    let later = tick(&history, &web, &models, 2400).await?.unwrap();
+    let later = tick(&history, &web, &models, 85_800).await?.unwrap();
     assert!(later.sights.is_null());
-    let next = tick(&history, &web, &models, 86400).await?.unwrap();
+    let next = tick(&history, &web, &models, 86_400).await?.unwrap();
     assert_eq!(next.sights["pages"][0]["title"], "Tomorrow");
     let requests: Vec<_> = calls.try_iter().collect();
     assert_eq!(requests.len(), 6);
@@ -576,6 +576,83 @@ async fn first_web_wake_after_an_offline_birth_keeps_even_an_empty_observation()
             .count(),
         2
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_feed_outage_can_end_on_a_later_wake_without_scheduling_one() -> Result<()> {
+    let root = tempdir()?;
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, calls) = fixture(vec![
+        json!({}),
+        rest.clone(),
+        answer(json!({"aim":"pause","next":"look again","minutes":60,"action":{"kind":"rest"}})),
+        json!({}),
+        rest.clone(),
+        rest.clone(),
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("change"),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(87, 9, "The feed recovered."),
+        rest,
+    ]);
+    let local = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let h = Journal::open(root.path(), None, None)?;
+    let first = tick(&h, &web, &local, 0).await?.unwrap();
+    assert_eq!(first.sights["unavailable"], "no featured pages");
+    let cached = tick(&h, &web, &local, 1200).await?.unwrap();
+    assert!(cached.sights.is_null());
+    drop(h);
+    let h = Journal::open(root.path(), None, None)?;
+    assert_eq!(h.due()?, 4800);
+    assert!(tick(&h, &web, &local, 3600).await?.is_none());
+    let retry = tick(&h, &web, &local, 4800).await?.unwrap();
+    assert_eq!(retry.sights, first.sights);
+    let cached = tick(&h, &web, &local, 6000).await?.unwrap();
+    assert!(cached.sights.is_null());
+    let recovered = tick(&h, &web, &Models::fixture(port), 8400).await?.unwrap();
+    assert_eq!(recovered.outcome["kind"], "read");
+    assert_eq!(recovered.sights["pages"][0]["page"], 87);
+    let cached = tick(&h, &web, &local, 12000).await?.unwrap();
+    assert!(cached.sights.is_null());
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 11);
+    for n in [0, 3, 6] {
+        assert!(calls[n].line.contains("/feed/featured/1970/01/01"));
+    }
+    assert_eq!(calls[5].scene()["today"], first.sights);
+    assert_eq!(calls[7].body["state"]["today"], recovered.sights);
+    assert_eq!(calls[8].scene()["today"], recovered.sights);
+    assert_eq!(calls[10].scene()["today"], recovered.sights);
+    assert_eq!(h.entry(1)?.unwrap()["sights"], first.sights);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_fork_started_offline_gets_its_own_feed_when_web_is_enabled() -> Result<()> {
+    let root = tempdir()?;
+    let parent = Journal::open(root.path(), None, None)?;
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Earlier"}}),
+        rest.clone(),
+        rest.clone(),
+        json!({"tfa":{"pageid":2,"title":"Later"}}),
+        rest,
+    ]);
+    let web = World::fixture(port);
+    let models = Models::local(port, "test")?;
+    tick(&parent, &web, &models, 0).await?;
+    let child = Journal::open(&root.path().join("child"), None, Some(root.path()))?;
+    tick(&child, &World::new(false)?, &models, 10).await?;
+    let next = tick(&child, &web, &models, 1210).await?.unwrap();
+    assert_eq!(next.sights["pages"][0]["title"], "Later");
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 5);
+    assert!(calls[2].scene()["today"].is_null());
+    assert_eq!(calls[4].scene()["today"], next.sights);
+    assert_eq!(child.entry(1)?, parent.entry(1)?);
     Ok(())
 }
 

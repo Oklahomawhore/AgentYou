@@ -14,6 +14,7 @@ const DB: &str = "life.sqlite";
 const DAY: i64 = 86_400;
 const DAILY_LIMIT: i64 = 48;
 const CHECK_INTERVAL: i64 = 30 * 60;
+const FEED_RETRY_AFTER: i64 = 60 * 60;
 
 #[derive(Debug, Serialize)]
 pub struct Turn {
@@ -343,17 +344,23 @@ impl Journal {
         let mut scene = json!({"utc":current.time,"cause":current.cause,"step":current.step,
             "origin":origin,"today":current.sights,"update":current.update});
         if matches!(current.cause, "due" | "revision") {
-            let raw: Option<String> = self
+            // The parent's feed is history. Reuse only our own observation.
+            let cached: Option<(i64, String)> = self
                 .db
                 .query_row(
-                    "SELECT entry->'$.sights' FROM turns WHERE done AND at>=?
-                 AND json_type(entry,'$.sights')='object' ORDER BY id DESC LIMIT 1",
+                    "SELECT at,entry->'$.sights' FROM turns WHERE done AND at>=?
+                 AND id>(SELECT inherited FROM point) AND json_type(entry,'$.sights')='object'
+                 ORDER BY id DESC LIMIT 1",
                     [current.at / DAY * DAY],
-                    |row| row.get(0),
+                    |row| Ok((row.get(0)?, row.get(1)?)),
                 )
                 .optional()?;
-            if let Some(raw) = raw {
-                scene["today"] = serde_json::from_str(&raw)?;
+            if let Some((at, raw)) = cached {
+                let sights: Value = serde_json::from_str(&raw)?;
+                // Expiry permits a fresh observation. It never schedules a turn.
+                if sights.get("unavailable").is_none() || current.at - at < FEED_RETRY_AFTER {
+                    scene["today"] = sights;
+                }
             }
         }
         // A long outage or a series of Jev rests should not evict the last
