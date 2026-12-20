@@ -47,6 +47,8 @@
 
 我们用本机 Qwen3 4B 试了两次。一个分身查“寂静中的嗡鸣”，另一个查“从第一次呼吸到第一个光点出现之间的变化”。两次都没找到那一整句，都决定半小时后再回来。两次都没有改动这七步。[两份真实回答](lookup-history.json)在 `sample_check` 里。
 
+半小时后，它们都按时醒了。第一个把“在第一次呼吸之后”添到了原来的查找词里，第二个把上次那句又查了一遍。结果都没找到。它们分别选了 30 分钟和 45 分钟后再来。这两次试验到这里结束。[换个模型会怎样？](https://github.com/Oklahomawhore/AgentYou/issues/32)
+
 要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
 ## 看实际结果
@@ -114,5 +116,7 @@ All three 0.6.2 CLI archives include `first-seven`. It contains the first seven 
 The first command prints the second piece without a model. The second runs one decision using the system clock and a local model. The third lists the seven inherited entries and the new one. Check the last line for step 8, cause `fork` and the actual outcome. The model may rest, miss a lookup or return an invalid action.
 
 Two trials with local Qwen3 4B both missed a phrase. One looked for “the hum in the silence”, the other for a transition from breath to light. Both chose to return in half an hour and left the sample untouched. See `sample_check` in [the record](lookup-history.json).
+
+Half an hour later, both processes woke on time. One added “following first breath” to its search. The other tried exactly the same phrase. Both missed again and chose waits of 30 and 45 minutes, respectively. We stopped these two trials there. [Compare the eighth step with other models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
 Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.

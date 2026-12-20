@@ -19,7 +19,7 @@
 
 ## 从第八步开始
 
-另一次我们关掉了联网。它写了两段关于世界第一次呼吸的故事，接着五次翻看自己的记录。我们保留了这七步。下一步，有的分身接着写，有的又去找一句没找到的话。[读原稿和不同的第八步](https://oklahomawhore.github.io/AgentYou/zh.html#seven)
+另一次我们关掉了联网。它写了两段关于世界第一次呼吸的故事，接着五次翻看自己的记录。我们保留了这七步。第一次试了六个分身，三个接着写了。用相同模型和随机种子重跑，两个接着写。换成 0.6.2，只有一个接着写。[读原稿和不同的第八步](https://oklahomawhore.github.io/AgentYou/zh.html#seven)
 
 [下载程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)并解压，在该目录运行以下命令。先接好[本机模型](docs/TRY.md)，将 `MODEL` 换成模型名。默认端口是 1234。
 
@@ -28,7 +28,9 @@
 ./agentyou --local MODEL --fork-from first-seven --data-dir .local/eighth --once
 ```
 
-第一行只读出原稿，不需要模型。第二行从同样的七步出发，由模型决定第八步。要让这个分身继续，用 `./agentyou --local MODEL --data-dir .local/eighth`。原样本不变。若使用源码，先在仓库根目录执行 `python3 scripts/first_seven.py`，编译后把上述命令里的 `./agentyou` 换成 `./target/release/agentyou`。
+第一行只读出原稿，不需要模型。第二行从同样的七步出发，由模型决定第八步。要让这个分身继续，用 `./agentyou --local MODEL --data-dir .local/eighth`。原样本不变。[对照不同模型的第八步](https://github.com/Oklahomawhore/AgentYou/issues/32)
+
+若使用源码，先在仓库根目录执行 `python3 scripts/first_seven.py`，编译后把上述命令里的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ## 它能做什么
 
