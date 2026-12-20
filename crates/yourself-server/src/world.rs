@@ -85,6 +85,15 @@ impl World {
         let mut add = |section: &str, p: &Value, year: Option<i64>, event: Option<&str>| {
             if let (Some(id), Some(title)) = (p["pageid"].as_u64(), p["title"].as_str()) {
                 let mut page = json!({"section":section,"page":id,"title":short(title,120).replace('_'," "),"year":year});
+                // This label describes the linked page. A dated event may
+                // concern only one part of the page's subject.
+                if let Some(label) = p["description"]
+                    .as_str()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    page["description"] = json!(short(label, 160));
+                }
                 if let Some(event) = event {
                     page["event"] = json!(short(event, 280));
                 }
