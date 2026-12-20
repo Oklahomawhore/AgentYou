@@ -8,9 +8,9 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` | `AgentYou-0.6.0-macos-arm64.zip` |
-| `Linux x86_64` | `AgentYou-0.6.0-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.0-linux-arm64.zip` |
+| `Darwin arm64` | `AgentYou-0.6.1-macos-arm64.zip` |
+| `Linux x86_64` | `AgentYou-0.6.1-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.1-linux-arm64.zip` |
 
 在解压后的目录打开终端。压缩包里只有程序、说明和许可文件，模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 

@@ -38,6 +38,39 @@
       {"step": 9, "time": "2026-12-20T00:00:00Z", "cause": "day", "action": "search", "result": "found", "minutes": 60, "next_at": 1797728400, "query_sha256": "996aeb42a23bfe2e82579758ebf2eb8087a011e3446e6c7dcfcb9c55e9e5cf96", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460"}
     ]
   },
+  "resumed": {
+    "code": "8514e829b6f73e2ac4556d6c1e308382eaa41f2c",
+    "clock": "system, including a long pause with no backfill",
+    "original": [
+      {"step": 7, "time": "2026-12-20T14:37:25Z", "cause": "due", "late_by_seconds": 45445, "action": "find", "result": "not_recalled", "minutes": 120, "next_at": 1797784645, "phrase_sha256": "03f3c3061b010194d955e7438f6d27815e1e87e21070eea23c3533fe937e0fe5"}
+    ],
+    "fork": [
+      {"step": 10, "time": "2026-12-20T01:00:09Z", "cause": "due", "late_by_seconds": 9, "action": "search", "result": "found", "minutes": 60, "next_at": 1797732009, "query_sha256": "814510263430fa154ddd0abfd0bfeec29a9ee67ef2e10aaa718ddf238ecd79a1", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460", "same_results_as": 9},
+      {"step": 11, "time": "2026-12-20T14:36:15Z", "cause": "due", "late_by_seconds": 45366, "action": "search", "result": "found", "minutes": 30, "next_at": 1797779175, "query_sha256": "a74897cf3e5169f95006af80c2ea772a2b992216711c3df81efed690a536fb9f", "pages": [81866932], "results_sha256": "f27b9eefcad8882131007999db492e46220d7e395ac14b76a6acfa108d897460", "same_results_as": 10},
+      {"step": 12, "time": "2026-12-20T15:06:15Z", "cause": "due", "late_by_seconds": 0, "action": "find", "result": "not_recalled", "minutes": 60, "next_at": 1797782775, "phrase_sha256": "a74897cf3e5169f95006af80c2ea772a2b992216711c3df81efed690a536fb9f"}
+    ],
+    "request_check": {
+      "candidate": "0.6.1",
+      "mode": "Offline forks. A loopback fixture captured the next input and supplied a fixed rest. No model judgment.",
+      "observations": [
+        {"history": "original", "through_step": 7, "prior_find_visible": true, "candidate_find_visible": false, "candidate_earlier_read": null, "last_receipt": "not_recalled", "last_sha256": "c924c27857572f3058ba1a6ff6a890a468167b5fb6af06eec99b4b7a3be0f9f7"},
+        {"history": "fork", "through_step": 12, "prior_find_visible": true, "candidate_find_visible": true, "candidate_earlier_read": {"excerpt_sha256": "02be62026d018c02170053733b6c5e3d71f74478819334e34da32ccae21e1665", "revision": 1392378256, "step": 2}, "last_receipt": "not_recalled", "last_sha256": "fc7a1af0656d1933fe1c3da02ce69d7f89e7afda1e687da8a9102a190285a22b"}
+      ]
+    },
+    "replay": {
+      "candidate": "0.6.1",
+      "mode": "Separate copies. One turn per build with the recorded UTC in the model input. Live Wikipedia actions. No replay added to either timeline.",
+      "earlier_development_seeds": [117, 218, 319],
+      "pairs": [
+        {"history": "original", "through_step": 6, "seed": 420, "previous": {"action": "find", "result": "not_recalled"}, "candidate": {"action": "search", "result": "no_matches", "pages": []}},
+        {"history": "original", "through_step": 6, "seed": 521, "previous": {"action": "find", "result": "not_recalled"}, "candidate": {"action": "search", "result": "found", "pages": [11125639]}},
+        {"history": "original", "through_step": 6, "seed": 622, "previous": {"action": "find", "result": "not_recalled"}, "candidate": {"action": "search", "result": "no_matches", "pages": []}},
+        {"history": "fork", "through_step": 10, "seed": 420, "previous": {"action": "search", "result": "found", "pages": [81866932], "same_results_as": 10}, "candidate": {"action": "find", "result": "not_recalled"}},
+        {"history": "fork", "through_step": 10, "seed": 521, "previous": {"action": "search", "result": "found", "pages": [81866932], "same_results_as": 10}, "candidate": {"action": "search", "result": "found", "pages": [81866932], "same_results_as": 10}},
+        {"history": "fork", "through_step": 10, "seed": 622, "previous": {"action": "search", "result": "found", "pages": [81866932], "same_results_as": 10}, "candidate": {"action": "search", "result": "found", "pages": [81866932], "same_results_as": 10}}
+      ]
+    }
+  },
   "earlier_build": {
     "code": "3c6dd3478398aa06ee1c6cec01255052e8502423",
     "inherited": 0,

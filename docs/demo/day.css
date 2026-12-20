@@ -43,6 +43,14 @@ li { display: grid; grid-template-columns: 33% 1fr; align-items: baseline; gap: 
 li time { color: var(--muted); }
 .observation li a { margin: 0; font-size: inherit; }
 .ledger { min-width: 0; }
+.branches h3 { flex-wrap: wrap; gap: 4px 12px; padding-bottom: 6px; }
+.branches svg { display: block; width: 100%; height: auto; color: var(--accent); fill: currentColor; }
+.branches table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+.branches th { padding: 7px; font-weight: 600; }
+.branches td { padding: 9px 6px; border-block: 1px solid var(--rule); text-align: center; vertical-align: top; text-wrap: balance; }
+.branches td + td { border-left: 1px solid var(--rule); }
+.branches td time { display: block; font: 13px var(--mono); margin-bottom: 4px; color: var(--muted); }
+.branches td[colspan] { font-size: 13px; color: var(--accent); border-bottom-style: dashed; }
 figcaption { max-width: 48ch; margin-right: auto; margin-left: auto; text-wrap: balance; }
 footer { border-top: 1px solid var(--ink); padding: 25px 0 36px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 footer span { margin-right: auto; }

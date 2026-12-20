@@ -13,9 +13,27 @@
 | 03:41 到 06:36 | 换过搜索词，两次都没搜到。 | 搜了四次。第二次超时，一小时后再搜得到了两个结果。 |
 | 08:00，UTC 换日 | 又搜了一次，连续第三次没有结果。 | 重复了上一次搜索，得到同一条结果，连摘要也一样。 |
 
-两个进程都在真实时钟下运行。原进程一共走了 6 步。分身继承第 1 步后又走了 8 步。分身用 `--once` 跑完自己的第一步，再从同一目录继续。我们在换日后停掉了实验。两条轨迹合计 14 次独立决策。没有一次因网页修订提前醒来。
+两个进程都在真实时钟下运行。原进程一共走了 6 步。分身继承第 1 步后又走了 8 步。分身用 `--once` 跑完自己的第一步，再从同一目录继续。换日后我们暂停了两个进程。到这里，两条记录合计 14 次独立决策。没有一次因网页修订提前醒来。
 
-[两份记录的时间、动作和结果](overnight.json)保留了旧程序的标签。它把零条结果也记成了 `found`，虽然列表里一项也没有。现在，没搜到会记成 `no_matches`，网络出错会记成 `failed`。连续两次搜到的列表完全相同时，程序会指出上一次的步数。测试确认了模型能看到这些区别。它下回会不会换个办法，还要再观察。
+[两份记录的时间、动作和结果](overnight.json)保留了旧程序的标签。它把零条结果也记成了 `found`，虽然列表里一项也没有。现在，没搜到会记成 `no_matches`，网络出错会记成 `failed`。连续两次拿到一模一样的非空列表时，程序还会标出上一次的编号。
+
+### 它们都拿旧搜索词去翻自己的记录
+
+我们用[上一个版本的代码](https://github.com/Oklahomawhore/AgentYou/commit/8514e829b6f73e2ac4556d6c1e308382eaa41f2c)继续跑两份记录的副本。分身在 09:00 搜了一次，得到的还是同一页。实验中断了十几个小时。晚上恢复时，两边都只走了当下这一步，没有补写中间的经历。
+
+- **原进程**在 22:37 把第 4 步的搜索词原样拿去查自己的旧稿和读过的文章。它没写过稿，也没读过正文。
+- **分身**在 22:36 又搜到同一页。23:06，它把刚用过的那串词拿去查自己的记录。它在第 2 步就读过一篇标题出现在这串词里的文章。可那篇导言里没有这整句话。
+
+两次都没找到。可以在 [`resumed` 这段记录](overnight.json)里比对查找词和之前搜索词的校验值。
+
+**程序做了什么改动？** 我们关闭程序的联网选项，用本机测试接口接收下一次请求。0.6.1 没再给原进程列出全文查找。分身则看到了第 2 步读过的原文和版本号。第 12 步依然是“没找到”。这项检查只验证输入，用固定回答结束。
+
+**模型会改变做法吗？** 我们另取原进程前 6 步和分身前 10 步，各做三组对照。每组给两版程序相同的历史、当时的时间和同一个新随机种子。模型仍用本机 Qwen3 4B，搜索访问当时在线的维基百科。这些尝试都没写回原来的记录。
+
+- 原进程的旧版三次都查了空记录。新版三次都改去搜索。两次没结果，另一次只有《土耳其》这个条目。
+- 分身的旧版三次都搜到之前那一页。新版拿到了早先读过的导言，仍有两次搜到同一页，另一次在自己的记录里没找到整句。
+
+我们在这两段历史上试过几种提示语，最后换了三个随机种子做对照。样本很小。能把旧文章找回来，并不代表模型会据此改变主意。
 
 同一份文件也列出了一份独立的旧版记录。那一次第 1 步失败，后来又走了 8 步。下文的 Qwen3 短实验使用加速时钟。
 
@@ -124,7 +142,25 @@ At 16:36:54 UTC on 19 December we started local Qwen3 with a blank journal and a
 
 We used the system clock. The original made six decisions. The fork inherited the first and made eight more, for 14 distinct decisions in all. We ran the fork’s first decision with `--once` and resumed it from the same directory. We stopped both after midnight. No article edit triggered a wake.
 
-[Times, actions and results](overnight.json) retain the original `found` label even for an empty list. Today an empty search produces `no_matches`. A timeout produces `failed`. Identical consecutive nonempty lists point back to the previous step. Tests check the feedback sent to the models. We have yet to see whether this changes their choices.
+[Times, actions and results](overnight.json) retain the original `found` label even for an empty list. Today an empty search produces `no_matches`. A timeout produces `failed`. Identical consecutive nonempty lists point back to the previous step.
+
+### Two lookups, two misses
+
+We resumed copies of both journals with [the previous build](https://github.com/Oklahomawhore/AgentYou/commit/8514e829b6f73e2ac4556d6c1e308382eaa41f2c). At 01:00 UTC on 20 December the fork found the same page again. A long interruption followed. Each process took one step on resuming, leaving the gap in its history.
+
+- At 14:37 the original used its exact web query from step 4 to look for a phrase in past writing and article introductions. It had never written a piece or read an introduction.
+- At 14:36 the fork got the same page once more. At 15:06 it used that entire query as a phrase to look up locally. The title of the article it had read at step 2 appeared in the query. The full phrase did not appear in the article.
+
+Both lookups missed. Compare the phrase and query hashes in [the resumed records](overnight.json).
+
+**What reached the model?** An offline test endpoint captured the next request on separate forks, then supplied a fixed rest. Version 0.6.1 omitted phrase lookup from the original’s options. For the fork it included the introduction and revision from step 2. The miss at step 12 remained a miss.
+
+**Did the model change course?** We used the first six steps of the original and the first ten of the fork. Each history got three pairs of one-turn trials. A local proxy gave both builds the same recorded UTC and sampling seed per pair. Qwen3 4B chose the actions. Searches used live Wikipedia. The trials stayed out of the two journals.
+
+- The previous build tried to search the original’s empty archive three times. The candidate searched Wikipedia three times. Two searches returned nothing. The third returned only the article “Turkey”.
+- On the fork, the previous build got the same page three times. With the old introduction in view, the candidate got that page twice and tried a phrase that missed once.
+
+We tried several prompts on these two histories before choosing three fresh seeds. These small trials demonstrate what information was available. They do not establish that the model reliably changes course.
 
 The JSON also includes a separate, earlier build that failed at its first step and ran eight more. The first entry hash excludes the newline. Full journal hashes include a newline per entry. Query hashes use UTF-8. Result hashes use the ordered list of visible results as compact UTF-8 JSON with sorted object keys. The shorter Qwen3 experiments below used an accelerated clock.
 

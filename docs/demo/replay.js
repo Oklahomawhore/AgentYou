@@ -15,6 +15,17 @@ module.exports = {
       "Read the case introduction", "Look for a definition", "Search for the court opinion",
       "Narrow the search", "No matching title"
     ],
+    split: "System clock · Local Qwen3 4B", splitTitle: "What if we copy its memory?",
+    shared: "One shared search", paths: ["Original", "Fork"],
+    origin: "Four minutes after its first search, we copied the only entry in its journal. The copy opened an article straight away. The original waited for its alarm and searched again.",
+    reunion: "After a long break we resumed both journals. Each tried to find an old search query in its own writing or reading. Both missed. The original had never read an article. The fork had, but the full query never appeared in it.",
+    choices: [
+      ["Searched again", "Read an introduction"],
+      ["Retrieved its first search", "Retrieved the introduction"],
+      ["Third empty search in a row", "Same page again"],
+      ["Tried the query from step 4", "Tried the query from step 11"]
+    ],
+    gap: "After a break of over 12 hours", pathsData: "Compare the full timelines",
     preceding: "Earlier runs", compareTitle: "Where did it get stuck?",
     earlier: "On the first run, the model meant to study a court and ended up opening a biography of Jo Swinson. On the second, it supplied four mismatched article titles and page numbers. All four reads failed.",
     correction: "For the run above, the program offered the titles it had actually seen and looked up their page numbers itself. The model could still choose a poor lead or invent a title. Each run began from scratch.",
@@ -47,6 +58,17 @@ module.exports = {
       "读案件导言", "查一个词的含义", "搜索判决意见",
       "换一组词再搜", "没有匹配的标题"
     ],
+    split: "真实时钟 · 本机 Qwen3 4B", splitTitle: "把它的记忆复制一份呢？",
+    shared: "共同的第一次搜索", paths: ["原进程", "分身"],
+    origin: "第一次搜索开始四分钟后，我们复制了它仅有的一条记录。分身立刻打开了一篇文章。原进程等到自己定的时间，又搜了一次。",
+    reunion: "中断十几个小时后，我们让两边继续跑。它们先后拿自己用过的搜索词去翻旧稿和读过的文章，都没找到。原进程没写过稿，也没读过文章。分身读过一篇，但里面没有那一整串词。",
+    choices: [
+      ["又搜了一次", "读了一篇文章的导言"],
+      ["翻出第一次的搜索结果", "翻出读过的导言"],
+      ["连续第三次没搜到", "又是上次那一页"],
+      ["查第 4 步用过的词", "查第 11 步用过的词"]
+    ],
+    gap: "中断超过 12 小时后", pathsData: "对照两份完整时间表",
     preceding: "前两次实验", compareTitle: "它卡在了哪里？",
     earlier: "第一次，它说想查美国最高法院，最后却点开了乔·斯温森的人物条目。第二次，模型给出的文章标题和编号对不上，四次都没能打开文章。",
     correction: "第三次，程序直接列出见过的标题，模型选中一个，程序负责找到对应编号。模型仍然可能选错，或者写出列表里没有的标题。三次实验都从空白记录开始。",
