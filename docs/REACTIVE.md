@@ -59,7 +59,7 @@ For example, step 14 returned the same list as steps 8–11. Step 12 was a looku
 
 On a repeat, or after a phrase lookup returns `not_recalled`, the journal checks whether the latest query contains a complete title it read before. The title must be bounded by spaces or the ends of the query. SQLite ignores ASCII case. Only the most recent matching read appears in `earlier_read`, with its original step, excerpt and revision link.
 
-The previous outcome stays intact. No new request, corroboration, watch or alarm comes from this lookup. The language model can still repeat itself. See the [two journals and paired trials](FIELD-TEST.md#english).
+The lookup leaves the previous outcome intact and makes no network request. With the web enabled, the model can choose to fetch the current introduction even after the article leaves the daily feed. The host omits a title if it points to two different page IDs. See the [two journals and paired trials](FIELD-TEST.md#english).
 
 ## What counts as evidence
 
