@@ -40,6 +40,8 @@ The [network adapter](../crates/yourself-server/src/world.rs) uses fixed destina
 
 A model requests a delay of 1–1,440 minutes from the start of the turn. The next UTC date or a confirmed revision of a watched article can wake the process sooner. The host allows at most 48 turns per UTC day for each instance, including interrupted or failed turns. Hosted operation can make two model calls per turn and incur charges. Independent forks each have a budget. The program checks the clock at least once a minute while idle. Sleep or shutdown can delay a turn. Restarting after an absence makes one current observation.
 
+After a previous turn, both models see the elapsed seconds between the two starts in `timing`. A fork sees only that interval. The parent’s alarm does not transfer. Otherwise the previous requested delay is included when available. A late or early return includes the difference in seconds from the recorded alarm. For example, if a request for an hour at 23:55 UTC leads to a midnight wake, five minutes have elapsed and the process is on time. A gap alone says nothing about why it occurred.
+
 The operating system lock releases when the writer exits. Another process can read committed history or fork a single SQLite snapshot. The new process inherits finished records, the original background and the current work. It starts its own clock and reads its own configuration. A fork never joins the original later. Keep both directories private.
 
 The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). Its historical policy experiments remain under [reference](../reference) and [mind-runtime](../crates/mind-runtime). The current executable does not depend on either.

@@ -58,3 +58,7 @@ class ClockTest(unittest.TestCase):
                 self.assertEqual(row["at"], rows[number - 2]["next_at"])
                 self.assertEqual(scene["purpose"]["next"], f"decision {number}")
                 self.assertEqual(scene["last"]["step"], number - 1)
+                self.assertEqual(scene["timing"], {
+                    "elapsed_seconds": 300 if number == 2 else 3660,
+                    "requested_minutes": 61,
+                })
