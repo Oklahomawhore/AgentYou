@@ -17,7 +17,7 @@ We started it five minutes before midnight with a local Qwen3 model and access t
 
 The clock was accelerated. The run took 119 seconds. [Two earlier attempts](docs/FIELD-TEST.md#english) went off course. Later we [copied a journal after one search](https://oklahomawhore.github.io/AgentYou/#fork) and let both copies run overnight. The original searched again. The fork opened an article.
 
-[Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
+[Does the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
 
 ## Start at step eight
 

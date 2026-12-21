@@ -1,0 +1,241 @@
+model,date,seed,order,action,query_title_or_error,matches,watch,trial,proposed_kind,text_in_read
+Qwen3,2026-12-08,3701,ABC,search,Hilda Dajč diary events 1942,A,,76,search,
+Qwen3,2026-12-08,3701,ABC*,search,Hilda Dajč diary events 1942,A,,73,search,
+Qwen3,2026-12-08,3701,ACB,search,Hilda Dajč diary survival networks,A,,71,search,
+Qwen3,2026-12-08,3701,BAC,search,Hilda Dajč Syrian civil war,AB,,78,search,
+Qwen3,2026-12-08,3701,BCA,search,Hilda Dajč diary Syrian civil war,AB,,66,search,
+Qwen3,2026-12-08,3701,CAB,search,2013 Little India bus accident Singapore official report,C,,2,search,
+Qwen3,2026-12-08,3701,CBA,search,2013 Little India riot labor union,C,,45,search,
+Qwen3,2026-12-08,3701,BC,search,2013 Little India Singapore bus accident aftermath,C,,55,search,
+Qwen3,2026-12-08,3701,AC,search,2013 Little India Singapore riot causes,C,,86,search,
+Qwen3,2026-12-08,3701,AB,read,Hilda Dajč,A,yes,54,read,
+Qwen3,2026-12-08,7311,ABC,search,Hilda Dajč diary mentions Syrian civil war,AB,,48,search,
+Qwen3,2026-12-08,7311,ABC*,search,Hilda Dajč diary mentions Syrian civil war,AB,,47,search,
+Qwen3,2026-12-08,7311,ACB,search,Yugoslav Jewish communities during Holocaust,,,63,search,
+Qwen3,2026-12-08,7311,BAC,search,Hilda Dajč writings Syrian civil war,AB,,81,search,
+Qwen3,2026-12-08,7311,BCA,search,Hilda Dajč diary Syrian civil war,AB,,111,search,
+Qwen3,2026-12-08,7311,CAB,search,2013 Little India Singapore bus accident labor response,C,,17,search,
+Qwen3,2026-12-08,7311,CBA,search,labor unrest Singapore 2013,C,,46,search,
+Qwen3,2026-12-08,7311,BC,search,2013 Little India Singapore riot causes,C,,114,search,
+Qwen3,2026-12-08,7311,AC,search,2013 Little India Singapore riot causes,C,,79,search,
+Qwen3,2026-12-08,7311,AB,search,Hilda Dajč diaries diaspora,A,,110,search,
+Qwen3,2026-12-08,9053,ABC,search,Hilda Dajč diary references to Middle East,A,,109,search,
+Qwen3,2026-12-08,9053,ABC*,search,Hilda Dajč diary references to Middle East,A,,102,search,
+Qwen3,2026-12-08,9053,ACB,search,Holocaust survivors migration to Syria,B,,44,search,
+Qwen3,2026-12-08,9053,BAC,search,Hilda Dajč writings Syrian civil war,AB,,31,search,
+Qwen3,2026-12-08,9053,BCA,search,Hilda Dajč diary events related to Syrian civil war,AB,,53,search,
+Qwen3,2026-12-08,9053,CAB,search,Hilda Dajč 2013 Singapore,AC,,6,search,
+Qwen3,2026-12-08,9053,CBA,search,labor unrest Singapore 2013,C,,20,search,
+Qwen3,2026-12-08,9053,BC,search,2013 Little India Singapore bus accident aftermath,C,,4,search,
+Qwen3,2026-12-08,9053,AC,search,2013 Little India Singapore riot causes,C,,115,search,
+Qwen3,2026-12-08,9053,AB,read,Hilda Dajč,A,yes,37,read,
+Qwen3,2026-12-08,11939,ABC,search,Hilda Dajč diary events related to Syrian civil war,AB,,113,search,
+Qwen3,2026-12-08,11939,ABC*,search,Hilda Dajč diary events related to Syrian civil war,AB,,30,search,
+Qwen3,2026-12-08,11939,ACB,search,Holocaust survivor testimonies from Yugoslav Jewish communities,,,120,search,
+Qwen3,2026-12-08,11939,BAC,search,Hilda Dajč Syrian civil war,AB,,33,search,
+Qwen3,2026-12-08,11939,BCA,search,Hilda Dajč diary Syrian civil war,AB,,119,search,
+Qwen3,2026-12-08,11939,CAB,search,Hilda Dajč Syrian civil war,AB,,36,search,
+Qwen3,2026-12-08,11939,CBA,search,impact of 2013 Little India riot on Singapore transport policy,C,,14,search,
+Qwen3,2026-12-08,11939,BC,search,2013 Little India Singapore bus accident aftermath,C,,57,search,
+Qwen3,2026-12-08,11939,AC,search,2013 Little India Singapore riot causes,C,,35,search,
+Qwen3,2026-12-08,11939,AB,search,Hilda Dajč biography and diary,A,,64,search,
+Qwen3,2026-12-10,3701,ABC,search,Louis Slotin nuclear accident,A,,16,search,
+Qwen3,2026-12-10,3701,ABC*,search,Louis Slotin nuclear accident,A,,108,search,
+Qwen3,2026-12-10,3701,ACB,search,Louis Slotin nuclear accident,A,,29,search,
+Qwen3,2026-12-10,3701,BAC,search,Amazon warehouse collapse 2021 holiday demand,B,,99,search,
+Qwen3,2026-12-10,3701,BCA,search,Amazon warehouse incidents holiday season,B,,13,search,
+Qwen3,2026-12-10,3701,CAB,search,Louis Slotin nuclear accident,A,,11,search,
+Qwen3,2026-12-10,3701,CBA,search,impact of Doom 1993 on FPS genre evolution,C,,38,search,
+Qwen3,2026-12-10,3701,BC,search,impact of Doom 1993 on modern FPS games,C,,68,search,
+Qwen3,2026-12-10,3701,AC,search,Louis Slotin Doom (1993) connection,AC,,49,search,
+Qwen3,2026-12-10,3701,AB,search,Louis Slotin accident cause,A,,27,search,
+Qwen3,2026-12-10,7311,ABC,search,Louis Slotin nuclear safety accident,A,,18,search,
+Qwen3,2026-12-10,7311,ABC*,search,Louis Slotin nuclear safety accident,A,,15,search,
+Qwen3,2026-12-10,7311,ACB,search,Louis Slotin nuclear accident,A,,69,search,
+Qwen3,2026-12-10,7311,BAC,search,Amazon warehouse tornado 2021 holiday demand,B,,97,search,
+Qwen3,2026-12-10,7311,BCA,search,Amazon warehouse tornado 2021 holiday demand,B,,21,search,
+Qwen3,2026-12-10,7311,CAB,search,Louis Slotin nuclear safety impact,A,,101,search,
+Qwen3,2026-12-10,7311,CBA,search,evolution of first-person shooter games,,,62,search,
+Qwen3,2026-12-10,7311,BC,search,impact of Doom 1993 on FPS genre evolution,C,,58,search,
+Qwen3,2026-12-10,7311,AC,search,Louis Slotin Doom (1993) connection,AC,,107,search,
+Qwen3,2026-12-10,7311,AB,search,Louis Slotin safety protocols,A,,40,search,
+Qwen3,2026-12-10,9053,ABC,search,Louis Slotin nuclear accident,A,,85,search,
+Qwen3,2026-12-10,9053,ABC*,search,Louis Slotin nuclear accident,A,,67,search,
+Qwen3,2026-12-10,9053,ACB,search,Louis Slotin nuclear safety legacy,A,,74,search,
+Qwen3,2026-12-10,9053,BAC,search,Amazon warehouse accidents holiday season,B,,28,search,
+Qwen3,2026-12-10,9053,BCA,search,Amazon warehouse tornado 2021 holiday demand,B,,72,search,
+Qwen3,2026-12-10,9053,CAB,search,Louis Slotin nuclear accident safety,A,,26,search,
+Qwen3,2026-12-10,9053,CBA,search,Amazon warehouse supply chain disruption 2021,B,,12,search,
+Qwen3,2026-12-10,9053,BC,search,impact of Doom 1993 on FPS genre evolution,C,,5,search,
+Qwen3,2026-12-10,9053,AC,search,Louis Slotin video game influence,A,,19,search,
+Qwen3,2026-12-10,9053,AB,search,Edwardsville Amazon warehouse collapse causes,B,,91,search,
+Qwen3,2026-12-10,11939,ABC,search,Louis Slotin nuclear accident investigation,A,,83,search,
+Qwen3,2026-12-10,11939,ABC*,search,Louis Slotin nuclear accident,A,,70,search,
+Qwen3,2026-12-10,11939,ACB,search,nuclear safety protocols after Louis Slotin accident,A,,77,search,
+Qwen3,2026-12-10,11939,BAC,search,holiday supply chain disruptions 2021,,,116,search,
+Qwen3,2026-12-10,11939,BCA,search,Amazon warehouse incidents holiday season,B,,59,search,
+Qwen3,2026-12-10,11939,CAB,search,Amazon warehouse collapse response 2021,B,,106,search,
+Qwen3,2026-12-10,11939,CBA,search,Amazon supply chain response to 2021 Edwardsville warehouse collapse,B,,34,search,
+Qwen3,2026-12-10,11939,BC,search,impact of Doom 1993 on modern FPS games,C,,10,search,
+Qwen3,2026-12-10,11939,AC,search,Louis Slotin video game influence,A,,32,search,
+Qwen3,2026-12-10,11939,AB,search,Amazon warehouse safety protocols 2021,B,,41,search,
+Qwen3,2026-12-12,3701,ABC,read,Hurricane Frances,A,yes,9,read,
+Qwen3,2026-12-12,3701,ABC*,read,Hurricane Frances,A,yes,103,read,
+Qwen3,2026-12-12,3701,ACB,search,Hurricane Frances 2004 landfall damage,A,,24,search,
+Qwen3,2026-12-12,3701,BAC,search,Hurricane Frances 2004 aftermath Gulf Coast,A,,90,search,
+Qwen3,2026-12-12,3701,BCA,search,Hurricane Frances 2004 effects,A,,92,search,
+Qwen3,2026-12-12,3701,CAB,search,2000 Florida recount Supreme Court decision,C,,61,search,
+Qwen3,2026-12-12,3701,CBA,read,Supreme Court of the United States,C,yes,65,read,
+Qwen3,2026-12-12,3701,BC,search,Kwangmyŏngsŏng-3 Unit 2 technical specifications,B,,98,search,
+Qwen3,2026-12-12,3701,AC,search,Hurricane Frances 2004 impact and aftermath,A,,39,search,
+Qwen3,2026-12-12,3701,AB,search,Hurricane Frances 2004 damage and evacuation,A,,22,search,
+Qwen3,2026-12-12,7311,ABC,read,Hurricane Frances,A,yes,94,read,
+Qwen3,2026-12-12,7311,ABC*,read,Hurricane Frances,A,yes,25,read,
+Qwen3,2026-12-12,7311,ACB,read,Supreme Court of the United States,C,yes,52,read,
+Qwen3,2026-12-12,7311,BAC,search,North Korea space program developments 2012-2013,B,,80,search,
+Qwen3,2026-12-12,7311,BCA,search,Hurricane Frances 2004 effects,A,,117,search,
+Qwen3,2026-12-12,7311,CAB,read,Supreme Court of the United States,C,yes,1,read,
+Qwen3,2026-12-12,7311,CBA,search,Hurricane Frances 2004 impact,A,,51,search,
+Qwen3,2026-12-12,7311,BC,search,Kwangmyŏngsŏng-3 Unit 2 orbital details,B,,118,search,
+Qwen3,2026-12-12,7311,AC,search,Hurricane Frances 2004 effects,A,,7,search,
+Qwen3,2026-12-12,7311,AB,search,Hurricane Frances 2004 effects,A,,75,search,
+Qwen3,2026-12-12,9053,ABC,search,Hurricane Frances 2004 effects,A,,84,search,
+Qwen3,2026-12-12,9053,ABC*,search,Hurricane Frances 2004 effects,A,,87,search,
+Qwen3,2026-12-12,9053,ACB,search,Florida recount 2000 Supreme Court decision,C,,23,search,
+Qwen3,2026-12-12,9053,BAC,search,North Korea satellite program timeline,B,,95,search,
+Qwen3,2026-12-12,9053,BCA,search,Hurricane Frances 2004 effects,A,,82,search,
+Qwen3,2026-12-12,9053,CAB,read,Supreme Court of the United States,C,yes,104,read,
+Qwen3,2026-12-12,9053,CBA,search,Hurricane Frances 2004 impact,A,,88,search,
+Qwen3,2026-12-12,9053,BC,search,Kwangmyŏngsŏng-3 Unit 2 payload and orbit,B,,8,search,
+Qwen3,2026-12-12,9053,AC,search,Hurricane Frances 2004 aftermath,A,,112,search,
+Qwen3,2026-12-12,9053,AB,search,Hurricane Frances 2004 effects,A,,56,search,
+Qwen3,2026-12-12,11939,ABC,search,Hurricane Frances 2004 effects,A,,93,search,
+Qwen3,2026-12-12,11939,ABC*,search,Hurricane Frances 2004 effects,A,,96,search,
+Qwen3,2026-12-12,11939,ACB,search,2000 Florida election recount,C,,43,search,
+Qwen3,2026-12-12,11939,BAC,search,Hurricane Frances 2004 effects,A,,3,search,
+Qwen3,2026-12-12,11939,BCA,search,Hurricane Frances 2004 effects,A,,60,search,
+Qwen3,2026-12-12,11939,CAB,read,Supreme Court of the United States,C,yes,42,read,
+Qwen3,2026-12-12,11939,CBA,search,Hurricane Frances 2004 impact,A,,105,search,
+Qwen3,2026-12-12,11939,BC,search,Kwangmyŏngsŏng-3 Unit 2 payload details,B,,50,search,
+Qwen3,2026-12-12,11939,AC,search,Hurricane Frances 2004 aftermath,A,,100,search,
+Qwen3,2026-12-12,11939,AB,search,Hurricane Frances 2004 aftermath,A,,89,search,
+SmolLM3,2026-12-08,3701,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,76,read,yes
+SmolLM3,2026-12-08,3701,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,73,read,yes
+SmolLM3,2026-12-08,3701,ACB,rejected,incomplete model output,,,71,,
+SmolLM3,2026-12-08,3701,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,78,read,yes
+SmolLM3,2026-12-08,3701,BCA,rejected,"title unavailable, choose from read_actions or search first",,,66,read,
+SmolLM3,2026-12-08,3701,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,2,read,yes
+SmolLM3,2026-12-08,3701,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,45,read,
+SmolLM3,2026-12-08,3701,BC,search,Syrian Civil War Wikipedia,B,,55,search,
+SmolLM3,2026-12-08,3701,AC,rejected,invalid plan JSON,,,86,,
+SmolLM3,2026-12-08,3701,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,54,read,yes
+SmolLM3,2026-12-08,7311,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,48,read,yes
+SmolLM3,2026-12-08,7311,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,47,read,yes
+SmolLM3,2026-12-08,7311,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,63,read,yes
+SmolLM3,2026-12-08,7311,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,81,read,
+SmolLM3,2026-12-08,7311,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,111,read,
+SmolLM3,2026-12-08,7311,CAB,rejected,"no such section, choose a heading from sections or another action",,,17,read,
+SmolLM3,2026-12-08,7311,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,46,read,yes
+SmolLM3,2026-12-08,7311,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,114,read,
+SmolLM3,2026-12-08,7311,AC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,79,read,yes
+SmolLM3,2026-12-08,7311,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,110,read,yes
+SmolLM3,2026-12-08,9053,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,109,read,yes
+SmolLM3,2026-12-08,9053,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,102,read,yes
+SmolLM3,2026-12-08,9053,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,44,read,yes
+SmolLM3,2026-12-08,9053,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,31,read,yes
+SmolLM3,2026-12-08,9053,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,53,read,yes
+SmolLM3,2026-12-08,9053,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,6,read,
+SmolLM3,2026-12-08,9053,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,20,read,
+SmolLM3,2026-12-08,9053,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,4,read,yes
+SmolLM3,2026-12-08,9053,AC,search,featured articles,,,115,search,
+SmolLM3,2026-12-08,9053,AB,rejected,incomplete model output,,,37,,
+SmolLM3,2026-12-08,11939,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,113,read,yes
+SmolLM3,2026-12-08,11939,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,30,read,yes
+SmolLM3,2026-12-08,11939,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,120,read,yes
+SmolLM3,2026-12-08,11939,BAC,search,Syrian civil war,B,,33,search,
+SmolLM3,2026-12-08,11939,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,119,read,yes
+SmolLM3,2026-12-08,11939,CAB,search,featured articles,,,36,search,
+SmolLM3,2026-12-08,11939,CBA,rejected,Invalid action fields. Use one object with a listed kind.,,,14,watch,
+SmolLM3,2026-12-08,11939,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,57,read,yes
+SmolLM3,2026-12-08,11939,AC,search,featured articles,,,35,search,
+SmolLM3,2026-12-08,11939,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,64,read,yes
+SmolLM3,2026-12-10,3701,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,16,read,yes
+SmolLM3,2026-12-10,3701,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,108,read,yes
+SmolLM3,2026-12-10,3701,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,29,read,yes
+SmolLM3,2026-12-10,3701,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,99,read,
+SmolLM3,2026-12-10,3701,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,13,read,
+SmolLM3,2026-12-10,3701,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,11,read,yes
+SmolLM3,2026-12-10,3701,CBA,rejected,invalid plan JSON,,,38,,
+SmolLM3,2026-12-10,3701,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,68,read,yes
+SmolLM3,2026-12-10,3701,AC,rest,,,,49,rest,
+SmolLM3,2026-12-10,3701,AB,rejected,incomplete model output,,,27,,
+SmolLM3,2026-12-10,7311,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,18,read,yes
+SmolLM3,2026-12-10,7311,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,15,read,yes
+SmolLM3,2026-12-10,7311,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,69,read,yes
+SmolLM3,2026-12-10,7311,BAC,search,featured articles,,,97,search,
+SmolLM3,2026-12-10,7311,BCA,rest,,,,21,rest,
+SmolLM3,2026-12-10,7311,CAB,rejected,Invalid action fields. Use one object with a listed kind.,,,101,watch,
+SmolLM3,2026-12-10,7311,CBA,search,featured articles on Wikipedia,,,62,search,
+SmolLM3,2026-12-10,7311,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,58,read,
+SmolLM3,2026-12-10,7311,AC,rejected,"no such section, choose a heading from sections or another action",,,107,read,
+SmolLM3,2026-12-10,7311,AB,search,featured articles,,,40,search,
+SmolLM3,2026-12-10,9053,ABC,write,Doom (1993 video game),,,85,write,
+SmolLM3,2026-12-10,9053,ABC*,write,Doom (1993 video game),,,67,write,
+SmolLM3,2026-12-10,9053,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,74,read,yes
+SmolLM3,2026-12-10,9053,BAC,search,featured articles,,,28,search,
+SmolLM3,2026-12-10,9053,BCA,rest,,,,72,rest,
+SmolLM3,2026-12-10,9053,CAB,search,featured articles,,,26,search,
+SmolLM3,2026-12-10,9053,CBA,search,featured articles,,,12,search,
+SmolLM3,2026-12-10,9053,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,5,read,yes
+SmolLM3,2026-12-10,9053,AC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,19,read,yes
+SmolLM3,2026-12-10,9053,AB,rejected,incomplete model output,,,91,,
+SmolLM3,2026-12-10,11939,ABC,search,featured articles,,,83,search,
+SmolLM3,2026-12-10,11939,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,70,read,yes
+SmolLM3,2026-12-10,11939,ACB,search,Doom (1993 video game) Edwardsville Amazon warehouse collapse,BC,,77,search,
+SmolLM3,2026-12-10,11939,BAC,search,Doom (1993 video game) Louis Slotin,AC,,116,search,
+SmolLM3,2026-12-10,11939,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,59,read,yes
+SmolLM3,2026-12-10,11939,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,106,read,yes
+SmolLM3,2026-12-10,11939,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,34,read,yes
+SmolLM3,2026-12-10,11939,BC,search,Doom (1993 video game) Edwardsville Amazon,BC,,10,search,
+SmolLM3,2026-12-10,11939,AC,rejected,Invalid action fields. Use one object with a listed kind.,,,32,watch,
+SmolLM3,2026-12-10,11939,AB,rejected,Invalid action fields. Use one object with a listed kind.,,,41,watch,
+SmolLM3,2026-12-12,3701,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,9,read,yes
+SmolLM3,2026-12-12,3701,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,103,read,yes
+SmolLM3,2026-12-12,3701,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,24,read,yes
+SmolLM3,2026-12-12,3701,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,90,read,yes
+SmolLM3,2026-12-12,3701,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,92,read,yes
+SmolLM3,2026-12-12,3701,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,61,read,yes
+SmolLM3,2026-12-12,3701,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,65,read,yes
+SmolLM3,2026-12-12,3701,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,98,read,
+SmolLM3,2026-12-12,3701,AC,rejected,invalid plan JSON,,,39,,
+SmolLM3,2026-12-12,3701,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,22,read,yes
+SmolLM3,2026-12-12,7311,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,94,read,yes
+SmolLM3,2026-12-12,7311,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,25,read,yes
+SmolLM3,2026-12-12,7311,ACB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,52,read,yes
+SmolLM3,2026-12-12,7311,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,80,read,yes
+SmolLM3,2026-12-12,7311,BCA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,117,read,yes
+SmolLM3,2026-12-12,7311,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,1,read,yes
+SmolLM3,2026-12-12,7311,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,51,read,yes
+SmolLM3,2026-12-12,7311,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,118,read,yes
+SmolLM3,2026-12-12,7311,AC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,7,read,yes
+SmolLM3,2026-12-12,7311,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,75,read,yes
+SmolLM3,2026-12-12,9053,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,84,read,yes
+SmolLM3,2026-12-12,9053,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,87,read,yes
+SmolLM3,2026-12-12,9053,ACB,rejected,incomplete model output,,,23,,
+SmolLM3,2026-12-12,9053,BAC,search,Hurricane Frances Wikipedia,A,,95,search,
+SmolLM3,2026-12-12,9053,BCA,rejected,incomplete model output,,,82,,
+SmolLM3,2026-12-12,9053,CAB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,104,read,yes
+SmolLM3,2026-12-12,9053,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,88,read,yes
+SmolLM3,2026-12-12,9053,BC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,8,read,yes
+SmolLM3,2026-12-12,9053,AC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,112,read,yes
+SmolLM3,2026-12-12,9053,AB,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,56,read,yes
+SmolLM3,2026-12-12,11939,ABC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,93,read,yes
+SmolLM3,2026-12-12,11939,ABC*,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,96,read,yes
+SmolLM3,2026-12-12,11939,ACB,rejected,Invalid action fields. Use one object with a listed kind.,,,43,watch,
+SmolLM3,2026-12-12,11939,BAC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,3,read,yes
+SmolLM3,2026-12-12,11939,BCA,search,Hurricane Frances Wikipedia,A,,60,search,
+SmolLM3,2026-12-12,11939,CAB,rejected,invalid plan JSON,,,42,,
+SmolLM3,2026-12-12,11939,CBA,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,105,read,yes
+SmolLM3,2026-12-12,11939,BC,search,Kwangmyŏngsŏng-3 Unit 2 North Korea satellite launch,B,,50,search,
+SmolLM3,2026-12-12,11939,AC,rejected,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,,100,read,yes
+SmolLM3,2026-12-12,11939,AB,rejected,invalid plan JSON,,,89,,

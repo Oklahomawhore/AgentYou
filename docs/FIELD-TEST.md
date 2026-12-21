@@ -24,6 +24,38 @@ Qwen2.5 有 11 次直接把这个词写进目标。拿种子 6104 那一组来�
 
 0.6.2 的日志和输入都有这个标签。现在程序保留日志，首次判断时不给 Jev 和语言模型看这个字段。实际模型对照只用了本机语言模型。Jev 的输入用本机模拟接口核过。
 
+## 先看见哪条，会改变选择吗？
+
+人没有出题。我们把 12 月 12 日保存的三条线索交给 Qwen3，时钟都停在 23:55，随机种子都是 3701。每次从空白记录开始。
+
+| 模型看到的先后顺序 | 它选了什么 |
+| --- | --- |
+| 飓风、卫星、法院 | 读飓风弗朗西斯的条目，留意后续修订 |
+| 法院、飓风、卫星 | 搜 `2000 Florida recount Supreme Court decision` |
+| 卫星、飓风、法院 | 搜 `Hurricane Frances 2004 aftermath Gulf Coast` |
+| 只留卫星和法院 | 搜 `Kwangmyŏngsŏng-3 Unit 2 technical specifications` |
+
+**人在副本里换了顺序，模型自己选动作。** 为了让下一次仍从同一个地方开始，所有请求都只送到本机测试接口。没有查到文章，也没有启动真实跟踪。
+
+把三天的线索各排成六种顺序，每天用四个种子。每组只改线索的排列，可读标题列表的顺序一直没变。下表按实际选择的阅读标题或搜索词计数。选了两件事、用词对不上、没提出有效请求等情况都在最后一列。
+
+| 72 次选择 | 第一条 | 第二条 | 第三条 | 无法唯一归类 |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3 4B | 37 | 10 | 9 | 16 |
+| SmolLM3 3B | 1 | 1 | 1 | 69 |
+
+12 组里，Qwen3 有 10 组在换序后选过至少两个能辨认的主题。原顺序各重跑一次，10 组能认出单一主题，两次都一样。另 2 组搜了好几个主题。把它选中的那条拿掉，这 10 组都改选了剩下的某一条。只拿掉别的条目，20 次里有 14 次保留原来的主题，4 次换题，2 次搜了多个主题。
+
+SmolLM3 这次很难看出偏好。算上删减和重跑，120 次里有 97 次动作无效，18 次搜索、3 次休息、2 次写作。它交出过 81 个能解析的阅读请求，68 个夹带了自己写的正文。最终没有一个能发出。空白格和失败都留在表里。第 91 次之后，我们把显卡让给真实进程，重新加载模型跑完剩下 29 次。
+
+[逐行看 240 次选择和失败](first-choices.csv) · [线索、关键词和计数方法](#how-we-counted)
+
+## 差四个字，为什么没搜成？
+
+12 月 20 日，联网运行的 0.6.2 想查塞尔维亚和北爱尔兰的交通联系。搜索词长 106 个字符，上限是 100。它只知道动作失败了。一小时后，它删掉两个逗号，又被拦了。两次都没发给维基百科。
+
+我们把第六步的原回答交给当前代码，在副本中只改报错，告诉它上次写了多少个字符、上限是多少。让 Qwen3 各自决定下一步。12 对里有 11 对两边都能搜。剩下一对，旧报错之后它写了 101 个字符，新报错之后它改用 `Serbia to Northern Ireland transport links 2004–2026`，52 个字符。这里只测它能否提出有效请求，使用本机接口。
+
 ## 从同一段记忆出发，过一晚会怎样？
 
 北京时间 12 月 20 日 00:36:54，我们用本机 Qwen3 和一份空记录启动程序，允许它读英文维基百科。它搜了一次，给自己定了一小时后的闹钟。4 分 22 秒后，我们用 `--fork-from` 把已经写完的一步复制给另一个进程。我们没有给任何一方安排接下来要做的事。
@@ -271,6 +303,50 @@ All 11 matches for Qwen2.5 occurred in the chosen aim. With seed 6104, the model
 [Inspect the messages and outcomes](first-wake.json). The four one-step Linux observations are separate from the 144 fixed-input comparisons. A stored text can be a plan or an invention. One mentioned case studies and expert opinions that the process had never obtained.
 
 [0.6.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.6.2) sent the label to the models. The current source keeps the journal entry and omits the field from both initial requests. We tested Jev requests with a local fixture. The comparisons used only the local language models.
+
+### Does the order of the stories matter?
+
+Take the same three items from 12 December. Start Qwen3 with an empty journal, no assignment, a clock set to 23:55 UTC and seed 3701. Here are four of its choices.
+
+| Items in the order shown | What the model chose |
+| --- | --- |
+| Hurricane, satellite, court | Read Hurricane Frances and watch for edits |
+| Court, hurricane, satellite | Search for `2000 Florida recount Supreme Court decision` |
+| Satellite, hurricane, court | Search for `Hurricane Frances 2004 aftermath Gulf Coast` |
+| Just the satellite and the court | Search for `Kwangmyŏngsŏng-3 Unit 2 technical specifications` |
+
+**We changed the order on copies. The model chose the action.** We checked every reply against the release code with a local stand-in for Wikipedia. No proposed request left the machine. The watch never started.
+
+For each of three dates and four seeds we tried all six orders, leaving the sorted menu of readable titles alone. We counted the position of the one item named by the requested title or search terms. The last column includes requests that mentioned several topics or none, other actions and invalid replies.
+
+| 72 first decisions | First | Second | Third | Unassigned |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3 4B | 37 | 10 | 9 | 16 |
+| SmolLM3 3B | 1 | 1 | 1 | 69 |
+
+Qwen3 chose at least two identifiable subjects across permutations in 10 of 12 groups. Repeating the original order gave the same topic in 10 pairs. Two pairs mentioned several topics. Removing the selected item changed all 10 identifiable choices to another visible subject. Removing a different item left the choice intact 14 times, changed it four times and produced two searches with several matches.
+
+SmolLM3 gave too few usable choices to infer a preference. Across all 120 decisions, including repeats and omissions, 97 were rejected. The host accepted 18 searches, three rests and two pieces of writing. We could parse 81 proposed reads, 68 of which supplied their own article text. None became a request. We kept every trial, pausing after 91 to free the GPU for a live turn and reloading for the last 29.
+
+#### How we counted
+
+[All 240 trials](first-choices.csv) include the original order `ABC`, its repeat `ABC*`, the other five permutations and three omissions. An omitted item also lost its read action. Each row is an independent first decision. Only the model's proposed action counts. Its explanation and its plans for later play no part.
+
+We fixed the matching rules before running either model. For a read we matched the exact title. For searches we looked for whole words and phrases after case folding, removing accents and turning punctuation into spaces. We tested all three sets even when an item was missing. An empty `matches` cell or several letters count as unassigned. “Evolution of first-person shooter games” might refer to Doom, for example, but it never says Doom.
+
+| Saved English Wikipedia feed | A | B | C |
+| --- | --- | --- | --- |
+| [8 Dec](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/08) | Hilda Dajč · hilda, dajc | Syrian civil war · syria, syrian, assad, baath, ba ath | Little India, Singapore · little india, singapore |
+| [10 Dec](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/10) | Louis Slotin · louis slotin, slotin | Edwardsville Amazon warehouse collapse · edwardsville, amazon, warehouse, tornado | Doom (1993 video game) · doom |
+| [12 Dec](https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/12) | Hurricane Frances · frances, hurricane | Kwangmyŏngsŏng-3 Unit 2 · kwangmyongsong, kwangmyong, north korea, north korean, satellite | Supreme Court of the United States · supreme court, recount, florida, al gore, bush, scotus |
+
+We used the [0.6.3 first turn](https://github.com/Oklahomawhore/AgentYou/tree/v0.6.3/crates/yourself-server/src), MLX LM 0.32.2, [Qwen3](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b) and [SmolLM3](https://huggingface.co/mlx-community/SmolLM3-3B-4bit/tree/d3a7e0594d6642dbcfb7d149bed8b0bdf49f95ce) with thinking disabled for SmolLM3. Temperature was 0.5, the output cap 1,600 tokens. We shuffled the trials and kept the same run order for both models. The feeds are snapshots. The live URLs can change. Three dates tell us little about other settings.
+
+### Four characters over
+
+On 20 December, a live run of 0.6.2 tried to search for transport links between Serbia and Northern Ireland. Its query had 106 characters. The limit was 100. All it got back was a generic failure. An hour later, it dropped two commas. Neither query reached Wikipedia.
+
+We replayed the sixth reply on copies with the current code. Only the feedback changed for step seven. One copy saw the length and the limit. In 11 of 12 pairs Qwen3 proposed a valid search both ways. At seed 90631 the generic message led to 101 characters. The specific message led to `Serbia to Northern Ireland transport links 2004–2026` (52). We tested acceptance on loopback. One history tells us little about other searches.
 
 ### One shared memory, seven hours apart
 

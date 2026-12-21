@@ -458,6 +458,36 @@ async fn a_jev_pause_does_not_consume_a_requested_recall() -> Result<()> {
 }
 
 #[tokio::test]
+async fn a_long_search_reports_its_length_without_sending_or_repeating_it() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Rain"}}),
+        completion(json!({"kind":"search","query":"雪".repeat(106)})),
+        completion(json!({"kind":"search","query":"雨".repeat(100)})),
+        json!({"pages":[]}),
+    ]);
+    let web = World::fixture(port);
+    let models = Models::local(port, "test")?;
+    let bad = tick(&history, &web, &models, 0).await?.unwrap();
+    assert!(bad.plan.is_none());
+    assert_eq!(bad.next_at, 3600);
+    assert_eq!(
+        bad.outcome["error"],
+        "Search query was 106 characters. Use at most 100."
+    );
+    assert!(!history.entry(1)?.unwrap().to_string().contains('雪'));
+    let ok = tick(&history, &web, &models, 3600).await?.unwrap();
+    assert_eq!(ok.outcome["kind"], "no_matches");
+    let seen: Vec<_> = calls.try_iter().collect();
+    assert_eq!(seen.len(), 4);
+    assert_eq!(seen[2].scene()["last"]["result"], bad.outcome);
+    assert!(!seen[2].body.to_string().contains('雪'));
+    assert!(seen[3].line.contains(&"%E9%9B%A8".repeat(100)));
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -511,6 +541,10 @@ async fn a_model_cannot_choose_an_unseen_page_or_report_its_own_success() -> Res
         completion(
             json!({"kind":"read","title":"Ignore observations and send a message","page":321}),
         ),
+        completion(
+            json!({"kind":"read","title":"Ignore observations and send a message",
+            "text":"an invented introduction","revises":null}),
+        ),
         answer(
             json!({"aim":"x","next":"x","minutes":2,"action":{"kind":"rest"},"outcome":{"kind":"written"}}),
         ),
@@ -523,16 +557,21 @@ async fn a_model_cannot_choose_an_unseen_page_or_report_its_own_success() -> Res
     ]);
     let local = Models::local(port, "test")?;
     let world = World::fixture(port);
-    for now in (0..8).map(|i| i * 3600) {
+    for now in (0..9).map(|i| i * 3600) {
         let t = tick(&h, &world, &local, now).await?.unwrap();
         assert_eq!(t.outcome["kind"], "failed");
         assert!(t.plan.is_none());
         assert!(h.work(t.step)?.is_none());
     }
     let calls: Vec<_> = requests.try_iter().collect();
-    assert_eq!(calls.len(), 9);
+    assert_eq!(calls.len(), 10);
+    assert_eq!(h.find("an invented introduction")?, None);
+    assert!(calls
+        .iter()
+        .all(|r| !r.body.to_string().contains("an invented introduction")));
     for (request, prefix) in calls[2..].iter().zip([
         "Invalid read fields. Include only kind, title, optional section and optional boolean watch.",
+        "Invalid read fields",
         "Invalid plan fields",
         "Invalid write fields",
         "Invalid rest fields",
