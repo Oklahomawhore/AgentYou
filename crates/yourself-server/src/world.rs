@@ -272,6 +272,7 @@ pub(crate) struct Page {
 // resolve a truncated title shared by different page IDs.
 pub(crate) fn read_options(scene: &Value, searches: &[Value]) -> BTreeMap<String, Page> {
     let mut options = BTreeMap::new();
+    let mut latest = BTreeMap::new();
     for source in [
         &scene["today"],
         &scene["update"]["article"],
@@ -295,18 +296,25 @@ pub(crate) fn read_options(scene: &Value, searches: &[Value]) -> BTreeMap<String
             });
             if page.id != id {
                 page.id = 0;
-            } else if page.sections.is_empty() {
-                if let Some(names) = item["sections"].as_array() {
-                    page.sections = names
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .take(12)
-                        .map(str::to_owned)
-                        .collect();
-                }
+            }
+            // A recalled article can precede a newer read in this list.
+            // Follow the page ID across renames, even if no headings remain.
+            let known = latest.entry(id).or_insert(item);
+            if item["revision"].as_u64() > known["revision"].as_u64() {
+                *known = item;
             }
         }
     }
     options.retain(|_, page| page.id != 0);
+    for page in options.values_mut() {
+        if let Some(names) = latest[&page.id]["sections"].as_array() {
+            page.sections = names
+                .iter()
+                .filter_map(Value::as_str)
+                .take(12)
+                .map(str::to_owned)
+                .collect();
+        }
+    }
     options
 }

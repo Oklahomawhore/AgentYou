@@ -840,6 +840,51 @@ async fn an_unlisted_section_does_not_fetch_or_fall_back_to_the_intro() -> Resul
 }
 
 #[tokio::test]
+async fn a_revision_without_sections_does_not_offer_or_fetch_a_deleted_heading() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        read_and_watch(),
+        article(87, 9, "Intro.\n\n== Tide ==\nHigh."),
+        article(87, 10, "Intro."),
+        completion(json!({"kind":"read","title":"Public page","section":"Tide"})),
+        article(87, 10, "Intro."),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let first = tick(&h, &web, &models, 0).await?.unwrap();
+    assert_eq!(first.outcome["sections"], json!(["Tide"]));
+    let next = tick(&h, &web, &models, 1800).await?.unwrap();
+    assert_eq!(next.cause, "revision");
+    let seen: Vec<_> = calls.try_iter().collect();
+    let scene = seen[4].scene();
+    assert_eq!(scene["last"]["result"]["sections"], json!(["Tide"]));
+    assert_eq!(scene["update"]["article"]["revision"], 10);
+    assert_eq!(
+        scene["read_actions"],
+        json!([{"kind":"read","title":"Public page"}])
+    );
+    assert_eq!(seen.len(), 5);
+    assert_eq!(next.outcome["kind"], "failed");
+    Ok(())
+}
+
+#[test]
+fn a_read_after_a_revision_wake_supplies_the_headings_across_a_rename() {
+    let scene = json!({
+        "today":{"pages":[{"title":"Old name","page":7}]},
+        "last":{
+            "update":{"article":{"title":"Old name","page":7,"revision":3,"sections":["Former"]}},
+            "result":{"title":"New name","page":7,"revision":5,"sections":["Current"]}
+        }
+    });
+    let options = world::read_options(&scene, &[]);
+    assert_eq!(options["New name"].sections, ["Current"]);
+    assert_eq!(options["Old name"].sections, ["Current"]);
+}
+
+#[tokio::test]
 async fn an_oversized_article_still_has_a_bounded_intro() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
