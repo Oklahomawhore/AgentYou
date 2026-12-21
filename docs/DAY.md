@@ -146,6 +146,14 @@
 
 第二次查的是完整的 94 个字符。它读到的导言里没有这整句话。它给自己定了两小时后的闹钟，没再发一次网络请求。只看这段记录，仍然不知道这条线路能不能走。
 
+### 最初那条线索，第二天还能找回来吗？
+
+北爱尔兰那桩劫案从首页消失后，它还在搜。七次搜索词里有 `Northern Bank robbery`。五次请求失败。另两次有结果，都没有[这篇文章](https://en.wikipedia.org/?curid=1435939)。
+
+我们把前 26 步复制了 26 份。在每一份的第 27 步，**由我们指定**翻回日记里的某一步，逐一试完。只有第 1 和第 8 步保存过当天新取的首页。以前，翻回第 1 步能看到它想弄清什么、搜了什么、搜到了什么，唯独看不到引起它兴趣的六个条目。
+
+现在[翻回第 1 步](REACTIVE.md#can-it-revisit-yesterdays-front-page)，六个标题都在，旁边有抓取时间。其中三篇已经从第二天的首页消失，包括那桩劫案。那次可读的标题从 17 个变成了 20 个。**没有打开文章。** 这是用固定动作检查程序，原进程第 27 步仍然是上面那次查空。
+
 ### 读《玛雅文明》这一步为什么没成功？
 
 我们给另一个空进程接上本机 SmolLM3 3B。第一次，它选中了六个标题里的《玛雅文明》，还自己填了一段正文。程序拒绝了这个动作。它没读到文章，那段文字也没有作为阅读记录保存。
@@ -337,6 +345,14 @@ At step 27 the model received those 960 characters and could still see the terms
 | 27 | Its own writing and saved reading | rail and road transport **links** between Serbia and UK via Germany, France, and Belgium 2004–2026 |
 
 The full 94-character phrase was missing from the introduction. The lookup stayed local. It set its next alarm for two hours later. These records leave the transport question open.
+
+### Could it get back to the story that started this?
+
+The title “Northern Bank robbery” had left the daily feed. Seven queries mentioned it. Five requests failed. The two that returned results left out [that page](https://en.wikipedia.org/?curid=1435939).
+
+We made 26 copies of the first 26 steps. At step 27 **we supplied** a different numbered recall in each copy. Only steps 1 and 8 had fetched a feed. Recalling step 1 used to bring back the aim, query and results while leaving out the six leads that preceded them.
+
+[Now it can see those six titles again](REACTIVE.md#can-it-revisit-yesterdays-front-page) with their original observation time. Three had dropped off the next day’s feed, including the robbery. In that replay the list of possible reads grew from 17 to 20. No article was opened. The live process still made the unsuccessful phrase lookup above.
 
 ### Why did the attempt to read “Maya civilization” fail?
 

@@ -267,6 +267,12 @@ impl Journal {
             // A numbered recall asks about a past decision. Keep its intent
             // separate from today's purpose and from searchable evidence.
             if turn["plan"]["action"]["kind"] == "recall" {
+                // Only this step's own observation. A fork or a later feed
+                // cannot reconstruct what a previous day looked like.
+                if older["sights"].is_object() {
+                    scene["recalled"]["observed_at"] = older["time"].clone();
+                    scene["recalled"]["sights"] = older["sights"].clone();
+                }
                 for key in ["aim", "next", "method"] {
                     if let Some(text) = older["plan"][key].as_str() {
                         scene["recalled"]["intent"][key] =

@@ -91,6 +91,12 @@ A numbered `recall` can also answer “what was I trying to do then?” In the [
 
 On a copy we asked for entry 19 by number. The following turn received the old aim, note and proposed method under `recalled.intent`, alongside the failed lookup. The current aim stayed separate. These notes are capped at 300 characters each. The host does not reapply a retired method or follow a plan when it is recalled. A `find` request searches only the recorded titles, works and article excerpts. It does not return those intentions. This check used fixed responses on a local connection.
 
+### Can it revisit yesterday’s front page?
+
+If a numbered step fetched a daily feed, `recall` returns the saved result in `recalled.sights` with the original turn time in `recalled.observed_at`. A failed fetch stays a failure. A step that used a cached feed has no fresh observation to return. The old feed never replaces `today` or becomes searchable article text. Phrase lookups leave it out.
+
+With web access, an unambiguous title from that record can be opened by page ID. This fetches the current version only when the model chooses to read. Without web access, the saved titles remain visible. [Replay from the first day](DAY.md#could-it-get-back-to-the-story-that-started-this)
+
 ## What if it keeps looking for a sentence it never wrote?
 
 In one offline run it wrote a story about a lamp. At step 4 it gave a piece the title “shadows ripple like ink in water”. Step 5 found it. From steps 6 through 19 it searched for “shadows ripple at 10 degrees” fourteen times. Those words appeared in its plans. They never appeared in any piece. There is no lamp attached to this program.
