@@ -197,6 +197,7 @@ impl Journal {
 
     // Search only text actually written or read. A plan, failed action or
     // earlier query mentioning the phrase must not become its own evidence.
+    // Match the selected heading (section) and skip the directory (sections).
     // A confirmed edit can share a turn with an unrelated action.
     pub(crate) fn find(&self, text: &str) -> Result<Option<i64>> {
         Ok(self
@@ -206,9 +207,11 @@ impl Journal {
                 WHEN 'written' THEN instr(lower(entry->>'$.plan.action.title'),lower(?1))
                                  OR instr(lower(entry->>'$.plan.action.text'),lower(?1))
                 WHEN 'read' THEN instr(lower(entry->>'$.outcome.title'),lower(?1))
+                              OR instr(lower(entry->>'$.outcome.section'),lower(?1))
                               OR instr(lower(entry->>'$.outcome.excerpt'),lower(?1))
                 ELSE 0 END
                 OR instr(lower(entry->>'$.update.article.title'),lower(?1))
+                OR instr(lower(entry->>'$.update.article.section'),lower(?1))
                 OR instr(lower(entry->>'$.update.article.excerpt'),lower(?1)))
              ORDER BY id DESC LIMIT 1",
                 [text],
@@ -584,6 +587,9 @@ impl Journal {
             }
             if let Some(title) = t["outcome"].get("title").or_else(|| action.get("title")) {
                 summary["title"] = title.clone();
+            }
+            if let Some(section) = t["outcome"].get("section") {
+                summary["section"] = section.clone();
             }
             if let Some(step) = t["outcome"].get("same_text_as") {
                 summary["same_text_as"] = step.clone();

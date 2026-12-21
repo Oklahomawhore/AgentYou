@@ -931,6 +931,8 @@ async fn a_section_is_a_separate_read_and_a_watch_compares_that_section() -> Res
     assert_eq!(h.due()?, second.next_at);
     let third = tick(&h, &web, &models, 4800).await?.unwrap();
     assert_eq!(third.cause, "revision");
+    assert_eq!(h.find("水位")?, Some(3));
+    assert_eq!(h.find("Topic 1")?, None);
     let calls: Vec<_> = calls.try_iter().collect();
     assert_eq!(calls.len(), 8);
     assert_eq!(calls[1].scene()["read_actions"], json!([read]));
@@ -960,6 +962,49 @@ async fn a_section_is_a_separate_read_and_a_watch_compares_that_section() -> Res
     );
     assert_eq!(scene["update"]["article"]["sections"][0], "Topic 1");
     assert_eq!(scene["update"]["excerpt_changed"], true);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_fork_can_find_a_section_it_read_by_heading_alone() -> Result<()> {
+    let dir = tempdir()?;
+    let parent = Journal::open(dir.path(), None, None)?;
+    let text = "A port.\n\n== Ferries ==\nTwo crossings daily.\n\n== Docks ==\nUnder repair.";
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 1, text),
+        completion(json!({"kind":"read","title":"Public page","section":"Ferries"})),
+        article(8, 1, text),
+        completion(json!({"kind":"find","text":"fERRies"})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let first = tick(&parent, &web, &models, 0).await?.unwrap();
+    assert_eq!(first.outcome["sections"], json!(["Ferries", "Docks"]));
+    assert_eq!(parent.find("Ferries")?, None);
+    let read = tick(&parent, &web, &models, first.next_at).await?.unwrap();
+    assert_eq!(read.outcome["excerpt"], "Two crossings daily.");
+    let child = tempdir()?;
+    let fork = Journal::open(child.path(), None, Some(dir.path()))?;
+    let offline = World::new(false)?;
+    let found = tick(&fork, &offline, &models, read.at).await?.unwrap();
+    assert_eq!(found.outcome, json!({"kind":"recalled","step":2}));
+    assert_eq!(fork.find("Docks")?, None);
+    assert_eq!(fork.find("Under repair")?, None);
+    tick(&fork, &offline, &models, found.next_at)
+        .await?
+        .unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 7);
+    let scene = requests[6].scene();
+    assert_eq!(scene["recalled"]["result"], read.outcome);
+    let recent = &scene["recent_newest_first"];
+    assert_eq!(recent[1]["section"], "Ferries");
+    assert!(recent[2].get("section").is_none());
+    assert!(scene.get("read_actions").is_none());
+    assert!(parent.entry(3)?.is_none());
     Ok(())
 }
 
@@ -994,6 +1039,9 @@ async fn an_unlisted_section_does_not_fetch_or_fall_back_to_the_intro() -> Resul
     assert_eq!(calls.len(), 7);
     let retry = calls[5].scene();
     assert_eq!(retry["last"]["action"]["section"], "Water");
+    assert_eq!(history.find("Water")?, None);
+    assert_eq!(history.find("Tide")?, None);
+    assert!(retry["recent_newest_first"][0].get("section").is_none());
     assert_eq!(retry["earlier_read"]["result"], read.outcome);
     assert_eq!(retry["earlier_read"]["step"], 2);
     Ok(())
@@ -1189,6 +1237,7 @@ async fn a_watched_edit_waits_for_the_first_decision_after_jev_pauses() -> Resul
     assert_eq!(edit["observed_step"], 2);
     assert_eq!(edit["article"]["revision"], 11);
     assert!(requests[11].body["state"].get("while_paused").is_none());
+    assert_eq!(requests[11].body["state"]["recent"][0]["section"], "Boats");
     assert!(requests[12].scene().get("while_paused").is_none());
     assert_eq!(h.entry(2)?.unwrap()["update"], change.update.unwrap());
     Ok(())
