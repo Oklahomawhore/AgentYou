@@ -81,7 +81,17 @@ impl Plan {
         }
         let web = scene["web"] == true;
         let allowed = match &self.action {
-            Action::Search { query } => web && bounded(query, 100) && !query.contains(['\r', '\n']),
+            Action::Search { query } => {
+                const LIMIT: usize = 100;
+                let length = query.chars().count();
+                if web && length > LIMIT {
+                    return Err(format!(
+                        "Search query was {length} characters. Use at most {LIMIT}."
+                    )
+                    .into());
+                }
+                web && bounded(query, LIMIT) && !query.contains(['\r', '\n'])
+            }
             Action::Read { title, section, .. } => {
                 web && bounded(title, 120) && section.as_ref().is_none_or(|s| bounded(s, 120))
             }

@@ -17,7 +17,7 @@
 
 这是一次加速时钟实验，实际用了 119 秒。[另外两次](docs/FIELD-TEST.md)它查错过人，也配错过文章编号。后来我们[复制了第一次搜索后的记忆](https://oklahomawhore.github.io/AgentYou/zh.html#fork)，让两个进程各自过了一晚。原进程又去搜，分身打开了一篇文章。
 
-[第一次的题目从哪儿来？](https://oklahomawhore.github.io/AgentYou/zh.html#first) · [关掉联网后写下的六篇原稿](docs/no-web.json) · [两次查空后，它能不能自己换个做法？](docs/NEXT.md#它后来卡在了哪儿)
+[换一下条目顺序，它还会选同一件事吗？](docs/FIELD-TEST.md#先看见哪条会改变选择吗) · [第一次的题目从哪儿来？](https://oklahomawhore.github.io/AgentYou/zh.html#first) · [关掉联网后写下的六篇原稿](docs/no-web.json) · [两次查空后，它能不能自己换个做法？](docs/NEXT.md#它后来卡在了哪儿)
 
 ## 从第八步开始
 
