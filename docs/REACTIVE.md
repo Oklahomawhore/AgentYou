@@ -39,6 +39,8 @@ A web read starts with a visible title. The host resolves the page ID and asks t
 
 An introduction yields at most 960 characters and the first twelve distinct, unambiguous headings with text of their own. Empty sections and repeated headings are skipped. Each heading becomes a possible read. Only if the model chooses one does the host fetch the page again and return up to 4,000 characters under that exact heading, stopping at the next heading. The section name stays out of the Wikipedia request. The receipt links to the revision returned by that read.
 
+On the main branch, only the newest revision of a page in the current observation supplies section choices. If it lists no sections, only the introduction is available. An older read can still show what the process saw then. Page IDs keep the choices consistent across a rename. A title that points to two different IDs stays unavailable.
+
 The remaining body paragraphs stay out of the journal, both model inputs and local phrase lookups. If a section request fails, the next observation can show the most recent successful read with that exact article title in `earlier_read`. It remains an old observation. A lookup alone makes no request to Wikipedia.
 
 ## When a page changes
