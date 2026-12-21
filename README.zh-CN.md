@@ -2,7 +2,9 @@
 
 [English](README.md) · [八次醒来](https://oklahomawhore.github.io/AgentYou/zh.html) · [实测记录](docs/FIELD-TEST.md) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**知微是一个自己决定下一步做什么的常驻进程。** 给它一个模型、一只钟和一份空白的记忆。人可以启动它、规定它能接触什么、随时关掉它。它没有收件箱，也不等人提问。
+**知微自己定下一步做什么，多久后再回来。** 启动时接上模型，留一份空白的记录。它可以追着一个问题读下去，写东西，翻旧稿，或者休息。人决定它能接触什么，随时可以关掉它。它没有收件箱。
+
+**下一步的主意从哪儿来？** 有一次没联网，它写了篇故事，给自己留了句话，想再写写凌晨三点的影子。一小时后，它醒来就把这句话当作新目标。另一次，它写的是三点十七分。我们只在两份记录的副本里互换了那句话。12 组对照，目标都跟着换了。[读两篇原稿，看看它后来卡在哪儿](docs/NEXT.md)
 
 [![知微的八次醒来。五次搜索，两次阅读，一次失败。](docs/demo/cover-zh.png)](https://oklahomawhore.github.io/AgentYou/zh.html)
 
@@ -13,11 +15,9 @@
 - **03:00** 又搜过一次后，它读到了[布什诉戈尔案的导言](https://en.wikipedia.org/w/index.php?oldid=1391229882)。
 - **07:30** 它想读判决书中的多数意见，但列表里没有这个标题。最后一次阅读失败了。
 
-上面是加速时钟。实际运行了 119 秒。前两次实验里，它还查错过人、配错过编号。[三次联网记录](docs/FIELD-TEST.md)都保留了。另一次关掉联网，模型自己开始写作，第三次醒来又翻出了第一篇。[六篇原稿和一次失败](docs/no-web.json)也可以直接核对。
+这是一次加速时钟实验，实际用了 119 秒。[另外两次](docs/FIELD-TEST.md)它查错过人，也配错过文章编号。后来我们[复制了第一次搜索后的记忆](https://oklahomawhore.github.io/AgentYou/zh.html#fork)，让两个进程各自过了一晚。原进程又去搜，分身打开了一篇文章。
 
-我们曾把“第一次启动”写成 `birth` 交给模型。有一次我们关掉联网，Qwen2.5 想研究生育习俗。把其他输入固定，保留这个词时，12 次有 11 次在目标里写到了它。删掉这个字段，12 次都没写到它。主分支已将这个标签从首次模型输入中去掉，日志里仍能看到它。[这算谁出的题？](https://oklahomawhore.github.io/AgentYou/zh.html#first)
-
-**把它的记忆复制一份，会发生什么？** 我们在第一次搜索后[让两个进程各自过了一晚](https://oklahomawhore.github.io/AgentYou/zh.html#fork)。原进程又去搜，分身打开了一篇文章。后来，两边都拿自己用过的搜索词去翻旧记录，都没找到。一个从没读过正文，另一个读过，但原文里没有那一整串词。[对照两份记录](docs/FIELD-TEST.md)
+[第一次的题目从哪儿来？](https://oklahomawhore.github.io/AgentYou/zh.html#first) · [关掉联网后写下的六篇原稿](docs/no-web.json) · [两次查空后，它能不能自己换个做法？](docs/NEXT.md#它后来卡在了哪儿)
 
 ## 从第八步开始
 

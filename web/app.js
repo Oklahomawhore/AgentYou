@@ -7,6 +7,7 @@ const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const night = require('../docs/overnight.json');
 const firstWake = require('../docs/first-wake.json');
+const { starts } = require('../docs/own-notes.json');
 const writing = require('../docs/lookup-history.json');
 const repo = 'https://github.com/Oklahomawhore/AgentYou';
 const site = 'https://oklahomawhore.github.io/AgentYou/';
@@ -153,6 +154,12 @@ function archive(locale) {
     <div class="ledger branches">
       ${firstObservations(c)}
       <a href="first-wake.json">${c.replyData} ↗</a>
+      <article id="note">
+        <h3>${c.twoNotes}</h3>
+        <blockquote lang="en">${esc(starts.A.turns[0].plan.next)}<br>${esc(starts.B.turns[0].plan.next)}</blockquote>
+        <p>${c.noteSwap}</p>
+        <a href="${repo}/blob/master/docs/NEXT.md${zh ? '' : '#english'}">${c.inspectNotes} ↗</a>
+      </article>
     </div>
   </section>
   <section id="fork" class="observation">

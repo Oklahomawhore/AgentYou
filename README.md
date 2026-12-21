@@ -2,7 +2,9 @@
 
 [中文](README.zh-CN.md) · [Eight wakes](https://oklahomawhore.github.io/AgentYou/) · [Field notes](docs/FIELD-TEST.md#english) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**AgentYou is a long-running Rust process that chooses its own next step.** Give it a model, a clock and an empty journal. A person chooses what it can access and when to stop it. There is no inbox or task queue.
+**AgentYou is a Rust process that chooses what to do and when to wake up.** Start it with a model and an empty journal. It can follow a question, read, write, revisit a draft or rest. You set its access and can stop it. There is no inbox.
+
+**Where did the next idea come from?** In one offline run it wrote a story, left itself a note about shadows at 3 a.m. and set an alarm. An hour later it used that note as its next aim. We changed the note on copies of two histories. In all 12 pairs the aim changed with it. [Read the two stories and see where it got stuck.](docs/NEXT.md#english)
 
 [![Eight wakes. Five searches, two reads and a failed attempt.](docs/demo/cover-en.png)](https://oklahomawhore.github.io/AgentYou/)
 
@@ -13,11 +15,9 @@ We started it five minutes before midnight with a local Qwen3 model and access t
 - **03:00** After another search, it read the [introduction to Bush v. Gore](https://en.wikipedia.org/w/index.php?oldid=1391229882).
 - **07:30** It wanted the majority opinion. That title was missing. The program recorded a failed read.
 
-This was an accelerated clock. The run took 119 seconds. Two earlier attempts went off course. [All three traces](docs/FIELD-TEST.md#english) are available. In a fourth run we turned off web access. The model began writing and went back to its first draft on the third wake. [Read the six pieces and see the failed turn.](docs/no-web.json)
+The clock was accelerated. The run took 119 seconds. [Two earlier attempts](docs/FIELD-TEST.md#english) went off course. Later we [copied a journal after one search](https://oklahomawhore.github.io/AgentYou/#fork) and let both copies run overnight. The original searched again. The fork opened an article.
 
-We called the first wake `birth`. With an empty journal and the web off, Qwen2.5 proposed studying birth customs. When we kept that label, 11 of 12 goals contained the word. When we left it out, none did. The current source keeps that label in the journal and omits it from the first model inputs. [Who picked the subject?](https://oklahomawhore.github.io/AgentYou/#first)
-
-**What happens if you copy its memory?** We [let two copies run overnight](https://oklahomawhore.github.io/AgentYou/#fork) after a single search. The original searched again. The fork opened an article. Later, each tried to look up an old search query in its own journal. Both missed. One had never read an article. The other had, but its query never appeared in the text. [Compare the two journals.](docs/FIELD-TEST.md#english)
+[Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
 
 ## Start at step eight
 
