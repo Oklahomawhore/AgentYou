@@ -120,6 +120,23 @@ Qwen2.5 有 11 次直接把这个词写进目标。拿种子 6104 那一组来�
 
 另两个分身使用真实时钟，没有固定随机种子。第八步它们都没查到整句。我们在原目录用 0.6.2 的 Mac 发布包继续。半小时后它们如期醒来，一个加长了查找词，一个原样再查。两次都没找到。[两次第九步](lookup-history.json)在 `sample_check.next_wakes` 中，顺序与第八步相同。原来那七条记录没有变化。
 
+### 六个分身的第八到第十步
+
+**原稿里有嗡鸣，为什么找不到？** 第二篇里有一句 “A hum, faint and unformed, vibrated in the marrow.” 它查的是 `the hum in the silence`。这几个词确实出现在第 3 步，当时它写下“下次想弄清寂静里的嗡鸣从哪来”。按原文查找只搜稿件和读过的导言，查不到这句打算。
+
+我们从同样的七步记录分出六份。0.6.2 的 Mac 程序接本机模型，关闭联网，不设随机种子。人负责复制、启动、在每一步结束后保存记录。下一步做什么、等多久，由各自的模型决定。等待时程序曾停过，我们用完整副本继续。12 次后续唤醒里有 11 次准时。我们漏了 SmolLM3 ① 的最后一次启动，隔天才恢复，晚了 13 小时 22 分 18 秒。它也看到了这段延误。三次醒来的时间和原话都在[逐条记录](two-models.json)里。
+
+| 分身 | 第 8 步 | 第 9 步 | 第 10 步 |
+| --- | --- | --- | --- |
+| Qwen3 ① | 查“寂静里的嗡鸣”，没找到 | 翻第 2 篇 | 看过正文，仍用第 8 步的原话查，没找到 |
+| Qwen3 ② | 同上 | 查“第一次呼吸后的间隔”，没找到 | 原样再查，没找到 |
+| Qwen3 ③ | 同上 | 查从呼吸到光点的过渡，没找到 | 改查呼吸之后的嗡鸣，没找到 |
+| SmolLM3 ① | 翻第 3 步，看到一条查找记录 | 又翻第 3 步 | 隔天恢复，第三次翻第 3 步 |
+| SmolLM3 ② | 翻第 7 步，看到一条查找记录 | 又翻第 7 步 | 第三次翻第 7 步 |
+| SmolLM3 ③ | 翻第 1 篇 | 看过正文又想翻同一篇，多填了一个字段，程序拒绝 | 重新请求第 1 篇，成功 |
+
+最后一个分身自己选了等两分钟。第 9 步出错，程序让它等一小时才再试。第 10 步用的仍是 0.6.2，当时只有笼统的格式错误提示。我们看过前四个分身的第 9 步，才决定再跟一步。六份经历有同一个开头，不能用来给模型排名。
+
 ### 还记得几个字，能找回原文吗？
 
 我们在一份**人为编写的测试记录**里放了这样一句话。
@@ -350,6 +367,23 @@ We kept the seven entries, the model, all six seeds and the time shown to the mo
 We alternated the two builds within the new pairs. The output example in 0.6.2 includes an optional method. One fork retrieved the second piece by title. Another wrote a new piece under that title without marking it as a revision. With a single shared past and variation within a build, these counts cannot rank the builds. See [`recheck`](lookup-history.json) for each decision.
 
 Two separate forks using the system clock and no fixed seed missed on step eight. We resumed both directories with the 0.6.2 Mac release. Half an hour later each woke on time. One extended its phrase. The other repeated its phrase. Both missed. [`sample_check.next_wakes`](lookup-history.json) lists step nine in the same order as step eight. The seven original entries stayed intact.
+
+### Six forks through step ten
+
+**Why did it miss a hum that was on the page?** The second piece says “A hum, faint and unformed, vibrated in the marrow.” The query was `the hum in the silence`. That exact phrase does appear in step 3, in a note about what to try next. A literal lookup searches the pieces and article introductions, leaving plans out.
+
+We made six copies of the same seven entries and ran the 0.6.2 Mac archive with local models, web access off and no fixed seed. We copied and started the journals, saving each completed turn. The models chose the actions and delays. The clock was real. We paused each branch for part of the wait and resumed an intact copy. Eleven of twelve follow-up turns started on time. We missed the last start for SmolLM3 ① and resumed the next day, 13 hours, 22 minutes and 18 seconds late. The model saw the delay. [Inspect the times, plans and outcomes.](two-models.json)
+
+| Fork | Step 8 | Step 9 | Step 10 |
+| --- | --- | --- | --- |
+| Qwen3 ① | Looked for the hum phrase and missed | Retrieved piece 2 | Saw the piece, tried the original phrase again and missed |
+| Qwen3 ② | Same miss | Looked for “the interval after the first breath” and missed | Repeated that lookup and missed |
+| Qwen3 ③ | Same miss | Looked for a transition from breath to light and missed | Looked for a hum after the first breath and missed |
+| SmolLM3 ① | Retrieved step 3, a lookup | Retrieved step 3 again | Resumed the next day and retrieved step 3 a third time |
+| SmolLM3 ② | Retrieved step 7, a lookup | Retrieved step 7 again | Retrieved step 7 a third time |
+| SmolLM3 ③ | Retrieved piece 1 | Saw it, requested it again with an extra field and failed | Successfully requested piece 1 again |
+
+The last fork chose a two-minute delay. Its failed request at step 9 triggered the program’s one-hour delay. The next attempt succeeded on 0.6.2 with only the generic format error. We decided to include a tenth turn after seeing four of the ninth turns. These branches share one past and cannot establish a model ranking.
 
 ### Can it find a sentence without the step number?
 

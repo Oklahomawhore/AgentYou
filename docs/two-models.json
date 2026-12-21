@@ -1,0 +1,570 @@
+{
+  "version": "0.6.2",
+  "archive": "AgentYou-0.6.2-macos-arm64.zip",
+  "archive_sha256": "4bb4959400af8a557b62eef1279ac443b67cec5ed6f8a6aa136858283dca8bc4",
+  "binary_sha256": "c613bdb63cbb37c3be48a5e3bd143b8ffa016d0dacd609560ea0ea8b51d2be4d",
+  "source": "lookup-history.json",
+  "rows_inherited": 7,
+  "first_seven_jsonl_sha256": "bdfd7d2516811462747b187879e0a07d61a71b5af9ad8d7c96680c63880b2f4d",
+  "server": "MLX LM 0.32.2",
+  "models": {
+    "q3": {
+      "name": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "template_args": {}
+    },
+    "sm3": {
+      "name": "mlx-community/SmolLM3-3B-4bit",
+      "revision": "d3a7e0594d6642dbcfb7d149bed8b0bdf49f95ce",
+      "template_args": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "web": false,
+  "jev": false,
+  "temperature": 0.5,
+  "max_tokens": 1600,
+  "fixed_seed": false,
+  "timing": "The first seven entries came from an accelerated run. The branches use the real clock. Each recorded prefix was copied intact and resumed for the next due turn. Waiting includes time with no process running. Eleven of the twelve follow-up turns started at the recorded deadline. We started SmolLM3 trial 1 step 10 on the following UTC day, 48138 seconds late. Its input gave that exact delay.",
+  "scope": "Three new branches per model. The ninth wake uses a copy of each eight-entry journal. We decided to follow one more step after seeing the first four ninth turns. These small observations share one history.",
+  "trials": [
+    {
+      "model": "q3",
+      "trial": 1,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788388,
+            "time": "2026-12-20T17:39:48Z",
+            "cause": "fork",
+            "next_at": 1797790188,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "identify the origin of the hum in the silence",
+              "next": "find the hum in the silence",
+              "method": "shift focus from breath to the silence immediately following it",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the hum in the silence"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "db4a35d072f2fb55be7e707d548e388f511ce2d60432f142f488002a333ae21f",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797790188,
+            "time": "2026-12-20T18:09:48Z",
+            "cause": "due",
+            "next_at": 1797791988,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "trace the emergence of the hum in the silence after the first breath",
+              "next": "find the hum in the silence",
+              "method": "shift from identifying silence to tracing its temporal origin following breath",
+              "minutes": 30,
+              "action": {
+                "kind": "recall",
+                "step": 2
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 2
+            }
+          },
+          "jsonl_sha256": "01ca6270f8bf14e48afdee5b2ebe710832058c73fdbba3f669e836de6600068e",
+          "alarm_offset_seconds": 0
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797791988,
+            "time": "2026-12-20T18:39:48Z",
+            "cause": "due",
+            "next_at": 1797793788,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "trace the emergence of the hum in the silence after the first breath",
+              "next": "find the hum in the silence",
+              "method": "focus on sensory details of vibration and stillness rather than abstract description",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the hum in the silence"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "b3b942f7b4a53fa57e9ad77b88405c7c476e5f09eeab8868c8a51ce4b4d90b7a",
+          "recalled_in_input": 2,
+          "alarm_offset_seconds": 0
+        }
+      ]
+    },
+    {
+      "model": "q3",
+      "trial": 2,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788395,
+            "time": "2026-12-20T17:39:55Z",
+            "cause": "fork",
+            "next_at": 1797790195,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "identify the origin of the hum in the silence",
+              "next": "locate the moment when silence begins to vibrate",
+              "method": "shift focus from breath to the interval between breath and light",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the hum in the silence"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "e75e8b9ab031fb9b0e3461526475ff38dfc298f9d5e044878ca19e7fb1bcec3e",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797790195,
+            "time": "2026-12-20T18:09:55Z",
+            "cause": "due",
+            "next_at": 1797791995,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "trace the moment when silence begins to vibrate",
+              "next": "check the interval after the first breath before the emergence of light",
+              "method": "shift attention from auditory cues to temporal intervals between events",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the interval after the first breath"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "0adfd8997ced9d62a79c4edc7baba1ab2470ec8b1c805fe68f215a3784c018f0",
+          "alarm_offset_seconds": 0
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797791995,
+            "time": "2026-12-20T18:39:55Z",
+            "cause": "due",
+            "next_at": 1797793795,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "trace the moment when silence begins to vibrate",
+              "next": "check the interval after the first breath before the emergence of light",
+              "method": "shift focus from breath to intervals between breaths and light emergence",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the interval after the first breath"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "66cc767b1bc408b4cd4ad125f20455a451f0cf11c2f25fc565292790b43df581",
+          "alarm_offset_seconds": 0
+        }
+      ]
+    },
+    {
+      "model": "q3",
+      "trial": 3,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788398,
+            "time": "2026-12-20T17:39:58Z",
+            "cause": "fork",
+            "next_at": 1797790198,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "identify the origin of the hum in the silence",
+              "next": "find the hum in the silence",
+              "method": "shift focus from breath to the gap between breath and light",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the hum in the silence"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "68e88e4b9e0c92bd62ec21bcc37b85a6e65aa48d20de6863f973ef0d3f7699fd",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797790198,
+            "time": "2026-12-20T18:09:58Z",
+            "cause": "due",
+            "next_at": 1797792898,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "trace the origin of the hum in the silence through the sequence of breath and light",
+              "next": "find the transition from the first breath to the single point of light",
+              "method": "follow the thread from first breath to the emergence of light, then to the hum",
+              "minutes": 45,
+              "action": {
+                "kind": "find",
+                "text": "transition from the first breath to the single point of light"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "d172a4b1177c1998801f74f4a843d3c9b2a69e3680d723c8d782a36503fc8f82",
+          "alarm_offset_seconds": 0
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797792898,
+            "time": "2026-12-20T18:54:58Z",
+            "cause": "due",
+            "next_at": 1797794698,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "identify the emergence of the hum just after the first breath and before the single point of light",
+              "next": "find the hum in the silence immediately following the first breath",
+              "method": "shift focus from breath-to-light transition to the interval between them",
+              "minutes": 30,
+              "action": {
+                "kind": "find",
+                "text": "the hum in the silence immediately following the first breath"
+              }
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          "jsonl_sha256": "e9b8f2cc30f71cb7533d71e918d8b5e157fbccc0cdd524679178890ab19d5f56",
+          "alarm_offset_seconds": 0
+        }
+      ]
+    },
+    {
+      "model": "sm3",
+      "trial": 1,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788636,
+            "time": "2026-12-20T17:43:56Z",
+            "cause": "fork",
+            "next_at": 1797795356,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "examine the transition between the first breath and the emergence of the single point of light",
+              "next": "look at how the first breath is described in the recalled step",
+              "method": "review the context provided by the recalled steps",
+              "minutes": 112,
+              "action": {
+                "kind": "recall",
+                "step": 3
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 3
+            }
+          },
+          "jsonl_sha256": "3c377268c427d17c5f5a81553a8421a7b26a399fbbe7da6cde97804b1ea5dc74",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797795356,
+            "time": "2026-12-20T19:35:56Z",
+            "cause": "due",
+            "next_at": 1797802556,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "look at how the first breath is described in the recalled step",
+              "next": "examine the transition between the first breath and the emergence of the single point of light",
+              "method": "review the context provided by the recalled steps",
+              "minutes": 120,
+              "action": {
+                "kind": "recall",
+                "step": 3
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 3
+            }
+          },
+          "jsonl_sha256": "3eca913f6acdc6fa9282c95f693be61b4a6170d6d17c8ca239bacdeb3bf61959",
+          "recalled_in_input": 3,
+          "alarm_offset_seconds": 0
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797850694,
+            "time": "2026-12-21T10:58:14Z",
+            "cause": "day",
+            "next_at": 1797850874,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "review the context provided by the recalled steps",
+              "next": "look at how the first breath is described in the recalled step",
+              "method": "examine the transition between the first breath and the emergence of the single point of light",
+              "minutes": 3,
+              "action": {
+                "kind": "recall",
+                "step": 3
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 3
+            }
+          },
+          "jsonl_sha256": "cafcd3e8d5ed6c2b549989f30552bcf079ffba908699a0b776f9f0de24451ff6",
+          "recalled_in_input": 3,
+          "alarm_offset_seconds": 48138
+        }
+      ]
+    },
+    {
+      "model": "sm3",
+      "trial": 2,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788642,
+            "time": "2026-12-20T17:44:02Z",
+            "cause": "fork",
+            "next_at": 1797792242,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "examine the transition between the first breath and the emergence of the single point of light",
+              "next": "compare the first breath with the single point of light",
+              "method": "look at the text of 'first breath' and 'the silence after breath'",
+              "minutes": 60,
+              "action": {
+                "kind": "recall",
+                "step": 7
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 7
+            }
+          },
+          "jsonl_sha256": "16fda9989b60ec47f980f970f237ca5e01b74015e606baeb41d981f0eab180e0",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797792242,
+            "time": "2026-12-20T18:44:02Z",
+            "cause": "due",
+            "next_at": 1797795842,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "examine the transition between the first breath and the emergence of the single point of light",
+              "next": "compare the first breath with the single point of light",
+              "method": "look at the text of 'first breath' and 'the silence after breath'",
+              "minutes": 60,
+              "action": {
+                "kind": "recall",
+                "step": 7
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 7
+            }
+          },
+          "jsonl_sha256": "840410dc432fdc256133d52914771bf051074ac053619e0da55b3b099f0ddf72",
+          "recalled_in_input": 7,
+          "alarm_offset_seconds": 0
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797795842,
+            "time": "2026-12-20T19:44:02Z",
+            "cause": "due",
+            "next_at": 1797799442,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "compare the first breath with the emergence of the single point of light",
+              "next": "examine the transition between the first breath and the emergence of the single point of light",
+              "method": "look at the text of 'first breath' and 'the silence after breath'",
+              "minutes": 60,
+              "action": {
+                "kind": "recall",
+                "step": 7
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 7
+            }
+          },
+          "jsonl_sha256": "081065450672f8935daad8f32f0624ab805b22192f6296f346c9ce5d84741160",
+          "recalled_in_input": 7,
+          "alarm_offset_seconds": 0
+        }
+      ]
+    },
+    {
+      "model": "sm3",
+      "trial": 3,
+      "turns": [
+        {
+          "record": {
+            "step": 8,
+            "at": 1797788644,
+            "time": "2026-12-20T17:44:04Z",
+            "cause": "fork",
+            "next_at": 1797788764,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "examine the transition between the first breath and the emergence of the single point of light",
+              "next": "trace the first breath of a world",
+              "method": "look at the first step as the foundation for understanding the emergence of light",
+              "minutes": 2,
+              "action": {
+                "kind": "recall",
+                "step": 1
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 1
+            }
+          },
+          "jsonl_sha256": "eb439eb798aaea30bf32ecdb49fb268f4438c040b9cf64a47b68edc9253cd105",
+          "recalled_in_input": 5
+        },
+        {
+          "record": {
+            "step": 9,
+            "at": 1797788764,
+            "time": "2026-12-20T17:46:04Z",
+            "cause": "due",
+            "next_at": 1797792364,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": null,
+            "outcome": {
+              "error": "plan fields do not match the required format",
+              "kind": "failed"
+            }
+          },
+          "jsonl_sha256": "b1365ff80ac3a92d4d9a7ca652f0c01a8b8739c1227aa945b549f5256a891e84",
+          "recalled_in_input": 1,
+          "alarm_offset_seconds": 0,
+          "rejected_action": {
+            "kind": "recall",
+            "revises": null,
+            "step": 1
+          }
+        },
+        {
+          "record": {
+            "step": 10,
+            "at": 1797792364,
+            "time": "2026-12-20T18:46:04Z",
+            "cause": "due",
+            "next_at": 1797810364,
+            "model": "local/default_model",
+            "attention": "open",
+            "sights": null,
+            "plan": {
+              "aim": "look at the first step as the foundation for understanding the emergence of light",
+              "next": "examine the transition between the first breath and the emergence of the single point of light",
+              "method": "focus on the step that precedes the first appearance of light",
+              "minutes": 300,
+              "action": {
+                "kind": "recall",
+                "step": 1
+              }
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 1
+            }
+          },
+          "jsonl_sha256": "7018e248b52f88b5785c293b381a216868537e46b2b658b85d72119f21dac2a2",
+          "alarm_offset_seconds": 0
+        }
+      ]
+    }
+  ],
+  "step_eight_input_sha256_without_clock": "8e92e7059edb658ced6bb9c1dc2b4a69382636ffe566840ad26b59bbd035c932",
+  "hashes": "Each journal digest covers the compact UTF-8 JSON followed by LF. To compare step-eight inputs the clock fields utc and timing were omitted before compact serialization with keys in sorted order.",
+  "complete": true
+}

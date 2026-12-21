@@ -10,6 +10,7 @@ import pages from '../web/app.js';
 
 const docs = new URL('../docs/', import.meta.url);
 const run = promisify(execFile);
+const journalHash = rows => createHash('sha256').update(rows.map(r => JSON.stringify(r) + '\n').join('')).digest('hex');
 
 test('published files match the static generator and the recorded clock', async () => {
   const { wakes } = JSON.parse(await readFile(new URL('field-test.json', docs), 'utf8'));
@@ -213,9 +214,8 @@ test('the phrase experiment separates scripted history, blank starts and repeate
 test('the public sample preserves the first seven steps and leaves the eighth open', async () => {
   const data = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));
   const { run, comparison, sample_check: check } = data;
-  const digest = rows => createHash('sha256').update(rows.map(r => JSON.stringify(r) + '\n').join('')).digest('hex');
-  assert.equal(digest(run.turns), run.jsonl_sha256);
-  assert.equal(digest(run.turns.slice(0, 7)), check.first_seven_jsonl_sha256);
+  assert.equal(journalHash(run.turns), run.jsonl_sha256);
+  assert.equal(journalHash(run.turns.slice(0, 7)), check.first_seven_jsonl_sha256);
   assert.deepEqual(comparison.inherited_steps, [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(check.turns.length, 2);
   for (const t of check.turns) {
@@ -260,6 +260,45 @@ test('two forks return to their own journals at their chosen times', async () =>
     }
   }
   assert.deepEqual(sample.next_wakes.map(w => w.plan.minutes), [30, 45]);
+});
+
+test('six forks of the same seven steps returned on their own clocks', async () => {
+  const data = JSON.parse(await readFile(new URL('two-models.json', docs), 'utf8'));
+  const sample = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));
+  const prefix = sample.run.turns.slice(0, 7);
+  assert.equal(data.first_seven_jsonl_sha256, journalHash(prefix));
+  assert.deepEqual([data.complete, data.web, data.jev, data.fixed_seed], [true, false, false, false]);
+  assert.deepEqual(data.trials.map(t => `${t.model}/${t.trial}`), ['q3/1', 'q3/2', 'q3/3', 'sm3/1', 'sm3/2', 'sm3/3']);
+  for (const { model, trial, turns } of data.trials) {
+    const first = turns[0].record;
+    assert.equal(first.cause, 'fork');
+    if (model === 'q3') {
+      assert.deepEqual(first.plan.action, { kind: 'find', text: 'the hum in the silence' });
+      assert.equal(first.outcome.kind, 'not_recalled');
+    } else {
+      assert.deepEqual(first.outcome, { kind: 'recalled', step: [3, 7, 1][trial - 1] });
+    }
+    assert.deepEqual(turns.map(t => t.record.step), [8, 9, 10]);
+    let prior = prefix.at(-1);
+    for (const { record, jsonl_sha256, alarm_offset_seconds, recalled_in_input } of turns) {
+      assert.equal(journalHash([record]), jsonl_sha256);
+      assert.equal(Date.parse(record.time), record.at * 1000);
+      assert.equal(recalled_in_input, prior.outcome.kind === 'recalled' ? prior.outcome.step : undefined);
+      const delay = record.outcome.kind === 'failed' ? 3600 : record.plan.minutes * 60;
+      const midnight = (Math.floor(record.at / 86400) + 1) * 86400;
+      assert.equal(record.next_at, Math.min(record.at + delay, midnight));
+      if (record.step > 8) {
+        assert.equal(record.at - prior.next_at, alarm_offset_seconds);
+        const delayed = model === 'sm3' && trial === 1 && record.step === 10;
+        assert.equal(alarm_offset_seconds, delayed ? 48138 : 0);
+        assert.equal(record.cause, prior.time.slice(0, 10) === record.time.slice(0, 10) ? 'due' : 'day');
+      }
+      prior = record;
+    }
+  }
+  const rejected = data.trials[5].turns[1];
+  assert.deepEqual(rejected.rejected_action, { kind: 'recall', step: 1, revises: null });
+  assert.equal(rejected.record.outcome.kind, 'failed');
 });
 
 test('a repeated request can produce a different decision', async () => {
