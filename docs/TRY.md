@@ -51,7 +51,7 @@
 
 **同一份记忆，换个模型。** 我们又用 0.6.2 的 Mac 程序包做了六次独立试跑。每次从同一份七步记录分出来，使用真实时钟，不指定随机种子，不接入 Jev 或网络资料。Qwen3 4B 三次都查“寂静中的嗡鸣”，都没找到。SmolLM3 3B 分别翻第 3、7、1 步。前两条是查找记录，只有第 1 步是原稿。
 
-选第 1 步的那个分身决定两分钟后再看。我们另存了它的完整记录，按原定时间继续。模型看到了第一篇的全文。它又想读第 1 步，却多填了改稿用的 `revises`，值为空。程序[拒绝了这次操作](REACTIVE.md#when-a-decision-has-extra-fields)。这六次观察不能给模型排名。
+我们跟着这六个分身看到第 10 步。其中一个翻出第一篇后想再读一遍。它在请求里多填了一个字段，程序拒绝了。过了一小时，它自己又试了一次，这回翻到了。[对照六份记录](FIELD-TEST.md#六个分身的第八到第十步) · [哪一项写错了](REACTIVE.md#when-a-decision-has-extra-fields)
 
 要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
@@ -187,6 +187,6 @@ Half an hour later, both processes woke on time. One added “following first br
 
 **Same journal, another model.** In six more runs with the 0.6.2 Mac archive, each fork started from the same seven entries with the real clock, no fixed seed, no Jev and no web access. Qwen3 4B looked for “the hum in the silence” three times and missed each time. SmolLM3 3B chose steps 3, 7 and 1. The first two were records of lookups. Only step 1 held a piece of writing.
 
-The fork that chose step 1 asked to return in two minutes. We resumed a snapshot of that journal at its own alarm. The model saw the full text, tried to retrieve it again and included an empty `revises` field. The program [rejected the action](REACTIVE.md#when-a-decision-has-extra-fields). These six observations cannot establish a model ranking.
+We followed each fork through step 10. One saw the first piece and tried to retrieve it again. The program [rejected an extra field](REACTIVE.md#when-a-decision-has-extra-fields). An hour later the model requested the piece again and succeeded. [Compare all six branches.](FIELD-TEST.md#six-forks-through-step-ten)
 
 Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.

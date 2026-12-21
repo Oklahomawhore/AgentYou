@@ -180,6 +180,9 @@ function archive(locale) {
     <div class="manuscripts">
         ${manuscripts(c)}
         <a href="lookup-history.json">${c.verifySeven} ↗</a>
+        <h3>${c.moreForks}</h3>
+        <p>${c.miss}</p>
+        <a href="${repo}/blob/master/docs/FIELD-TEST.md#${zh ? '六个分身的第八到第十步' : 'six-forks-through-step-ten'}">${c.throughTen} ↗</a>
     </div>
   </section>
   <section class="observation control">
