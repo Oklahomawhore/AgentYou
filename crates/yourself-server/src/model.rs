@@ -110,6 +110,9 @@ impl Models {
         if has_history {
             instructions.push_str(HISTORY);
         }
+        if scene["recalled"]["sights"].is_object() {
+            instructions.push_str("recalled.sights is the daily observation saved at recalled.observed_at. A listed title is only a lead. Reading it requires a current read action.\n");
+        }
         if scene.get("before_pause").is_some() {
             instructions.push_str("before_pause shows a result from before a pause and any edit that prompted it. A work visible there can also be revised.\n");
         }

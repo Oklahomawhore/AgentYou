@@ -846,6 +846,91 @@ async fn a_feed_outage_can_end_on_a_later_wake_without_scheduling_one() -> Resul
 }
 
 #[tokio::test]
+async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()> {
+    let root = tempdir()?;
+    let parent = Journal::open(root.path(), None, None)?;
+    let event = "A ferry crosses the river for the first time.";
+    let read = json!({"kind":"read","title":"Public page"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Namesake"},
+               "onthisday":[{"year":1955,"text":event,"pages":[{"pageid":87,"title":"Public_page"}]}]}),
+        completion(json!({"kind":"rest"})),
+        completion(json!({"kind":"recall","step":1})),
+        json!({"tfa":{"pageid":9,"title":"Namesake"},
+               "news":[{"links":[{"pageid":10,"title":"Lake"}]}]}),
+        direction("rest"),
+        direction("continue"),
+        completion(read.clone()),
+        article(87, 12, "The crossing today."),
+    ]);
+    let web = World::fixture(port);
+    let local = Models::local(port, "test")?;
+    let first = tick(&parent, &web, &local, 86_200).await?.unwrap();
+    let dir = root.path().join("child");
+    let fork = Journal::open(&dir, None, Some(root.path()))?;
+    let lookup = tick(&fork, &World::new(false)?, &local, 86_400)
+        .await?
+        .unwrap();
+    assert_eq!(lookup.cause, "fork");
+    let models = Models::fixture(port);
+    let pause = tick(&fork, &web, &models, lookup.next_at).await?.unwrap();
+    drop(fork);
+    let fork = Journal::open(&dir, None, None)?;
+    let result = tick(&fork, &web, &models, pause.next_at).await?.unwrap();
+    let calls: Vec<_> = calls.try_iter().collect();
+    let view = calls[6].scene();
+    assert_eq!(view["recalled"]["observed_at"], first.time);
+    assert_eq!(view["recalled"]["sights"], first.sights);
+    assert_eq!(view["today"]["pages"], pause.sights["pages"]);
+    assert_eq!(
+        view["read_actions"],
+        json!([{"kind":"read","title":"Lake"},read])
+    );
+    assert!(!calls[5].body.to_string().contains(event));
+    assert_eq!(calls.len(), 8);
+    assert!(calls[7].line.contains("pageids=87"));
+    assert_eq!(result.outcome["revision"], 12);
+    assert!(result.outcome.get("on_this_day").is_none());
+    assert_eq!(fork.find(event)?, None);
+    assert_eq!(fork.find("The crossing today")?, Some(4));
+    assert_eq!(parent.entry(1)?, fork.entry(1)?);
+    assert!(parent.entry(2)?.is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn only_a_numbered_recall_brings_back_a_feed_offline() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        completion(writing("Map", "Downstream", None)),
+        completion(json!({"kind":"find","text":"Downstream"})),
+        completion(json!({"kind":"recall","step":1})),
+        completion(json!({"kind":"recall","step":2})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "test")?;
+    let first = tick(&h, &World::fixture(port), &models, 86_200)
+        .await?
+        .unwrap();
+    for n in 0..4 {
+        tick(&h, &World::new(false)?, &models, 86_400 + n * 1200).await?;
+    }
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 6);
+    assert_eq!(calls[3].scene()["recalled"]["step"], 1);
+    assert!(calls[3].scene()["recalled"].get("sights").is_none());
+    let view = calls[4].scene();
+    assert_eq!(view["recalled"]["sights"], first.sights);
+    assert!(view["today"].is_null());
+    assert!(view.get("read_actions").is_none());
+    assert!(calls[5].scene()["recalled"].get("sights").is_none());
+    assert_eq!(h.find("Public page")?, None);
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_fork_started_offline_gets_its_own_feed_when_web_is_enabled() -> Result<()> {
     let root = tempdir()?;
     let parent = Journal::open(root.path(), None, None)?;
