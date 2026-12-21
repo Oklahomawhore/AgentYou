@@ -95,7 +95,7 @@ impl Models {
         let result = self
             .post("systemone", attention_request(model, scene))
             .await?;
-        selected(&result["answers"]["direction"]["probabilities"])
+        selected(&result["answers"]["direction"])
     }
 
     pub(crate) async fn choose(&self, scene: &Value) -> Result<Plan> {
@@ -208,7 +208,9 @@ fn attention_request(model: &str, scene: &Value) -> Value {
     }}})
 }
 
-fn selected(probabilities: &Value) -> Result<Attention> {
+fn selected(answer: &Value) -> Result<Attention> {
+    let probabilities = &answer["probabilities"];
+    let choice = answer.get("choice");
     let mut best = None;
     for (key, direction) in [
         ("rest", Attention::Rest),
@@ -219,12 +221,16 @@ fn selected(probabilities: &Value) -> Result<Attention> {
             .as_f64()
             .filter(|x| *x > 0.0 && *x <= 1.0)
         {
-            if best.is_none_or(|(high, _)| score > high) {
-                best = Some((score, direction));
+            // An explicit choice wins a tie. Replies with only scores
+            // keep the first highest direction in the order above.
+            let named = choice.is_some_and(|value| value == key);
+            if best.is_none_or(|(high, _, _)| score > high || (score == high && named)) {
+                best = Some((score, direction, named));
             }
         }
     }
-    best.map(|(_, choice)| choice)
+    best.filter(|(_, _, named)| choice.is_none() || *named)
+        .map(|(_, direction, _)| direction)
         .ok_or_else(|| "Jev gave no usable direction".into())
 }
 

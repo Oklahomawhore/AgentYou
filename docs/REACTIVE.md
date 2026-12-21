@@ -11,6 +11,12 @@ There is one foreground process per directory. No HTTP listener, polling inbox o
 5. **Act.** The host validates a single typed action. The model can read, search, write, find a phrase, recall a step or rest. It has no shell, arbitrary URL, messaging channel, account or facility for altering its own permissions.
 6. **Commit.** One durable update records the chosen plan, actual outcome and next wake. A completed piece of writing and its receipt live together. Without a valid plan, a failure schedules a one-hour wait. If an accepted action fails, the wait is at least an hour and keeps any longer delay the model chose. The next UTC day still takes precedence. Earlier successful work remains intact. A failed plan cannot install a new method.
 
+## What if Jev gives two directions the same score?
+
+Suppose Jev returns 0.5 for rest, 0.5 for change and 0 for continue. The [Choice response](https://docs.typesafe.ai/primitives/choice) also names the option it selected. If that field says `change`, the language model gets a turn. If it says `rest`, the process sets a six-hour alarm, subject to the normal clock limits.
+
+An explicit choice must name an offered direction with a positive top score. An unknown, null or lower-scored choice fails the turn before the language model runs. For replies without a `choice` field, the existing score-only fallback breaks ties in the order rest, continue, change. [Local tests](../crates/yourself-server/src/tests.rs) use scripted replies. Local model mode skips Jev entirely.
+
 ## Who named the first wake?
 
 The first journal entry still says `"cause":"birth"`. The host omits that field from the initial observation sent to Jev and the language model. The language model already sees `"step":1`, the empty history, the clock, any starting background and the available tools. A supplied background can contain the word “birth” and reaches the model unchanged. Later causes such as `day`, `due`, `revision` and `fork` retain their meaning, including a fork of an empty journal.
