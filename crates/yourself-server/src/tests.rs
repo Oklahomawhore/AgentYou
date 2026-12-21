@@ -1805,3 +1805,115 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn before_pause_a_page_can_supply_a_section_after_midnight() -> Result<()> {
+    let dir = tempdir()?;
+    let read = json!({"kind":"read","title":"Public page"});
+    let section = json!({"kind":"read","title":"Public page","section":"Harbour"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        completion(read),
+        article(87, 9, "A closed port.\n\n== Harbour ==\nNo arrivals."),
+        direction("rest"),
+        json!({"tfa":{"pageid":9,"title":"Other"}}),
+        direction("rest"),
+        direction("continue"),
+        completion(section.clone()),
+        article(87, 10, "An open port.\n\n== Harbour ==\nTwo arrivals."),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    let mut now = 80_000;
+    for expected in ["read", "rested", "rested", "read", "rested"] {
+        let h = Journal::open(dir.path(), None, None)?;
+        let t = tick(&h, &web, &models, now).await?.unwrap();
+        assert_eq!(t.outcome["kind"], expected, "{:?}", t.outcome);
+        if t.step == 4 {
+            assert_eq!(t.outcome["excerpt"], "Two arrivals.");
+        }
+        now = t.next_at;
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 12);
+    let after = requests[8].scene();
+    assert_eq!(after["last"]["result"]["kind"], "rested");
+    assert_eq!(after["before_pause"]["step"], 1);
+    assert_eq!(after["before_pause"]["result"]["revision"], 9);
+    assert_eq!(after["before_pause"]["result"]["excerpt"], "A closed port.");
+    assert!(after["read_actions"].as_array().unwrap().contains(&section));
+    assert!(requests[11].scene().get("before_pause").is_none());
+    for request in requests.iter().filter(|r| r.line.contains("systemone")) {
+        assert!(!request.body.to_string().contains("closed port"));
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn before_pause_a_draft_remains_available_for_one_decision() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        direction("change"),
+        completion(writing("I", "Low tide", None)),
+        direction("rest"),
+        direction("continue"),
+        completion(writing("II", "High tide", Some(1))),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        direction("continue"),
+        completion(writing("III", "Late tide", Some(3))),
+    ]);
+    let models = Models::fixture(port);
+    let mut now = 0;
+    for expected in ["written", "rested", "written", "rested", "failed"] {
+        let t = tick(&h, &world, &models, now).await?.unwrap();
+        assert_eq!(t.outcome["kind"], expected, "{:?}", t.outcome);
+        now = t.next_at;
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 9);
+    let after = requests[4].scene();
+    assert_eq!(after["before_pause"]["action"]["text"], "Low tide");
+    assert!(after.get("recalled").is_none());
+    for i in [6, 8] {
+        assert!(requests[i].scene().get("before_pause").is_none());
+    }
+    assert_eq!(h.work(1)?.as_deref(), Some("Low tide"));
+    assert_eq!(h.work(3)?.as_deref(), Some("High tide"));
+    Ok(())
+}
+
+#[test]
+fn before_pause_a_result_can_outlive_the_recent_window() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let mut now = 0;
+    for i in 0..=17 {
+        let mut t = h.claim(now, "test".into(), None)?.unwrap();
+        if i == 0 {
+            t.outcome = json!({"kind":"found","pages":[{"page":4,"title":"Harbour"}]});
+        } else {
+            t.attention = Some(Attention::Rest);
+            t.outcome = json!({"kind":"rested"});
+        }
+        h.finish(&mut t, 360)?;
+        now = t.next_at;
+    }
+    let mut t = h.claim(now, "test".into(), None)?.unwrap();
+    let (scene, hits) = h.scene(&t)?;
+    assert!(hits.is_empty());
+    assert_eq!(scene["before_pause"]["observed_at"], "1970-01-01T00:00:00Z");
+    assert_eq!(world::read_options(&scene, &hits)["Harbour"].id, 4);
+    t.outcome = json!({"kind":"failed"});
+    h.finish(&mut t, 60)?;
+    let next = h.claim(t.next_at, "test".into(), None)?.unwrap();
+    let (scene, hits) = h.scene(&next)?;
+    assert!(scene.get("before_pause").is_none());
+    assert!(world::read_options(&scene, &hits).is_empty());
+    Ok(())
+}

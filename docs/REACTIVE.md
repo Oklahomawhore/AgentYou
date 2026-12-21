@@ -53,6 +53,14 @@ What if Jev chooses rest just as a watched article changes? A [loopback test](..
 
 The earlier edit stays in `while_paused` until the first turn that is not a Jev rest. Jev gets the original observation time, title and change flag. The language model also sees the old excerpt, the recorded update and its step number. This history does not restart the watch or change the reason for waking. A rest chosen by the language model, a failure or an interruption ends the deferral.
 
+## The first decision after Jev rests
+
+A process reads an introduction and gets a choice of sections. Jev rests twice. By the time the language model returns, the daily links have changed. It can still choose a section from that read. The host fetches the selected page again, so the section may come from a newer revision.
+
+On the main branch, `last` still records the rest. A successful read, search or piece of writing just before the pause appears in `before_pause`, with the original step and time. The language model can see the old excerpt, use a search result even outside the sixteen-step window, or revise the visible draft. Jev receives none of that extra text. A watched edit uses `while_paused` instead, and an explicit lookup still uses `recalled`.
+
+Only consecutive Jev rests defer delivery. The next attempt consumes it, even if the model rests, fails or gets interrupted. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
+
 ## What a lookup leaves behind
 
 In the language model’s recent summaries, a local lookup normally keeps its exact `phrase`, even on a miss. A successful lookup or recall records the step it returned in `recalled_step`. Jev receives the step number where available and omits the `phrase` field. Aims can still mention the same words.
