@@ -126,6 +126,30 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
   });
 }
 
+test('the first article links three search results to the decisions that followed', async () => {
+  const { start, opportunities, read, following_wake: later } =
+    JSON.parse(await readFile(new URL('first-read.json', docs), 'utf8'));
+  const times = opportunities.flatMap(w => [w.result_utc, w.choice_utc]);
+  assert.deepEqual(opportunities.map(w => [w.card_rank, w.result]), [[1, 'failed'], [1, 'found'], [1, 'read']]);
+  assert.equal((Date.parse(times.at(-1)) - Date.parse(start)) / 1000, 95063);
+  assert.equal(later.received_sha256, read.excerpt_sha256);
+  times.push(opportunities.at(-1).result_utc, later.utc);
+  assert.equal(later.result, 'not_recalled');
+  assert.equal(later.local_phrase, later.previous_query.replace('transport ', 'transport links '));
+  for (const file of ['index.html', 'zh.html']) {
+    const html = pages[file];
+    const day = html.split('<section id="first-day"')[1].split('</section>')[0];
+    assert.ok(html.split('</section>')[0].includes('href="#first-day"'));
+    assert.ok(day.includes('href="first-read.json"') && day.includes(`href="${read.source}"`));
+    const stamps = [...day.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
+    assert.deepEqual(stamps.map(m => m.slice(1)), times.map(t => [t, t.slice(11, 16)]));
+    const lines = [...day.matchAll(/<dd lang="en">(.+?)<\/dd>/g)];
+    assert.deepEqual(lines.map(m => m[1]), [later.previous_query, later.local_phrase.replace(' links ', ' <mark>links</mark> ')]);
+    const anchor = file === 'zh.html' ? '从第二十步开始' : 'start-at-step-twenty';
+    assert.ok(html.split('id="two-clocks"')[1].split('</section>')[0].includes('docs/TRY.md#' + anchor));
+  }
+});
+
 test('both clocks show the inherited start, the extra wake and the shared alarm', async () => {
   const { start, sides } = JSON.parse(await readFile(new URL('forks.json', docs), 'utf8'));
   const { room } = JSON.parse(await readFile(new URL('missed-phrase.json', docs), 'utf8'));

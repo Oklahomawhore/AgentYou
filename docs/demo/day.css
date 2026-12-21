@@ -116,9 +116,9 @@ footer span { margin-right: auto; }
 #two-clocks h3 { border-bottom: 1px solid var(--rule); }
 #two-clocks .drafts { margin-top: 26px; }
 #two-clocks .drafts + p { margin: 12px 0 2px; font-size: 15px; }
-#two-clocks dl { margin: 22px 0; padding-left: 16px; border-left: 2px solid var(--accent); }
-#two-clocks dt { font-size: 13px; font-weight: 550; color: var(--accent); }
-#two-clocks dd { margin: 3px 0 12px; font: italic 19px/1.4 var(--serif); text-wrap: pretty; }
+:is(#two-clocks, #first-day) dl { margin: 22px 0; padding-left: 16px; border-left: 2px solid var(--accent); }
+:is(#two-clocks, #first-day) dt { font-size: 13px; font-weight: 550; color: var(--accent); }
+:is(#two-clocks, #first-day) dd { margin: 3px 0 12px; font: italic 19px/1.4 var(--serif); text-wrap: pretty; }
 #two-clocks th:first-child { width: 6em; padding-left: 0; text-align: left; }
 #two-clocks tbody th { border-block: 1px solid var(--rule); font: 13px var(--mono); color: var(--muted); }
 #two-clocks td { vertical-align: middle; }
@@ -128,6 +128,26 @@ footer span { margin-right: auto; }
   #two-clocks th:first-child { width: 5.5em; }
   #two-clocks tbody th { font-size: 12px; }
   #two-clocks td { padding: 10px 4px; }
+}
+.opening .contents { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 22px; }
+.opening .contents a { margin: 0; }
+#first-day .branches h3 { border-bottom: 1px solid var(--rule); }
+#first-day th, #first-day td { padding: 13px 4px; text-align: left; vertical-align: middle; }
+#first-day th:first-child, #first-day th:nth-child(2) { width: 25%; }
+#first-day td { border-left: 0; text-wrap: pretty; }
+#first-day td time { margin: 0; font-size: 15px; }
+#first-day td:first-child { position: relative; }
+#first-day td:first-child::after {
+  content: ""; position: absolute; left: 54px; right: 10px; top: 50%; border-top: 1px dotted var(--muted);
+}
+#first-day td a { margin: 0; color: var(--accent); }
+#first-day summary { grid-template-columns: 1fr auto; padding: 17px 4px; font-weight: 550; }
+#first-day details p { margin: 12px 0 20px; font-size: 15px; }
+#first-day mark { background: #ffce93; color: var(--ink); font-weight: bold; }
+#two-clocks .ledger > a { margin-right: 1em; }
+@media (max-width: 410px) {
+  #first-day th, #first-day td, #first-day td a { font-size: 13px; }
+  #first-day td:first-child::after { right: 4px; }
 }
 @media print {
   :root { background: white; color: black; }
