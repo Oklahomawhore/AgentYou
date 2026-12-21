@@ -59,13 +59,33 @@ If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise 
 
 In one offline run it wrote a story about a lamp. At step 4 it gave a piece the title “shadows ripple like ink in water”. Step 5 found it. From steps 6 through 19 it searched for “shadows ripple at 10 degrees” fourteen times. Those words appeared in its plans. They never appeared in any piece. There is no lamp attached to this program.
 
-After two or more consecutive misses for the exact same phrase, the next observation keeps the last lookup and the result of each attempt. For that run of misses the summaries omit the repeated phrase and aim. The active aim, next thought and method are also left out of this decision. Both models get this shorter view within their usual limits. The journal stays intact. All actions remain available, including another identical lookup. After a different action the normal view returns.
+After two or more consecutive misses for exactly the same phrase, the latest lookup and each outcome are still visible. For that decision the host sets aside the active aim, next thought and method. When the process changes course, these fields can appear again. Even then, the older run of misses takes up only one step number and result per attempt in the recent summaries. A single miss still includes its phrase. Every full entry can be recalled by step number. Nothing in the journal is rewritten. The model can try the same lookup again.
+
+In 0.6.3 the old phrases came back in the summaries after a different action. In a real fork, all fourteen copies returned just as the draft became visible. The two earlier tests below describe that version.
 
 We compared [20 pairs of decisions](missed-phrase.json) with local Qwen3 4B. The original input led to 20 identical retries. With the shorter view the model retrieved a piece seven times, retrieved a prior lookup twice, wrote four pieces and missed seven times. Three of the misses repeated the original phrase. All seven recoveries came from two points in the same run. Neither of the two forks of a different story recovered a piece.
 
 We also let each version continue for four steps from each of the five starting points, with fresh seeds and an accelerated clock. All 20 actions with the original view were misses. The shorter view led to 13 misses, four retrievals and three pieces of writing. In one fork the new version asked for step 5 and saw a previous request for step 3. Its next lookup missed. On step 13 it found “a single point of light emerged” in the second piece. On step 14 it saw that text and tried another phrase that missed. In the continuation from room step 9 it recovered step 4 once and then returned to the same missing words three times. A recovered piece does not settle the question.
 
 These are overlapping histories from one small model. The local recording distinguishes what the model wrote from what the host could verify. These stories supply no physical measurements. [Inspect the source steps, actions and outcomes](missed-phrase.json).
+
+### After a change of course
+
+We compared the [previous summaries](https://github.com/Oklahomawhore/AgentYou/tree/056e9e26938c4bd179fd2c377d1e8973a7f5e86e/crates/yourself-server/src) with the shorter ones. [All 160 steps](miss-replay.csv) used local Qwen3 4B, the same MLX setup as the earlier test, no web, no Jev and an accelerated clock. Each pair started with the same journal, the same seed at each matching step and the Rust process running at each chosen deadline. Subsequent decisions saw the consequences of their own actions. We reloaded the model after step 131 of 160 to fit the local test window.
+
+| In 80 steps per version | Previous | Shorter |
+| --- | ---: | ---: |
+| Failed lookup of an exact phrase that had missed before in that history | 34 | 24 |
+| Other missed lookup | 15 | 20 |
+| Requested a piece whose body was already visible | 6 | 2 |
+| Requested a piece whose body was out of view | 4 | 8 |
+| Retrieved a different kind of entry | 1 | 1 |
+| Wrote text different from all previous pieces after trimming | 19 | 24 |
+| Copied an existing body | 1 | 1 |
+
+There were fewer misses in 10 pairs, more in 6, and no change in 4. The entire drop from 49 to 44 came from eight starting points selected after we saw a miss follow a write or recall. For the six later starting points, tested twice each, both versions missed 29 times in 48 steps. A shorter view can still lead to four consecutive misses. A different piece can still contain made-up observations.
+
+In the CSV, `previous` uses those eight selected points. `later` starts after each of the five earlier four-step trials or after step 22 of the real fork. The `room` and `breath` case names match the `after` histories in [the earlier series](missed-phrase.json). `fork` continues the [real room fork](NEXT.md#what-happened-later). Cases share history. A successful lookup returns a step number. Its text appears on the next decision. The table counts requests even on the final step of a trial.
 
 ## What happens if Jev pauses after a lookup?
 
