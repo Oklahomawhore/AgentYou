@@ -98,6 +98,8 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 
 拿 `room-19` 来说，第 19 步它写下想挪动台灯，观察十分钟。实际做的是在稿子里查一句话，没找到。0.6.4 里，如果它按编号回看这一步，还能看到当时的目标、留言和做法。程序把这些放在 `recalled.intent` 里，不会照着再做一遍。按原文查找（`find`）只查标题、作品和读到的文章摘录。
 
+主分支还记得读过哪一节。举例说，港口条目的目录里有“渡轮”和“码头”。打开“渡轮”一节，里面只写了“每天两班”。这时断网分出去的副本也能凭“渡轮”找回“每天两班”。只在目录里见过的“码头”依然查不到。[用固定动作和十二节铁路文章做的核对](REACTIVE.md#what-a-lookup-leaves-behind)
+
 到了第 20 步，最近 16 步里同一句话已经连续查空 14 次。模型会看到次数 `same_phrase_misses`。它仍然可以再查一次。[看另一个进程怎样把第 8 步的目标带到了第 22 步](DAY.md)。
 
 ## 分身
@@ -203,6 +205,8 @@ After two consecutive misses for the same phrase, 0.6.3 keeps the last query and
 ### Can it find out why it looked?
 
 At step 19 in `room-19` it proposed moving a lamp and watching for ten minutes. It actually looked up a phrase and missed. In 0.6.4, requesting that step by number also returns the old aim, note and method in `recalled.intent`. The host leaves them in the past. A phrase lookup (`find`) searches only titles, works and saved article excerpts.
+
+On the main branch a fork can also find a passage by the heading of a section it has read. Seeing a heading in the list of choices alone adds no searchable text. [See the offline fork test](REACTIVE.md#what-a-lookup-leaves-behind).
 
 At step 20 the latest 16 steps include 14 consecutive misses for the same phrase. The model sees that count in `same_phrase_misses` and can try again. [See how a different run carried a goal from step 8 to step 22.](DAY.md#english)
 
