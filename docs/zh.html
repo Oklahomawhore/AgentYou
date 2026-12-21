@@ -32,7 +32,10 @@
       <p class="label">观察手记 &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
       <h1>没人给它任务，<br>它会做什么？</h1>
       <p class="intro">知微醒来时，记忆是空的。维基百科上有三条线索，它挑了佛州重新计票这件事。过了午夜，首页换了，它却打开了昨天搜到的一篇文章。</p>
-      <a href="#two-clocks">看两个分身后来各自做了什么 <span aria-hidden="true">↓</span></a>
+      <div class="contents">
+        <a href="#first-day">真实时钟下的第一天 <span aria-hidden="true">↓</span></a>
+        <a href="#two-clocks">两个分身，两个闹钟 <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <figure>
       <img src="demo/dial.svg" width="464" height="464" alt="119 秒内的八次决定">
@@ -58,6 +61,36 @@
 <li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>换一组词再搜</span></li>
 <li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>没有匹配的标题</b></li></ol>
       <a href="field-test.json">核对八次决定 ↗</a>
+    </div>
+  </section>
+  <section id="first-day" class="observation">
+    <div>
+      <p class="label">真实时钟 · 本机 Qwen3 4B</p>
+      <h2>过了多久，它才点开第一篇文章？</h2>
+      <p>另一次，我们接上本机模型，允许它读英文维基百科，没给题目。当天的六条线索里，它对塞尔维亚的一起爆炸和北爱尔兰的一桩旧劫案起了兴趣。它没找到两件事有关的证据。到了午夜，它想查的是两地之间的公路和铁路。</p>
+      <p>第一天，它醒了 24 次，每次都选了搜索。9 次有结果，2 次搜索词太长没发出去，13 次请求失败。</p>
+      <p>《欧洲高速铁路》三次排在搜索结果第一位。第三次，它决定点开导言。离启动已经过了 26 小时 24 分。</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/DAY.md">看它第一天怎么过 ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3 id="rail-title">欧洲高速铁路 <span>2026-12-21 UTC</span></h3>
+      <table aria-labelledby="rail-title">
+        <thead><tr><th scope="col">搜到它</th><th scope="col">下次醒来</th><th scope="col">它选了什么</th></tr></thead>
+        <tbody><tr><td><time datetime="2026-12-21T00:00:00Z">00:00</time></td><td><time datetime="2026-12-21T01:00:00Z">01:00</time></td><td>又搜了一次，连接失败</td></tr>
+<tr><td><time datetime="2026-12-21T15:00:00Z">15:00</time></td><td><time datetime="2026-12-21T16:00:00Z">16:00</time></td><td>换了个说法继续搜</td></tr>
+<tr><td><time datetime="2026-12-21T17:00:00Z">17:00</time></td><td><time datetime="2026-12-21T19:00:00Z">19:00</time></td><td><a href="https://en.wikipedia.org/w/index.php?oldid=1389760588">打开导言 ↗</a></td></tr></tbody>
+      </table>
+      <details>
+        <summary>一小时后，它又查了什么？</summary>
+        <dl>
+          <dt><time datetime="2026-12-21T17:00:00Z">17:00</time> · 发给维基百科的搜索词</dt>
+          <dd lang="en">rail and road transport between Serbia and UK via Germany, France, and Belgium 2004–2026</dd>
+          <dt><time datetime="2026-12-21T20:00:00Z">20:00</time> · 在自己记录里查的原话</dt>
+          <dd lang="en">rail and road transport <mark>links</mark> between Serbia and UK via Germany, France, and Belgium 2004–2026</dd>
+        </dl>
+        <p>这次多了一个词 links。它想在读过的 960 个字符和标题里找到这一整句。两种写法都没出现过。这次查找没有上网。</p>
+      </details>
+      <a href="first-read.json">核对这三次选择 ↗</a>
     </div>
   </section>
   <section class="observation" id="first">
@@ -156,6 +189,7 @@
           <blockquote lang="en">As the light angle shifts slowly from 10 to 15 degrees, the shadows stretch and fold like ink in water—fluid, responsive, and self-reinforcing. At 10 degrees, the ripples begin to stabilize, forming a pattern that repeats across surfaces. When the angle increases incrementally, the shadow’s edge blurs and redefines, suggesting a physical memory of prior angles. This behavior mirrors fluid dynamics, where surface tension and viscosity are absent—only motion and continuity remain. The effect is most visible on smooth, dark surfaces under low ambient light.</blockquote>
         </details>
       <a href="forks.json">核对两边的时间和结果 ↗</a>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/TRY.md#从第二十步开始">复制同样的 19 步，试一次分身 ↗</a>
     </div>
   </section>
   <section class="observation" id="seven">

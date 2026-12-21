@@ -53,7 +53,7 @@ The clock was accelerated. The run took 119 seconds. [Two earlier attempts](docs
 
 [Does the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
 
-[On a real clock](docs/DAY.md#english), another process chose to search 24 times in its first 24 hours and opened no articles. The third time “High-speed rail in Europe” came back first, it chose to read. That took 26 hours and 24 minutes.
+[On a real clock](docs/DAY.md#english), another process chose to search 24 times in its first 24 hours and opened no articles. The third time “High-speed rail in Europe” came back first, it chose to read. That took 26 hours and 24 minutes. [See the three decisions](https://oklahomawhore.github.io/AgentYou/#first-day)
 
 ## What it can do
 

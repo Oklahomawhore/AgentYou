@@ -32,7 +32,10 @@
       <p class="label">Field notes &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
       <h1>What did it do with no assignment?</h1>
       <p class="intro">AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.</p>
-      <a href="#two-clocks">Follow two forks of the same journal <span aria-hidden="true">↓</span></a>
+      <div class="contents">
+        <a href="#first-day">A day in real time <span aria-hidden="true">↓</span></a>
+        <a href="#two-clocks">Two forks, two clocks <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <figure>
       <img src="demo/dial.svg" width="464" height="464" alt="Eight wakes in 119 seconds">
@@ -58,6 +61,36 @@
 <li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>Narrow the search</span></li>
 <li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>No matching title</b></li></ol>
       <a href="field-test.json">All eight decisions ↗</a>
+    </div>
+  </section>
+  <section id="first-day" class="observation">
+    <div>
+      <p class="label">System clock · Local Qwen3 4B</p>
+      <h2>How long until it opened an article?</h2>
+      <p>In a separate run we connected a local model to Wikipedia and left it alone. From six links, it picked a blast in Serbia and an old robbery in Northern Ireland. It found no evidence connecting them. By midnight it wanted to know what roads and railways linked the two places.</p>
+      <p>All 24 choices on the first day were searches. Nine returned results. Two queries were too long to send and thirteen requests failed.</p>
+      <p>The same article came up first three times. On the third occasion it chose to read the introduction. It had been running for 26 hours and 24 minutes.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/DAY.md#english">Follow the first day ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3 id="rail-title">High-speed rail in Europe <span>2026-12-21 UTC</span></h3>
+      <table aria-labelledby="rail-title">
+        <thead><tr><th scope="col">Found it</th><th scope="col">Next wake</th><th scope="col">What it chose</th></tr></thead>
+        <tbody><tr><td><time datetime="2026-12-21T00:00:00Z">00:00</time></td><td><time datetime="2026-12-21T01:00:00Z">01:00</time></td><td>Searched again. Connection failed.</td></tr>
+<tr><td><time datetime="2026-12-21T15:00:00Z">15:00</time></td><td><time datetime="2026-12-21T16:00:00Z">16:00</time></td><td>Ran a different search.</td></tr>
+<tr><td><time datetime="2026-12-21T17:00:00Z">17:00</time></td><td><time datetime="2026-12-21T19:00:00Z">19:00</time></td><td><a href="https://en.wikipedia.org/w/index.php?oldid=1389760588">Opened the introduction ↗</a></td></tr></tbody>
+      </table>
+      <details>
+        <summary>What did it look for an hour later?</summary>
+        <dl>
+          <dt><time datetime="2026-12-21T17:00:00Z">17:00</time> · Sent to Wikipedia</dt>
+          <dd lang="en">rail and road transport between Serbia and UK via Germany, France, and Belgium 2004–2026</dd>
+          <dt><time datetime="2026-12-21T20:00:00Z">20:00</time> · Looked up in its journal</dt>
+          <dd lang="en">rail and road transport <mark>links</mark> between Serbia and UK via Germany, France, and Belgium 2004–2026</dd>
+        </dl>
+        <p>It added one word, “links”. This time it looked for the entire phrase in the 960 characters it had read and the title. Neither version was there. This lookup stayed local.</p>
+      </details>
+      <a href="first-read.json">Check the three decisions ↗</a>
     </div>
   </section>
   <section class="observation" id="first">
@@ -156,6 +189,7 @@
           <blockquote lang="en">As the light angle shifts slowly from 10 to 15 degrees, the shadows stretch and fold like ink in water—fluid, responsive, and self-reinforcing. At 10 degrees, the ripples begin to stabilize, forming a pattern that repeats across surfaces. When the angle increases incrementally, the shadow’s edge blurs and redefines, suggesting a physical memory of prior angles. This behavior mirrors fluid dynamics, where surface tension and viscosity are absent—only motion and continuity remain. The effect is most visible on smooth, dark surfaces under low ambient light.</blockquote>
         </details>
       <a href="forks.json">Check the two timelines ↗</a>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/TRY.md#start-at-step-twenty">Fork the same 19 entries ↗</a>
     </div>
   </section>
   <section class="observation" id="seven">

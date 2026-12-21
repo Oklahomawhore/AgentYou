@@ -5,6 +5,7 @@ const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
+const rail = require('../docs/first-read.json');
 const twins = require('../docs/forks.json');
 const room = require('../docs/missed-phrase.json').room;
 const night = require('../docs/overnight.json');
@@ -81,6 +82,46 @@ function firstObservations(c) {
       </table>`;
 }
 
+function firstDay({ firstDay: c, split }, zh) {
+  const { opportunities, read, following_wake: later } = rail;
+  const stamp = time => `<time datetime="${esc(time)}">${esc(time.slice(11, 16))}</time>`;
+  const rows = opportunities.map((w, i) => {
+    const action = esc(c.actions[i]);
+    const choice = w.result === 'read'
+      ? `<a href="${esc(read.source)}">${action} ↗</a>` : action;
+    return `<tr><td>${stamp(w.result_utc)}</td><td>${stamp(w.choice_utc)}</td><td>${choice}</td></tr>`;
+  });
+  const marked = esc(later.local_phrase).replace(' links ', ' <mark>links</mark> ');
+  return `<section id="first-day" class="observation">
+    <div>
+      <p class="label">${esc(split)}</p>
+      <h2>${esc(c.title)}</h2>
+      <p>${esc(c.interest)}</p>
+      <p>${esc(c.day)}</p>
+      <p>${esc(c.read)}</p>
+      <a href="${repo}/blob/master/docs/DAY.md${zh ? '' : '#english'}">${esc(c.more)} ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3 id="rail-title">${esc(c.page)} <span>${esc(opportunities[0].result_utc.slice(0, 10))} UTC</span></h3>
+      <table aria-labelledby="rail-title">
+        <thead><tr><th scope="col">${esc(c.seen)}</th><th scope="col">${esc(c.awake)}</th><th scope="col">${esc(c.action)}</th></tr></thead>
+        <tbody>${rows.join('\n')}</tbody>
+      </table>
+      <details>
+        <summary>${esc(c.later)}</summary>
+        <dl>
+          <dt>${stamp(opportunities.at(-1).result_utc)} · ${esc(c.public)}</dt>
+          <dd lang="en">${esc(later.previous_query)}</dd>
+          <dt>${stamp(later.utc)} · ${esc(c.local)}</dt>
+          <dd lang="en">${marked}</dd>
+        </dl>
+        <p>${esc(c.missing)}</p>
+      </details>
+      <a href="first-read.json">${esc(c.verify)} ↗</a>
+    </div>
+  </section>`;
+}
+
 function archive(locale) {
   const c = notes[locale];
   const zh = locale === 'zh';
@@ -145,7 +186,10 @@ function archive(locale) {
       <p class="label">${c.label} &nbsp; / &nbsp; <time datetime="${report.date}">${report.date}</time></p>
       <h1>${c.title}</h1>
       <p class="intro">${c.intro}</p>
-      <a href="#two-clocks">${c.followForks} <span aria-hidden="true">↓</span></a>
+      <div class="contents">
+        <a href="#first-day">${c.followDay} <span aria-hidden="true">↓</span></a>
+        <a href="#two-clocks">${c.followForks} <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <figure>
       <img src="demo/dial.svg" width="464" height="464" alt="${c.records}">
@@ -166,6 +210,7 @@ function archive(locale) {
       <a href="field-test.json">${c.data} ↗</a>
     </div>
   </section>
+  ${firstDay(c, zh)}
   <section class="observation" id="first">
     <div>
       <p class="label">${c.cue}</p>
@@ -227,6 +272,7 @@ function archive(locale) {
       ${piece(c.oldStep, original.title, original.text)}
       ${piece(c.newStep, newDraft.title, newDraft.fiction)}
       <a href="forks.json">${c.bothRecords} ↗</a>
+      <a href="${repo}/blob/master/docs/TRY.md#${zh ? '从第二十步开始' : 'start-at-step-twenty'}">${esc(c.tryRoom)} ↗</a>
     </div>
   </section>
   <section class="observation" id="seven">

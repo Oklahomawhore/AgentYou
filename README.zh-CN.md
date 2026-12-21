@@ -53,7 +53,7 @@
 
 [换一下条目顺序，它还会选同一件事吗？](docs/FIELD-TEST.md#先看见哪条会改变选择吗) · [第一次的题目从哪儿来？](https://oklahomawhore.github.io/AgentYou/zh.html#first) · [关掉联网后写下的六篇原稿](docs/no-web.json) · [两次查空后，它能不能自己换个做法？](docs/NEXT.md#它后来卡在了哪儿)
 
-[另一次我们让时钟正常走](docs/DAY.md)。最初 24 小时，它选了 24 次搜索，一篇文章都没打开。《欧洲高速铁路》第三次出现在搜索结果第一位时，它终于选了阅读。距启动已经过了 26 小时 24 分。
+[另一次我们让时钟正常走](docs/DAY.md)。最初 24 小时，它选了 24 次搜索，一篇文章都没打开。《欧洲高速铁路》第三次出现在搜索结果第一位时，它终于选了阅读。距启动已经过了 26 小时 24 分。[对照这三次选择](https://oklahomawhore.github.io/AgentYou/zh.html#first-day)
 
 ## 它能做什么
 
