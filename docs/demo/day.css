@@ -43,6 +43,7 @@ li { display: grid; grid-template-columns: 33% 1fr; align-items: baseline; gap: 
 li time { color: var(--muted); }
 .observation li a { margin: 0; font-size: inherit; }
 .ledger { min-width: 0; }
+.branches article { margin-top: 30px; }
 .branches h3 { flex-wrap: wrap; gap: 4px 12px; padding-bottom: 6px; }
 .branches svg { display: block; width: 100%; height: auto; color: var(--accent); fill: currentColor; }
 .branches table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 1.4; }

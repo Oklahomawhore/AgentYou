@@ -262,6 +262,65 @@ test('two forks return to their own journals at their chosen times', async () =>
   assert.deepEqual(sample.next_wakes.map(w => w.plan.minutes), [30, 45]);
 });
 
+test('second turns follow the note even when a lookup for its words misses', async () => {
+  const { starts, note_test: notes, body_test: bodies } =
+    JSON.parse(await readFile(new URL('own-notes.json', docs), 'utf8'));
+  assert.equal(notes.rows.length, 40);
+  assert.equal(bodies.rows.length, 28);
+  assert.ok(notes.planned < starts.B.turns[1].time && bodies.planned < notes.planned);
+  const note = key => starts[key].turns[0].plan.next;
+  assert.notEqual(note('A'), note('B'));
+  for (const name of ['index.html', 'zh.html']) {
+    assert.ok(pages[name].includes(note('A') + '<br>' + note('B')));
+    assert.ok(pages[name].includes('/docs/NEXT.md'));
+  }
+  let misses = 0, identical = 0, reversals = 0;
+  for (const [key, other] of [['A', 'B'], ['B', 'A']]) {
+    const { turns, original_row_sha256: hashes } = starts[key];
+    assert.deepEqual(turns.map(t => createHash('sha256').update(JSON.stringify(t)).digest('hex')), hashes);
+    assert.equal(turns[0].next_at, turns[1].at);
+    assert.equal(turns[1].plan.aim, note(key));
+    for (const series of [notes, bodies]) {
+      assert.equal(new Set(series.seeds).size, 6);
+      for (const seed of series.seeds) {
+        const rows = series.rows.filter(r => r.seed === seed && r.history === key);
+        const conditions = series === notes ? ['omit', 'other', 'own'] : ['A', 'B'];
+        if (series.controls.includes(seed)) conditions.push('repeat');
+        assert.deepEqual(rows.map(r => r.condition).sort(), conditions);
+        const get = name => rows.find(r => r.condition === name);
+        if (series === notes) {
+          assert.equal(get('own').aim, note(key));
+          assert.equal(get('other').aim, note(other));
+          assert.ok(![note(key), note(other)].includes(get('omit').aim));
+          if (get('repeat')) {
+            assert.equal(get('repeat').aim, note(key));
+            if (get('repeat').response_sha256 === get('own').response_sha256) identical++;
+          }
+        } else if (['A', 'B'].every(id => Object.keys(get(id).exclusive_phrases).join() === id)) {
+          reversals++;
+        }
+        for (const row of rows) {
+          if (row.action === 'write') {
+            assert.equal(row.result.kind, 'written');
+            continue;
+          }
+          assert.equal(row.action, 'find');
+          const story = starts[series === notes ? key : row.condition].turns[0].plan.action;
+          const hit = [story.text, turns[0].plan.action.title].some(s => s.toLowerCase().includes(row.phrase.toLowerCase()));
+          assert.deepEqual(row.result, hit ? { kind: 'recalled', step: 1 } : { kind: 'not_recalled' });
+          if (series === notes) {
+            assert.equal(key, 'B');
+            assert.equal(row.condition, 'other');
+            assert.equal(hit, false);
+            misses++;
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual([misses, identical, reversals], [3, 1, 0]);
+});
+
 test('a lookup can recover a work, revisit another lookup or miss again', async () => {
   const read = async file => JSON.parse(await readFile(new URL(file, docs), 'utf8'));
   const { room, source_sha256: hashes, single, series } = await read('missed-phrase.json');

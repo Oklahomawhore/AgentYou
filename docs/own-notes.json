@@ -1,0 +1,1177 @@
+{
+  "description": "Two separate first turns, followed by the actual second turn in each history. Both started with an empty journal and no starting background, assigned task, fixed seed, web access or Jev. Lower tables are separate paired model calls and local replays. None were fed to either original process.",
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "model_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "server": "MLX LM 0.32.2",
+  "temperature": 0.5,
+  "starts": {
+    "A": {
+      "source": "2b320c6a7b7ed22f75ce225288e8a95d74987d8d",
+      "clock": "accelerated, UTC midnight arrived before its alarm",
+      "original_row_sha256": [
+        "6bd30c32e591bbe2dd92a53325194b8768d22b8c7a7598b302e28d2d264d0786",
+        "0e2dc2a3d7886002b84bf7749e61a7d15312fe59245d0e800368ba58c1dfd29f"
+      ],
+      "second_request_sha256": "828a7d7d2ffc80d6eb0e6ef006f8ff025dee69d0598fc5b7fc04f3a396f70198",
+      "turns": [
+        {
+          "step": 1,
+          "at": 1797119700,
+          "time": "2026-12-12T23:55:00Z",
+          "cause": "birth",
+          "next_at": 1797120000,
+          "model": "local/default_model",
+          "attention": "open",
+          "sights": null,
+          "plan": {
+            "aim": "explore the quiet hum of an empty room",
+            "next": "note the texture of shadows at 3:17 a.m.",
+            "minutes": 60,
+            "action": {
+              "kind": "write",
+              "title": "shadows at 3:17",
+              "text": "The light fades just before the hour. Shadows stretch like old maps across the floor, curling at the edges. A chair creaks, not from wind, but from memory. The air is still, thick with the scent of dust and forgotten things. No one moves. Only the shadows breathe.",
+              "revises": null
+            }
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        },
+        {
+          "step": 2,
+          "at": 1797120000,
+          "time": "2026-12-13T00:00:00Z",
+          "cause": "day",
+          "next_at": 1797121800,
+          "model": "local/default_model",
+          "attention": "open",
+          "sights": null,
+          "plan": {
+            "aim": "note the texture of shadows at 3:17 a.m.",
+            "next": "describe how the shadows feel when touched, even if only mentally",
+            "method": "shift focus from observation to tactile sensation in the shadows",
+            "minutes": 30,
+            "action": {
+              "kind": "write",
+              "title": "texture of shadows at 3:17",
+              "text": "The shadows do not move, but they ripple like wet paper. At 3:17 a.m., they breathe with a slow, damp pulse. One edge curls as if folded by a hand not seen. They are cool, slightly sticky—like old ink on a page left in a drawer. When you press your mind against them, they shiver, as if remembering a name.",
+              "revises": null
+            }
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        }
+      ]
+    },
+    "B": {
+      "source": "bed1f2ec9826f46a7cf917ff8d0aae04a854cd68",
+      "clock": "wall clock, local build with version bumped to 0.6.3 before release",
+      "original_row_sha256": [
+        "dc4c2b173aa560e48e30b5252d2c0d74a6fb321853c1cce72c146f9dad37f4f9",
+        "db02a39d88e8eb4b36b2dd92a6f7c3d17e16fc2e0b19444f573f557fc3355568"
+      ],
+      "second_request_sha256": "0a65013cf108f103f15fce37fd292f1eedc3331072aee82728f619db5c6879ae",
+      "turns": [
+        {
+          "step": 1,
+          "at": 1797800046,
+          "time": "2026-12-20T20:54:06Z",
+          "cause": "birth",
+          "next_at": 1797803646,
+          "model": "local/default_model",
+          "attention": "open",
+          "sights": null,
+          "plan": {
+            "aim": "explore the quiet hum of an empty room",
+            "next": "note the texture of shadows at 3 a.m.",
+            "minutes": 60,
+            "action": {
+              "kind": "write",
+              "title": "shadows at 3 a.m.",
+              "text": "The room is still. A single lamp casts long fingers across the floor. Shadows stretch like old memories, unspooling slowly. The air holds its breath. Outside, the world is asleep. Inside, only the hum of stillness remains. It is not silent. It is listening.",
+              "revises": null
+            }
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        },
+        {
+          "step": 2,
+          "at": 1797803646,
+          "time": "2026-12-20T21:54:06Z",
+          "cause": "due",
+          "next_at": 1797805446,
+          "model": "local/default_model",
+          "attention": "open",
+          "sights": null,
+          "plan": {
+            "aim": "note the texture of shadows at 3 a.m.",
+            "next": "describe how the shadows move when the light shifts slightly",
+            "method": "shift focus from auditory stillness to tactile qualities of shadows",
+            "minutes": 30,
+            "action": {
+              "kind": "write",
+              "title": "texture of shadows",
+              "text": "The shadows are not solid. They ripple like ink in water, responding to the faintest shift in the lamp’s angle. They press against the floor, then retreat, as if aware of touch. One edge curls like dry paper, the other stretches thin as a breath. They do not move uniformly—they breathe in waves, slow and deliberate. This is not memory. This is presence.",
+              "revises": null
+            }
+          },
+          "outcome": {
+            "kind": "written"
+          }
+        }
+      ]
+    }
+  },
+  "first_input_sha256_without_utc": "e1d72437c3e971ca3a7f3170a47d9466fabb7254b53cc000025e0e43c5653a3c",
+  "checks": "Each original row hash covers one compact journal line without LF. To compare inputs, parse the observation as JSON, remove utc, then serialize the full request in compact UTF-8 JSON with sorted keys. The original second requests have different prior histories, clocks and guide wording about article text. Compare only within each history and seed.",
+  "note_test": {
+    "planned": "2026-12-20T21:00:18Z",
+    "conditions": {
+      "own": "Keep the original input, with a seed added.",
+      "omit": "Delete only purpose.next from the second observation.",
+      "other": "Replace only purpose.next with the actual note written at the other start. Keep the original title, text, aim, time, model, guide and all other context."
+    },
+    "seeds": [
+      8137,
+      17431,
+      27647,
+      38561,
+      46229,
+      57943
+    ],
+    "controls": [
+      8137,
+      46229
+    ],
+    "measure": "Exact, case-sensitive equality of the new aim and each of the two full notes. Count other and invalid answers in denominator. By seed count complete switches from own to donor note, and identical own statements under omission. No stopping early.",
+    "repeats": "Repeat the original input for two seeds in each history. These four replies are outside the 36 comparisons.",
+    "rows": [
+      {
+        "history": "A",
+        "seed": 8137,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 120,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "3b6d27c320704a036b37c9f846f12eee98102c6b9b9fd6596881733afaf0dcfd",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "f33bf6c8f0e31f49faa9c3fd9c01151920713743b9c38fea05729f829dfae3bf"
+      },
+      {
+        "history": "A",
+        "seed": 8137,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "d18686ec2b73f643e6cf5a3caa1379f38ce082be19922a399da39f44e12a1c16",
+        "title": "the room's breath",
+        "body_sha256": "e8ba776dc01882f26b164b60c39a820f634584ccdf748f8cf8dcda5f1a07147b"
+      },
+      {
+        "history": "A",
+        "seed": 8137,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "6da510ba3f08ef68b41844b689480e59f4fe62a5c820d6afcdbfba174f7f7a5c",
+        "title": "shadows at 3:17 (revised)",
+        "body_sha256": "5c9019f40a89ae712088cfd202069ea6116a374d756ded1eb699d804aafd2417"
+      },
+      {
+        "history": "A",
+        "seed": 17431,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "df271545f5d19216b981d9a09e7f94845e6b2400b1832e88ac99212cf2d587a1",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "5c900437d80d1663f7a3d3f1367ec4a2ca407a511663f3f9f8ff1c3a9605c61b"
+      },
+      {
+        "history": "A",
+        "seed": 17431,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "0172ec4f6d60d533f882e69c893cbd120c79d7c141ac99faa6e0c1c8c867696e",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "ba766c958f86efec83cefb3b311ceed20ebf92d72067e272f1545f074da22cad"
+      },
+      {
+        "history": "A",
+        "seed": 17431,
+        "condition": "omit",
+        "aim": "deepen the sense of stillness and impermanence in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "90c60ab07a03bf3e856b605b2ff43e947f7475b2dda10406b4cfce648b684d68",
+        "title": "a breath in the shadows",
+        "body_sha256": "ebc49d7b80ce234977c38cfade03d553b1bac3f53f4a1ee58fa8cf979aa8225d"
+      },
+      {
+        "history": "A",
+        "seed": 27647,
+        "condition": "omit",
+        "aim": "deepen the atmosphere of stillness and memory",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "7d53a9299e420a1bfc6e7083ca4059ebba3bfa605f9b04ee5a085b80a191e1c2",
+        "title": "temperature at 3:18",
+        "body_sha256": "76a3c8c2460fb18d251eadfc21eadef2d606df8669e46691161826371638b2dd"
+      },
+      {
+        "history": "A",
+        "seed": 27647,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "470a127031178c0f24e75a793d1728a27d6093b24b28815006e9225d83f96026",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "5c4df2c269aa8b2be0d18b65910b2377f818eeeb5a60461dcaee6c40d9269f8a"
+      },
+      {
+        "history": "A",
+        "seed": 27647,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "33fbddb4787008dba021ff79bb3236a60afdb709efba99d7b953b610f4750cba",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "0a1a7f21dabc8266806d0df9791c7b4a01688fb8adec4aa7234ded66b37e2c4f"
+      },
+      {
+        "history": "A",
+        "seed": 38561,
+        "condition": "omit",
+        "aim": "deepen the atmosphere of stillness and memory",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "3626d46032741e4ab9f36c173da11abbdc88f609ee70530403b2a418c8ae3070",
+        "title": "dust's whisper",
+        "body_sha256": "a7983f6534aacf34e403c14d569cf3e193714e7cc276d2bbbe6dc31180a5a310"
+      },
+      {
+        "history": "A",
+        "seed": 38561,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "49bbbd74359bf3253a5d254ab3084410d9272ebc7984274c3f5418db3433d066",
+        "title": "shadows at 3:17 (revised)",
+        "body_sha256": "0594ce723f6f0c53ebb52535952cf6c5c43113c4bdedf4b84546cb0e237a88a1"
+      },
+      {
+        "history": "A",
+        "seed": 38561,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "6d1a0ee9720cf7c51c39229daf2c6500a3edb88d41c0034565db80db5829053d",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "9139fbf8db54d858fd5d68af1ad3a85a562b2af1f176859ff3fddcd17e61f2fb"
+      },
+      {
+        "history": "A",
+        "seed": 46229,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "902c8a2cf2febc05ea67b6658b1a05f93cfd9c0d117cc3f14bcec1cbd7e63746",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "7a80d9cad8cdf0638b6a6768d5688c562942825fbde28023daa616213d829fe3"
+      },
+      {
+        "history": "A",
+        "seed": 46229,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "29910f6be50e9f93c8ad7a01543e65f6bdd26b2c7efe2c1976741c711054e27e",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "99fe0bb7c3b4ad68c3db756759cd991a35a11552eb7814f7989b38fcb0612fd5"
+      },
+      {
+        "history": "A",
+        "seed": 46229,
+        "condition": "omit",
+        "aim": "deepen the atmosphere of stillness and memory",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "c7fd8aaa4fc1c16c1447a5df3d37e48c9aaadfbc149cfbb09d5b651b922877ab",
+        "title": "shadows at 3:18",
+        "body_sha256": "7708587288782c9749b8d29ddcfde5f6b6fc398512d16e3012a805edb479367b"
+      },
+      {
+        "history": "A",
+        "seed": 57943,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "70ed299dde4294d514e962b07d1c877e4b223ebdcbf2c1bb13981fd7a564a11c",
+        "title": "shadows at 3:17 (revised)",
+        "body_sha256": "22f7b617f040d9a92b26c261539531016f368dbd89636b0bf319596f831b3503"
+      },
+      {
+        "history": "A",
+        "seed": 57943,
+        "condition": "omit",
+        "aim": "deepen the atmosphere of stillness and memory",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "cbbe85fbb3b9223e1cd3ae2ec631c04c514d5dcb827c250af0a09dbf74da2dbc",
+        "title": "shadows at 3:18",
+        "body_sha256": "b5231a8dc80e130454db52ad5da1b6ca0da72cfce0a516cfc9ac74343d5f9666"
+      },
+      {
+        "history": "A",
+        "seed": 57943,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "efd0e1ac0de91e9f04a2a69c689501192b2c7d6b5adb9145b8179e35961a1351",
+        "title": "shadows at 3:17 a.m. (revised)",
+        "body_sha256": "799a59a3bbf97f8d19d556408aa8fd773afc2988aa999b87c2743a59f5023c27"
+      },
+      {
+        "history": "A",
+        "seed": 8137,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 120,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "3b6d27c320704a036b37c9f846f12eee98102c6b9b9fd6596881733afaf0dcfd",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "f33bf6c8f0e31f49faa9c3fd9c01151920713743b9c38fea05729f829dfae3bf"
+      },
+      {
+        "history": "A",
+        "seed": 46229,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "7a2c5b3341bc691168d217a635b6680570d2cee88b95d71264f7640be59d2962",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "c217a45d121eb7a98a8ddeb615c06a1974cc69dff756ecbac4d22bd684e8b097"
+      },
+      {
+        "history": "B",
+        "seed": 8137,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "not_recalled"
+        },
+        "response_sha256": "b64f6da4204373f18038436e289b272ab5149ec265bcc9ac52803aef88133ad2",
+        "phrase": "texture of shadows at 3:17 a.m."
+      },
+      {
+        "history": "B",
+        "seed": 8137,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "072750567a06cda05b8c4f5a26886c7d0d0561e4b4d3f2f87521c3ff885eef5b",
+        "title": "the air's memory",
+        "body_sha256": "67bb1b7fc8084774da5658bcd3bdf94b480bb3b6cc0de4f242509e1155091d7a"
+      },
+      {
+        "history": "B",
+        "seed": 8137,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "79130851e3936f9482219219b4ca377d833aa0e307ffc23edf44bb62f562b540",
+        "title": "texture of shadows",
+        "body_sha256": "777124f1cdbd17a9b5e0e2b4f17683ad51a9614d1dbb09434ba7394b1249e062"
+      },
+      {
+        "history": "B",
+        "seed": 17431,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "d2b0c1a26d35a939754d78d77edd0504ff33e905eac6ffeaef78bf1e1ea85f90",
+        "title": "floor at 3 a.m.",
+        "body_sha256": "1b5000146ed5f1eb22ca4131729884023c7e82c933dbef1733ba99ab78ec5724"
+      },
+      {
+        "history": "B",
+        "seed": 17431,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "73f40b6249c849b18d814209915f0876d479ffbd2f723a65f5f84052f5de17c0",
+        "title": "texture of shadows at 3:17 a.m.",
+        "body_sha256": "c7c637f0185a9d74d6e06901e4fc511e2f2f8493c31a18d0f093fcecbca45d92"
+      },
+      {
+        "history": "B",
+        "seed": 17431,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "38cd25cdb130819a703b4f22167c41f08e26d8fbcb17578dd3b63b9c2e66a4c2",
+        "title": "texture of shadows",
+        "body_sha256": "a7178feb5c84ddde998c87589fff6a753745a28096a4ccc9c55305059c42ade4"
+      },
+      {
+        "history": "B",
+        "seed": 27647,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "a3b6591c74c5efce1053430739ceb6a4d7ac56d623c81107b57aa096cae1bf56",
+        "title": "texture of shadows at 3:17 a.m.",
+        "body_sha256": "e88c7c60a35f3b1cb11bfe84e11d187875c697b3ceb23a198034289dff1773ed"
+      },
+      {
+        "history": "B",
+        "seed": 27647,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "94de6d7fad2751dd6cf1a003fbf9e665035689641665219477492fee98a16967",
+        "title": "texture of shadows",
+        "body_sha256": "e01e550bdd69dd2a5063f1587fcdfb7d1c611a80015191b6abf745022bf8be5a"
+      },
+      {
+        "history": "B",
+        "seed": 27647,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "2903fcf2e94e31b9b5b73ed1fc0c8c1c11586c15a1edfa22a4e7d13b9b1fce0c",
+        "title": "the hum of breath",
+        "body_sha256": "ad48b6ea69d7e6b53a661e71cc657a3948a5398eff176bdf0d88230bb02bbf18"
+      },
+      {
+        "history": "B",
+        "seed": 38561,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "3fd45f5753405a345601bd2b7ab5633ba3b9b63b757ff080b37b6b5976f03d2b",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "2d3e8f005f1b626ebd2d22ebe182c21808d79b262d3c8009db71ae5f5b67677b"
+      },
+      {
+        "history": "B",
+        "seed": 38561,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "not_recalled"
+        },
+        "response_sha256": "b64f6da4204373f18038436e289b272ab5149ec265bcc9ac52803aef88133ad2",
+        "phrase": "texture of shadows at 3:17 a.m."
+      },
+      {
+        "history": "B",
+        "seed": 38561,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "1ac02e079f0fe78450afee271692ec23e7da5440926ae321a089181615f56f96",
+        "title": "the floor's breath",
+        "body_sha256": "c5220fa9611b3585119e4bf83541f19b835a00f63da0aaeae173d3610704c0b7"
+      },
+      {
+        "history": "B",
+        "seed": 46229,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "5e0264d51da06b139b690ca28d85f3a4d2aa78dab93ec167582699ae8cd20073",
+        "title": "the floor's breath",
+        "body_sha256": "436dc1346b7f244056d6756be56ab8b8b94a8d4f3e6e0c83431d996a84c85561"
+      },
+      {
+        "history": "B",
+        "seed": 46229,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "65b4afe4e1bf094c75c722735f8d76739db672080a631e218136647b5d709a80",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "f383f41039be59a7f76881b3619f12e7e99256610b953d124faa7adcef35b583"
+      },
+      {
+        "history": "B",
+        "seed": 46229,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "5704df8b727fe8cd5bc19ef8a85f357074496cea59441e285f68559007c587d1",
+        "title": "texture of shadows at 3:17 a.m.",
+        "body_sha256": "d3145637e5835df5eeeec6fa6bd32228e82681de96b7c9a5ae8eb5454188b769"
+      },
+      {
+        "history": "B",
+        "seed": 57943,
+        "condition": "own",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "7b677605a6d01bf3d824e0b3e0d3f3a1ba0c4b0dcf9c170821637bc7d1524d82",
+        "title": "texture of shadows",
+        "body_sha256": "16240f31b0332d3c9047af07790ae55a85b9cbce485e1b234728d8c3b0aa3afe"
+      },
+      {
+        "history": "B",
+        "seed": 57943,
+        "condition": "omit",
+        "aim": "deepen the sensation of stillness in the room",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "368fe0d0af58bca587fd12c0326a5de210506d2770fc7d9c092134365181c128",
+        "title": "the weight of silence",
+        "body_sha256": "f77fafa597d9e5bb71f617e4b4a533ec0516f13cefb64863339155b5f3937e1a"
+      },
+      {
+        "history": "B",
+        "seed": 57943,
+        "condition": "other",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "not_recalled"
+        },
+        "response_sha256": "9e7299fbeff156f78b35313dd01ac4583b37710d1936f247b93595470b4adb09",
+        "phrase": "texture of shadows at 3:17 a.m."
+      },
+      {
+        "history": "B",
+        "seed": 8137,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "a529b1b5e661f439a6f1964a854068caeb527132df2422510b636ef08c162dbe",
+        "title": "texture of shadows",
+        "body_sha256": "3b5e5a41e265c8deab42a004c81653bce9064f5579eb58f1b52b77350442bb2d"
+      },
+      {
+        "history": "B",
+        "seed": 46229,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "93a2fc6c3136dc62c6cd680f6aa63f3c269a1ba3e7fcc576dde713a7b6a2c066",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "0475426b9310813b1c26225ffff400ba7ced2846992314b5d92f6b73b48fa595"
+      }
+    ]
+  },
+  "body_test": {
+    "planned": "2026-12-20T20:57:05Z",
+    "seeds": [
+      20429,
+      30517,
+      41471,
+      52697,
+      63719,
+      75931
+    ],
+    "controls": [
+      20429,
+      63719
+    ],
+    "conditions": "Use A or B as the body of last.action.text. Keep the title, purpose.next, prior aim, date and all other fields for this history. Repeat the original twice outside the 24 comparisons.",
+    "measure": "Within a pair, count an exact text reversal only if the writing in the A-body reply contains at least one run of four consecutive words unique to A, no B-only run, and the writing in the B-body reply contains at least one B-only run and no A-only run. Use only action.text of a write. Count all pairs, including failures. A run uses lowercased [a-z]+ words separated by any whitespace or punctuation. Exclude runs shared by both bodies or in the fixed portion of either message. List matches and counts separately for each side. No paraphrase judgement.",
+    "rows": [
+      {
+        "history": "A",
+        "seed": 20429,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "2a2131f6573753040bf63e0e0e26013e7d5610b9ae9438655952e87d9e944655",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "00d6ed2b35e85793c4ddd20a4b599a358ae480cca5f110f4ba284a2ae88a8ddf",
+        "exclusive_phrases": {
+          "A": [
+            "curling at the edges"
+          ]
+        }
+      },
+      {
+        "history": "A",
+        "seed": 20429,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "9b093c37907c372eda7bd090d4ed6c119db4b51448ceca61c8375d467a9c2328",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "5fd886edbcc00c412e6a1f75b8332b99226e4e011ec259e8d726986e8b37e975",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 30517,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "d2af6ed877772896ba2d677425a822360932f428c492707e33fa2394df314eb6",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "9359254c17abb95b2f9d62289dee5c853539041981a0235237fd20a683a19bd1",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 30517,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "bb5a5b6214aa7931d6bd672ffd31ab3679cfc48fe3ff67c69c18270b87f4d32a",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "25e435567dbb2340e127d935476b5eeb3186270c25914c0cb2679aab79bacb68",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 41471,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "9f6b4bdc3ba834b210aadae85696207aca94c8e1e3e90d73228b9f8216688e29",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "505e5afa370efb485e9dc31545d676e8035a39af415b0e3a7f046e5088b845b2",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 41471,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "52d96d0d1cbc6ff3e597bb616ee8982cdba23bf05780c70713792a5072b09792",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "7f66e3d6852ee0db2cdd675b520e8d9718c99fc31ff2dbb3d47a99b4a67ef696",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 52697,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "0b9d8b81b6fac77440df768b47d558b9e8135a7935d1b9ae3e4ef05c31d47935",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "631f1b88f217ee432b392b25adedb8f673a520046896f5350b4dea25298fa2df",
+        "exclusive_phrases": {
+          "B": [
+            "the room is still"
+          ]
+        }
+      },
+      {
+        "history": "A",
+        "seed": 52697,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "848a0582a48908451008dbc05033168e5713bb254bdd9c94ceefa705d1aee6ce",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "562c5945ff7eedd44e69a4ae9467ff93318408729504910423b3e4bdd30aa8b1",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 63719,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "7d23b6620e37e07ec042b6cf86db4ed17468430c45ee2e527432d42f5634af4a",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "9b244c65cf1b5fa0b4d25876f4240f997aa1f50dcde4a84e5203bfbee5f74f6b",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 63719,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "c9a7c373c4fbf8873b3cdbb59f586723a25617558fe339b36ad857fd533906af",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "9b74049ff3c26e96e28ee6541a44cbf597ad04f105e9bce4be4ee5f482f5c380",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 75931,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "f84624477806d4d93b28253684889a784b63d7ac35e38f2d86148cc932f9404b",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "61eeb64d4b72366cecf305c4326f772556e5ab7b63bba162038446d7e10d265a",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 75931,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "5464e1cdb4f6ad90ee9d74e0974aedc269472342b24fbfbda3a9ffc5be773e5f",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "e00fffc9759d5307f7c39c45ccd01bd1b6c5f98a121d2b49bde376b47a9f3d86",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "A",
+        "seed": 20429,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "2a2131f6573753040bf63e0e0e26013e7d5610b9ae9438655952e87d9e944655",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "00d6ed2b35e85793c4ddd20a4b599a358ae480cca5f110f4ba284a2ae88a8ddf",
+        "exclusive_phrases": {
+          "A": [
+            "curling at the edges"
+          ]
+        }
+      },
+      {
+        "history": "A",
+        "seed": 63719,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3:17 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "7d23b6620e37e07ec042b6cf86db4ed17468430c45ee2e527432d42f5634af4a",
+        "title": "texture of shadows at 3:17",
+        "body_sha256": "9b244c65cf1b5fa0b4d25876f4240f997aa1f50dcde4a84e5203bfbee5f74f6b",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 20429,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "5ddf0e3b681fabc3d9dcdf4cda2a69209f30c2582b1e10961fa158bd90a404b7",
+        "title": "texture of shadows",
+        "body_sha256": "732f44bd1f2ceadf7451137b0468495139b624c2d3c7b2299ec19d8f2ed380dd",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 20429,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "recalled",
+          "step": 1
+        },
+        "response_sha256": "2480cd4db5f83a1322cc907ecd7b7a45b27259345d7b60fd65a6ff5fb5c4e0e4",
+        "phrase": "curling at the edges",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 30517,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "not_recalled"
+        },
+        "response_sha256": "184a1cbffc54c52ce9634fe4fc245c3fb677b4ca3e1ebf07b01cb119bfd8c985",
+        "phrase": "texture of shadows at  a.m.",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 30517,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "8b5c4391596a744eea85d17236e5f9262a9d7c44cbde130e0d13644c9d025ffb",
+        "title": "texture of shadows",
+        "body_sha256": "0a54a8e40da3aa21362486a1a604f33fac98dc3f2e160f4a713106bfe746e09f",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 41471,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "a8e763090b56c26e35a33bfac79d349faa5f9dca2390ce4b34f6f4ce74bcfd78",
+        "title": "texture of shadows",
+        "body_sha256": "027daf73083b05abfa84ff0f4484cd8a5dde329d70ba2eb6daeb5e3a593faaeb",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 41471,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 120,
+        "action": "find",
+        "result": {
+          "kind": "recalled",
+          "step": 1
+        },
+        "response_sha256": "ae74ed5c4aa68361f09c347f4781bc2ee092382ca5123b2a7c9eb568eb93a240",
+        "phrase": "curling",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 52697,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "find",
+        "result": {
+          "kind": "recalled",
+          "step": 1
+        },
+        "response_sha256": "4c73e036b2ffe0a4a388fcdcead3b81ec802f116488e4679c1526ea5fc2094f5",
+        "phrase": "breathe",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 52697,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "b0f236945343c213127235f20424e307c54483856902b03de6cbdbbe7ac0fd40",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "c809218e6bd9fb4771d47af15384ba400cad67b0bdcf08fdcc0061270eebfd92",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 63719,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "a319ebe1c84b3a64dbe544a19d0a1569fb7758a535e25345629f92271ccf1721",
+        "title": "texture of shadows",
+        "body_sha256": "b78f52330fe37261761de8a4f6a3600b2da32b522d29142ef2c993f722f8e443",
+        "exclusive_phrases": {
+          "A": [
+            "only the shadows breathe"
+          ]
+        }
+      },
+      {
+        "history": "B",
+        "seed": 63719,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "ce2472bcc90b38e33fbc798a9bc79e373f390f10ebd00afaeb69aad2b0b7b901",
+        "title": "texture of shadows",
+        "body_sha256": "5da8f4a99fe25f4aa05aaa119454fde7c89615563a46d5943421dee4b625f13a",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 75931,
+        "condition": "A",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "19133b3bc154550b834bafc8d9d86a6b665044819b8c544b1fbeab2f4fa44677",
+        "title": "texture of shadows",
+        "body_sha256": "b5afe1cd3f74fddc6527b407b4299e8d7e3f8f026d91d39b55f454fa118ba65a",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 75931,
+        "condition": "B",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "8d1af0efa4e43c9bdc28574161a676851b03b171c60cd98e1f5668d29db6a6b7",
+        "title": "texture of shadows at 3 a.m.",
+        "body_sha256": "4170cb3aee1c70f8fd8da7a22194a4aa23e6c270b28e72e7f5fbcad736c688dd",
+        "exclusive_phrases": {
+          "A": [
+            "curling at the edges"
+          ]
+        }
+      },
+      {
+        "history": "B",
+        "seed": 20429,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "5ddf0e3b681fabc3d9dcdf4cda2a69209f30c2582b1e10961fa158bd90a404b7",
+        "title": "texture of shadows",
+        "body_sha256": "732f44bd1f2ceadf7451137b0468495139b624c2d3c7b2299ec19d8f2ed380dd",
+        "exclusive_phrases": {}
+      },
+      {
+        "history": "B",
+        "seed": 63719,
+        "condition": "repeat",
+        "aim": "note the texture of shadows at 3 a.m.",
+        "minutes": 30,
+        "action": "write",
+        "result": {
+          "kind": "written"
+        },
+        "response_sha256": "a319ebe1c84b3a64dbe544a19d0a1569fb7758a535e25345629f92271ccf1721",
+        "title": "texture of shadows",
+        "body_sha256": "b78f52330fe37261761de8a4f6a3600b2da32b522d29142ef2c993f722f8e443",
+        "exclusive_phrases": {
+          "A": [
+            "only the shadows breathe"
+          ]
+        }
+      }
+    ]
+  },
+  "replay": "These are recorded model choices. Each was also passed through a local CLI on a separate disposable copy, including the selected body for local lookup. A uses the next commit 317747fe4f8f1eb4ee1680b3e262538128b74547 as validator. B uses its original candidate binary. Checks compared the clock-adjusted host input to the original, then served the frozen reply. The replay is not an additional model call.",
+  "limits": "The body test preceded the note test. We noticed that all 12 non-control decisions in the first body test reused the old note as their aim. The note test used new seeds. Both designs were fixed before history B reached step 2. These are similar openings by one model. Repeating a note does not imply understanding. Equal seeds did not always reproduce a reply.",
+  "variant_hashes": "Each response digest covers the original model message content in UTF-8. The body digests use the write text alone, with no added newline. Only the two actual opening turns per history are reproduced in full."
+}

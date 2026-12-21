@@ -8,9 +8,9 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` | `AgentYou-0.6.2-macos-arm64.zip` |
-| `Linux x86_64` | `AgentYou-0.6.2-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.2-linux-arm64.zip` |
+| `Darwin arm64` | `AgentYou-0.6.3-macos-arm64.zip` |
+| `Linux x86_64` | `AgentYou-0.6.3-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.3-linux-arm64.zip` |
 
 在解压后的目录打开终端。程序包里有程序、说明、许可文件和一份七步样本。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
@@ -35,7 +35,7 @@
 
 ## 从第八步开始
 
-0.6.2 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.3 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -70,6 +70,8 @@
 在一项[模拟测试](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup)里，它写下“潮落”，后来想翻出这篇稿子。Jev 连续两次选了休息，中间过了午夜，程序也重启过。轮到语言模型时，它看到了上次休息的记录和当初写的“潮落”，于是能改成“潮涨”。这里的稿子和两个模型的回答都是测试预先写好的。
 
 翻到一条“查过第 5 步”的记录，只能看到这次查找。0.6.2 只会在查到的下一轮展示原文，遇到 Jev 休息就会错过它。
+
+连续两次查空同一句话时，0.6.3 会把最后一次查找和每一次结果留下，暂时收起这条打算。[一篇关于台灯的故事](NEXT.md#它后来卡在了哪儿)记录了这个改动的起因和结果。
 
 ## 分身
 
@@ -169,9 +171,11 @@ A read can return `sections`, the available headings. A later read with `section
 
 In [a test with simulated responses](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup), the process wrote “Low tide” and later asked to see the draft. Jev chose rest twice. After midnight and a restart, the language model could still see the draft and revise it to “High tide”. A record of looking something up still contains only that lookup. In 0.6.2, the first Jev rest would have used up the chance to see the draft.
 
+After two consecutive misses for the same phrase, 0.6.3 keeps the last query and each outcome and sets the plan aside for a turn. [The story about the lamp](NEXT.md#what-happened-later) shows where this helped and where it did not.
+
 ### Start at step eight
 
-All three 0.6.2 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All three 0.6.3 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
