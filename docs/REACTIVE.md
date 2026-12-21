@@ -21,6 +21,8 @@ In 0.6.2 the label reached the models. In a [controlled comparison](FIELD-TEST.m
 
 A failed observation stays in the journal. After an hour, the next web-enabled wake can try again. Each further failure starts another hour of waiting. A new UTC day gets its own first attempt. A successful observation lasts for the day.
 
+On later wakes, `today.observed_seconds_ago` tells both models how long ago the process obtained this view or recorded a failed attempt. Age runs from the start of that earlier turn. It says nothing about when the articles changed. A fresh observation has no age field. This changes only the input to a decision. The journal keeps the original response and no additional request is made.
+
 For example, the feed fails at 08:00 UTC. At 08:20 the process sees the failure and asks to come back in an hour. Nothing wakes it at 09:00. At 09:20 it can fetch the feed again. Both Jev and the language model can use the new titles on that same turn.
 
 A fork keeps a copy of the parent's history. Even if the fork starts offline, it fetches its own feed when it first wakes with web access.
@@ -62,6 +64,10 @@ On the main branch, `last` still records the rest. A successful read, search or 
 Only consecutive Jev rests defer delivery. The next attempt consumes it, even if the model rests, fails or gets interrupted. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
 
 ## What a lookup leaves behind
+
+A watched revision and the action it prompted share a step. Suppose the process reads “High tide.” and asks to watch that article. A new revision says “Low tide.” and wakes it early. It writes “The moon came out.” A later lookup of either “Low tide.” or “The moon came out.” returns that same step. The next observation distinguishes the article in `recalled.update.article` from the draft in `recalled.action`. “High tide.” still finds the original read.
+
+Only the saved title and excerpt of a confirmed revision count. A heading, unselected section, failed check or pending turn contributes no text. The story above uses a [local fixture](../crates/yourself-server/src/tests.rs). After the draft, Jev rests across midnight. The updated page and its available headings remain selectable when the language model next sees the draft.
 
 In the language model’s recent summaries, a local lookup normally keeps its exact `phrase`, even on a miss. A successful lookup or recall records the step it returned in `recalled_step`. Jev receives the step number where available and omits the `phrase` field. Aims can still mention the same words.
 

@@ -637,6 +637,46 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
 }
 
 #[tokio::test]
+async fn both_models_can_tell_the_age_of_the_daily_observation() -> Result<()> {
+    let dir = tempdir()?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        json!({"tfa":{"pageid":93,"title":"Tomorrow"}}),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    for now in [0, 3600, 25_200, 86_400] {
+        let h = Journal::open(dir.path(), None, None)?;
+        tick(&h, &web, &models, now).await?.unwrap();
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 9);
+    assert_eq!(
+        requests[3].body["state"]["today"]["observed_seconds_ago"],
+        3600
+    );
+    let cached = &requests[4].body["state"]["today"];
+    assert_eq!(cached["observed_seconds_ago"], 25_200);
+    assert_eq!(requests[5].scene()["today"], *cached);
+    for i in [2, 8] {
+        assert!(requests[i].scene()["today"]
+            .get("observed_seconds_ago")
+            .is_none());
+    }
+    let h = Journal::open(dir.path(), None, None)?;
+    assert_eq!(h.entry(1)?.unwrap()["sights"], requests[2].scene()["today"]);
+    assert!(h.entry(3)?.unwrap()["sights"].is_null());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_feed_error_after_an_offline_birth_expires_at_midnight() -> Result<()> {
     let root = tempdir()?;
     let history = Journal::open(root.path(), None, None)?;
@@ -663,7 +703,9 @@ async fn a_feed_error_after_an_offline_birth_expires_at_midnight() -> Result<()>
     assert_eq!(next.sights["pages"][0]["title"], "Tomorrow");
     let requests: Vec<_> = calls.try_iter().collect();
     assert_eq!(requests.len(), 6);
-    assert_eq!(requests[3].scene()["today"], no_feed.sights);
+    let mut cached = no_feed.sights;
+    cached["observed_seconds_ago"] = json!(1200);
+    assert_eq!(requests[3].scene()["today"], cached);
     assert_eq!(
         requests
             .iter()
@@ -716,10 +758,15 @@ async fn a_feed_outage_can_end_on_a_later_wake_without_scheduling_one() -> Resul
     for n in [0, 3, 6] {
         assert!(calls[n].line.contains("/feed/featured/1970/01/01"));
     }
-    assert_eq!(calls[5].scene()["today"], first.sights);
+    let mut previous = first.sights.clone();
+    previous["observed_seconds_ago"] = json!(1200);
+    assert_eq!(calls[2].scene()["today"], previous);
+    assert_eq!(calls[5].scene()["today"], previous);
     assert_eq!(calls[7].body["state"]["today"], recovered.sights);
     assert_eq!(calls[8].scene()["today"], recovered.sights);
-    assert_eq!(calls[10].scene()["today"], recovered.sights);
+    let mut latest = recovered.sights;
+    latest["observed_seconds_ago"] = json!(3600);
+    assert_eq!(calls[10].scene()["today"], latest);
     assert_eq!(h.entry(1)?.unwrap()["sights"], first.sights);
     Ok(())
 }
@@ -1003,6 +1050,10 @@ async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<
     assert_eq!(scene["update"]["article"]["revision"], 11);
     assert!(!scene.to_string().contains("different article"));
     assert_eq!(h.work(2)?.as_deref(), Some("I saw a change."));
+    assert_eq!(h.find("older cached revision")?, None);
+    assert_eq!(h.find("different article")?, None);
+    assert_eq!(h.find("I saw a change.")?, Some(2));
+    assert_eq!(h.find("revised")?, Some(2));
     Ok(())
 }
 
@@ -1059,6 +1110,59 @@ async fn a_watched_edit_waits_for_the_first_decision_after_jev_pauses() -> Resul
     assert!(requests[11].body["state"].get("while_paused").is_none());
     assert!(requests[12].scene().get("while_paused").is_none());
     assert_eq!(h.entry(2)?.unwrap()["update"], change.update.unwrap());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_watched_excerpt_survives_writing_and_a_later_jev_pause() -> Result<()> {
+    let dir = tempdir()?;
+    let mut update = article(87, 11, "Low tide.\n\n== Boats ==\nTwo returned.");
+    update["query"]["pages"][0]["title"] = json!("Harbour");
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        read_and_watch(),
+        article(87, 9, "High tide."),
+        update,
+        direction("continue"),
+        completion(writing("Note", "The moon came out.", None)),
+        direction("rest"),
+        json!({"tfa":{"pageid":9,"title":"Other"}}),
+        direction("continue"),
+        completion(json!({"kind":"find","text":"low TIDE"})),
+        direction("continue"),
+        completion(json!({"kind":"read","title":"Harbour","section":"Boats"})),
+        article(87, 12, "New lead.\n\n== Boats ==\nThree returned."),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    for now in [80_000, 81_800, 83_000] {
+        let h = Journal::open(dir.path(), None, None)?;
+        tick(&h, &web, &models, now).await?.unwrap();
+    }
+    let h = Journal::open(dir.path(), None, None)?;
+    let found = tick(&h, &web, &models, 86_400).await?.unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 11);
+    let view = requests[10].scene();
+    assert_eq!(
+        view["before_pause"]["update"]["article"]["title"],
+        "Harbour"
+    );
+    let section = json!({"kind":"read","title":"Harbour","section":"Boats"});
+    assert!(view["read_actions"].as_array().unwrap().contains(&section));
+    assert_eq!(found.outcome, json!({"kind":"recalled","step":2}));
+    assert_eq!(h.find("Harbour")?, Some(2));
+    assert_eq!(h.find("High tide.")?, Some(1));
+    assert_eq!(h.find("Two returned.")?, None);
+    assert_eq!(h.find("Boats")?, None);
+    let read = tick(&h, &web, &models, found.next_at).await?.unwrap();
+    assert_eq!(read.outcome["excerpt"], "Three returned.");
+    let requests: Vec<_> = calls.try_iter().collect();
+    let recalled = &requests[1].scene()["recalled"];
+    assert_eq!(recalled["action"]["text"], "The moon came out.");
+    assert_eq!(recalled["update"]["article"]["excerpt"], "Low tide.");
+    assert_eq!(recalled["update"]["article"]["revision"], 11);
     Ok(())
 }
 
