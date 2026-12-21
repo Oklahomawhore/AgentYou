@@ -181,6 +181,20 @@ impl Journal {
         Ok(row.map(|raw| serde_json::from_str(&raw)).transpose()?)
     }
 
+    // A different title or revision label need not mean different prose.
+    // Count only completed works, comparing the entire body verbatim.
+    pub(crate) fn same_text(&self, text: &str) -> Result<Option<i64>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT id FROM turns WHERE done AND entry->>'$.outcome.kind'='written'
+               AND entry->>'$.plan.action.text'=? ORDER BY id DESC LIMIT 1",
+                [text],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     // Search only text actually written or read. A plan, failed action or
     // earlier query mentioning the phrase must not become its own evidence.
     // A confirmed edit can share a turn with an unrelated action.
@@ -241,6 +255,16 @@ impl Journal {
             scene["while_paused"] = change;
         } else {
             scene["recalled"] = action_result(&older);
+            // A numbered recall asks about a past decision. Keep its intent
+            // separate from today's purpose and from searchable evidence.
+            if turn["plan"]["action"]["kind"] == "recall" {
+                for key in ["aim", "next", "method"] {
+                    if let Some(text) = older["plan"][key].as_str() {
+                        scene["recalled"]["intent"][key] =
+                            json!(text.chars().take(300).collect::<String>());
+                    }
+                }
+            }
         }
         Ok(())
     }
@@ -432,19 +456,22 @@ impl Journal {
         }
         // A long outage or a series of Jev rests should not evict the last
         // deliberate direction with the short recent-history window.
-        let purpose: Option<(String, String)> = self
+        let purpose: Option<(i64, String, String)> = self
             .db
             .query_row(
-                "SELECT substr(entry->>'$.plan.aim',1,300),substr(entry->>'$.plan.next',1,300)
+                "SELECT id,substr(entry->>'$.plan.aim',1,300),substr(entry->>'$.plan.next',1,300)
              FROM turns WHERE done
              AND json_type(entry,'$.plan')='object' AND entry->>'$.outcome.kind'!='failed'
              ORDER BY id DESC LIMIT 1",
                 [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .optional()?;
-        if let Some((aim, next)) = purpose {
+        if let Some((step, aim, next)) = purpose {
             scene["purpose"] = json!({"aim":aim,"next":next});
+            if step < current.step - 1 {
+                scene["purpose"]["recorded_step"] = json!(step);
+            }
         }
         let method: Option<(i64, String)> = self
             .db
@@ -541,6 +568,9 @@ impl Journal {
             if let Some(title) = t["outcome"].get("title").or_else(|| action.get("title")) {
                 summary["title"] = title.clone();
             }
+            if let Some(step) = t["outcome"].get("same_text_as") {
+                summary["same_text_as"] = step.clone();
+            }
             // Distinguish a lookup from a work. Its target may itself be a
             // lookup, so keep the actual step rather than following a chain.
             if action["kind"] == "find" {
@@ -585,6 +615,7 @@ impl Journal {
             if run.len() < 2 {
                 continue;
             }
+            run[0]["same_phrase_misses"] = json!(run.len());
             if run[0]["step"] == scene["last"]["step"] {
                 if let Some(view) = scene.as_object_mut() {
                     view.remove("purpose");

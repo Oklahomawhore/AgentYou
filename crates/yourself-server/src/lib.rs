@@ -149,7 +149,13 @@ async fn act(
             }
             world.read(page.id, section.as_deref()).await
         }
-        Action::Write { .. } => Ok(json!({"kind":"written"})),
+        Action::Write { text, .. } => {
+            let mut receipt = json!({"kind":"written"});
+            if let Some(step) = history.same_text(text)? {
+                receipt["same_text_as"] = json!(step);
+            }
+            Ok(receipt)
+        }
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
         Action::Find { text } => Ok(match history.find(text)? {
             Some(step) => json!({"kind":"recalled","step":step}),

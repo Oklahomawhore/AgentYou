@@ -79,11 +79,21 @@ In the language model’s recent summaries, a local lookup normally keeps its ex
 
 If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise the piece the model must see its text, for example by recalling step 2. Following the links is its own choice. [See the eight turns and six pairs.](lookup-history.json)
 
+When an action fails, its outcome still appears in the journal. Its plan does not replace the last successful plan. A Jev rest has no plan of its own. If either leaves the process using an older aim and note, both models see `purpose.recorded_step`, the step that supplied them. For example, after a successful search at step 8 and failed searches at steps 9–21, step 22 sees the failure at step 21 and the goal from step 8. It can request any of the intervening steps by number.
+
+A numbered `recall` can also answer “what was I trying to do then?” In the [room journal](missed-phrase.json), step 19 proposed moving the light and watching it for ten minutes. The recorded action was a text lookup. It missed.
+
+On a copy we asked for entry 19 by number. The following turn received the old aim, note and proposed method under `recalled.intent`, alongside the failed lookup. The current aim stayed separate. These notes are capped at 300 characters each. The host does not reapply a retired method or follow a plan when it is recalled. A `find` request searches only the recorded titles, works and article excerpts. It does not return those intentions. This check used fixed responses on a local connection.
+
 ## What if it keeps looking for a sentence it never wrote?
 
 In one offline run it wrote a story about a lamp. At step 4 it gave a piece the title “shadows ripple like ink in water”. Step 5 found it. From steps 6 through 19 it searched for “shadows ripple at 10 degrees” fourteen times. Those words appeared in its plans. They never appeared in any piece. There is no lamp attached to this program.
 
-After two or more consecutive misses for exactly the same phrase, the latest lookup and each outcome are still visible. For that decision the host sets aside the active aim, next thought and method. When the process changes course, these fields can appear again. Even then, the older run of misses takes up only one step number and result per attempt in the recent summaries. A single miss still includes its phrase. Every full entry can be recalled by step number. Nothing in the journal is rewritten. The model can try the same lookup again.
+After two or more consecutive misses for exactly the same phrase, the host sets aside the active aim, next thought and method for one decision. The latest lookup remains visible. Later summaries keep each step and result but omit repeated wording. A single miss still includes its phrase. A numbered recall still shows the original lookup and its result.
+
+A [test with two forks](../crates/yourself-server/src/tests.rs) showed why the grouping matters. One had looked for “blue door” four times. The other had looked for “green door” twice, then “blue door” twice. At the next wake, the old code sent identical requests to each of the two model interfaces for both histories.
+
+The newest entry of each such run now carries `same_phrase_misses`. The first fork sees **4**. The second sees **2** at each of two different steps. The count covers only the last 16 steps. Jev gets the newest four summaries, so it can see the count without the phrase. Starting from [the 19-step journal](missed-phrase.json), step 20 sees **14**. The host leaves the journal and the choice to try again intact. The experiments below predate this count.
 
 In 0.6.3 the old phrases came back in the summaries after a different action. In a real fork, all fourteen copies returned just as the draft became visible. The two earlier tests below describe that version.
 
@@ -131,6 +141,14 @@ On a repeat, or after a phrase lookup returns `not_recalled`, the journal checks
 
 The lookup leaves the previous outcome intact and makes no network request. With the web enabled, the model can choose to fetch the current introduction even after the article leaves the daily feed. The host omits a title if it points to two different page IDs. See the [two journals and paired trials](FIELD-TEST.md#english).
 
+## Did the text change?
+
+In [one four-step run](miss-replay.csv), the process wrote a piece called “shadow edges at 10 degrees: cold resistance”. One turn later, the title ended in “breath-held resistance”. The body was identical, all 550 characters. Look for steps 20 and 21 of `room14-later-s2` where `arm` is `before`. The CSV records the sizes and match. The titles come from the original local journal.
+
+When a new piece exactly matches an earlier body, the host still saves it. Its `written` result includes `same_text_as`, the newest earlier step with that text. The two titles can differ. The check includes inherited works beyond the last 16 steps and preserves case, spaces and line breaks. A version can revise one piece and return to the text of another. A revision with no change to its own source still fails.
+
+The language model sees the number in the result. Both models can see it in recent summaries without adding another copy of the body. Earlier receipts stay as recorded. Matching text establishes neither intent nor learning.
+
 ## What counts as evidence
 
 | Action | Result that can be checked |
@@ -138,7 +156,7 @@ The lookup leaves the previous outcome intact and makes no network request. With
 | Search | A single line of up to 100 characters. An overlong query stays local. Its length and the limit go into the error without the rejected text. Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
 | Read | The model selects a title from the current observations, recent searches, a recalled result or a resurfaced article. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
 | Write | A complete local text, up to 4,000 characters, stored under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
-| Recall | The id of a completed step. The next turn shows its action and result. A Jev rest defers this until the next decision. |
+| Recall | The id of a completed step. The next language model turn sees the action, result, any observed revision and a short account of the intent if a plan was recorded. A Jev rest defers this view. |
 | Find | A literal phrase of up to 120 characters. The newest matching title, written text or saved article excerpt supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |
 | Rest | No new work. A scheduled return still exists. |
 
