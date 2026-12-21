@@ -262,6 +262,52 @@ test('two forks return to their own journals at their chosen times', async () =>
   assert.deepEqual(sample.next_wakes.map(w => w.plan.minutes), [30, 45]);
 });
 
+test('a lookup can recover a work, revisit another lookup or miss again', async () => {
+  const read = async file => JSON.parse(await readFile(new URL(file, docs), 'utf8'));
+  const { room, source_sha256: hashes, single, series } = await read('missed-phrase.json');
+  const { run, sample_check: sample } = await read('lookup-history.json');
+  const { trials } = await read('two-models.json');
+  const seven = run.turns.slice(0, 7);
+  const history = {
+    room9: room.slice(0, 8), room14: room.slice(0, 13), room18: room.slice(0, 17),
+    breath10: seven.concat(sample.turns[1], sample.next_wakes[1]),
+    breath11: seven.concat(trials[1].turns.map(t => t.record)),
+  };
+  assert.equal(room.length, 19);
+  assert.ok(room.slice(5).every(t => t.outcome.kind === 'not_recalled' &&
+    t.plan.action.text === room[5].plan.action.text));
+  assert.equal(single.rows.length, 40);
+  assert.equal(series.rows.length, 40);
+  const totals = {};
+  for (const [name, prefix] of Object.entries(history)) {
+    assert.equal(journalHash(prefix), hashes[name]);
+    const phrase = prefix.at(-1).plan.action.text;
+    for (const arm of ['before', 'after']) {
+      const select = r => r.case === name && r.arm === arm;
+      const rows = single.rows.filter(select);
+      assert.deepEqual(rows.map(r => r.seed), single.seeds);
+      for (const row of rows) {
+        const kind = row.result.kind;
+        const source = kind === 'recalled' && prefix[row.result.step - 1].outcome.kind;
+        const label = source ? (source === 'written' ? 'work' : 'other') :
+          (kind === 'not_recalled' && row.action.text === phrase ? 'repeat' : kind);
+        const key = arm + '/' + label;
+        totals[key] = (totals[key] || 0) + 1;
+      }
+      const trail = series.rows.filter(select);
+      assert.equal(trail.length, 4);
+      let due = prefix.at(-1).next_at;
+      for (const [i, turn] of trail.entries()) {
+        assert.equal(turn.step, prefix.length + 1 + i);
+        assert.equal(turn.at, due);
+        due = turn.next_at;
+      }
+    }
+  }
+  assert.deepEqual(totals, { 'before/repeat': 20, 'after/work': 7, 'after/other': 2,
+    'after/written': 4, 'after/repeat': 3, 'after/not_recalled': 4 });
+});
+
 test('six forks of the same seven steps returned on their own clocks', async () => {
   const data = JSON.parse(await readFile(new URL('two-models.json', docs), 'utf8'));
   const sample = JSON.parse(await readFile(new URL('lookup-history.json', docs), 'utf8'));

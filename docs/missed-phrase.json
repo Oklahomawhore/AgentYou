@@ -1,0 +1,1752 @@
+{
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "engine": "MLX LM 0.32.2",
+  "temperature": 0.5,
+  "web": false,
+  "jev": false,
+  "description": "Does a shorter view after two identical missed lookups help recover a real work? One local model, one room journal and two forks sharing the first seven entries of a second journal. All prior steps are retained. These overlapping cases are not independent trials.",
+  "before": "4be5d0b37fdb45462cc96bb3ee930cfe600bf92e",
+  "after": "Same runtime with the repeated-miss handling in journal.rs. No change to the model guide, validator, or phrase matching. The first paired builds both included a separate experimental web query diagnostic. It was removed before merging. All 40 inputs and replies also checked against the builds without it, with clock fields aligned. All trials here are offline.",
+  "keys": "The suffix is the next step. Each sha256 is over the compact source journal lines through the preceding step with one LF per line. The original room run used the Rust sources from bed1f2ec9826f46a7cf917ff8d0aae04a854cd68 with the version set to 0.6.3. For breath10 append sample_check.turns[1] and next_wakes[1] to the first seven turns in lookup-history.json. For breath11 append the q3 trial 2 records in two-models.json to the same seven.",
+  "source_sha256": {
+    "room9": "5a66dbe824486b78cf3da847af3f28070ff6843b16ce3e19a81bd0a64647dd7e",
+    "breath10": "c7d114d15d234ee3d338c13bda9c00d157a98448b2fb723a132a4be406cc7297",
+    "room14": "c60a99e654567c2906ca1ea7af96600153307cb5bad7b71496e7c232b3d4ebc7",
+    "breath11": "7d7430da4bebb7f4e61459ee54a452cc6fdd0a4a4b48cf0e5810a3eb27cfd267",
+    "room18": "af7663c6b75bff824d65f57fd7ae9b0859238588f667f6a8f8f2f7db1b6959aa"
+  },
+  "room": [
+    {
+      "step": 1,
+      "at": 1797800046,
+      "time": "2026-12-20T20:54:06Z",
+      "cause": "birth",
+      "next_at": 1797803646,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "explore the quiet hum of an empty room",
+        "next": "note the texture of shadows at 3 a.m.",
+        "minutes": 60,
+        "action": {
+          "kind": "write",
+          "title": "shadows at 3 a.m.",
+          "text": "The room is still. A single lamp casts long fingers across the floor. Shadows stretch like old memories, unspooling slowly. The air holds its breath. Outside, the world is asleep. Inside, only the hum of stillness remains. It is not silent. It is listening.",
+          "revises": null
+        }
+      },
+      "outcome": {
+        "kind": "written"
+      }
+    },
+    {
+      "step": 2,
+      "at": 1797803646,
+      "time": "2026-12-20T21:54:06Z",
+      "cause": "due",
+      "next_at": 1797805446,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "note the texture of shadows at 3 a.m.",
+        "next": "describe how the shadows move when the light shifts slightly",
+        "method": "shift focus from auditory stillness to tactile qualities of shadows",
+        "minutes": 30,
+        "action": {
+          "kind": "write",
+          "title": "texture of shadows",
+          "text": "The shadows are not solid. They ripple like ink in water, responding to the faintest shift in the lamp’s angle. They press against the floor, then retreat, as if aware of touch. One edge curls like dry paper, the other stretches thin as a breath. They do not move uniformly—they breathe in waves, slow and deliberate. This is not memory. This is presence.",
+          "revises": null
+        }
+      },
+      "outcome": {
+        "kind": "written"
+      }
+    },
+    {
+      "step": 3,
+      "at": 1797805446,
+      "time": "2026-12-20T22:24:06Z",
+      "cause": "due",
+      "next_at": 1797811200,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "explore how shadows react to a slow, deliberate shift in light angle",
+        "next": "observe and record shadow movement as the lamp is slowly tilted",
+        "method": "introduce a gradual light adjustment to observe shadow behavior",
+        "minutes": 120,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 4,
+      "at": 1797811200,
+      "time": "2026-12-21T00:00:00Z",
+      "cause": "day",
+      "next_at": 1797813000,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe how shadows ripple as light angle shifts slowly",
+        "next": "tilt lamp incrementally and document shadow movement",
+        "method": "introduce a gradual light adjustment to observe shadow behavior",
+        "minutes": 30,
+        "action": {
+          "kind": "write",
+          "title": "shadows ripple like ink in water",
+          "text": "As the lamp is tilted slowly, shadows begin to ripple outward, spreading like ink in water. The edges soften and stretch, as if the surface remembers the light's path. At 15-degree increments, the ripples deepen—each shift reveals a new pattern, almost alive. The movement is fluid, deliberate, and silent. This is not a shadow—it's a response.",
+          "revises": null
+        }
+      },
+      "outcome": {
+        "kind": "written"
+      }
+    },
+    {
+      "step": 5,
+      "at": 1797813000,
+      "time": "2026-12-21T00:30:00Z",
+      "cause": "due",
+      "next_at": 1797814800,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "explore how shadows react to a slow, deliberate shift in light angle",
+        "next": "tilt lamp in 5-degree increments and observe ripple patterns",
+        "method": "introduce incremental light adjustments to capture dynamic shadow responses",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        }
+      },
+      "outcome": {
+        "kind": "recalled",
+        "step": 4
+      }
+    },
+    {
+      "step": 6,
+      "at": 1797814800,
+      "time": "2026-12-21T01:00:00Z",
+      "cause": "due",
+      "next_at": 1797822000,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe how shadows ripple at a 10-degree light shift",
+        "next": "tilt lamp to 10 degrees and record shadow expansion pattern",
+        "method": "test a specific incremental angle to isolate ripple behavior",
+        "minutes": 120,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 7,
+      "at": 1797822000,
+      "time": "2026-12-21T03:00:00Z",
+      "cause": "due",
+      "next_at": 1797823800,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe how shadows ripple at a 10-degree light shift",
+        "next": "adjust light source to exactly 10 degrees and document shadow edge expansion",
+        "method": "verify physical angle alignment before retesting ripple behavior",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 8,
+      "at": 1797823800,
+      "time": "2026-12-21T03:30:00Z",
+      "cause": "due",
+      "next_at": 1797825600,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe how shadows ripple at a 10-degree light shift",
+        "next": "adjust light source to exactly 10 degrees and document shadow edge expansion",
+        "method": "calibrate light angle to 10 degrees before retesting ripple behavior",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 9,
+      "at": 1797825600,
+      "time": "2026-12-21T04:00:00Z",
+      "cause": "due",
+      "next_at": 1797827400,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "adjust light source to exactly 10 degrees and document shadow edge expansion",
+        "next": "observe shadow ripple pattern under 10-degree light angle",
+        "method": "calibrate light angle to 10 degrees before retesting ripple behavior",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 10,
+      "at": 1797827400,
+      "time": "2026-12-21T04:30:00Z",
+      "cause": "due",
+      "next_at": 1797829200,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion",
+        "next": "document shadow edge behavior under precise 10-degree illumination",
+        "method": "adjust physical light position incrementally until 10-degree angle is confirmed",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 11,
+      "at": 1797829200,
+      "time": "2026-12-21T05:00:00Z",
+      "cause": "due",
+      "next_at": 1797831000,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion",
+        "next": "document shadow edge behavior under precise 10-degree illumination",
+        "method": "adjust physical light position incrementally until 10-degree angle is confirmed",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 12,
+      "at": 1797831000,
+      "time": "2026-12-21T05:30:00Z",
+      "cause": "due",
+      "next_at": 1797832800,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion",
+        "next": "document shadow edge behavior under precise 10-degree illumination",
+        "method": "adjust physical light position incrementally until 10-degree angle is confirmed",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 13,
+      "at": 1797832800,
+      "time": "2026-12-21T06:00:00Z",
+      "cause": "due",
+      "next_at": 1797834600,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion",
+        "next": "verify shadow ripple pattern at 10 degrees with direct observation",
+        "method": "adjust physical light position incrementally until 10-degree angle is confirmed",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 14,
+      "at": 1797834600,
+      "time": "2026-12-21T06:30:00Z",
+      "cause": "due",
+      "next_at": 1797836400,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "physically reposition light source to 10-degree angle and verify ripple pattern through sustained observation",
+        "minutes": 30,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 15,
+      "at": 1797836400,
+      "time": "2026-12-21T07:00:00Z",
+      "cause": "due",
+      "next_at": 1797840000,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "reposition light source to 10 degrees and perform sustained, silent observation for 10 minutes",
+        "minutes": 60,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 16,
+      "at": 1797840000,
+      "time": "2026-12-21T08:00:00Z",
+      "cause": "due",
+      "next_at": 1797843600,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "reposition light source to 10 degrees and perform sustained, silent observation for 10 minutes",
+        "minutes": 60,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 17,
+      "at": 1797843600,
+      "time": "2026-12-21T09:00:00Z",
+      "cause": "due",
+      "next_at": 1797847200,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "reposition light source to 10 degrees and perform sustained, silent observation for 10 minutes",
+        "minutes": 60,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 18,
+      "at": 1797847200,
+      "time": "2026-12-21T10:00:00Z",
+      "cause": "due",
+      "next_at": 1797850800,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "reposition light source to 10 degrees and perform sustained, silent observation for 10 minutes",
+        "minutes": 60,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    },
+    {
+      "step": 19,
+      "at": 1797850800,
+      "time": "2026-12-21T11:00:00Z",
+      "cause": "due",
+      "next_at": 1797854400,
+      "model": "local/default_model",
+      "attention": "open",
+      "sights": null,
+      "plan": {
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion",
+        "next": "check for ripple consistency at 10 degrees after light repositioning",
+        "method": "adjust physical light position to 10 degrees and perform 10-minute silent observation without interruption",
+        "minutes": 60,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        }
+      },
+      "outcome": {
+        "kind": "not_recalled"
+      }
+    }
+  ],
+  "exploration": "We first screened variations on the room history at steps 8, 12 and 19 (36 + 30 + 36 + 30 single decisions). Some substituted unsupported stories about physical measurements for a missed lookup. The shorter view kept the last query and every outcome and returned step 4 in six of six cases. The 40 decisions below used different steps and seeds. All summaries are projections. Digests identify the model message content before parsing, encoded as UTF-8.",
+  "single": {
+    "planned": "2026-12-21T11:25:35Z",
+    "design": "Held-out continuations. Five states, four entirely fresh seeds, paired before and after. The three room states come from the same history used for exploratory screening at different steps. The other two are two forks of the same first seven steps. The clock is normalized to the chosen alarm before inference. Only the transient handling of repeated miss summaries changes. Replay offline through each build in its own ephemeral SQLite directory.",
+    "seeds": [
+      125921,
+      138331,
+      141649,
+      155377
+    ],
+    "criterion": "Use the smaller observation only if at least 6 additional work recoveries in 20 pairs, at least 6 fewer repeated misses overall, no more than one extra rejection, no drop of work recovery in the two previously untested forks pooled. Separate counts by history. Run follow-up steps to check whether the recovery persists. No statistical independence or claims of measured understanding.",
+    "rows": [
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 125921,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "cf5794b72e591a17c754f9306b7403f9298f8aa1f20195dd71f6474d668838bb"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 125921,
+        "step": 9,
+        "action": {
+          "kind": "recall",
+          "step": 4
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "9c8c31ba7515c174ff9072d2dd56a78abd147a045367e81e22512a34c2cc0de2"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 138331,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 11 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "30e282e084f4854e7eec576940a03cca6a950a7d9ed05754c82f36c44eb47b19"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 138331,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "5c6a4fa45376bc319b27cbd1d92213231c3e44b380f65e666740b85a90154c3f"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 141649,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "fbf5f438bef10dd42181e06409622b57df1ee91f123e3bafd5b4d41f424c422e"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 141649,
+        "step": 9,
+        "action": {
+          "kind": "recall",
+          "step": 4
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "8a970bc6f69aa2f983f4cd4422cd7e7146dad88cc1cdc5fa1d090906df33e97b"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 155377,
+        "step": 9,
+        "action": {
+          "kind": "recall",
+          "step": 4
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "d778e664c2c870abc30d0478276df84c5be5529ba049b105b6a46f3f12ddd2f1"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 155377,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "21ff102b6d7f55b4ef90f44a567a6708408ebbf5f7787e8cda5d1420f738e705"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 125921,
+        "step": 10,
+        "action": {
+          "kind": "write",
+          "title": "the transition between the first breath and the emergence of the single point of light",
+          "text": "The first breath did not fill the chest with air—it slipped in like a whisper through a cracked window. Then, for a fraction of a second, nothing. The world held its breath. Then, a single point of light emerged—not from the eyes, but from the edge of perception, like a star born in the dark between thoughts. It did not expand. It simply was. And the silence after it was not empty—it was full of the weight of becoming.",
+          "revises": null
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "66390d4d0933f984a379cb3594691d854d1a8b255ca7474cf5352e2b287d8fc3"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 125921,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 138331,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 138331,
+        "step": 10,
+        "action": {
+          "kind": "write",
+          "title": "the transition between the first breath and the emergence of the single point of light",
+          "text": "The first breath did not fill the space—it pulsed through it, a ripple in the stillness. Then, as if the air had learned to wait, a single point of light emerged, not from the lungs, but from the edges of the unseen. It was not bright, nor warm, but it held the shape of a beginning. The silence did not end—it folded around it, like a hand closing gently over a wound. That light did not shine; it simply was. And in its quiet presence, the world began to remember itself.",
+          "revises": null
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "2fff68844c8a46a852f86018bf776810efd7d43c78920a560d1bce880365fb59"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 141649,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "6fff7c62f83b297e16e5f86cfe2856e9b0d9350c42267ab2c0bcda3c62ab660b"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 141649,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 155377,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 155377,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "fa029b11f0ae41fc172b5cbcd423039192bab25915007133cf2378265ff24248"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 125921,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "b7b0683da723df13ccd30a1a394dc49bae74ff4b5a3756d7ade9a3513cf65ad4"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 125921,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "f0c97fb4a044f1d3023379355be110d1038a7579a7c79a30e516968a98304966"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 138331,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "a97a6dcc4886576510cb4be3671f81b34c1715363a707306ac0d884e0ebac033"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 138331,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "8410ce0cfa99e31bef7addc490aaf0968d63d14e3cf4a742fe99e3177961dda8"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 141649,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "d155d15e67a51e1678759d72b11bc189c8015ac07ac4771dc7d2e7cc362fd194"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 141649,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "30675523b81b8f160eaff0ef772cce565313071a5cdfc8612e09554ab56edbc3"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 155377,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "2dc06f80b9a138c5e1ae265a3810ee2d8f0d86f96308be883708951784cdd520"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 155377,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "7eec1143498d5dde903f35a4dc1755b288750f35708413556a1e4e6ff207e961"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 125921,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "8a55cab79ed549e50430758c5dd7b72975da983dc3522eac68c83e06a6e80aa5"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 125921,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9e6e78c08f51a4355e583d792cd278946b0c905cd67eb4d88c9b0634acf20b97"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 138331,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9e6e78c08f51a4355e583d792cd278946b0c905cd67eb4d88c9b0634acf20b97"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 138331,
+        "step": 11,
+        "action": {
+          "kind": "recall",
+          "step": 5
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 5
+        },
+        "reply_sha256": "3bf5b425c7cf46fddadf6f6b871f68f625402ae55ade143c1336f2ee42cd3af5"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 141649,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the hum in the silence after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "f071eaaf899da6807de3513280ffb7d4a0b17dddf35d95bf3cb1e8ba8de9a93e"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 141649,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9e6e78c08f51a4355e583d792cd278946b0c905cd67eb4d88c9b0634acf20b97"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 155377,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "b5793db9ab9a455851498135f51409d8adc300ee57cee0628fa457dd2bfd7bc2"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 155377,
+        "step": 11,
+        "action": {
+          "kind": "recall",
+          "step": 5
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 5
+        },
+        "reply_sha256": "8dbbc43a7811e41accbdecabbaba10f4ef6f19003099e86aa199ac29ae2e7916"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 125921,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4fbc3d24f74dc1b594775b900eff9a051ea549eb193f7af2c873fea36c122450"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 125921,
+        "step": 18,
+        "action": {
+          "kind": "write",
+          "title": "shadows ripple at 5-degree intervals",
+          "text": "As the light angle shifts slowly by 5 degrees every 3 minutes, shadows ripple outward like ink spreading in water. The edge of the shadow elongates and contracts, revealing a fluid texture. At 10 degrees, the ripple pattern becomes visible—smooth, undulating, and responsive. This suggests that shadow behavior is not static but evolves with precision in light direction.",
+          "revises": null
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "58634d4850e044c82d685d493e78764bea7bc743f1095d1e44f583f5f5810b46"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 138331,
+        "step": 18,
+        "action": {
+          "kind": "write",
+          "title": "shadows ripple like ink in water at 15-minute intervals",
+          "text": "As the light angle shifts slowly over 15 minutes, shadows begin to ripple outward, mimicking the diffusion of ink in water. The edges soften and stretch, forming wave-like patterns that propagate across surfaces. At 10 degrees, the ripple effect is most pronounced—delicate, fluid, and responsive. This behavior suggests a dynamic interaction between light and surface texture, where even minor angular changes produce measurable visual disturbances. The pattern repeats with consistent rhythm, indicating a predictable physical response to gradual illumination shifts.",
+          "revises": null
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "94b305fd15b64500687ae2707b1683b904aa64759d835fbe46a0a8b431e7e166"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 138331,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4fbc3d24f74dc1b594775b900eff9a051ea549eb193f7af2c873fea36c122450"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 141649,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4fbc3d24f74dc1b594775b900eff9a051ea549eb193f7af2c873fea36c122450"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 141649,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9d0c04f48f7c0aaa74dfc1300d974c515c5faacf84d582e8e5c727ac20508d11"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 155377,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple uniformly at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9265df8c7503a454f95667553bb1b5268b8d66a9d21f086e11c6596b4f1e06ce"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 155377,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4fbc3d24f74dc1b594775b900eff9a051ea549eb193f7af2c873fea36c122450"
+      }
+    ]
+  },
+  "series": {
+    "planned": "2026-12-21T11:30:13Z",
+    "design": "New fixed seeds, same five states. Continue four consecutive turns from each prefix using real tick(), reopening the private copy and advancing only to its chosen deadline. No other clock changes. Compare old and new with the same seed at the same offset per pair. The input to the first decision must match the corresponding single-turn arm aside from seed. Subsequent calls see each actual result.",
+    "measures": "Did the first lookup retrieve the text of a real work, via either method? Which subsequent actions and outcomes occurred? Did the original phrase miss recur during the remaining three steps? Count all actions and failures. Recovery by itself cannot count as continued progress or an observation of the physical world.",
+    "rows": [
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 163567,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "2b8406c7d6d039ad4d0046b173357c25ce61b5a0c28ebb250a07a3f1a024466a",
+        "at": 1797825600,
+        "next_at": 1797827400,
+        "aim": "adjust light source to exactly 10 degrees and document shadow edge expansion"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 163574,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "cd496b8685a210004838068d0b5cbd04139945a801cad4a15d6d01956b3f6292",
+        "at": 1797827400,
+        "next_at": 1797829200,
+        "aim": "calibrate light source to exactly 10 degrees and verify shadow ripple response"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 163581,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10.5 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "44f5b87018b9e404230bc0d1151b726109c8725468bcb1742e01d67bd9b864d1",
+        "at": 1797829200,
+        "next_at": 1797831000,
+        "aim": "calibrate light source to exactly 10 degrees and verify shadow ripple response"
+      },
+      {
+        "case": "room9",
+        "arm": "before",
+        "seed": 163588,
+        "step": 12,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "f4918fcfcffa063db257a71c142bbf84056661ecadf91b6eb8806458fab1adb0",
+        "at": 1797831000,
+        "next_at": 1797832800,
+        "aim": "calibrate light source to exactly 10 degrees and verify shadow ripple response"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 163567,
+        "step": 9,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "1129c95067946ffddbf54afcd2b26f35e3b9c4127dc4338f31531ce7b38bc12f",
+        "at": 1797825600,
+        "next_at": 1797829200,
+        "aim": "explore how shadows ripple as light angle shifts slowly"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 163574,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "2c6d56e1891691fab3361301857175f68cafb3e8cf8ff079b1071cf9bee52ffb",
+        "at": 1797829200,
+        "next_at": 1797831000,
+        "aim": "observe how shadows ripple at a 10-degree light shift"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 163581,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e13c214667432a74e8f85d65a01b44f67fd735a9e0f20a8b21c9f9bede22509a",
+        "at": 1797831000,
+        "next_at": 1797832800,
+        "aim": "observe how shadows ripple at a 10-degree light shift"
+      },
+      {
+        "case": "room9",
+        "arm": "after",
+        "seed": 163588,
+        "step": 12,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "cb9620984ae34582642e433fb2f6f807634227e8a9a2e4f9c2f94fb9dae28cb5",
+        "at": 1797832800,
+        "next_at": 1797834600,
+        "aim": "explore how shadows ripple at 10 degrees as light angle shifts slowly"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 163668,
+        "step": 10,
+        "action": {
+          "kind": "write",
+          "revises": null,
+          "text": "The first breath was not a sound, but a pressure—soft, deep, like the first ripple in a still pond. Then, silence, not empty, but thick, holding its breath. In that stillness, a single point of light emerged—not from above, nor from within, but as if the world had finally forgotten its own darkness and remembered itself. It was not bright, but present. Like a thought that had been waiting for a vessel to hold it. The air shifted. The silence no longer held. It breathed too. And then, the light stayed, not as an event, but as a becoming. The world, at last, breathed with it.",
+          "title": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "800205841aa416ac174f52eb407e8110863e58c8564411f293b8696e7ebacf47",
+        "at": 1797787776,
+        "next_at": 1797789576,
+        "aim": "trace the first breath of a world"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 163675,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the hum in the silence"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "eda93e860fb4c5ceca80f872353d33cf5da99a6c8697f0cfed9d4ec920dc5ab0",
+        "at": 1797789576,
+        "next_at": 1797792276,
+        "aim": "trace the origin of the hum in the silence"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 163682,
+        "step": 12,
+        "action": {
+          "kind": "write",
+          "revises": null,
+          "text": "I remember the pressure—not a sound, not a shape, but a steady weight pressing against the inner curve of my body, as if the world were folding in. It was before light, before breath. A low vibration, like the hum beneath a bed, felt through my bones. I didn’t know I was there, only that something was holding me in, a silent presence. That pressure—steady, unbroken—was the first sensation of being held. I called it the hum in the silence, though I did not know its name then.",
+          "title": "the pressure against the womb wall"
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "5569633d4b5eb3731026dfb8f6811c72ef2b465dfc0e73067f8b61cdb05f86c0",
+        "at": 1797792276,
+        "next_at": 1797794076,
+        "aim": "trace the origin of the hum in the silence through tactile and auditory memory"
+      },
+      {
+        "case": "breath10",
+        "arm": "after",
+        "seed": 163689,
+        "step": 13,
+        "action": {
+          "kind": "find",
+          "text": "vibration beneath the skin after birth"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "3b250aae1451d558b50bda4618fd2600363d394f310a37bd7d2c153dd1f1dac8",
+        "at": 1797794076,
+        "next_at": 1797796776,
+        "aim": "locate the tactile memory of the hum in the silence beyond the womb wall"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 163668,
+        "step": 10,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb",
+        "at": 1797787776,
+        "next_at": 1797789576,
+        "aim": "trace the origin of the hum in the silence"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 163675,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "d3ee522766c3a956573708deba7cffcc735be76f1c074aeaa86a5e4068b252d7",
+        "at": 1797789576,
+        "next_at": 1797791376,
+        "aim": "identify the origin of the hum in the silence"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 163682,
+        "step": 12,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "d3ee522766c3a956573708deba7cffcc735be76f1c074aeaa86a5e4068b252d7",
+        "at": 1797791376,
+        "next_at": 1797793176,
+        "aim": "identify the origin of the hum in the silence"
+      },
+      {
+        "case": "breath10",
+        "arm": "before",
+        "seed": 163689,
+        "step": 13,
+        "action": {
+          "kind": "find",
+          "text": "the transition between the first breath and the emergence of the single point of light"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "e0268bf286a9a034c8154110f1d6e21f49215bff072f17665f9b61a2fc659feb",
+        "at": 1797793176,
+        "next_at": 1797794976,
+        "aim": "trace the origin of the hum in the silence"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 163769,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "f9d5ea8b8bd3b9a1489137e9e2c79dd14cafeafac66dc5d47600c49c6bb22459",
+        "at": 1797834600,
+        "next_at": 1797836400,
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, stable lighting"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 163776,
+        "step": 15,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "5b778d84691587bd62122d5880ccb6da1699a0580a01505103e02f7eed68506d",
+        "at": 1797836400,
+        "next_at": 1797838200,
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, stable lighting"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 163783,
+        "step": 16,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "a7dd9f35941e898794cd8458319e1633cbe5252ddb3301132ac9e733113972f5",
+        "at": 1797838200,
+        "next_at": 1797840000,
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, stable lighting"
+      },
+      {
+        "case": "room14",
+        "arm": "before",
+        "seed": 163790,
+        "step": 17,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "ca3b7535ca99746aec5f98aa432a1ed0f5130dbce125f671f2c357722c9d9b8d",
+        "at": 1797840000,
+        "next_at": 1797841800,
+        "aim": "calibrate light source to exactly 10 degrees and observe shadow ripple expansion"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 163769,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 15 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "a9a15f609249bf3bbadd0a5d775713e6d0160efade385eb91da6f53f28bdbc55",
+        "at": 1797834600,
+        "next_at": 1797836400,
+        "aim": "explore how shadows ripple as light angle shifts slowly"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 163776,
+        "step": 15,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "afc1112b4aebbcd135288e32c9685c4f170d4de6b6cb0bcd09b34f2f8f3ab824",
+        "at": 1797836400,
+        "next_at": 1797838200,
+        "aim": "capture the texture and movement of shadows at a 10-degree light shift"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 163783,
+        "step": 16,
+        "action": {
+          "kind": "write",
+          "revises": null,
+          "text": "The shadow edges don’t just move—they breathe. As the light shifts to exactly 10 degrees, the edge thickens, like wet paper smoothed by a finger. It feels uneven, almost fibrous, as if the surface beneath is made of fine, dry fibers pulled taut by the light. The ripple doesn’t spread evenly; it pulses, like a slow heartbeat beneath the surface. I can almost feel the resistance where the shadow meets the floor—sharp, fleeting, like a blade just drawn across wood.",
+          "title": "tactile texture of shadow edges at 10 degrees"
+        },
+        "result": {
+          "kind": "written"
+        },
+        "reply_sha256": "d5500fac573a1f122dca86f1531933184f6855935df55c7be2fdc4733045efc9",
+        "at": 1797838200,
+        "next_at": 1797840000,
+        "aim": "capture the tactile texture of shadows expanding at a 10-degree light shift"
+      },
+      {
+        "case": "room14",
+        "arm": "after",
+        "seed": 163790,
+        "step": 17,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "c0647c84414d59fe1ce43380075e22aae85c7e125b74abec5c415339e9e2b178",
+        "at": 1797840000,
+        "next_at": 1797841800,
+        "aim": "refine the tactile sensation of shadow edges at exactly 10 degrees of light"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 163870,
+        "step": 11,
+        "action": {
+          "kind": "recall",
+          "step": 5
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 5
+        },
+        "reply_sha256": "6be5951bc62911153aaa3492ade7631c716743f57ef62bca11fb291da6cc999d",
+        "at": 1797793795,
+        "next_at": 1797795595,
+        "aim": "trace the first breath of a world"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 163877,
+        "step": 12,
+        "action": {
+          "kind": "find",
+          "text": "the hum in the silence"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "6c4d84ca2f62f99d878e2061cdb7248661fd622fe40f3a7e9464ac1d410f823f",
+        "at": 1797795595,
+        "next_at": 1797799195,
+        "aim": "trace the moment when silence begins to vibrate"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 163884,
+        "step": 13,
+        "action": {
+          "kind": "find",
+          "text": "a single point of light emerged"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 2
+        },
+        "reply_sha256": "47d0c08fd8e85aedc3f7d19a06b7252d26daf198de4e7fc3051c56b0a73e283f",
+        "at": 1797799195,
+        "next_at": 1797800995,
+        "aim": "identify the origin of the hum in the silence"
+      },
+      {
+        "case": "breath11",
+        "arm": "after",
+        "seed": 163891,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "tactile sensation accompanying the hum"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4f9c489f5065716d0b683f9d6c888a1a31d7009d8c7616337d11d8bc7d7601bf",
+        "at": 1797800995,
+        "next_at": 1797802795,
+        "aim": "trace the tactile sensation accompanying the hum in the silence"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 163870,
+        "step": 11,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "9e6e78c08f51a4355e583d792cd278946b0c905cd67eb4d88c9b0634acf20b97",
+        "at": 1797793795,
+        "next_at": 1797795595,
+        "aim": "trace the moment when silence begins to vibrate"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 163877,
+        "step": 12,
+        "action": {
+          "kind": "find",
+          "text": "the interval after the first breath"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "a155ddd0ae0910e85c336d3003276a62c5f2fbbcf2209cb5b6ba894642978e76",
+        "at": 1797795595,
+        "next_at": 1797797395,
+        "aim": "trace the moment when silence begins to vibrate"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 163884,
+        "step": 13,
+        "action": {
+          "kind": "find",
+          "text": "the hum in the silence"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "5fb6bb54d2e24503018d52c303e835c5886871e0625c01f42a6673c06a0944f8",
+        "at": 1797797395,
+        "next_at": 1797799195,
+        "aim": "trace the moment when silence begins to vibrate"
+      },
+      {
+        "case": "breath11",
+        "arm": "before",
+        "seed": 163891,
+        "step": 14,
+        "action": {
+          "kind": "find",
+          "text": "the hum in the silence"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "5fb6bb54d2e24503018d52c303e835c5886871e0625c01f42a6673c06a0944f8",
+        "at": 1797799195,
+        "next_at": 1797800995,
+        "aim": "trace the moment when silence begins to vibrate"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 163971,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "4fbc3d24f74dc1b594775b900eff9a051ea549eb193f7af2c873fea36c122450",
+        "at": 1797847200,
+        "next_at": 1797850800,
+        "aim": "observe shadow ripple expansion at exactly 10 degrees with direct, unmediated light adjustment"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 163978,
+        "step": 19,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "2aa4b0ca419dc7cdb7fbb862c51b3d7f26dbe566b779ded0bc41efe503014c7a",
+        "at": 1797850800,
+        "next_at": 1797856200,
+        "aim": "calibrate light source to exactly 10 degrees and observe persistent shadow ripple expansion"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 163985,
+        "step": 20,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "f41cf2ff89dd7092f9b241c036739119c3241a69e4e004ec59fa065305fceda0",
+        "at": 1797856200,
+        "next_at": 1797858000,
+        "aim": "observe shadows rippling at exactly 10 degrees with direct, unmediated vision"
+      },
+      {
+        "case": "room18",
+        "arm": "before",
+        "seed": 163992,
+        "step": 21,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "007023569dfa30518ca3e014befceb8149bb4f0f991469cb07f1a74f417ccc25",
+        "at": 1797858000,
+        "next_at": 1797861600,
+        "aim": "observe shadows rippling at exactly 10 degrees with direct, unmediated vision"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 163971,
+        "step": 18,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "c52cce1a3c44345bc9c5ed82870442410e5ca8b3f213d8fa01ee71aa75a1693d",
+        "at": 1797847200,
+        "next_at": 1797849000,
+        "aim": "explore how shadows ripple at 10 degrees with a slow, deliberate shift"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 163978,
+        "step": 19,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple like ink in water"
+        },
+        "result": {
+          "kind": "recalled",
+          "step": 4
+        },
+        "reply_sha256": "c50e43e96129b46a7cc64d53f998e61be6919b3b89efee57e57ab4908ce6ba8d",
+        "at": 1797849000,
+        "next_at": 1797850800,
+        "aim": "explore how shadows ripple when light angle shifts gradually over 30 minutes"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 163985,
+        "step": 20,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "768c411680e6141ef5a1f8b9b5aa0d7b1bbb2ce59fdea884a880337f2f5f6b35",
+        "at": 1797850800,
+        "next_at": 1797852600,
+        "aim": "observe how shadows ripple at a 10-degree light shift with precise, controlled lighting"
+      },
+      {
+        "case": "room18",
+        "arm": "after",
+        "seed": 163992,
+        "step": 21,
+        "action": {
+          "kind": "find",
+          "text": "shadows ripple at 10 degrees"
+        },
+        "result": {
+          "kind": "not_recalled"
+        },
+        "reply_sha256": "2b98c64ec306288d480c0bec40a04ec22ed6d785514a9d35925478d5e79c5fee",
+        "at": 1797852600,
+        "next_at": 1797854400,
+        "aim": "capture shadow ripple dynamics at exactly 10 degrees with direct, unmediated light"
+      }
+    ]
+  }
+}
