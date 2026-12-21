@@ -80,8 +80,10 @@ class ClockTest(unittest.TestCase):
         self.assertEqual(view["last"]["action"]["text"], "shadows ripple at 10 degrees")
         self.assertNotIn("purpose", view)
         self.assertNotIn("method", view)
-        self.assertEqual(view["recent_newest_first"][:14], [
-            {"step": i, "result": "not_recalled"} for i in range(19, 5, -1)
+        recent = view["recent_newest_first"]
+        self.assertEqual(recent[0], {"step": 19, "result": "not_recalled", "same_phrase_misses": 14})
+        self.assertEqual(recent[1:14], [
+            {"step": i, "result": "not_recalled"} for i in range(18, 5, -1)
         ])
 
     def check_sample(self, command, name, expected, works):

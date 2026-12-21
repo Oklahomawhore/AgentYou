@@ -346,6 +346,7 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
         json!({"from_step":1,"hypothesis":method})
     );
     assert_eq!(calls[2].scene()["purpose"]["next"], "cut");
+    assert_eq!(calls[2].scene()["purpose"]["recorded_step"], 2);
     assert_eq!(calls[2].scene()["works"][0]["step"], 1);
     let after = h.claim(2520, "test".into(), None)?.unwrap();
     assert!(h.scene(&after)?.0["method"].is_null());
@@ -473,7 +474,8 @@ async fn a_jev_pause_does_not_consume_a_requested_recall() -> Result<()> {
     let world = World::new(false)?;
     let (port, calls) = fixture(vec![
         direction("change"),
-        completion(writing("I", "Low tide", None)),
+        answer(json!({"aim":"tide","next":"潮".repeat(301),"minutes":20,
+          "action":writing("I","Low tide",None)})),
         direction("continue"),
         completion(json!({"kind":"recall","step":1})),
         direction("rest"),
@@ -504,6 +506,15 @@ async fn a_jev_pause_does_not_consume_a_requested_recall() -> Result<()> {
     let after = requests[7].scene();
     assert_eq!(after["last"]["result"]["kind"], "rested");
     assert_eq!(after["recalled"]["action"]["text"], "Low tide");
+    assert_eq!(requests[6].body["state"]["purpose"]["recorded_step"], 2);
+    assert_eq!(after["purpose"]["recorded_step"], 2);
+    assert!(requests[9].scene()["purpose"]
+        .get("recorded_step")
+        .is_none());
+    assert_eq!(
+        after["recalled"]["intent"],
+        json!({"aim":"tide","next":"潮".repeat(300)})
+    );
     assert!(requests[9].scene().get("recalled").is_none());
     Ok(())
 }
@@ -665,6 +676,7 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
                     "action":{"kind":"read","title":"Record"}}),
         ),
         json!({"query":{"pages":[{"ns":0,"pageid":10,"lastrevid":9,"title":"Wrong","extract":"Wrong result"}]}}),
+        completion(json!({"kind":"recall","step":2})),
         completion(json!({"kind":"rest"})),
     ]);
     let local = Models::local(port, "test")?;
@@ -673,6 +685,7 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
     let error = tick(&h, &world, &local, 1200).await?.unwrap();
     assert_eq!(error.outcome["kind"], "failed");
     tick(&h, &world, &local, 4800).await?;
+    tick(&h, &world, &local, 6000).await?;
     let calls: Vec<_> = requests.try_iter().collect();
     let seen = calls[4].scene();
     assert_eq!(seen["last"]["result"]["kind"], "failed");
@@ -682,8 +695,17 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
         json!({"elapsed_seconds":3600,"requested_minutes":5})
     );
     assert_eq!(seen["purpose"]["aim"], "collect echoes");
+    assert_eq!(seen["purpose"]["recorded_step"], 1);
     assert!(seen["method"].is_null());
     assert!(!seen.to_string().contains("Wrong result"));
+    let past = calls[5].scene();
+    assert_eq!(past["recalled"]["result"]["kind"], "failed");
+    assert_eq!(
+        past["recalled"]["intent"]["method"],
+        "always narrow the terms"
+    );
+    assert!(past.get("method").is_none());
+    assert!(!past.to_string().contains("Wrong result"));
     Ok(())
 }
 
@@ -1633,7 +1655,8 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
         miss("blue door"),
         miss("blue door"),
         completion(json!({"kind":"find","text":"blackbird"})),
-        completion(json!({"kind":"recall","step":4})),
+        answer(json!({"aim":"take a break","next":"read later","method":"",
+            "minutes":20,"action":{"kind":"recall","step":4}})),
         completion(json!({"kind":"rest"})),
     ]);
     let model = Models::local(port, "test")?;
@@ -1646,13 +1669,20 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
     assert_eq!(different["purpose"]["next"], "look outside");
     assert_eq!(different["method"]["hypothesis"], "check the handle");
     assert_eq!(different["recent_newest_first"][0]["phrase"], "blue door");
+    assert!(different["recent_newest_first"][0]
+        .get("same_phrase_misses")
+        .is_none());
     for (i, count) in [(4, 2), (5, 3)] {
         let view = calls[i].scene();
         assert!(view.get("purpose").is_none() && view.get("method").is_none());
         assert_eq!(view["last"]["action"]["text"], "blue door");
         assert_eq!(view.to_string().matches("blue door").count(), 1);
         let recent = &view["recent_newest_first"];
-        for j in 0..count {
+        assert_eq!(
+            recent[0],
+            json!({"step":i,"result":"not_recalled","same_phrase_misses":count})
+        );
+        for j in 1..count {
             assert_eq!(recent[j], json!({"step":i-j,"result":"not_recalled"}));
         }
         assert_eq!(recent[count]["phrase"], "green door");
@@ -1662,11 +1692,16 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
     assert_eq!(h.entry(5)?.unwrap()["outcome"]["kind"], "not_recalled");
     let next = calls[6].scene();
     assert_eq!(next["recalled"]["action"]["text"], "A blackbird");
+    assert!(next["recalled"].get("intent").is_none());
     assert_eq!(next["purpose"]["aim"], "collect echoes");
     assert_eq!(next["method"]["hypothesis"], "check the handle");
     assert!(!next.to_string().contains("blue door"));
     assert_eq!(next["recent_newest_first"][4]["phrase"], "green door");
-    for (i, step) in [(1, 5), (2, 4), (3, 3)] {
+    assert_eq!(
+        next["recent_newest_first"][1],
+        json!({"step":5,"result":"not_recalled","same_phrase_misses":3})
+    );
+    for (i, step) in [(2, 4), (3, 3)] {
         assert_eq!(
             next["recent_newest_first"][i],
             json!({"step":step, "result":"not_recalled"})
@@ -1675,8 +1710,57 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
     let recalled = calls[7].scene();
     assert_eq!(recalled["recalled"]["step"], 4);
     assert_eq!(recalled["recalled"]["action"]["text"], "blue door");
+    assert_eq!(
+        recalled["recalled"]["intent"],
+        json!({"aim":"look for a door","next":"look outside","method":"check the handle"})
+    );
+    assert_eq!(recalled["purpose"]["next"], "read later");
+    assert!(recalled.get("method").is_none());
     assert_eq!(recalled["recalled"]["result"]["kind"], "not_recalled");
     assert_eq!(recalled.to_string().matches("blue door").count(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_fork_sees_separate_runs_of_identical_misses_inside_the_last_sixteen_steps() -> Result<()>
+{
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let miss = |text: &str| completion(json!({"kind":"find","text":text}));
+    for (green, blue, counts) in [(2, 2, vec![2, 2]), (0, 4, vec![4]), (0, 20, vec![16])] {
+        let path = dir.path().join(blue.to_string());
+        let parent = Journal::open(&path, None, None)?;
+        let mut replies = vec![completion(writing("Morning", "A blackbird", None))];
+        replies.extend(std::iter::repeat_n(miss("green door"), green));
+        replies.extend(std::iter::repeat_n(miss("blue door"), blue));
+        let (port, _calls) = fixture(replies);
+        let local = Models::local(port, "test")?;
+        for i in 0..=green + blue {
+            tick(&parent, &world, &local, i as i64 * 1200)
+                .await?
+                .unwrap();
+        }
+        let fork = Journal::open(&path.join("child"), None, Some(&path))?;
+        let (port, calls) = fixture(vec![
+            direction("continue"),
+            completion(json!({"kind":"rest"})),
+        ]);
+        tick(&fork, &world, &Models::fixture(port), 25_200)
+            .await?
+            .unwrap();
+        let jev = calls.try_recv()?.body;
+        assert!(!jev.to_string().contains("door"));
+        let scene = calls.try_recv()?.scene();
+        for rows in [&jev["state"]["recent"], &scene["recent_newest_first"]] {
+            let found: Vec<_> = rows
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|r| r["same_phrase_misses"].as_u64())
+                .collect();
+            assert_eq!(found, counts);
+        }
+    }
     Ok(())
 }
 
@@ -2164,5 +2248,108 @@ fn before_pause_a_result_can_outlive_the_recent_window() -> Result<()> {
     let (scene, hits) = h.scene(&next)?;
     assert!(scene.get("before_pause").is_none());
     assert!(world::read_options(&scene, &hits).is_empty());
+    Ok(())
+}
+
+#[tokio::test]
+async fn unchanged_text_keeps_both_works_and_names_the_latest_match() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let body = "雨停。\nThe river runs.";
+    let mut replies = vec![];
+    for action in [
+        writing("Clouds", body, None),
+        writing("River", body, None),
+        writing("River", "The river runs.", Some(2)),
+        writing("After rain", body, Some(3)),
+        json!({"kind":"rest"}),
+    ] {
+        replies.extend([direction("continue"), completion(action)]);
+    }
+    let (port, calls) = fixture(replies);
+    let models = Models::fixture(port);
+    let mut h = Journal::open(dir.path(), None, None)?;
+    for (i, prior) in [None, Some(1), None, Some(2)].into_iter().enumerate() {
+        let t = tick(&h, &world, &models, i as i64 * 1200).await?.unwrap();
+        assert_eq!(t.outcome["kind"], "written");
+        assert_eq!(
+            t.outcome.get("same_text_as").cloned(),
+            prior.map(Value::from)
+        );
+        if i == 2 {
+            drop(h);
+            h = Journal::open(dir.path(), None, None)?;
+        }
+    }
+    tick(&h, &world, &models, 4800).await?.unwrap();
+    for i in [1, 2, 4] {
+        assert_eq!(h.work(i)?.as_deref(), Some(body));
+    }
+    assert_eq!(h.work(3)?.as_deref(), Some("The river runs."));
+    let calls: Vec<_> = calls.try_iter().collect();
+    let scene = calls[9].scene();
+    assert_eq!(scene["last"]["action"]["revises"], 3);
+    assert_eq!(scene["last"]["result"]["same_text_as"], 2);
+    let state = &calls[8].body["state"];
+    assert!(!state.to_string().contains("雨停"));
+    for index in [&state["recent"], &scene["recent_newest_first"]] {
+        assert_eq!(index[0]["same_text_as"], 2);
+        assert!(index[1].get("same_text_as").is_none());
+        assert_eq!(index[2]["same_text_as"], 1);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_fork_can_match_an_entire_body_beyond_its_recent_window() -> Result<()> {
+    let dir = tempdir()?;
+    let parent = dir.path().join("source");
+    let h = Journal::open(&parent, None, None)?;
+    let world = World::new(false)?;
+    let text = "Rain\n雨";
+    let mut replies = vec![
+        completion(writing("Title", text, None)),
+        completion(writing("Different title", text, Some(1))),
+        completion(json!({"kind":"find","text":"absent"})),
+    ];
+    replies.extend((0..16).map(|_| completion(json!({"kind":"rest"}))));
+    replies.push(completion(writing("Title", text, None)));
+    let (port, calls) = fixture(replies);
+    let models = Models::local(port, "test")?;
+    let mut now = 0;
+    for i in 1..=19 {
+        let t = tick(&h, &world, &models, now).await?.unwrap();
+        if i == 2 {
+            // An unchanged body still cannot be submitted as a revision.
+            assert_eq!(t.outcome["kind"], "failed");
+        }
+        now = t.next_at;
+    }
+    for different in [
+        "Title",
+        "Rain",
+        "rain\n雨",
+        "Rain 雨",
+        "Rain\n雨 ",
+        "absent",
+    ] {
+        assert_eq!(h.same_text(different)?, None);
+    }
+    let fork = Journal::open(&dir.path().join("fork"), None, Some(&parent))?;
+    let t = tick(&fork, &world, &models, now).await?.unwrap();
+    assert_eq!(t.outcome, json!({"kind":"written","same_text_as":1}));
+    assert!(!calls
+        .try_iter()
+        .last()
+        .unwrap()
+        .body
+        .to_string()
+        .contains('雨'));
+    assert_eq!(fork.same_text(text)?, Some(20));
+    assert_eq!(h.same_text(text)?, Some(1));
+    assert_eq!(
+        fork.entry(1)?.unwrap()["outcome"],
+        json!({"kind":"written"})
+    );
     Ok(())
 }
