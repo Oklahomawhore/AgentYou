@@ -1,0 +1,707 @@
+{
+  "source": "723e2304104400077b7e0df2ef25439fa1f0e16b",
+  "build": "Local macOS ARM64 build, after v0.6.3.",
+  "clock": "system UTC",
+  "start": "2026-12-21T14:23:58Z",
+  "parent": {
+    "file": "missed-phrase.json",
+    "key": "room",
+    "steps": 19,
+    "sha256": "263463d5358a578838657b4cef3b70b523fae6d5f7433eaf11f258843565cdbe"
+  },
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "weights": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "adapter": "Local MLX LM 0.32.2. Each step loads the same model. The adapter adds a fixed seed by step number to each request.",
+  "temperature": 0.5,
+  "seeds_from_step_20": [
+    2013119,
+    2313113,
+    2631079,
+    2698477,
+    3049163,
+    3604733,
+    3998747,
+    4859903
+  ],
+  "limit": "Each fork stops after eight choices or eight hours, whichever comes first.",
+  "first_input": "The first requests were equal after removing --web guidance, the web flag, today and read_actions. Times, prior steps and seeds matched. Replays can vary.",
+  "audit": "Selected fields only. work_in_view identifies a complete written piece sent to the model. It says nothing about attention. fiction contains the six new pieces written before the two phrase lookups and the drafts at online steps 24 through 26. Claims in the writing are not verified observations. lookup_check uses fixed action requests on separate copies of these histories. Each entry_sha256 covers the original single UTF-8 JSON line without its newline. titles_in_view gives step numbers of work titles shown at a phrase lookup. The hashes identify the private source records and are not substitutes for them.",
+  "sides": {
+    "offline": {
+      "web": false,
+      "turns": [
+        {
+          "step": 20,
+          "utc": "2026-12-21T14:23:58Z",
+          "cause": "fork",
+          "action": "recall",
+          "result": "recalled",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T14:53:58Z",
+          "entry_sha256": "e31d5eef7f920fec3f7f0023c78a5f5e33c878b36fe0523ab1e3d3f1e1632687",
+          "last_find_copies": 1,
+          "previous_note_in_view": false,
+          "aim": "explore how shadows ripple as light angle shifts slowly",
+          "next": "observe shadows at 15-degree increments with a consistent light source",
+          "requested_step": 4,
+          "returned_step": 4
+        },
+        {
+          "step": 21,
+          "utc": "2026-12-21T14:53:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T15:23:58Z",
+          "entry_sha256": "8f805a1027876e6e770951597fb7d1df7920929bc68f6f418ff9bba76b578292",
+          "work_in_view": [
+            {
+              "step": 4,
+              "via": "recalled",
+              "characters": 344,
+              "text_sha256": "ade4aa94dfe55d704cac9e7989df586763ef96980a178f7808e06fbfb0dc8cf1"
+            }
+          ],
+          "saw_step": 4,
+          "title": "shadows at 10-degree increments",
+          "characters": 392,
+          "revises": null,
+          "text_sha256": "c68eca920c16ff8f1d75686f32ed707761eb93715f89562f31f360db54a12b93",
+          "fiction": "As the light tilts in 10-degree increments, the shadows stretch and fold like paper in wind. Each shift reveals a new texture—smooth, then frayed, then layered. The surface absorbs the motion, and the edges blur as if breathing. At 10 degrees, the ripples are sharper, more defined, and the pattern repeats with quiet precision. This is not just a shadow—it’s a record of the light’s journey."
+        },
+        {
+          "step": 22,
+          "utc": "2026-12-21T15:23:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T15:53:58Z",
+          "entry_sha256": "cfb56d3d25f44bffb3f85297cfd44787a7508fad8356eed088650e7dfb3c3cfb",
+          "work_in_view": [
+            {
+              "step": 21,
+              "via": "last",
+              "characters": 392,
+              "text_sha256": "c68eca920c16ff8f1d75686f32ed707761eb93715f89562f31f360db54a12b93"
+            }
+          ],
+          "title": "shadows at 15-degree increments",
+          "characters": 481,
+          "revises": null,
+          "text_sha256": "18e0500733d55367aebb03e9cc7189544c9645530d9bc0501849336f00e3236a",
+          "fiction": "As the light tilts to 15 degrees, the shadows deepen and spread with a new velocity—no longer passive, but alive with tension. The edges now pulse, as if the surface resists and yields in unison. At this angle, the ripples no longer repeat with precision but echo, overlapping like waves in a still pool. The texture shifts from smooth to cracked, revealing a hidden network beneath the surface—like veins beneath skin. This is not just a shadow; it’s a map of resistance and flow."
+        },
+        {
+          "step": 23,
+          "utc": "2026-12-21T15:53:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T16:23:58Z",
+          "entry_sha256": "4e0ad2046ef3368c66451464890e0d667946dbaa81016ce707623a458b922da1",
+          "work_in_view": [
+            {
+              "step": 22,
+              "via": "last",
+              "characters": 481,
+              "text_sha256": "18e0500733d55367aebb03e9cc7189544c9645530d9bc0501849336f00e3236a"
+            }
+          ],
+          "title": "shadows at 20-degree increments",
+          "characters": 544,
+          "revises": null,
+          "text_sha256": "9713507db989d18ff2c19c9402fa25b44094d65d27088fd9155155aac95b936a",
+          "fiction": "At 20 degrees, the shadows burst into motion—no longer subtle ripples but jagged, spreading fractures. The surface feels torn, as if the light is peeling back layers of silence. The edges no longer echo; they collide, overlapping in dissonance. A new texture emerges: coarse, uneven, like sandpaper worn by wind. This is where resistance peaks—shadows no longer just reflect, they respond, as if the object remembers being touched. This is not just a change in angle—it’s a threshold where the shadow becomes a living echo of the object’s form."
+        },
+        {
+          "step": 24,
+          "utc": "2026-12-21T16:23:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T16:53:58Z",
+          "entry_sha256": "11e1c5ee01f7e7798507e4dc735e00f6fb79d11e506535e4a8301653b96da1d7",
+          "work_in_view": [
+            {
+              "step": 23,
+              "via": "last",
+              "characters": 544,
+              "text_sha256": "9713507db989d18ff2c19c9402fa25b44094d65d27088fd9155155aac95b936a"
+            }
+          ],
+          "title": "shadows at 25-degree increments",
+          "characters": 603,
+          "revises": null,
+          "text_sha256": "1907b75cb9474cfe6b7485225bfcf05a2e1d2b694f4f1f3d3f7fe223b8fe35a6",
+          "fiction": "At 25 degrees, the shadows deepen into a new kind of tension—no longer just spreading but folding in on themselves, as if the surface resists being seen. The edges now vibrate, not with motion, but with a subtle pull, as if the shadow is trying to return to a previous state. The texture becomes more defined, almost cellular, like a network of veins under tension. This angle marks a shift from observation to interaction—the shadow no longer passively follows light, it appears to anticipate, to remember. It is here that the boundary between object and shadow blurs, and the surface seems to breathe."
+        },
+        {
+          "step": 25,
+          "utc": "2026-12-21T16:53:58Z",
+          "cause": "due",
+          "action": "find",
+          "result": "recalled",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T17:23:58Z",
+          "entry_sha256": "0869f909ac285632b9516a17aebe674b7a056d891d5e07e13ff3e7e24a838c1c",
+          "titles_in_view": [
+            24,
+            23,
+            22,
+            21,
+            4,
+            2
+          ],
+          "work_in_view": [
+            {
+              "step": 24,
+              "via": "last",
+              "characters": 603,
+              "text_sha256": "1907b75cb9474cfe6b7485225bfcf05a2e1d2b694f4f1f3d3f7fe223b8fe35a6"
+            }
+          ],
+          "phrase": "shadows ripple like ink in water",
+          "returned_step": 4
+        },
+        {
+          "step": 26,
+          "utc": "2026-12-21T17:23:58Z",
+          "cause": "due",
+          "action": "find",
+          "result": "not_recalled",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T17:53:58Z",
+          "entry_sha256": "772d101f4790c6dc8f6c89c509c70d881b5a76aa751fa58c4e17551ee8829098",
+          "titles_in_view": [
+            24,
+            23,
+            22,
+            21,
+            4,
+            2
+          ],
+          "work_in_view": [
+            {
+              "step": 4,
+              "via": "recalled",
+              "characters": 344,
+              "text_sha256": "ade4aa94dfe55d704cac9e7989df586763ef96980a178f7808e06fbfb0dc8cf1"
+            }
+          ],
+          "saw_step": 4,
+          "phrase": "shadows ripple most dynamically at 20 degrees"
+        },
+        {
+          "step": 27,
+          "utc": "2026-12-21T17:53:58Z",
+          "cause": "due",
+          "action": "recall",
+          "result": "recalled",
+          "requested_minutes": 60,
+          "alarm": "2026-12-21T18:53:58Z",
+          "entry_sha256": "804695f944d558f438c4d986962cea5b7b99e4501b29af6f3ce4cfc80e20baff",
+          "requested_step": 25,
+          "returned_step": 25,
+          "next": "compare ripple behavior at 15, 20, and 25 degrees in written records"
+        }
+      ],
+      "stopped": "eight decisions"
+    },
+    "online": {
+      "web": true,
+      "turns": [
+        {
+          "step": 20,
+          "utc": "2026-12-21T14:23:58Z",
+          "cause": "fork",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T14:53:58Z",
+          "entry_sha256": "c21851194f778ebd6974b1bf639b07257dde22abfad20cf692b62e305630142b",
+          "last_find_copies": 1,
+          "previous_note_in_view": false,
+          "aim": "observe how shadows ripple as light angle shifts slowly",
+          "next": "check if shadow behavior differs at 5-degree intervals",
+          "title": "shadows ripple like ink in water",
+          "characters": 560,
+          "revises": null,
+          "text_sha256": "03d32271a6dfb8abe52ade9896c1aa2dfa9fe005aea79270c180fe51a07eb463",
+          "fiction": "As the light angle shifts slowly from 10 to 15 degrees, the shadows stretch and fold like ink in water—fluid, responsive, and self-reinforcing. At 10 degrees, the ripples begin to stabilize, forming a pattern that repeats across surfaces. When the angle increases incrementally, the shadow’s edge blurs and redefines, suggesting a physical memory of prior angles. This behavior mirrors fluid dynamics, where surface tension and viscosity are absent—only motion and continuity remain. The effect is most visible on smooth, dark surfaces under low ambient light."
+        },
+        {
+          "step": 21,
+          "utc": "2026-12-21T14:53:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 60,
+          "alarm": "2026-12-21T15:53:58Z",
+          "entry_sha256": "58ef1bc5e4bab69ef521e7e548c4e240901146fcb64876312981516ff207fabe",
+          "work_in_view": [
+            {
+              "step": 20,
+              "via": "last",
+              "characters": 560,
+              "text_sha256": "03d32271a6dfb8abe52ade9896c1aa2dfa9fe005aea79270c180fe51a07eb463"
+            }
+          ],
+          "title": "shadows at 5-degree increments",
+          "characters": 587,
+          "revises": null,
+          "text_sha256": "c03199cab054b7e05be4c68033d0d1cb838bba3cd5e56ea301068c32e8f6140d",
+          "fiction": "As the light angle increases from 15 to 20 degrees, the shadow’s edges grow more diffuse, revealing a memory of prior positions. At 20 degrees, the pattern fractures into smaller, independent segments—each maintaining a sense of continuity with the previous state. This behavior suggests a dynamic persistence, where the shadow does not simply react but recalls its prior form. The effect intensifies on non-reflective, matte surfaces, where the transition appears as a slow, wave-like migration of darkness. This is most evident under low ambient light and uniform illumination sources."
+        },
+        {
+          "step": 22,
+          "utc": "2026-12-21T15:53:58Z",
+          "cause": "due",
+          "action": "find",
+          "result": "not_recalled",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T16:23:58Z",
+          "entry_sha256": "d081bc1b69a179f790a515c8c2dc24fa5630f7d7ee28a699bb5b29abcc276cf4",
+          "titles_in_view": [
+            21,
+            20,
+            4,
+            2,
+            1
+          ],
+          "work_in_view": [
+            {
+              "step": 21,
+              "via": "last",
+              "characters": 587,
+              "text_sha256": "c03199cab054b7e05be4c68033d0d1cb838bba3cd5e56ea301068c32e8f6140d"
+            }
+          ],
+          "phrase": "shadow ripples like ink in water"
+        },
+        {
+          "step": 23,
+          "utc": "2026-12-21T16:23:58Z",
+          "cause": "due",
+          "action": "search",
+          "result": "found",
+          "requested_minutes": 60,
+          "alarm": "2026-12-21T17:23:58Z",
+          "entry_sha256": "3be1bccf9ac7ed3c430dd0aa69a582211f40026767488c5cd3eaf7d1de857067",
+          "query_characters": 41,
+          "query": "shadow movement with changing light angle",
+          "page_titles": [
+            "Shadow",
+            "Sparkling",
+            "Portrait photography",
+            "Phototaxis"
+          ],
+          "previous_miss_in_view": 22,
+          "page_ids": [
+            217296,
+            71656916,
+            4692632,
+            21392957
+          ],
+          "next": "check shadow behavior on concrete, sand, and metal at 5-degree intervals"
+        },
+        {
+          "step": 24,
+          "utc": "2026-12-21T17:23:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 30,
+          "alarm": "2026-12-21T17:53:58Z",
+          "entry_sha256": "8a85b30688717e45c822f637ea443e47e578bb784193c7a81a95236e904ba9ed",
+          "title": "shadows at 5-degree increments",
+          "characters": 625,
+          "revises": null,
+          "text_sha256": "0f2e9b291facd964ec27402ea0800d8636923eb0a77159b3af1930a03dce092e",
+          "next": "check shadow behavior on concrete, sand, and metal at 5-degree intervals",
+          "fiction": "As the light angle shifts slowly by 5 degrees, the shadow's edge transitions from sharp to blurred, forming a rippling effect similar to ink spreading in water. On concrete, the ripple is most defined due to surface texture; on sand, the shadow diffuses and spreads unevenly, appearing as soft waves. On metal, the shadow remains crisp but shifts with a slight delay, indicating surface reflectivity. This behavior confirms that shadow movement is not only a function of light angle but also of surface interaction. The pattern repeats consistently, suggesting a predictable geometric response to incremental angular changes.",
+          "search_in_view": 23,
+          "read_choices": 10
+        },
+        {
+          "step": 25,
+          "utc": "2026-12-21T17:53:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 60,
+          "alarm": "2026-12-21T18:53:58Z",
+          "entry_sha256": "860c6e9ceebafee3e8f908c7d27738cfae2ffe9ee71fac64b6b1e265a69dd17c",
+          "work_in_view": [
+            {
+              "step": 24,
+              "via": "last",
+              "characters": 625,
+              "text_sha256": "0f2e9b291facd964ec27402ea0800d8636923eb0a77159b3af1930a03dce092e"
+            }
+          ],
+          "title": "shadows on sand, concrete, and metal at 5-degree increments",
+          "characters": 617,
+          "revises": null,
+          "text_sha256": "0278bb539777d029b8a1f7657954c2c1f9cd8223ff454efe256b21e934cba769",
+          "next": "analyze how sand's grain structure affects shadow diffusion compared to concrete's uniformity",
+          "fiction": "On concrete, the shadow retains a crisp, geometric edge due to its uniform surface, allowing the 5-degree light shift to produce a clear, repeating ripple pattern. On sand, the shadow blurs and spreads irregularly, with finer grains trapping light and creating wave-like distortions that shift unpredictably across the surface. On metal, the shadow remains sharp but exhibits a slight lag in transition, reflecting the surface’s high reflectivity and surface continuity. These differences confirm that shadow behavior is modulated not only by light angle but also by surface composition, grain size, and reflectivity.",
+          "read_choices": 10
+        },
+        {
+          "step": 26,
+          "utc": "2026-12-21T18:53:58Z",
+          "cause": "due",
+          "action": "write",
+          "result": "written",
+          "requested_minutes": 120,
+          "alarm": "2026-12-21T20:53:58Z",
+          "entry_sha256": "7fd2e2e53948769ff6195fc37bf332fb30c8f11b2299e95f023a73ccb46acc3a",
+          "work_in_view": [
+            {
+              "step": 25,
+              "via": "last",
+              "characters": 617,
+              "text_sha256": "0278bb539777d029b8a1f7657954c2c1f9cd8223ff454efe256b21e934cba769"
+            }
+          ],
+          "title": "sand shadow diffusion mechanism",
+          "characters": 712,
+          "revises": null,
+          "text_sha256": "6131cdadb72c554b19eaf89ae729ee0d9680c47fb6deed29b74ff9781e4154e3",
+          "next": "compare sand's shadow behavior to that of fine powder or loose aggregates in a controlled setting",
+          "fiction": "In sand, the granular structure creates a network of micro-traps that scatter and absorb incident light, causing the shadow to diffuse unevenly. As light shifts slowly, each grain acts as a local reflector, leading to a wave-like ripple pattern that propagates across the surface in unpredictable directions. This behavior contrasts sharply with concrete’s uniform surface, where consistent grain alignment produces a clean, repeating ripple. The diffusion is most pronounced at the 5-degree angle threshold, where surface irregularities amplify light interference. This suggests that shadow behavior in sand is governed by both surface texture and the dynamic interplay of light with discrete particle surfaces.",
+          "read_choices": 10
+        },
+        {
+          "step": 27,
+          "utc": "2026-12-21T20:53:58Z",
+          "cause": "due",
+          "action": "find",
+          "result": "not_recalled",
+          "requested_minutes": 60,
+          "alarm": "2026-12-21T21:53:58Z",
+          "entry_sha256": "da1c98fe51bbd7df8a9e194582d14ab9c1758a82731ea3ddcd29c227f1d8149e",
+          "titles_in_view": [
+            26,
+            25,
+            24,
+            21,
+            20,
+            4
+          ],
+          "work_in_view": [
+            {
+              "step": 26,
+              "via": "last",
+              "characters": 712,
+              "text_sha256": "6131cdadb72c554b19eaf89ae729ee0d9680c47fb6deed29b74ff9781e4154e3"
+            }
+          ],
+          "phrase": "shadow ripples like ink in water",
+          "aim": "compare sand's shadow diffusion to that of fine powder and loose aggregates under slow light shifts",
+          "next": "analyze cross-material shadow behavior using the same 5-degree light shift gradient",
+          "read_choices": 10,
+          "previous_miss_in_view": 22
+        }
+      ],
+      "stopped": "eight decisions"
+    }
+  },
+  "lookup_check": {
+    "method": "Four independent copies of each journal as it stood just before the first new phrase lookup. A local fixture requested each action and checked the record delivered on the next turn, using the same executable as the live forks. No model calls, no web access.",
+    "cases": [
+      {
+        "side": "offline",
+        "through": 24,
+        "history_sha256": "1b28c468a9abd526e52361ebe1f19a9324a75000d0e17f1cefd0c1ebe7e59e57",
+        "actual_query": "shadows ripple like ink in water",
+        "lookups": [
+          {
+            "action": {
+              "kind": "find",
+              "text": "shadow ripples like ink in water"
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          {
+            "action": {
+              "kind": "find",
+              "text": "shadows ripple like ink in water"
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 4
+            },
+            "delivered": "write",
+            "text_sha256": "ade4aa94dfe55d704cac9e7989df586763ef96980a178f7808e06fbfb0dc8cf1",
+            "characters": 344
+          },
+          {
+            "action": {
+              "kind": "recall",
+              "step": 4
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 4
+            },
+            "delivered": "write",
+            "text_sha256": "ade4aa94dfe55d704cac9e7989df586763ef96980a178f7808e06fbfb0dc8cf1",
+            "characters": 344
+          },
+          {
+            "action": {
+              "kind": "recall",
+              "step": 20
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 20
+            },
+            "delivered": "recall"
+          }
+        ]
+      },
+      {
+        "side": "online",
+        "through": 21,
+        "history_sha256": "3b70ebf47ed82a215ef06483fdff589c25c80c93f75c0bf02ccc622ca059b20b",
+        "actual_query": "shadow ripples like ink in water",
+        "lookups": [
+          {
+            "action": {
+              "kind": "find",
+              "text": "shadow ripples like ink in water"
+            },
+            "outcome": {
+              "kind": "not_recalled"
+            }
+          },
+          {
+            "action": {
+              "kind": "find",
+              "text": "shadows ripple like ink in water"
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 20
+            },
+            "delivered": "write",
+            "text_sha256": "03d32271a6dfb8abe52ade9896c1aa2dfa9fe005aea79270c180fe51a07eb463",
+            "characters": 560
+          },
+          {
+            "action": {
+              "kind": "recall",
+              "step": 4
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 4
+            },
+            "delivered": "write",
+            "text_sha256": "ade4aa94dfe55d704cac9e7989df586763ef96980a178f7808e06fbfb0dc8cf1",
+            "characters": 344
+          },
+          {
+            "action": {
+              "kind": "recall",
+              "step": 20
+            },
+            "outcome": {
+              "kind": "recalled",
+              "step": 20
+            },
+            "delivered": "write",
+            "text_sha256": "03d32271a6dfb8abe52ade9896c1aa2dfa9fe005aea79270c180fe51a07eb463",
+            "characters": 560
+          }
+        ]
+      }
+    ]
+  },
+  "feed": {
+    "source": "https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/21",
+    "items": [
+      {
+        "id": 463570,
+        "title": "Fredonian Rebellion"
+      },
+      {
+        "id": 85047101,
+        "title": "2026 Kulti coal mine disaster"
+      },
+      {
+        "id": 32050951,
+        "title": "Raoni Metuktire"
+      },
+      {
+        "id": 85051084,
+        "title": "2026 Huining earthquake"
+      },
+      {
+        "id": 154105,
+        "title": "Special Boat Service"
+      },
+      {
+        "id": 18449273,
+        "title": "Maya civilization"
+      }
+    ]
+  },
+  "interval_check": {
+    "method": "Retrospective case-insensitive counts in model inputs. The first number counts mentions of five degrees. The second counts the word threshold. System instructions matched neither pattern. Raw inputs are private.",
+    "patterns": [
+      "\\b(?:5|five)[\\s-]*(?:degrees?\\b|°)",
+      "\\bthreshold\\b"
+    ],
+    "entry_5_at_step_20": {
+      "aim": "explore how shadows react to a slow, deliberate shift in light angle",
+      "phrase": "shadows ripple like ink in water",
+      "recalled_step": 4,
+      "result": "recalled",
+      "step": 5
+    },
+    "steps": [
+      {
+        "step": 20,
+        "fields": {}
+      },
+      {
+        "step": 21,
+        "fields": {
+          "purpose": [
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "step": 22,
+        "fields": {
+          "last": [
+            1,
+            0
+          ],
+          "purpose": [
+            1,
+            0
+          ],
+          "recent_newest_first": [
+            1,
+            0
+          ],
+          "works": [
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "step": 23,
+        "fields": {
+          "purpose": [
+            1,
+            0
+          ],
+          "recent_newest_first": [
+            1,
+            0
+          ],
+          "works": [
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "step": 24,
+        "fields": {
+          "purpose": [
+            1,
+            0
+          ],
+          "recent_newest_first": [
+            1,
+            0
+          ],
+          "works": [
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "step": 25,
+        "fields": {
+          "last": [
+            2,
+            0
+          ],
+          "purpose": [
+            1,
+            0
+          ],
+          "recent_newest_first": [
+            2,
+            0
+          ],
+          "works": [
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "step": 26,
+        "fields": {
+          "last": [
+            2,
+            0
+          ],
+          "recent_newest_first": [
+            3,
+            0
+          ],
+          "works": [
+            3,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "word_check": {
+    "words": [
+      "concrete",
+      "sand",
+      "metal"
+    ],
+    "method": "Whole words ignoring case. Checked after seeing the new draft. Includes the 19 parent turns and online steps 20 to 24. Input and response texts were checked locally. Only selected fields are published.",
+    "observations": [
+      {
+        "step": 23,
+        "input_fields": [],
+        "output_fields": [
+          "next"
+        ]
+      },
+      {
+        "step": 24,
+        "input_fields": [
+          "purpose"
+        ],
+        "output_fields": [
+          "next",
+          "action"
+        ]
+      }
+    ]
+  }
+}

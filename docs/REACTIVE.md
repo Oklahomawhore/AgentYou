@@ -79,7 +79,7 @@ In the language model’s recent summaries, a local lookup normally keeps its ex
 
 If step 3 found a piece at step 2, recalling step 3 opens the lookup. To revise the piece the model must see its text, for example by recalling step 2. Following the links is its own choice. [See the eight turns and six pairs.](lookup-history.json)
 
-When an action fails, its outcome still appears in the journal. Its plan does not replace the last successful plan. A Jev rest has no plan of its own. If either leaves the process using an older aim and note, both models see `purpose.recorded_step`, the step that supplied them. For example, after a successful search at step 8 and failed searches at steps 9–21, step 22 sees the failure at step 21 and the goal from step 8. It can request any of the intervening steps by number.
+When an action fails, its outcome still appears in the journal. Its plan does not replace the last successful plan. A Jev rest has no plan of its own. If either leaves the process using an older aim and note, both models see `purpose.recorded_step`, the step that supplied them. In [a replay of one day online](DAY.md#english), a successful search at step 8 was followed by failed searches at steps 9–21. At step 22 the latest failure is from step 21 and the goal is from step 8. It can request any of the intervening steps by number.
 
 A numbered `recall` can also answer “what was I trying to do then?” In the [room journal](missed-phrase.json), step 19 proposed moving the light and watching it for ten minutes. The recorded action was a text lookup. It missed.
 
@@ -93,7 +93,7 @@ After two or more consecutive misses for exactly the same phrase, the host sets 
 
 A [test with two forks](../crates/yourself-server/src/tests.rs) showed why the grouping matters. One had looked for “blue door” four times. The other had looked for “green door” twice, then “blue door” twice. At the next wake, the old code sent identical requests to each of the two model interfaces for both histories.
 
-The newest entry of each such run now carries `same_phrase_misses`. The first fork sees **4**. The second sees **2** at each of two different steps. The count covers only the last 16 steps. Jev gets the newest four summaries, so it can see the count without the phrase. Starting from [the 19-step journal](missed-phrase.json), step 20 sees **14**. The host leaves the journal and the choice to try again intact. The experiments below predate this count.
+The newest entry of each such run now carries `same_phrase_misses`. The first fork sees **4**. The second sees **2** at each of two different steps. The count covers only the last 16 steps. Jev gets the newest four summaries, so it can see the count without the phrase. Starting from [the 19-step journal](FORKS.md#english), step 20 sees **14**. The host leaves the journal and the choice to try again intact. The experiments below predate this count.
 
 In 0.6.3 the old phrases came back in the summaries after a different action. In a real fork, all fourteen copies returned just as the draft became visible. The two earlier tests below describe that version.
 
@@ -140,6 +140,10 @@ Sometimes only the ranking changes. The latest summary’s `reordered_results_fr
 On a repeat, or after a phrase lookup returns `not_recalled`, the journal checks whether the latest query contains a complete title it read before. The title must be bounded by spaces or the ends of the query. SQLite ignores ASCII case. Only the most recent matching read appears in `earlier_read`, with its original step, excerpt and revision link.
 
 The lookup leaves the previous outcome intact and makes no network request. With the web enabled, the model can choose to fetch the current introduction even after the article leaves the daily feed. The host omits a title if it points to two different page IDs. See the [two journals and paired trials](FIELD-TEST.md#english).
+
+In a local test, the process read “High tide.” and chose to watch the page. A later edit said “Low tide.” and added a section called Boats. That edit woke the process. It wrote a note, then looked up a longer phrase containing the page title. The phrase was absent. Until 0.6.4 the title brought back “High tide.” because the record of the edit was filed with the note.
+
+Now a lookup by title checks both articles the process chose to read and edits that woke it. If both match in the same step, it uses the higher revision number. For equal revisions, the passage it chose takes precedence. In the test, “Low tide.” and the Boats heading came back. Only a separate read fetched the section. The page, clock and decisions were simulated on loopback.
 
 ## Did the text change?
 

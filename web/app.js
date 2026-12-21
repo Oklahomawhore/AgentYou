@@ -5,6 +5,8 @@ const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
+const twins = require('../docs/forks.json');
+const room = require('../docs/missed-phrase.json').room;
 const night = require('../docs/overnight.json');
 const firstWake = require('../docs/first-wake.json');
 const { starts } = require('../docs/own-notes.json');
@@ -37,16 +39,20 @@ function comparison(c) {
       </table>`;
 }
 
+function piece(label, title, text) {
+  return `<details>
+          <summary><span>${esc(label)}</span> <i lang="en">${esc(title)}</i></summary>
+          <blockquote lang="en">${esc(text)}</blockquote>
+        </details>`;
+}
+
 function manuscripts(c) {
   const originals = writing.run.turns.slice(0, 2).map(w => w.plan.action);
   const drafts = writing.comparison.pairs
     .filter(p => p.candidate.outcome.kind === 'written')
     .map(p => p.candidate.action);
   function group(label, kind, texts) {
-    const entries = texts.map((work, i) => `<details>
-          <summary><span>${esc(kind)} ${i + 1}</span> <i lang="en">${esc(work.title)}</i></summary>
-          <blockquote lang="en">${esc(work.text)}</blockquote>
-        </details>`);
+    const entries = texts.map((work, i) => piece(`${kind} ${i + 1}`, work.title, work.text));
     return `<h3>${esc(label)}</h3>\n        ${entries.join('\n        ')}`;
   }
   return `${group(c.originals, c.piece, originals)}
@@ -87,6 +93,23 @@ function archive(locale) {
       : w.result === 'failed' ? `<b>${detail}</b>` : `<span>${detail}</span>`;
     return `<li><time datetime="${d}">${stamp}</time>${content}</li>`;
   });
+  const original = room[3].plan.action;
+  const [newDraft, , , search] = twins.sides.online.turns;
+  const paths = ['offline', 'online'].map(side => {
+    const { turns, stopped } = twins.sides[side];
+    const choices = c.clock[side];
+    if (turns.length !== choices.length) throw Error(`Missing ${side} clock entry`);
+    const log = new Map(turns.map((turn, i) => [turn.utc, choices[i]]));
+    return { log, last: turns.at(-1).utc, stopped };
+  });
+  const times = [...new Set(paths.flatMap(({ log }) => [...log.keys()]))].sort();
+  const hour = times.map(time => {
+    const cells = paths.map(({ log, last, stopped }) => {
+      const idle = time > last && stopped === 'eight decisions' ? c.clock.over : c.clock.idle;
+      return `<td>${esc(log.get(time) ?? idle)}</td>`;
+    }).join('');
+    return `<tr><th scope="row"><time datetime="${esc(time)}">${esc(time.slice(11, 19))}</time></th>${cells}</tr>`;
+  });
   const title = esc(c.title.replace('<br>', zh ? '' : ' ')) + ' · AgentYou';
   return `<!doctype html>
 <html lang="${zh ? 'zh-CN' : 'en'}">
@@ -122,6 +145,7 @@ function archive(locale) {
       <p class="label">${c.label} &nbsp; / &nbsp; <time datetime="${report.date}">${report.date}</time></p>
       <h1>${c.title}</h1>
       <p class="intro">${c.intro}</p>
+      <a href="#two-clocks">${c.followForks} <span aria-hidden="true">↓</span></a>
     </div>
     <figure>
       <img src="demo/dial.svg" width="464" height="464" alt="${c.records}">
@@ -173,6 +197,36 @@ function archive(locale) {
     <div class="ledger branches">
       ${comparison(c)}
       <a href="overnight.json">${c.pathsData} ↗</a>
+    </div>
+  </section>
+  <section id="two-clocks" class="observation">
+    <div>
+      <p class="label">${c.split}</p>
+      <h2>${c.withWiki}</h2>
+      <p>${c.oneLamp}</p>
+      <p>${c.twoAlarms}</p>
+      <dl>
+        <dt>${c.toWiki}</dt>
+        <dd lang="en">${esc(search.query)}</dd>
+        <dt>${c.toSelf}</dt>
+        <dd lang="en">${esc(search.next)}</dd>
+      </dl>
+      <p>${c.materials}</p>
+      <p>${c.threshold}</p>
+      <a href="${repo}/blob/master/docs/FORKS.md${zh ? '' : '#english'}">${c.forkReport} ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3 id="forkHour">${c.forkHour} <span>${twins.start.slice(0, 10)} UTC</span></h3>
+      <table aria-labelledby="forkHour" aria-describedby="stop-rule">
+        <thead><tr><th scope="col">${c.at}</th><th scope="col">${c.noWeb}</th><th scope="col">${c.wiki}</th></tr></thead>
+        <tbody>${hour.join('\n')}</tbody>
+      </table>
+      <p id="stop-rule">${c.stopRule}</p>
+      <h3 class="drafts">${c.sameTitle}</h3>
+      <p>${c.findTitle}</p>
+      ${piece(c.oldStep, original.title, original.text)}
+      ${piece(c.newStep, newDraft.title, newDraft.fiction)}
+      <a href="forks.json">${c.bothRecords} ↗</a>
     </div>
   </section>
   <section class="observation" id="seven">
@@ -233,6 +287,7 @@ function archive(locale) {
   <span>${c.archive} · AgentYou</span>
   <a href="${repo}/blob/master/docs/REACTIVE.md#a-short-observation">${c.run} ↗</a>
   <a href="${repo}/tree/master/crates/yourself-server/src">${c.code} ↗</a>
+  <a href="${repo}">${c.star} ↗</a>
 </footer>
 </body>
 </html>\n`;

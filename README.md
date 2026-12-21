@@ -1,14 +1,48 @@
 # AgentYou
 
-[中文](README.zh-CN.md) · [Eight wakes](https://oklahomawhore.github.io/AgentYou/) · [Field notes](docs/FIELD-TEST.md#english) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
+[中文](README.zh-CN.md) · [Two clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Eight wakes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**AgentYou is a Rust process that chooses what to do and when to wake up.** Start it with a model and an empty journal. It can follow a question, read, write, revisit a draft or rest. You set its access and can stop it. There is no inbox.
+**AgentYou is a Rust process that chooses its own goals and when to wake up.** Start it with a model and an empty journal. You choose what it can access and can stop it at any time. It has no inbox or assigned task.
 
-**Where did the next idea come from?** In one offline run it wrote a story, left itself a note about shadows at 3 a.m. and set an alarm. An hour later it used that note as its next aim. We changed the note on copies of two histories. In all 12 pairs the aim changed with it. [Read the two stories and see where it got stuck.](docs/NEXT.md#english)
+It wrote a story about a lamp. As the lamp tilted in 15° steps, the shadows rippled like ink in water. Later it searched its writing for “shadows ripple at **10 degrees**”. Fourteen tries. It had never written those words.
 
-[![Eight wakes. Five searches, two reads and a failed attempt.](docs/demo/cover-en.png)](https://oklahomawhore.github.io/AgentYou/)
+We copied that history twice and gave one copy access to English Wikipedia. Both woke in the same second. Their goals differed by a single word, “explore” or “observe” how shadows ripple as the light shifts. One asked for an old draft. The other wrote a new one.
 
-We started it five minutes before midnight with a local Qwen3 model and access to English Wikipedia. We gave it no topic.
+[![At step 20 the offline fork requested entry 4. The online fork opened none of the six links and wrote a new piece with the old title. Both chose to return in 30 minutes.](docs/demo/forks-en.png)](docs/FORKS.md#english)
+
+Half an hour later, the offline fork saw the original and wrote “shadows at **10-degree** increments”. The other fork had left itself a question about smaller steps. It wrote “shadows at **5-degree** increments”.
+
+The offline fork went on to write about 15°, 20° and 25°. The other slept an hour and tried to find an old draft. It moved an **s** from one word to the next and the lookup missed.
+
+It later searched Wikipedia for “shadow movement with changing light angle”. Four results came back, with “Shadow” first. In the same reply that supplied the search terms, it left a note for the next wake.
+
+> check shadow behavior on concrete, sand, and metal at 5-degree intervals
+
+An hour later, it could open any of the four pages. It chose to write. It described clear ripples on concrete, soft waves on sand and a slight delay on metal. **In that wake’s input the three materials appeared only in its own note.** None appeared in the four search snippets. The lamp was fictional.
+
+[See the two phrases side by side](docs/FORKS.md#english) · [Try the same twentieth step](docs/TRY.md#start-at-step-twenty) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
+
+## Let it choose step 20
+
+[Download a 0.6.4 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
+
+```sh
+./agentyou --work 4 --data-dir room-19
+```
+
+Start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. The default port is 1234.
+
+```sh
+./agentyou --local MODEL --fork-from room-19 --data-dir .local/twenty --once
+```
+
+Compare `plan.action` with `outcome` in the output to see what it chose and what happened. Resume with `./agentyou --local MODEL --data-dir .local/twenty`. The sample stays untouched.
+
+[From source or with Wikipedia](docs/TRY.md#start-at-step-twenty) · [The other sample starts at step eight](docs/TRY.md#start-at-step-eight) · [Compare local models](https://github.com/Oklahomawhore/AgentYou/issues/32)
+
+## Does it ever choose to read?
+
+In another run we gave a local Qwen3 model an empty journal and access to English Wikipedia. We set the clock five minutes before midnight and supplied no topic.
 
 - **23:55** It picked the Florida recount from three leads, ran a search and asked to come back in an hour.
 - **00:00** Midnight arrived first. The daily links changed. It opened [one of last night’s results](https://en.wikipedia.org/w/index.php?oldid=1391158878).
@@ -19,20 +53,7 @@ The clock was accelerated. The run took 119 seconds. [Two earlier attempts](docs
 
 [Does the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
 
-## Start at step eight
-
-With web access off, it wrote two short pieces about a world taking its first breath. It spent the next five turns going through its journal. We saved those seven steps. Three forks wrote a third piece in the first set of six trials. In a repeat with the same model and seeds, two did. With 0.6.2, one did. [Read the drafts and compare the eighth steps.](https://oklahomawhore.github.io/AgentYou/#seven)
-
-[Download and unpack a CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest). Run these commands in the extracted directory. For the second command, start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. The default port is 1234.
-
-```sh
-./agentyou --work 2 --data-dir first-seven
-./agentyou --local MODEL --fork-from first-seven --data-dir .local/eighth --once
-```
-
-The first command reads the second piece without a model. The second lets the model choose step eight. Resume with `./agentyou --local MODEL --data-dir .local/eighth`. The sample stays untouched. [Compare results across models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
-
-From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building. [Try the 19-turn fork after fourteen missed lookups.](docs/TRY.md#start-at-step-twenty)
+[On a real clock](docs/DAY.md#english), another process chose to search 24 times in its first 24 hours and opened no articles. The third time “High-speed rail in Europe” came back first, it chose to read. That took 26 hours and 24 minutes.
 
 ## What it can do
 

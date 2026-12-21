@@ -126,6 +126,48 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
   });
 }
 
+test('both clocks show the inherited start, the extra wake and the shared alarm', async () => {
+  const { start, sides } = JSON.parse(await readFile(new URL('forks.json', docs), 'utf8'));
+  const { room } = JSON.parse(await readFile(new URL('missed-phrase.json', docs), 'utf8'));
+  const [a, b, c, d, e, lookup] = sides.offline.turns;
+  const [x, y, z, search] = sides.online.turns;
+  assert.deepEqual([a.utc, x.utc, b.utc, y.utc], [start, start, a.alarm, a.alarm]);
+  assert.equal(c.utc, b.alarm);
+  assert.ok(c.utc < y.alarm);
+  assert.equal(c.alarm, y.alarm);
+  assert.deepEqual([d.utc, z.utc, z.result], [c.alarm, c.alarm, 'not_recalled']);
+  assert.deepEqual([e.utc, search.utc, search.result], [d.alarm, z.alarm, 'found']);
+  assert.equal(search.page_titles[0], 'Shadow');
+  assert.deepEqual([lookup.utc, lookup.alarm, lookup.returned_step], [e.alarm, search.alarm, 4]);
+  for (const file of ['index.html', 'zh.html']) {
+    assert.match(pages[file], /<section class="opening">[\s\S]*?href="#two-clocks"/);
+    const section = pages[file].split('<section id="two-clocks"')[1].split('</section>')[0];
+    assert.ok(section.includes('href="forks.json"'));
+    assert.ok(section.includes(search.page_titles[0]));
+    assert.match(section, /aria-describedby="stop-rule"/);
+    assert.match(section, /id="stop-rule">[^<]*(eight hours|八小时)/);
+    assert.ok(pages[file].includes('<footer>') && pages[file].split('<footer>')[1].includes('href="https://github.com/Oklahomawhore/AgentYou"'));
+    assert.match(section, /strongest at 5°|5 度时最明显/);
+    assert.match(section, /Same phrase, same miss|又查了同一句，没找到/);
+    assert.equal(sides.online.turns.at(-1).phrase, z.phrase);
+    assert.equal(Date.parse(sides.online.turns[6].utc) - Date.parse(sides.online.turns[4].utc), 90 * 60 * 1000);
+    const stopped = file === 'zh.html' ? '观察结束' : 'Run ended';
+    const asleep = file === 'zh.html' ? '还没醒' : 'Still asleep';
+    assert.ok(section.includes(`<td>${asleep}</td>`));
+    const row = section.split(`datetime="${sides.offline.turns.at(-1).alarm}"`)[1].split('</tr>')[0];
+    assert.ok(row.includes(`<td>${stopped}</td>`));
+    const lines = [...section.matchAll(/<dd lang="en">([^<]+)<\/dd>/g)];
+    assert.deepEqual(lines.map(m => m[1]), [search.query, search.next]);
+    const fiction = [...section.matchAll(/<blockquote lang="en">([^<]+)<\/blockquote>/g)];
+    assert.deepEqual(fiction.map(m => m[1]), [room[3].plan.action.text, x.fiction]);
+    assert.match(section, /<td>[^<]*25[ °][^<]*<\/td><td>[^<]*4 [^<]*<\/td>/);
+    const stamps = [...section.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
+    const times = [...new Set(Object.values(sides).flatMap(side => side.turns.map(t => t.utc)))].sort();
+    assert.deepEqual(stamps.map(m => m.slice(1)), times.map(t => [t, t.slice(11, 19)]));
+    assert.match(section, /<td>[^<]*10[ °][^<]*<\/td><td>[^<]*5[ °][^<]*<\/td>/);
+  }
+});
+
 test('two real clocks diverge after one inherited search, then meet at midnight', async () => {
   const { clock, original, fork, earlier_build } = JSON.parse(await readFile(new URL('overnight.json', docs), 'utf8'));
   assert.equal(clock, 'system');

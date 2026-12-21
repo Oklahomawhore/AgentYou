@@ -286,20 +286,31 @@ impl Journal {
             None
         };
         let Some(query) = cue else { return Ok(None) };
-        let raw: Option<String> = self
+        // An edit that woke us is also a reading, even if we then wrote
+        // something or opened another article in the same turn.
+        let found: Option<(i64, String)> = self
             .db
             .query_row(
-                "SELECT entry FROM turns WHERE done AND entry->>'$.outcome.kind'='read'
-                 AND CASE WHEN ?2 THEN entry->>'$.outcome.title'=?1
-                     ELSE instr(' ' || lower(?1) || ' ', ' ' || lower(entry->>'$.outcome.title') || ' ') END
-                 ORDER BY id DESC LIMIT 1",
+                "WITH articles(step, title, article, chosen) AS (
+                     SELECT id, entry->>'$.outcome.title', entry->'$.outcome', 1
+                     FROM turns WHERE done AND entry->>'$.outcome.kind'='read'
+                     UNION ALL
+                     SELECT id, entry->>'$.update.article.title', entry->'$.update.article', 0
+                     FROM turns WHERE done AND entry->>'$.update.article.title' IS NOT NULL
+                 )
+                 SELECT step, article FROM articles
+                 WHERE CASE WHEN ?2 THEN title=?1
+                     ELSE instr(' ' || lower(?1) || ' ', ' ' || lower(title) || ' ') END
+                 ORDER BY step DESC, article->>'$.revision' DESC, chosen DESC LIMIT 1",
                 params![query, retry],
-                |row| row.get(0),
+                |row| Ok((row.get(0)?, row.get(1)?)),
             )
             .optional()?;
-        let Some(raw) = raw else { return Ok(None) };
-        let t: Value = serde_json::from_str(&raw)?;
-        Ok(Some(json!({"step":t["step"],"result":t["outcome"]})))
+        let Some((step, raw)) = found else {
+            return Ok(None);
+        };
+        let result: Value = serde_json::from_str(&raw)?;
+        Ok(Some(json!({"step":step,"result":result})))
     }
 
     pub fn due(&self) -> Result<i64> {
