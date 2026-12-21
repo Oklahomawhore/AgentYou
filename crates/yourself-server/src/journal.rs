@@ -532,23 +532,27 @@ impl Journal {
                 scene["earlier_read"] = read;
             }
         }
-        // An unchanged journal cannot answer the same failed lookup differently.
-        // Keep the question in last and the step numbers available for recall.
-        // Let the next decision see the outcome without rehearsing this plan.
-        let misses = index
-            .iter()
-            .take_while(|t| {
-                t["result"] == "not_recalled" && t["phrase"] == scene["last"]["action"]["text"]
-            })
-            .count();
-        if misses >= 2 {
-            for entry in index[..misses].iter_mut().filter_map(Value::as_object_mut) {
+        // Keep the step and outcome for every miss. The last action and
+        // explicit recall still show the exact query. Repeated misses stay
+        // brief when a later action brings a different result into view.
+        for run in index.chunk_by_mut(|a, b| {
+            a["result"] == "not_recalled"
+                && b["result"] == "not_recalled"
+                && a["phrase"].is_string()
+                && a["phrase"] == b["phrase"]
+        }) {
+            if run.len() < 2 {
+                continue;
+            }
+            if run[0]["step"] == scene["last"]["step"] {
+                if let Some(view) = scene.as_object_mut() {
+                    view.remove("purpose");
+                    view.remove("method");
+                }
+            }
+            for entry in run.iter_mut().filter_map(Value::as_object_mut) {
                 entry.remove("phrase");
                 entry.remove("aim");
-            }
-            if let Some(view) = scene.as_object_mut() {
-                view.remove("purpose");
-                view.remove("method");
             }
         }
         scene["recent_newest_first"] = json!(index);

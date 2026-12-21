@@ -43,6 +43,12 @@ B 第四次醒来给一篇稿子取名《影子像水里的墨一样漾开》（
 
 [原进程的前 19 步、20 对单步比较和 40 步续跑](missed-phrase.json) · [程序怎样保留记录](REACTIVE.md#what-if-it-keeps-looking-for-a-sentence-it-never-wrote)
 
+**真把这 19 步分出去呢？** 12 月 21 日 11:52 UTC，我们用[发布的 0.6.3](https://github.com/Oklahomawhore/AgentYou/releases/tag/v0.6.3)接上同一个本机模型，复制 B 的记录，让两边按各自的时间继续。分身先翻第 4 步。半小时后它看到了那篇提到 15 度的正文，仍然查了两次 10 度。13:22，它干脆写了篇 631 个字符的文字，描写灯转到 10 度时影子像水波一样散开。原进程在 12 点和 13 点都还在查同一句话。
+
+人做了复制。分身写出了新稿，却没有真的转动一盏灯。两边的版本和醒来时间也不同。[从同样的 19 步再分一份](TRY.md#从第二十步开始)
+
+我们检查了分身当时看到的内容。原稿旁边，过去没找到的那句话在摘要里一连出现了 14 次。现在这几条摘要只保留每步的编号和结果。两个版本各走 80 步，用旧词再查空的次数从 34 降到 24。单看后来补测的六段经历，两边各查空了 29 次。它有时只是换了个说法。[逐步看 160 次选择](miss-replay.csv) · [怎么数的](REACTIVE.md#after-a-change-of-course)
+
 ## English
 
 ### Who picked three in the morning?
@@ -89,3 +95,9 @@ After two consecutive misses for the same phrase, the new version shows the last
 We continued for four steps from each of five starting points. The previous version missed 20 times. The new one missed 13 times, wrote three pieces, recovered three pieces and retrieved one lookup record. In one continuation the model recovered a piece and then missed the same phrase three more times. It had no lamp, camera or sensors. The angles existed only in the writing.
 
 [First 19 original steps, 20 single-step pairs and 40 follow-up steps](missed-phrase.json) · [What the next turn sees](REACTIVE.md#what-if-it-keeps-looking-for-a-sentence-it-never-wrote)
+
+**What did an actual fork do?** At 11:52 UTC on 21 December, we copied B’s first 19 turns into [the 0.6.3 release](https://github.com/Oklahomawhore/AgentYou/releases/tag/v0.6.3) with the same local model. Each process set its own alarms. The fork requested step 4. Half an hour later it saw the piece mentioning 15 degrees. It tried the 10-degree phrase twice more. At 13:22 it wrote 631 characters about the shadow spreading like a wave at 10 degrees. At noon and 13:00 the original was still looking for those same words.
+
+The fork produced a new piece. It had no way to tilt a lamp. The builds and wake times also differed. [Fork those 19 steps](TRY.md#start-at-step-twenty)
+
+When the fourth piece came back into view, the summaries also brought back fourteen copies of the failed phrase. Those summaries now keep the step numbers and outcomes. In 80 steps per version, repeat misses went from 34 to 24. On the six later starting points both versions still missed 29 times. It sometimes just changed the wording. [All 160 decisions](miss-replay.csv) · [Counting rules](REACTIVE.md#after-a-change-of-course)

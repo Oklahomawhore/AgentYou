@@ -1380,14 +1380,15 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
         miss("blue door"),
         miss("blue door"),
         completion(json!({"kind":"find","text":"blackbird"})),
+        completion(json!({"kind":"recall","step":4})),
         completion(json!({"kind":"rest"})),
     ]);
     let model = Models::local(port, "test")?;
-    for n in 0..7 {
+    for n in 0..8 {
         tick(&h, &offline, &model, n * 1200).await?.unwrap();
     }
     let calls: Vec<_> = requests.try_iter().collect();
-    assert_eq!(calls.len(), 7);
+    assert_eq!(calls.len(), 8);
     let different = calls[3].scene();
     assert_eq!(different["purpose"]["next"], "look outside");
     assert_eq!(different["method"]["hypothesis"], "check the handle");
@@ -1410,7 +1411,19 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
     assert_eq!(next["recalled"]["action"]["text"], "A blackbird");
     assert_eq!(next["purpose"]["aim"], "collect echoes");
     assert_eq!(next["method"]["hypothesis"], "check the handle");
-    assert_eq!(next["recent_newest_first"][1]["phrase"], "blue door");
+    assert!(!next.to_string().contains("blue door"));
+    assert_eq!(next["recent_newest_first"][4]["phrase"], "green door");
+    for (i, step) in [(1, 5), (2, 4), (3, 3)] {
+        assert_eq!(
+            next["recent_newest_first"][i],
+            json!({"step":step, "result":"not_recalled"})
+        );
+    }
+    let recalled = calls[7].scene();
+    assert_eq!(recalled["recalled"]["step"], 4);
+    assert_eq!(recalled["recalled"]["action"]["text"], "blue door");
+    assert_eq!(recalled["recalled"]["result"]["kind"], "not_recalled");
+    assert_eq!(recalled.to_string().matches("blue door").count(), 1);
     Ok(())
 }
 

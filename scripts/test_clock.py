@@ -70,10 +70,25 @@ class ClockTest(unittest.TestCase):
                 })
 
     def test_public_sample_stops_before_the_eighth_decision(self):
+        source = json.loads((ROOT / "docs" / "lookup-history.json").read_bytes())
+        self.check_sample(["first_seven.py"], "first-seven", source["run"]["turns"][:7], [2, 1])
+
+    def test_room_fork_starts_after_fourteen_identical_misses(self):
+        turns = json.loads((ROOT / "docs" / "missed-phrase.json").read_bytes())["room"]
+        self.assertEqual(len(turns), 19)
+        view = self.check_sample(["fork_sample.py", "room-19"], "room-19", turns, [4, 2, 1])
+        self.assertEqual(view["last"]["action"]["text"], "shadows ripple at 10 degrees")
+        self.assertNotIn("purpose", view)
+        self.assertNotIn("method", view)
+        self.assertEqual(view["recent_newest_first"][:14], [
+            {"step": i, "result": "not_recalled"} for i in range(19, 5, -1)
+        ])
+
+    def check_sample(self, command, name, expected, works):
         with TemporaryDirectory() as tmp:
-            source = Path(tmp) / "first-seven"
+            source = Path(tmp) / name
             branch = Path(tmp) / "branch"
-            script = [sys.executable, ROOT / "scripts" / "first_seven.py"]
+            script = [sys.executable, ROOT / "scripts" / command[0], *command[1:]]
             subprocess.run(script, cwd=tmp, check=True, capture_output=True)
             db = source / "life.sqlite"
             before = db.read_bytes()
@@ -84,15 +99,14 @@ class ClockTest(unittest.TestCase):
                 "--fork-from", source, "--data-dir", branch,
             ])
             self.assertEqual(len(scenes), 1)
-            self.assertEqual((rows[0]["step"], rows[0]["cause"]), (8, "fork"))
+            self.assertEqual((rows[0]["step"], rows[0]["cause"]), (len(expected) + 1, "fork"))
             self.assertEqual(rows[0]["outcome"], {"kind": "rested"})
-            self.assertEqual(scenes[0]["last"]["step"], 7)
-            self.assertEqual([work["step"] for work in scenes[0]["works"]], [2, 1])
+            self.assertEqual(scenes[0]["last"]["step"], len(expected))
+            self.assertEqual([work["step"] for work in scenes[0]["works"]], works)
             self.assertFalse(scenes[0]["web"])
             self.assertEqual(db.read_bytes(), before)
             journal = subprocess.check_output([
                 "cargo", "run", "--quiet", "--locked", "--", "--journal", "--data-dir", branch,
             ], cwd=ROOT, timeout=180)
-            original = json.loads((ROOT / "docs" / "lookup-history.json").read_bytes())
-            self.assertEqual([json.loads(line) for line in journal.splitlines()],
-                             original["run"]["turns"][:7] + rows)
+            self.assertEqual([json.loads(line) for line in journal.splitlines()], expected + rows)
+            return scenes[0]

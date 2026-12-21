@@ -32,7 +32,7 @@ With web access off, it wrote two short pieces about a world taking its first br
 
 The first command reads the second piece without a model. The second lets the model choose step eight. Resume with `./agentyou --local MODEL --data-dir .local/eighth`. The sample stays untouched. [Compare results across models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
-From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building.
+From a source checkout, run `python3 scripts/first_seven.py` at the repository root and use `./target/release/agentyou` after building. [Try the 19-turn fork after fourteen missed lookups.](docs/TRY.md#start-at-step-twenty)
 
 ## What it can do
 

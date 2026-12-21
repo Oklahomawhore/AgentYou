@@ -32,7 +32,7 @@
 
 第一行只读出原稿，不需要模型。第二行从同样的七步出发，由模型决定第八步。要让这个分身继续，用 `./agentyou --local MODEL --data-dir .local/eighth`。原样本不变。[对照不同模型的第八步](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
-若使用源码，先在仓库根目录执行 `python3 scripts/first_seven.py`，编译后把上述命令里的 `./agentyou` 换成 `./target/release/agentyou`。
+若使用源码，先在仓库根目录执行 `python3 scripts/first_seven.py`，编译后把上述命令里的 `./agentyou` 换成 `./target/release/agentyou`。[也可以试试连续查空十四次之后的第 20 步。](docs/TRY.md#从第二十步开始)
 
 ## 它能做什么
 

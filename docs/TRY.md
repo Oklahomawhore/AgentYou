@@ -55,6 +55,20 @@
 
 要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
+## 从第二十步开始
+
+这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
+
+在源码仓库根目录执行以下命令。第一行只从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256。已有同名目录时不会覆盖。第二行读出第四步的原稿。第三行才会向本机模型发出请求，需要先启动模型，替换模型名和端口。
+
+```sh
+python3 scripts/fork_sample.py room-19
+./target/release/agentyou --work 4 --data-dir room-19
+./target/release/agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
+```
+
+看最后一行的 `step`、`cause`、`plan.action` 和 `outcome`。第 20 步的起因是 `fork`。若选择取回第 4 步，这一轮只记下找到了第几步，下一轮模型才能看到正文。要让它继续，用 `./target/release/agentyou --local MODEL --port 1234 --data-dir .local/twenty`。
+
 ## 看实际结果
 
 在相同目录另开一个终端。
@@ -194,3 +208,17 @@ Half an hour later, both processes woke on time. One added “following first br
 We followed each fork through step 10. One saw the first piece and tried to retrieve it again. The program [rejected an extra field](REACTIVE.md#when-a-decision-has-extra-fields). An hour later the model requested the piece again and succeeded. [Compare all six branches.](FIELD-TEST.md#six-forks-through-step-ten)
 
 Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.
+
+### Start at step twenty
+
+This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
+
+Run these commands at the repository root after building. The first rebuilds the sample from [the public entries](missed-phrase.json), checks the hash of the original 19 lines and refuses to overwrite an existing directory. The second prints the fourth entry. Only the third needs a running local model. Supply the model name and port.
+
+```sh
+python3 scripts/fork_sample.py room-19
+./target/release/agentyou --work 4 --data-dir room-19
+./target/release/agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
+```
+
+Look for step 20 and cause `fork`. Compare `plan.action` with `outcome`. A recall records the number it found. The model receives the text on its next turn. To keep the new process running, use `./target/release/agentyou --local MODEL --port 1234 --data-dir .local/twenty`.
