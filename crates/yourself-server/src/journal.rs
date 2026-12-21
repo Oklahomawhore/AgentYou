@@ -228,7 +228,7 @@ impl Journal {
                         (entry->>'$.attention' IS NOT 'rest' OR entry->>'$.update' IS NOT NULL)
                     ORDER BY id DESC LIMIT 1
                 ) WHERE entry->>'$.outcome.kind'='recalled' OR entry->>'$.attention'='rest'
-                   OR (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches'))",
+                   OR (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled'))",
                 [step - 1],
                 |r| r.get(0),
             )
@@ -236,11 +236,17 @@ impl Journal {
         let Some(raw) = raw else { return Ok(()) };
         let mut turn = observed(serde_json::from_str(&raw)?);
         let paused = turn["attention"] == "rest";
-        if !paused && turn["outcome"]["kind"] != "recalled" {
+        let recalled = turn["outcome"]["kind"] == "recalled";
+        // A lookup can share a step with the edit that prompted it. After a
+        // pause, last no longer carries that edit alongside the older text.
+        let pending_edit = turn["step"] != step - 1 && turn["update"].is_object();
+        if !paused && (!recalled || pending_edit) {
             let mut result = action_result(&turn);
             result["observed_at"] = turn["time"].take();
             scene["before_pause"] = result;
-            return Ok(());
+            if !recalled {
+                return Ok(());
+            }
         }
         let source = if paused { "update" } else { "outcome" };
         let step = turn[source]["step"].as_i64().ok_or("missing source step")?;

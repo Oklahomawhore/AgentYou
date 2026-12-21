@@ -506,6 +506,7 @@ async fn a_jev_pause_does_not_consume_a_requested_recall() -> Result<()> {
     let after = requests[7].scene();
     assert_eq!(after["last"]["result"]["kind"], "rested");
     assert_eq!(after["recalled"]["action"]["text"], "Low tide");
+    assert!(after.get("before_pause").is_none());
     assert_eq!(requests[6].body["state"]["purpose"]["recorded_step"], 2);
     assert_eq!(after["purpose"]["recorded_step"], 2);
     assert!(requests[9].scene()["purpose"]
@@ -1190,6 +1191,74 @@ async fn a_watched_edit_waits_for_the_first_decision_after_jev_pauses() -> Resul
     assert!(requests[11].body["state"].get("while_paused").is_none());
     assert!(requests[12].scene().get("while_paused").is_none());
     assert_eq!(h.entry(2)?.unwrap()["update"], change.update.unwrap());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_jev_pause_keeps_the_edit_beside_the_lookup_it_prompted() -> Result<()> {
+    for (lookup, found) in [
+        (json!({"kind":"recall","step":1}), true),
+        (json!({"kind":"find","text":"High tide"}), true),
+        (json!({"kind":"find","text":"Missing ferry"}), false),
+    ] {
+        let dir = tempdir()?;
+        let old = json!({"kind":"read","title":"Public page","section":"Ferries"});
+        let new = json!({"kind":"read","title":"Public page","section":"Boats"});
+        let (port, calls) = fixture(vec![
+            json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+            direction("continue"),
+            read_and_watch(),
+            article(87, 9, "High tide.\n\n== Ferries ==\nClosed."),
+            article(87, 11, "Low tide.\n\n== Boats ==\nTwo returned."),
+            direction("continue"),
+            completion(lookup),
+            direction("rest"),
+            json!({"tfa":{"pageid":9,"title":"Other"}}),
+            direction("continue"),
+            completion(new.clone()),
+            article(87, 12, "Low tide.\n\n== Boats ==\nThree returned."),
+            direction("continue"),
+            completion(json!({"kind":"rest"})),
+        ]);
+        let (web, models) = (World::fixture(port), Models::fixture(port));
+        let h = Journal::open(dir.path(), None, None)?;
+        tick(&h, &web, &models, 80_000).await?.unwrap();
+        let edit = tick(&h, &web, &models, 81_800).await?.unwrap();
+        assert_eq!(edit.cause, "revision");
+        if found {
+            assert_eq!(edit.outcome, json!({"kind":"recalled","step":1}));
+        } else {
+            assert_eq!(edit.outcome, json!({"kind":"not_recalled"}));
+        }
+        let pause = tick(&h, &web, &models, edit.next_at).await?.unwrap();
+        drop(h);
+        let h = Journal::open(dir.path(), None, None)?;
+        let resumed = tick(&h, &web, &models, pause.next_at).await?.unwrap();
+        let requests: Vec<_> = calls.try_iter().collect();
+        assert_eq!(requests.len(), 12);
+        let view = requests[10].scene();
+        assert_eq!(view["cause"], "day");
+        assert_eq!(view["last"]["result"]["kind"], "rested");
+        if found {
+            assert_eq!(view["recalled"]["result"]["excerpt"], "High tide.");
+        } else {
+            assert!(view.get("recalled").is_none());
+        }
+        assert_eq!(view["before_pause"]["result"], edit.outcome);
+        assert_eq!(view["before_pause"]["step"], edit.step);
+        let options = view["read_actions"].as_array().unwrap();
+        assert!(!options.contains(&old), "{options:?}");
+        assert!(options.contains(&new));
+        assert_eq!(view["before_pause"]["observed_at"], edit.time);
+        assert_eq!(view["before_pause"]["update"]["article"]["revision"], 11);
+        assert!(view.get("while_paused").is_none());
+        assert!(!requests[9].body.to_string().contains("Low tide."));
+        assert_eq!(resumed.outcome["excerpt"], "Three returned.");
+        tick(&h, &web, &models, resumed.next_at).await?.unwrap();
+        let after = calls.try_iter().nth(1).unwrap().scene();
+        assert!(after.get("recalled").is_none());
+        assert!(after.get("before_pause").is_none());
+    }
     Ok(())
 }
 
