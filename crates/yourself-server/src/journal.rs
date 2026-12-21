@@ -176,16 +176,19 @@ impl Journal {
 
     // Search only text actually written or read. A plan, failed action or
     // earlier query mentioning the phrase must not become its own evidence.
+    // A confirmed edit can share a turn with an unrelated action.
     pub(crate) fn find(&self, text: &str) -> Result<Option<i64>> {
         Ok(self
             .db
             .query_row(
-                "SELECT id FROM turns WHERE done AND CASE entry->>'$.outcome.kind'
+                "SELECT id FROM turns WHERE done AND (CASE entry->>'$.outcome.kind'
                 WHEN 'written' THEN instr(lower(entry->>'$.plan.action.title'),lower(?1))
                                  OR instr(lower(entry->>'$.plan.action.text'),lower(?1))
                 WHEN 'read' THEN instr(lower(entry->>'$.outcome.title'),lower(?1))
                               OR instr(lower(entry->>'$.outcome.excerpt'),lower(?1))
                 ELSE 0 END
+                OR instr(lower(entry->>'$.update.article.title'),lower(?1))
+                OR instr(lower(entry->>'$.update.article.excerpt'),lower(?1)))
              ORDER BY id DESC LIMIT 1",
                 [text],
                 |row| row.get(0),
@@ -416,6 +419,7 @@ impl Journal {
                 // Expiry permits a fresh observation. It never schedules a turn.
                 if sights.get("unavailable").is_none() || current.at - at < FEED_RETRY_AFTER {
                     scene["today"] = sights;
+                    scene["today"]["observed_seconds_ago"] = json!(current.at - at);
                 }
             }
         }

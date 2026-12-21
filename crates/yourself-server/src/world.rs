@@ -278,6 +278,7 @@ pub(crate) fn read_options(scene: &Value, searches: &[Value]) -> BTreeMap<String
         &scene["update"]["article"],
         &scene["while_paused"]["article"],
         &scene["last"]["update"]["article"],
+        &scene["before_pause"]["update"]["article"],
         &scene["recalled"]["update"]["article"],
         &scene["last"]["result"],
         &scene["before_pause"]["result"],
