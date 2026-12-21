@@ -189,28 +189,42 @@ impl Journal {
             .optional()?)
     }
 
-    // Jev can pause before the language model sees the result of its lookup.
-    // Only skip those pauses. A rest chosen by the language model counts.
-    fn recalled(&self) -> Result<Option<Value>> {
-        let step: Option<i64> = self
+    // A lookup or a watched edit can arrive before the language model
+    // gets a turn. Skip only Jev pauses, stopping at the edit itself.
+    fn resume_observation(&self, scene: &mut Value) -> Result<()> {
+        let raw: Option<String> = self
             .db
             .query_row(
-                "SELECT entry->>'$.outcome.step' FROM (
-                    SELECT entry FROM turns WHERE done AND entry->>'$.attention' IS NOT 'rest'
+                "SELECT entry FROM (
+                    SELECT entry FROM turns WHERE done AND
+                        (entry->>'$.attention' IS NOT 'rest' OR entry->>'$.update' IS NOT NULL)
                     ORDER BY id DESC LIMIT 1
-                ) WHERE entry->>'$.outcome.kind'='recalled'",
+                ) WHERE entry->>'$.outcome.kind'='recalled' OR entry->>'$.attention'='rest'",
                 [],
                 |r| r.get(0),
             )
             .optional()?;
-        let Some(step) = step else { return Ok(None) };
+        let Some(raw) = raw else { return Ok(()) };
+        let mut turn: Value = serde_json::from_str(&raw)?;
+        let paused = turn["attention"] == "rest";
+        let source = if paused { "update" } else { "outcome" };
+        let step = turn[source]["step"].as_i64().ok_or("missing source step")?;
         let Some(older) = self.entry(step)?.map(observed) else {
-            return Ok(None);
+            return Ok(());
         };
-        Ok(Some(json!({
-            "step": step, "action": older["plan"]["action"],
-            "result": older["outcome"], "update": older["update"]
-        })))
+        if paused {
+            let mut change = turn["update"].take();
+            change["observed_at"] = turn["time"].take();
+            change["observed_step"] = turn["step"].take();
+            change["previous_excerpt"] = older["outcome"]["excerpt"].clone();
+            scene["while_paused"] = change;
+        } else {
+            scene["recalled"] = json!({
+                "step": step, "action": older["plan"]["action"],
+                "result": older["outcome"], "update": older["update"]
+            });
+        }
+        Ok(())
     }
 
     // A phrase miss stays a miss. An old article whose entire title occurs
@@ -426,9 +440,7 @@ impl Journal {
         if let Some((source, hypothesis)) = method.filter(|(_, s)| !s.is_empty()) {
             scene["method"] = json!({"from_step":source,"hypothesis":hypothesis});
         }
-        if let Some(past) = self.recalled()? {
-            scene["recalled"] = past;
-        }
+        self.resume_observation(&mut scene)?;
         // Six titles make older work discoverable even after many turns of
         // reading or rest. The body enters view only on an explicit recall.
         let mut works = self.db.prepare(
@@ -474,6 +486,10 @@ impl Journal {
                     }
                 }
                 scene["timing"] = timing;
+                // A paused edit is already shown with both excerpts.
+                if t["attention"] == "rest" {
+                    t["update"].take();
+                }
                 scene["last"] = json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]});
             } else if let Some(pages) = t["outcome"]["pages"].as_array() {
                 // Newest first. Keep the nearest exact match in the summary,

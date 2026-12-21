@@ -1007,6 +1007,62 @@ async fn only_a_newer_revision_of_the_chosen_page_can_wake_it_early() -> Result<
 }
 
 #[tokio::test]
+async fn a_watched_edit_waits_for_the_first_decision_after_jev_pauses() -> Result<()> {
+    let dir = tempdir()?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        read_and_watch(),
+        article(87, 9, "High tide."),
+        article(87, 11, "Low tide.\n\n== Boats ==\nTwo returned."),
+        direction("rest"),
+        json!({"tfa":{"pageid":9,"title":"Other"}}),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"read","title":"Public page","section":"Boats"})),
+        article(87, 12, "Low tide.\n\n== Boats ==\nThree returned."),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    let h = Journal::open(dir.path(), None, None)?;
+    tick(&h, &web, &models, 80_000).await?.unwrap();
+    let change = tick(&h, &web, &models, 81_800).await?.unwrap();
+    assert_eq!(change.cause, "revision");
+    assert_eq!(change.outcome["kind"], "rested");
+    let midnight = tick(&h, &web, &models, change.next_at).await?.unwrap();
+    assert_eq!(midnight.cause, "day");
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    let resumed = tick(&h, &web, &models, midnight.next_at).await?.unwrap();
+    assert_eq!(resumed.cause, "due");
+    assert!(resumed.update.is_none());
+    assert_eq!(resumed.outcome["excerpt"], "Three returned.");
+    tick(&h, &web, &models, resumed.next_at).await?.unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 13);
+    for request in &requests[7..9] {
+        let state = &request.body["state"];
+        assert_eq!(state["while_paused"]["observed_at"], change.time);
+        assert_eq!(state["while_paused"]["excerpt_changed"], true);
+        assert!(!state.to_string().contains("tide."));
+    }
+    let scene = requests[9].scene();
+    assert_eq!(scene["last"]["result"]["kind"], "rested");
+    assert!(scene["update"].is_null());
+    let edit = &scene["while_paused"];
+    assert_eq!(edit["previous_excerpt"], "High tide.");
+    assert_eq!(edit["article"]["excerpt"], "Low tide.");
+    assert_eq!(edit["observed_step"], 2);
+    assert_eq!(edit["article"]["revision"], 11);
+    assert!(requests[11].body["state"].get("while_paused").is_none());
+    assert!(requests[12].scene().get("while_paused").is_none());
+    assert_eq!(h.entry(2)?.unwrap()["update"], change.update.unwrap());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_watched_page_respects_the_daily_limit_and_is_not_inherited() -> Result<()> {
     let root = tempdir()?;
     let dir = root.path().join("parent");

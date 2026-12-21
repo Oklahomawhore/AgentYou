@@ -187,6 +187,10 @@ fn attention_request(model: &str, scene: &Value) -> Value {
     if let Some(cause) = scene.get("cause") {
         state["cause"] = cause.clone();
     }
+    if let Some(change) = scene.get("while_paused") {
+        state["while_paused"] = json!({"observed_at":change["observed_at"],
+            "title":change["article"]["title"], "excerpt_changed":change["excerpt_changed"]});
+    }
     // A local lookup may quote a passage verbatim. Jev only needs the outcome.
     if let Some(recent) = state["recent"].as_array_mut() {
         for entry in recent.iter_mut().filter_map(Value::as_object_mut) {
