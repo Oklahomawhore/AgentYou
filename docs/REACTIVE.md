@@ -65,7 +65,9 @@ The earlier edit stays in `while_paused` until the first turn that is not a Jev 
 
 A process reads an introduction and gets a choice of sections. Jev rests twice. By the time the language model returns, the daily links have changed. It can still choose a section from that read. The host fetches the selected page again, so the section may come from a newer revision.
 
-On the main branch, `last` still records the rest. A successful read, search or piece of writing just before the pause appears in `before_pause`, with the original step and time. The language model can see the old excerpt, use a search result even outside the sixteen-step window, or revise the visible draft. Jev receives none of that extra text. A watched edit uses `while_paused` instead, and an explicit lookup still uses `recalled`.
+On the main branch, `last` still records the rest. A read, search, piece of writing or missed phrase lookup just before the pause appears in `before_pause`, with the original step and time. The language model can see the old excerpt, use a search result even outside the sixteen-step window, or revise the visible draft. Jev receives none of that extra text. An edit that arrives as Jev chooses rest goes in `while_paused`. A successful lookup brings back its target in `recalled`.
+
+An edit can also prompt the lookup itself. In a [local test](../crates/yourself-server/src/tests.rs), revision 9 lists Ferries. Revision 11 replaces it with Boats and wakes the process. The model asks to see the old reading. Jev pauses at the next alarm. At midnight the model can compare revision 9 in `recalled` with revision 11 in `before_pause.update.article`. Only Boats is available for a new read. Opening it fetches revision 12. If the lookup missed, the earlier edit and the miss remain visible together. No earlier text is returned as a match.
 
 Only consecutive Jev rests defer delivery. The next attempt consumes it, even if the model rests, fails or gets interrupted. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
 

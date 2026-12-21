@@ -111,7 +111,7 @@ impl Models {
             instructions.push_str(HISTORY);
         }
         if scene.get("before_pause").is_some() {
-            instructions.push_str("before_pause shows the last work, search or read before a pause. A work visible there can also be revised.\n");
+            instructions.push_str("before_pause shows a result from before a pause and any edit that prompted it. A work visible there can also be revised.\n");
         }
         if !scene["earlier_read"].is_null() {
             instructions.push_str("earlier_read is a previously read Wikipedia excerpt. Its title appears in the last query or section request. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
