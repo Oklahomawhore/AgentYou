@@ -104,17 +104,15 @@ impl Plan {
                     && bounded(text, MAX_TEXT)
                     && match revises {
                         None => true,
-                        Some(step) => {
-                            [&scene["last"], &scene["recalled"]]
-                                .into_iter()
-                                .any(|seen| {
-                                    seen["step"] == *step
-                                        && seen["result"]["kind"] == "written"
-                                        && seen["action"]["text"]
-                                            .as_str()
-                                            .is_some_and(|previous| previous.trim() != text.trim())
-                                })
-                        }
+                        Some(step) => [&scene["last"], &scene["recalled"], &scene["before_pause"]]
+                            .into_iter()
+                            .any(|seen| {
+                                seen["step"] == *step
+                                    && seen["result"]["kind"] == "written"
+                                    && seen["action"]["text"]
+                                        .as_str()
+                                        .is_some_and(|previous| previous.trim() != text.trim())
+                            }),
                     }
             }
             Action::Recall { step } => history.entry(*step)?.is_some(),
