@@ -82,6 +82,13 @@ fn observed(mut entry: Value) -> Value {
     entry
 }
 
+// A search shows at most four pages. Compare whole records, including
+// snippets and duplicate counts, without sorting either observation.
+fn reordered(a: &[Value], b: &[Value]) -> bool {
+    let count = |xs: &[Value], x: &Value| xs.iter().filter(|v| *v == x).count();
+    a.len() == b.len() && a != b && a.iter().all(|x| count(a, x) == count(b, x))
+}
+
 fn action_result(t: &Value) -> Value {
     json!({"step":t["step"],"action":t["plan"]["action"],"result":t["outcome"],"update":t["update"]})
 }
@@ -503,13 +510,19 @@ impl Journal {
                     t["update"].take();
                 }
                 scene["last"] = action_result(&t);
-            } else if let Some(pages) = t["outcome"]["pages"].as_array() {
+            } else if let (Some(latest), Some(pages)) = (
+                scene["last"]["result"]["pages"].as_array(),
+                t["outcome"]["pages"].as_array(),
+            ) {
+                if index[0].get("reordered_results_from").is_none() && reordered(latest, pages) {
+                    index[0]["reordered_results_from"] = t["step"].clone();
+                }
                 // Newest first. Keep the nearest exact match in the summary,
                 // leaving the actual receipt intact. Empty lists have no
                 // specific page in common, so only compare adjacent ones.
                 if scene["repeated_search"] != true
                     && (index.len() == 1 || !pages.is_empty())
-                    && Some(pages) == scene["last"]["result"]["pages"].as_array()
+                    && latest == pages
                 {
                     scene["repeated_search"] = json!(true);
                     if !pages.is_empty() {

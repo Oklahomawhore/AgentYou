@@ -1454,6 +1454,48 @@ async fn a_long_note_cannot_erase_a_finished_work_or_flood_the_next_prompt() -> 
 }
 
 #[tokio::test]
+async fn a_failed_search_never_shortens_a_longer_wait_before_midnight() -> Result<()> {
+    let dir = tempdir()?;
+    let search = |minutes: u32| {
+        answer(
+            json!({"aim":"look up a river","next":"come back","minutes":minutes,
+            "action":{"kind":"search","query":"river"}}),
+        )
+    };
+    let missing = json!({"pages":null});
+    let feed = json!({"tfa":{"pageid":1,"title":"River"}});
+    let (port, calls) = fixture(vec![
+        feed.clone(),
+        search(120),
+        missing.clone(),
+        search(30),
+        missing.clone(),
+        search(1440),
+        missing,
+        feed,
+        search(1441),
+    ]);
+    let models = Models::local(port, "test")?;
+    let world = World::fixture(port);
+    for (now, due) in [(0, 7200), (7200, 10800), (10800, 86400), (86400, 90000)] {
+        let history = Journal::open(dir.path(), None, None)?;
+        let turn = tick(&history, &world, &models, now).await?.unwrap();
+        assert_eq!(turn.outcome["kind"], "failed");
+        assert_eq!(turn.plan.is_some(), now != 86400);
+        assert_eq!(turn.next_at, due);
+        drop(history);
+        let reopened = Journal::open(dir.path(), None, None)?;
+        assert_eq!(reopened.due()?, due);
+        assert!(tick(&reopened, &world, &models, due - 1).await?.is_none());
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 9);
+    assert_eq!(requests[3].scene()["timing"]["elapsed_seconds"], 7200);
+    assert_eq!(requests[8].scene()["cause"], "day");
+    Ok(())
+}
+
+#[tokio::test]
 async fn both_models_see_empty_and_repeated_searches_after_restart() -> Result<()> {
     let dir = tempdir()?;
     let mut replies = vec![json!({"tfa":{"pageid":2,"title":"Featured"}})];
@@ -1873,8 +1915,60 @@ async fn a_fork_recognizes_returning_results_without_modifying_the_search() -> R
         let scene = request.scene();
         if matches!(scene["step"].as_i64(), Some(4..=7)) {
             assert!(scene.get("repeated_search").is_none());
+            assert_eq!(
+                scene["recent_newest_first"][0]["reordered_results_from"].as_i64(),
+                (scene["step"] == 6).then_some(4)
+            );
         }
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn reordered_results_keep_their_rank_and_source_across_a_fork() -> Result<()> {
+    let dir = tempdir()?;
+    let original = Journal::open(dir.path(), None, None)?;
+    let page = |id, text: &str| json!({"page":id,"snippet":text});
+    let a = page(1, "a");
+    let b = page(2, "b");
+    let latest = json!([a, b, b]);
+    for (i, pages) in [
+        json!([b, a, b]),
+        json!([b, b, a]),
+        json!([b, a, a]),
+        json!([b, b, page(1, "changed")]),
+        latest.clone(),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut turn = original.claim(i as i64 * 60, "test".into(), None)?.unwrap();
+        turn.outcome = json!({"kind":"found","pages":pages});
+        original.finish(&mut turn, 1)?;
+    }
+    let child = Journal::open(&dir.path().join("fork"), None, Some(dir.path()))?;
+    let (port, calls) = fixture(vec![
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    tick(&child, &World::new(false)?, &Models::fixture(port), 300)
+        .await?
+        .unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    let brief = &requests[0].body["state"];
+    let full = requests[1].scene();
+    assert_eq!(brief["recent"][0]["reordered_results_from"], 2);
+    assert!(!brief.to_string().contains("snippet"));
+    assert_eq!(full["recent_newest_first"][0]["reordered_results_from"], 2);
+    assert!(full["recent_newest_first"][0]
+        .get("same_results_as")
+        .is_none());
+    assert!(full.get("repeated_search").is_none());
+    assert_eq!(
+        full["last"]["result"],
+        json!({"kind":"found","pages":latest})
+    );
+    assert_eq!(original.entry(5)?, child.entry(5)?);
     Ok(())
 }
 

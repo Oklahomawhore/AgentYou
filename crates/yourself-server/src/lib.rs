@@ -253,7 +253,8 @@ pub async fn tick(
         Ok(m) => m,
         Err(e) => {
             turn.outcome = json!({"kind":"failed","error":e.to_string()});
-            60
+            // A failed action may delay a wake, never bring it forward.
+            turn.plan.as_ref().map_or(60, |plan| plan.minutes.max(60))
         }
     };
     history.finish(&mut turn, minutes)?;
