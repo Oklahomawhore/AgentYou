@@ -1,0 +1,84 @@
+{
+  "series": "web in first-day.csv. Separate follow-up, no change to the first 24 hours.",
+  "version": "0.6.2",
+  "code": "0cd247a4bebccf3753374212fe4cd0f46de6569e",
+  "start": "2026-12-20T16:35:37Z",
+  "first_day_ends": "2026-12-21T16:35:37Z",
+  "model": "Qwen3 4B Instruct 2507, 4-bit MLX",
+  "clock": "system UTC",
+  "method": "Rebuild the input at each actual wake with the earlier code. Check each request body against its recorded SHA-256 from step 2. Step 1 has no request digest. A card is the complete result with page, title, source and snippet, hashed as in first-day.csv. Positions are one-based. No raw requests, snippets or article excerpts included.",
+  "following_wake": {
+    "step": 27,
+    "utc": "2026-12-21T20:00:00Z",
+    "cause": "due",
+    "request_sha256": "2368f6959cd176860a13ac3145c3b5933cdf2ac20ed203b122edaa9895e27a89",
+    "received_from": 26,
+    "received_chars": 960,
+    "received_sha256": "c697edd3188752d263493c0841f8ab3a9be0593c296555b8cb7de81558a68b83",
+    "action": "find",
+    "result": "not_recalled",
+    "search_step": 25,
+    "previous_query": "rail and road transport between Serbia and UK via Germany, France, and Belgium 2004–2026",
+    "local_phrase": "rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+    "same_aim_from": 25,
+    "sections_offered": 0,
+    "requested_minutes": 120
+  },
+  "checked_request_steps": [
+    2,
+    27
+  ],
+  "title": "High-speed rail in Europe",
+  "page": 14227171,
+  "card_sha256": "d7200c5c2637fe925ca1efe5a60078b18a02344793e2597050ebfd1480383d6f",
+  "opportunities": [
+    {
+      "result_step": 8,
+      "result_utc": "2026-12-21T00:00:00Z",
+      "card_rank": 1,
+      "choice_step": 9,
+      "choice_utc": "2026-12-21T01:00:00Z",
+      "read_options": 10,
+      "position": 5,
+      "action": "search",
+      "result": "failed",
+      "request_sha256": "f5883ff03506f4df03d61904671a7e67b10dc25c6a022872fee2af6b25271b65"
+    },
+    {
+      "result_step": 23,
+      "result_utc": "2026-12-21T15:00:00Z",
+      "card_rank": 1,
+      "choice_step": 24,
+      "choice_utc": "2026-12-21T16:00:00Z",
+      "read_options": 10,
+      "position": 6,
+      "action": "search",
+      "result": "found",
+      "request_sha256": "78838f456a1becb0c40a1b03d19bd4b358a54cc7088417f0fd26b6f6a127c076"
+    },
+    {
+      "result_step": 25,
+      "result_utc": "2026-12-21T17:00:00Z",
+      "card_rank": 1,
+      "choice_step": 26,
+      "choice_utc": "2026-12-21T19:00:00Z",
+      "read_options": 10,
+      "position": 4,
+      "action": "read",
+      "result": "read",
+      "request_sha256": "3018478016c742db9f453e63f40e50c67ba3d5c56fb5912ba0d26a250994601f"
+    }
+  ],
+  "read": {
+    "step": 26,
+    "elapsed_seconds": 95063,
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1389760588",
+    "revision": 1389760588,
+    "characters": 960,
+    "excerpt_sha256": "c697edd3188752d263493c0841f8ab3a9be0593c296555b8cb7de81558a68b83",
+    "confirmed_separately_at": "2026-12-21T19:02:40Z",
+    "requested_minutes": 60,
+    "watch": false,
+    "next_alarm": "2026-12-21T20:00:00Z"
+  }
+}

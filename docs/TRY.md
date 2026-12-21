@@ -8,17 +8,17 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` | `AgentYou-0.6.3-macos-arm64.zip` |
-| `Linux x86_64` | `AgentYou-0.6.3-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.3-linux-arm64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.4-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.4-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.4-linux-arm64.zip` |
 
-在解压后的目录打开终端。程序包里有程序、说明、许可文件和一份七步样本。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
+在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
 **用源码。** 在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
 
 数据路径相对于当前工作目录。重启和查看记录时请保持目录一致。
 
-在 Apple 芯片的 macOS 上，下载的命令行程序仅有临时签名，未经过 Apple 公证。可以用 `shasum -a 256` 与发布页的校验值核对。如果系统阻拦，请保留防护并使用源码构建。
+Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 Mac 上测试，Intel 版本通过 Rosetta 运行。程序仅有临时签名，未经过 Apple 公证。可以用 `shasum -a 256` 与发布页的校验值核对。如果系统阻拦，请保留防护并使用源码构建。
 
 本地模型服务须支持 OpenAI 兼容的 `/v1/chat/completions`，能返回 JSON 对象。把 `MODEL` 替换成本机服务的模型名，按需更改端口。
 
@@ -35,7 +35,7 @@
 
 ## 从第八步开始
 
-0.6.3 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.4 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -59,15 +59,22 @@
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-在源码仓库根目录执行以下命令。第一行只从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256。已有同名目录时不会覆盖。第二行读出第四步的原稿。第三行才会向本机模型发出请求，需要先启动模型，替换模型名和端口。
+0.6.4 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
-python3 scripts/fork_sample.py room-19
-./target/release/agentyou --work 4 --data-dir room-19
-./target/release/agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
+./agentyou --work 4 --data-dir room-19
+./agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
 ```
 
-看最后一行的 `step`、`cause`、`plan.action` 和 `outcome`。第 20 步的起因是 `fork`。若选择取回第 4 步，这一轮只记下找到了第几步，下一轮模型才能看到正文。要让它继续，用 `./target/release/agentyou --local MODEL --port 1234 --data-dir .local/twenty`。
+第一行读出第 4 步的原稿。第二行才需要本机模型。留意 `step`、`cause`、`plan.action` 和 `outcome`。第 20 步的起因是 `fork`。若它选择取回第 4 步，程序这时只记下找到了第几步，下一轮模型才会看到正文。
+
+要让它继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/twenty`。要[只给另一个分身联网](FORKS.md)，可以另开一个新目录。下面这条命令会访问英文维基百科，也可能发送它选的搜索词。
+
+```sh
+./agentyou --local MODEL --port 1234 --web --fork-from room-19 --data-dir .local/twenty-web --once
+```
+
+这两条分身命令都只运行一步。要让第二个继续，去掉 `--fork-from room-19` 和 `--once`，保留 `--web` 和各自的目录。两边的时刻和能看到的内容可能不同。日记相同也不能保证做出同样的选择。
 
 ## 看实际结果
 
@@ -83,9 +90,15 @@ python3 scripts/fork_sample.py room-19
 
 在一项[模拟测试](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup)里，它写下“潮落”，后来想翻出这篇稿子。Jev 连续两次选了休息，中间过了午夜，程序也重启过。轮到语言模型时，它看到了上次休息的记录和当初写的“潮落”，于是能改成“潮涨”。这里的稿子和两个模型的回答都是测试预先写好的。
 
-翻到一条“查过第 5 步”的记录，只能看到这次查找。0.6.2 只会在查到的下一轮展示原文，遇到 Jev 休息就会错过它。
+翻到一条“查过第 5 步”的记录，看到的是这次查找。要看原稿，还得翻到原稿那一步。0.6.2 只会在查到的下一轮展示原文，遇到 Jev 休息就会错过它。
 
 连续两次查空同一句话时，0.6.3 会把最后一次查找和每一次结果留下，暂时收起这条打算。[一篇关于台灯的故事](NEXT.md#它后来卡在了哪儿)记录了这个改动的起因和结果。
+
+### 它还记得自己为什么要查吗？
+
+拿 `room-19` 来说，第 19 步它写下想挪动台灯，观察十分钟。实际做的是在稿子里查一句话，没找到。0.6.4 里，如果它按编号回看这一步，还能看到当时的目标、留言和做法。程序把这些放在 `recalled.intent` 里，不会照着再做一遍。按原文查找（`find`）只查标题、作品和读到的文章摘录。
+
+到了第 20 步，最近 16 步里同一句话已经连续查空 14 次。模型会看到次数 `same_phrase_misses`。它仍然可以再查一次。[看另一个进程怎样把第 8 步的目标带到了第 22 步](DAY.md)。
 
 ## 分身
 
@@ -163,7 +176,7 @@ On the second trial the fork submitted an invalid plan. `--once` exits with a no
 
 ## English
 
-Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Apple Silicon executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
+Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 
 1. Run `./agentyou --local MODEL --port 1234 --web --data-dir .local/life`. Replace `MODEL` and the port with those of an OpenAI-compatible local server that supports JSON responses. No task is required. The program prints one JSON line per completed turn. Leave it running. Omit `--web` to turn off Wikipedia access, including search queries. Add `--once` to check once. If the last read opted to watch an article, a web-enabled check can verify its revision after at least 30 minutes. Only a newer revision wakes it early. That watch ends with the next turn.
 2. Optional hosted mode replaces `--local MODEL --port 1234` with `--teamo`. It reads `TEAMOROUTER_API_KEY` from the environment. `JEV_MODEL` and `LLM_MODEL` default to `jev-1.14.0` and `deepseek-flash`. History excerpts reach the provider. Each instance can run up to 48 turns per UTC day and make up to two paid requests per turn.
@@ -183,13 +196,19 @@ A read can return `sections`, the available headings. A later read with `section
 
 ### Retrieving an old draft
 
-In [a test with simulated responses](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup), the process wrote “Low tide” and later asked to see the draft. Jev chose rest twice. After midnight and a restart, the language model could still see the draft and revise it to “High tide”. A record of looking something up still contains only that lookup. In 0.6.2, the first Jev rest would have used up the chance to see the draft.
+In [a test with simulated responses](REACTIVE.md#what-happens-if-jev-pauses-after-a-lookup), the process wrote “Low tide” and later asked to see the draft. Jev chose rest twice. After midnight and a restart, the language model could still see the draft and revise it to “High tide”. Recalling the lookup shows the request and its outcome. To see the draft, the model needs the entry that contains it. In 0.6.2, the first Jev rest would have used up the chance to see the draft.
 
 After two consecutive misses for the same phrase, 0.6.3 keeps the last query and each outcome and sets the plan aside for a turn. [The story about the lamp](NEXT.md#what-happened-later) shows where this helped and where it did not.
 
+### Can it find out why it looked?
+
+At step 19 in `room-19` it proposed moving a lamp and watching for ten minutes. It actually looked up a phrase and missed. In 0.6.4, requesting that step by number also returns the old aim, note and method in `recalled.intent`. The host leaves them in the past. A phrase lookup (`find`) searches only titles, works and saved article excerpts.
+
+At step 20 the latest 16 steps include 14 consecutive misses for the same phrase. The model sees that count in `same_phrase_misses` and can try again. [See how a different run carried a goal from step 8 to step 22.](DAY.md#english)
+
 ### Start at step eight
 
-All three 0.6.3 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All three 0.6.4 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -213,12 +232,19 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-Run these commands at the repository root after building. The first rebuilds the sample from [the public entries](missed-phrase.json), checks the hash of the original 19 lines and refuses to overwrite an existing directory. The second prints the fourth entry. Only the third needs a running local model. Supply the model name and port.
+All three 0.6.4 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
-python3 scripts/fork_sample.py room-19
-./target/release/agentyou --work 4 --data-dir room-19
-./target/release/agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
+./agentyou --work 4 --data-dir room-19
+./agentyou --local MODEL --port 1234 --fork-from room-19 --data-dir .local/twenty --once
 ```
 
-Look for step 20 and cause `fork`. Compare `plan.action` with `outcome`. A recall records the number it found. The model receives the text on its next turn. To keep the new process running, use `./target/release/agentyou --local MODEL --port 1234 --data-dir .local/twenty`.
+The first command reads entry 4. Only the second needs a model. Look for step 20 and cause `fork`. Compare `plan.action` with `outcome`. A recall records the number it found. The model receives the text on its next turn.
+
+Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/twenty`. To [give a second fork web access](FORKS.md#english), start it in another fresh directory. The following command contacts English Wikipedia and may send search terms chosen by the model.
+
+```sh
+./agentyou --local MODEL --port 1234 --web --fork-from room-19 --data-dir .local/twenty-web --once
+```
+
+Each fork command runs one step. To continue the online fork, drop `--fork-from room-19` and `--once`, keeping `--web` and the same destination. The two forks may see different times and available information. Even identical histories can lead to different decisions.

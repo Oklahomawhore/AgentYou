@@ -1,0 +1,73 @@
+run,step,utc,cause,action,argument,result,detail,requested_minutes,scheduled_utc,first_method,first_action,first_aim,first_next,page_hashes,offered_from,replay_from,purpose_step,method_step,aim_matches_note,last_find_copies
+web,1,2026-12-20T16:35:37Z,birth,search,query at step 1,found,page IDs 85036618 3117059 47529612 64752725,60,2026-12-20T17:35:37Z,,1,1,1,deaec984c309c11a708dd0568c4cd6abe18eb8f199ef19b22e2432720f6d2ea2 85d7c9057f6074ecdb46a062000f8e54b0399c609a4fb209337515ffd86c18b1 09485921e271bb757a81e679c7e66350454c1490e28a2e1acf5ff8e07fd5b295 7dca8dfe7ef0324b972ef8ed15caae4fb01dd57feafa3c00565f404515688273,,,,,,
+web,2,2026-12-20T17:35:37Z,due,search,query at step 2,found,page IDs 15580374 75390239 72416997 67285614,30,2026-12-20T18:05:37Z,2,2,1,2,a904627e09acd1b820d6a34ace1b0cb2a25f98e8f08d02865d8ff5d0c1bc82e4 40e19e14670166b9947bedd6ed539a6f8bfd7e7406267e1c2c7acf35a0b5d2c1 cca657090cb2d76daa856ec7584a0f9183f86482c05b6da364e0a2d11358ba83 3e403c7c53438882ced2571709b77a07e336a689e980058cf6d166bb812ad866,1,1,1,,no,
+web,3,2026-12-20T18:05:37Z,due,search,query at step 3,found,page IDs 4563 331887 2234851,60,2026-12-20T19:05:37Z,3,3,3,3,0c3155dae0ab2933accc965b6770c9c6f99c6193d642f2f0c38edd490e4e6909 7127d39340574274309bbb7973b4836c7dd23f35a869bb485abc9eb71ec7c2ff 5d3dea745bc285e12598669b20525af94371694536e15e47d22d4efabdee8892,2,1 2,2,2,no,
+web,4,2026-12-20T19:05:37Z,due,search,query at step 2,found,page IDs 15580374 75390239 72416997 67285614 (same list as step 2),60,2026-12-20T20:05:37Z,3,2,3,3,a904627e09acd1b820d6a34ace1b0cb2a25f98e8f08d02865d8ff5d0c1bc82e4 40e19e14670166b9947bedd6ed539a6f8bfd7e7406267e1c2c7acf35a0b5d2c1 cca657090cb2d76daa856ec7584a0f9183f86482c05b6da364e0a2d11358ba83 3e403c7c53438882ced2571709b77a07e336a689e980058cf6d166bb812ad866,3,2 3,3,3,no,
+web,5,2026-12-20T20:05:37Z,due,search,query at step 5,found,page IDs 83547391 13705897 36164874 25576082,120,2026-12-20T22:05:37Z,5,5,5,5,f9d71b82855d102cbad08be1ff5e859af1ceb6efa33ebd5d96ba6192aa491608 df5e9c16def59d2664c7feab06bf4523edc7b2976c5cd4c638ee26b1f04fce15 78bcc8e4ad6aa084cecc1372ea67f638b3945c8436273a59eca80772ef20ac1e 22f1c1d8109c6267b4a985e31a32a86a59eadaacef729677e4e276fed6fce4ef,4,3 4,4,4,no,
+web,6,2026-12-20T22:05:37Z,due,rejected search,106 characters,failed,"action unavailable, malformed or missing its source",,2026-12-20T23:05:37Z,,,,,,5,4 5,5,5,,
+web,7,2026-12-20T23:05:37Z,due,rejected search,104 characters,failed,"action unavailable, malformed or missing its source",,2026-12-21T00:00:00Z,,,,,,,4 5,5,5,,
+web,8,2026-12-21T00:00:00Z,day,search,query at step 8,found,page IDs 14227171 2789889 25687934 11163017,60,2026-12-21T01:00:00Z,8,8,8,8,d7200c5c2637fe925ca1efe5a60078b18a02344793e2597050ebfd1480383d6f b634ad185df3553a49fe8b3433caa6d62361722f84afaaeaa70b91f69912875f 1b4c59891433f93f9b3e867ffe136e9b8cf7f79af71b0406e8dd67b6db5df9fc dab300d0f8277f04003ba684b8d224b2087b2efd148b7520c2a08c35e0b0a027,,4 5,5,5,no,
+web,9,2026-12-21T01:00:00Z,due,search,query at step 8,failed,connection failed,120,2026-12-21T02:00:00Z,9,8,9,9,,8,5 8,8,8,no,
+web,10,2026-12-21T02:00:00Z,due,search,query at step 10,failed,connection failed,60,2026-12-21T03:00:00Z,10,10,9,10,,,5 8,8,8,no,
+web,11,2026-12-21T03:00:00Z,due,search,query at step 8,failed,connection failed,120,2026-12-21T04:00:00Z,11,8,8,11,,,5 8,8,8,no,
+web,12,2026-12-21T04:00:00Z,due,search,query at step 12,failed,connection failed,60,2026-12-21T05:00:00Z,12,12,9,12,,,5 8,8,8,no,
+web,13,2026-12-21T05:00:00Z,due,search,query at step 13,failed,connection failed,120,2026-12-21T06:00:00Z,13,13,9,13,,,5 8,8,8,no,
+web,14,2026-12-21T06:00:00Z,due,search,query at step 14,failed,connection failed,60,2026-12-21T07:00:00Z,14,14,14,14,,,5 8,8,8,no,
+web,15,2026-12-21T07:00:00Z,due,search,query at step 15,failed,connection failed,30,2026-12-21T08:00:00Z,15,15,15,15,,,5 8,8,8,no,
+web,16,2026-12-21T08:00:00Z,due,search,query at step 16,failed,connection failed,60,2026-12-21T09:00:00Z,16,16,8,16,,,5 8,8,8,no,
+web,17,2026-12-21T09:00:00Z,due,search,query at step 15,failed,connection failed,30,2026-12-21T10:00:00Z,17,15,15,17,,,5 8,8,8,no,
+web,18,2026-12-21T10:00:00Z,due,search,query at step 16,failed,connection failed,60,2026-12-21T11:00:00Z,18,16,8,18,,,5 8,8,8,no,
+web,19,2026-12-21T11:00:00Z,due,search,query at step 15,failed,HTTP 500,30,2026-12-21T12:00:00Z,19,15,15,19,,,5 8,8,8,no,
+web,20,2026-12-21T12:00:00Z,due,search,query at step 20,failed,HTTP 500,60,2026-12-21T13:00:00Z,20,20,3,20,,,5 8,8,8,no,
+web,21,2026-12-21T13:00:00Z,due,search,query at step 21,failed,HTTP 500,60,2026-12-21T14:00:00Z,21,21,21,21,,,5 8,8,8,no,
+web,22,2026-12-21T14:00:00Z,due,search,query at step 22,found,page IDs 295884 72127202 50960783 15360189,60,2026-12-21T15:00:00Z,22,22,22,22,a007d3e0b1f4747aaaf585fd4f0feea5b61472bb9d04c98f4e1952a31d7fb330 469195321901287825de8dec313ae8bd4c3445e4a7c889425180ef621a756a88 654f6a8e0f4f83991c97d5886cb630545651f458e67d9f23cfad6b245285504f af438f90ac8d593588a4148c16d5b67f12ab303e8b53d323f96e9cd6a6a3a097,,8,8,8,no,
+web,23,2026-12-21T15:00:00Z,due,search,query at step 23,found,page IDs 14227171 1823742 1551088 25687934,60,2026-12-21T16:00:00Z,22,23,22,23,d7200c5c2637fe925ca1efe5a60078b18a02344793e2597050ebfd1480383d6f f4c24b04eb4d4c66699e5ccd9c1974483406c8f59858a9a2318f19d49ac99c6f 63d2ba258c391db9d2bb2a73a9f30e974e0b63ee1c7e7215128fffccb0d8213b b83638a15f35c043fd54dbe5e1b7b78a54ebbd979864fe985b3dc81a01a2da67,22,8 22,22,22,no,
+web,24,2026-12-21T16:00:00Z,due,search,query at step 22,found,page IDs 295884 72127202 15360189 50960783,60,2026-12-21T17:00:00Z,22,22,24,22,a007d3e0b1f4747aaaf585fd4f0feea5b61472bb9d04c98f4e1952a31d7fb330 469195321901287825de8dec313ae8bd4c3445e4a7c889425180ef621a756a88 af438f90ac8d593588a4148c16d5b67f12ab303e8b53d323f96e9cd6a6a3a097 654f6a8e0f4f83991c97d5886cb630545651f458e67d9f23cfad6b245285504f,23,22 23,23,23,no,
+room,1,2026-12-20T20:54:06Z,birth,write,shadows at 3 a.m.,written,257 characters,60,2026-12-20T21:54:06Z,,1,1,1,,,,,,,
+room,2,2026-12-20T21:54:06Z,due,write,texture of shadows,written,355 characters,30,2026-12-20T22:24:06Z,2,2,2,2,,,,1,,yes,
+room,3,2026-12-20T22:24:06Z,due,find,shadows ripple like ink in water,not_recalled,,120,2026-12-21T00:00:00Z,3,3,3,3,,,,2,2,no,
+room,4,2026-12-21T00:00:00Z,day,write,shadows ripple like ink in water,written,344 characters,30,2026-12-21T00:30:00Z,3,4,4,4,,,,3,3,no,2
+room,5,2026-12-21T00:30:00Z,due,find,shadows ripple like ink in water,recalled,step 4,30,2026-12-21T01:00:00Z,5,3,3,5,,,,4,4,no,
+room,6,2026-12-21T01:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,120,2026-12-21T03:00:00Z,6,6,6,6,,,,5,5,no,3
+room,7,2026-12-21T03:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T03:30:00Z,7,6,6,7,,,,6,6,no,2
+room,8,2026-12-21T03:30:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T04:00:00Z,8,6,6,7,,,,7,7,no,3
+room,9,2026-12-21T04:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T04:30:00Z,8,6,9,9,,,,8,8,yes,4
+room,10,2026-12-21T04:30:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T05:00:00Z,10,6,10,10,,,,9,9,no,5
+room,11,2026-12-21T05:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T05:30:00Z,10,6,10,10,,,,10,10,no,6
+room,12,2026-12-21T05:30:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T06:00:00Z,10,6,10,10,,,,11,11,no,7
+room,13,2026-12-21T06:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T06:30:00Z,10,6,10,13,,,,12,12,no,8
+room,14,2026-12-21T06:30:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T07:00:00Z,14,6,14,14,,,,13,13,no,9
+room,15,2026-12-21T07:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T08:00:00Z,15,6,14,14,,,,14,14,no,10
+room,16,2026-12-21T08:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T09:00:00Z,15,6,14,14,,,,15,15,no,11
+room,17,2026-12-21T09:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T10:00:00Z,15,6,14,14,,,,16,16,no,12
+room,18,2026-12-21T10:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T11:00:00Z,15,6,14,14,,,,17,17,no,13
+room,19,2026-12-21T11:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T12:00:00Z,19,6,10,14,,,,18,18,no,14
+room,20,2026-12-21T12:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T13:00:00Z,20,6,20,20,,,,19,19,no,15
+room,21,2026-12-21T13:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T14:00:00Z,21,6,21,21,,,,20,20,no,16
+room,22,2026-12-21T14:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T15:00:00Z,22,6,21,21,,,,21,21,no,17
+room,23,2026-12-21T15:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T16:00:00Z,23,6,23,23,,,,22,22,no,17
+room,24,2026-12-21T16:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T17:00:00Z,24,6,23,23,,,,23,23,no,17
+room,25,2026-12-21T17:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T18:00:00Z,25,6,23,23,,,,24,24,no,17
+room,26,2026-12-21T18:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T19:00:00Z,25,6,23,23,,,,25,25,no,17
+room,27,2026-12-21T19:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T20:00:00Z,27,6,23,23,,,,26,26,no,17
+room,28,2026-12-21T20:00:00Z,due,find,shadows ripple at 10 degrees,not_recalled,,60,2026-12-21T21:00:00Z,28,6,23,23,,,,27,27,no,17
+fork,20,2026-12-21T11:52:34Z,fork,recall,4,recalled,step 4,30,2026-12-21T12:22:34Z,20,20,20,20,,,,,,,1
+fork,21,2026-12-21T12:22:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T12:52:34Z,21,21,21,21,,,,20,20,no,
+fork,22,2026-12-21T12:52:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T13:22:34Z,21,21,22,21,,,,21,21,no,16
+fork,23,2026-12-21T13:22:34Z,due,write,Shadow Edge Expansion at 10 Degrees,written,631 characters,30,2026-12-21T13:52:34Z,23,23,23,23,,,,,,,14
+fork,24,2026-12-21T13:52:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T14:22:34Z,24,21,24,24,,,,23,23,no,
+fork,25,2026-12-21T14:22:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T14:52:34Z,25,21,25,25,,,,24,24,no,15
+fork,26,2026-12-21T14:52:34Z,due,write,Shadow Edge Expansion at 10 Degrees,written,515 characters,30,2026-12-21T15:22:34Z,26,26,23,26,,,,,,,13
+fork,27,2026-12-21T15:22:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T15:52:34Z,27,21,27,27,,,,26,26,no,
+fork,28,2026-12-21T15:52:34Z,due,write,Shadow Ripple at 10 Degrees: Controlled Observation,written,551 characters,30,2026-12-21T16:22:34Z,28,28,28,28,,,,27,27,no,14
+fork,29,2026-12-21T16:22:34Z,due,find,shadows ripple at 10.1 degrees,not_recalled,,30,2026-12-21T16:52:34Z,29,29,29,29,,,,28,28,no,
+fork,30,2026-12-21T16:52:34Z,due,find,shadows ripple at 9.9 degrees,not_recalled,,30,2026-12-21T17:22:34Z,30,30,30,29,,,,29,29,no,2
+fork,31,2026-12-21T17:22:34Z,due,find,shadows ripple at 9.9 degrees,not_recalled,,30,2026-12-21T17:52:34Z,30,30,30,31,,,,30,30,no,2
+fork,32,2026-12-21T17:52:34Z,due,find,shadows ripple at 10 degrees,not_recalled,,30,2026-12-21T18:22:34Z,32,21,32,32,,,,,,,1
+fork,33,2026-12-21T18:22:34Z,due,find,shadows ripple at 10.01 degrees,not_recalled,,30,2026-12-21T18:52:34Z,33,33,33,33,,,,32,32,no,10
+fork,34,2026-12-21T18:52:34Z,due,find,shadows ripple at 10.01 degrees,not_recalled,,60,2026-12-21T19:52:34Z,34,33,34,34,,,,33,33,no,2
+reader,1,2026-12-21T12:19:46Z,birth,rejected read,included own text,failed,"Invalid read fields. Include only kind, title, optional section and optional boolean watch.",,2026-12-21T13:19:46Z,,,,,,,,,,,
+reader,2,2026-12-21T13:19:46Z,due,rest,,rested,,120,2026-12-21T15:19:46Z,2,2,2,2,,,,,,,
+reader,3,2026-12-21T15:19:46Z,due,rest,,rested,,120,2026-12-21T17:19:46Z,2,2,2,2,,,,2,2,no,
+reader,4,2026-12-21T17:19:46Z,due,rest,,rested,,120,2026-12-21T19:19:46Z,2,2,2,2,,,,3,3,no,
+reader,5,2026-12-21T19:19:46Z,due,search,query at step 5,found,page IDs 328159 6866893 187752 15580374,120,2026-12-21T21:19:46Z,2,5,5,5,4d6a38f756b4d60b47a9258f0f21452596450ea62edccd7c74c72d095b39c875 c2265e4b8aa6cf2254d889de3f58eb793208e43c6d10c9a77e166063f47c0b80 30bc613f872ee17d3f73180d0eabd1ec6ecedfb0ba851266bea8fcfb0eb669b7 755be6324bbfda5afc257cc6bf5b1c30700f085f1fb2e23b7488a1b2feaadbc4,,,4,4,yes,

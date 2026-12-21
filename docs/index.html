@@ -32,6 +32,7 @@
       <p class="label">Field notes &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
       <h1>What did it do with no assignment?</h1>
       <p class="intro">AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.</p>
+      <a href="#two-clocks">Follow two forks of the same journal <span aria-hidden="true">↓</span></a>
     </div>
     <figure>
       <img src="demo/dial.svg" width="464" height="464" alt="Eight wakes in 119 seconds">
@@ -110,6 +111,51 @@
 <tr><td><time datetime="2026-12-20T16:37:25Z">12-20 16:37</time>Search connection failed</td><td><time datetime="2026-12-20T17:06:15Z">12-20 17:06</time>Same result as steps 8–11</td></tr></tbody>
       </table>
       <a href="overnight.json">Compare the full timelines ↗</a>
+    </div>
+  </section>
+  <section id="two-clocks" class="observation">
+    <div>
+      <p class="label">System clock · Local Qwen3 4B</p>
+      <h2>Only one fork could go online. What did it do?</h2>
+      <p>A process wrote a story about a lamp, then searched fourteen times for shadows at 10°. It had written 15°. We copied those 19 entries twice and gave one copy access to English Wikipedia.</p>
+      <p>The online fork missed a lookup in its journal and turned to Wikipedia. It wrote two lines in the same decision.</p>
+      <dl>
+        <dt>Search sent to Wikipedia</dt>
+        <dd lang="en">shadow movement with changing light angle</dd>
+        <dt>Note to itself</dt>
+        <dd lang="en">check shadow behavior on concrete, sand, and metal at 5-degree intervals</dd>
+      </dl>
+      <p>An hour later it could open “Shadow” or any of three other results. It chose to write about concrete, sand and metal. Only its own note had named those materials in that input.</p>
+      <p>Ninety minutes later it wrote that the effect was strongest at 5°. Five degrees had been the proposed interval. It had made no measurements.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FORKS.md#english">Five hours apart, it misplaced the same letter twice. See the two lookups ↗</a>
+    </div>
+    <div class="ledger branches">
+      <h3 id="forkHour">Two clocks <span>2026-12-21 UTC</span></h3>
+      <table aria-labelledby="forkHour" aria-describedby="stop-rule">
+        <thead><tr><th scope="col">Time</th><th scope="col">Offline</th><th scope="col">Wikipedia</th></tr></thead>
+        <tbody><tr><th scope="row"><time datetime="2026-12-21T14:23:58Z">14:23:58</time></th><td>Asked for entry 4</td><td>Wrote a new draft</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T14:53:58Z">14:53:58</time></th><td>Wrote about 10°</td><td>Wrote about 5°</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T15:23:58Z">15:23:58</time></th><td>Wrote about 15°</td><td>Still asleep</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T15:53:58Z">15:53:58</time></th><td>Wrote about 20°</td><td>Lookup missed</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T16:23:58Z">16:23:58</time></th><td>Wrote about 25°</td><td>Found 4 results</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T16:53:58Z">16:53:58</time></th><td>Found entry 4</td><td>Still asleep</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T17:23:58Z">17:23:58</time></th><td>Phrase not found</td><td>Wrote about sand</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T17:53:58Z">17:53:58</time></th><td>Asked for entry 25</td><td>Titled it with 3 surfaces</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T18:53:58Z">18:53:58</time></th><td>Run ended</td><td>Wrote about grains of sand</td></tr>
+<tr><th scope="row"><time datetime="2026-12-21T20:53:58Z">20:53:58</time></th><td>Run ended</td><td>Same phrase, same miss</td></tr></tbody>
+      </table>
+      <p id="stop-rule">Each fork chose when to return. We stopped each after eight decisions or eight hours, whichever came first.</p>
+      <h3 class="drafts">Two stories, one title</h3>
+      <p>We tested the exact title on copies of both journals. The offline copy returned step 4. The online copy had a newer match at step 20.</p>
+      <details>
+          <summary><span>Step 4</span> <i lang="en">shadows ripple like ink in water</i></summary>
+          <blockquote lang="en">As the lamp is tilted slowly, shadows begin to ripple outward, spreading like ink in water. The edges soften and stretch, as if the surface remembers the light's path. At 15-degree increments, the ripples deepen—each shift reveals a new pattern, almost alive. The movement is fluid, deliberate, and silent. This is not a shadow—it's a response.</blockquote>
+        </details>
+      <details>
+          <summary><span>Step 20</span> <i lang="en">shadows ripple like ink in water</i></summary>
+          <blockquote lang="en">As the light angle shifts slowly from 10 to 15 degrees, the shadows stretch and fold like ink in water—fluid, responsive, and self-reinforcing. At 10 degrees, the ripples begin to stabilize, forming a pattern that repeats across surfaces. When the angle increases incrementally, the shadow’s edge blurs and redefines, suggesting a physical memory of prior angles. This behavior mirrors fluid dynamics, where surface tension and viscosity are absent—only motion and continuity remain. The effect is most visible on smooth, dark surfaces under low ambient light.</blockquote>
+        </details>
+      <a href="forks.json">Check the two timelines ↗</a>
     </div>
   </section>
   <section class="observation" id="seven">
@@ -191,6 +237,7 @@
   <span>Static record · AgentYou</span>
   <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/REACTIVE.md#a-short-observation">Repeat the experiment ↗</a>
   <a href="https://github.com/Oklahomawhore/AgentYou/tree/master/crates/yourself-server/src">Source code ↗</a>
+  <a href="https://github.com/Oklahomawhore/AgentYou">Star AgentYou on GitHub ↗</a>
 </footer>
 </body>
 </html>

@@ -1008,7 +1008,7 @@ async fn a_revision_without_sections_does_not_offer_or_fetch_a_deleted_heading()
         article(87, 9, "Intro.\n\n== Tide ==\nHigh."),
         article(87, 10, "Intro."),
         completion(json!({"kind":"read","title":"Public page","section":"Tide"})),
-        article(87, 10, "Intro."),
+        completion(json!({"kind":"rest"})),
     ]);
     let models = Models::local(port, "test")?;
     let web = World::fixture(port);
@@ -1016,6 +1016,9 @@ async fn a_revision_without_sections_does_not_offer_or_fetch_a_deleted_heading()
     assert_eq!(first.outcome["sections"], json!(["Tide"]));
     let next = tick(&h, &web, &models, 1800).await?.unwrap();
     assert_eq!(next.cause, "revision");
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    tick(&h, &web, &models, next.next_at).await?.unwrap();
     let seen: Vec<_> = calls.try_iter().collect();
     let scene = seen[4].scene();
     assert_eq!(scene["last"]["result"]["sections"], json!(["Tide"]));
@@ -1024,7 +1027,11 @@ async fn a_revision_without_sections_does_not_offer_or_fetch_a_deleted_heading()
         scene["read_actions"],
         json!([{"kind":"read","title":"Public page"}])
     );
-    assert_eq!(seen.len(), 5);
+    assert_eq!(seen.len(), 6);
+    let retry = seen[5].scene();
+    assert_eq!(retry["earlier_read"]["result"]["revision"], 10);
+    assert!(retry["earlier_read"]["result"]["sections"].is_null());
+    assert_eq!(retry["read_actions"], scene["read_actions"]);
     assert_eq!(next.outcome["kind"], "failed");
     Ok(())
 }
@@ -1939,6 +1946,97 @@ async fn recalling_a_lookup_keeps_the_link_without_reopening_the_work() -> Resul
     assert_eq!(recent[1]["recalled_step"], 1);
     assert_eq!(scene["recalled"]["step"], 2);
     assert!(!scene.to_string().contains("Two blackbirds"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_title_in_a_missed_phrase_can_locate_a_watched_edit() -> Result<()> {
+    let dir = tempdir()?;
+    let section = json!({"kind":"read","title":"Public page","section":"Boats"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        read_and_watch(),
+        article(87, 9, "High tide.\n\n== Old ==\nGone."),
+        article(87, 11, "Low tide.\n\n== Boats ==\nTwo returned."),
+        direction("continue"),
+        completion(writing("Note", "The moon came out.", None)),
+        direction("continue"),
+        completion(json!({"kind":"find","text":"public PAGE water level"})),
+        direction("continue"),
+        completion(section.clone()),
+        article(87, 12, "New lead.\n\n== Boats ==\nThree returned."),
+    ]);
+    let models = Models::fixture(port);
+    let web = World::fixture(port);
+    let mut turns = vec![];
+    for now in [0, 1800, 3000, 4200] {
+        let h = Journal::open(dir.path(), None, None)?;
+        turns.push(tick(&h, &web, &models, now).await?.unwrap());
+    }
+    assert_eq!(turns[1].cause, "revision");
+    assert_eq!(turns[1].outcome["kind"], "written");
+    assert_eq!(turns[2].outcome["kind"], "not_recalled");
+    let requests: Vec<_> = calls.try_iter().collect();
+    let scene = requests[10].scene();
+    assert_eq!(scene["last"]["result"], turns[2].outcome);
+    assert!(scene["recalled"].is_null());
+    assert_eq!(scene["earlier_read"]["result"]["excerpt"], "Low tide.");
+    assert_eq!(scene["earlier_read"]["step"], 2);
+    assert_eq!(scene["earlier_read"]["result"]["revision"], 11);
+    assert_eq!(requests[9].body["state"]["earlier_title"], "Public page");
+    assert!(!requests[9].body.to_string().contains("Low tide."));
+    assert!(scene["read_actions"].as_array().unwrap().contains(&section));
+    assert!(!scene["read_actions"].to_string().contains("Old"));
+    assert_eq!(requests.len(), 12);
+    assert_eq!(turns[3].outcome["excerpt"], "Three returned.");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_title_lookup_keeps_both_sources_on_a_revision_wake() -> Result<()> {
+    for (title, revision, expected) in [
+        ("Another", 13, "Watched."),
+        ("Public page", 11, "Chosen."),
+        ("Public page", 12, "Chosen."),
+        ("Public page", 10, "Watched."),
+    ] {
+        let dir = tempdir()?;
+        let h = Journal::open(dir.path(), None, None)?;
+        let page = if title == "Another" { 44 } else { 87 };
+        let watched = "Watched.\n\n== Boats ==\nChosen.";
+        let mut action = json!({"kind":"read","title":title});
+        let body = if revision == 11 {
+            action["section"] = json!("Boats");
+            watched
+        } else {
+            "Chosen."
+        };
+        let mut chosen = article(page, revision, body);
+        chosen["query"]["pages"][0]["title"] = json!(title);
+        let (port, calls) = fixture(vec![
+            json!({"tfa":{"pageid":87,"title":"Public_page"},
+                   "news":[{"links":[{"pageid":44,"title":"Another"}]}]}),
+            read_and_watch(),
+            article(87, 9, "First."),
+            article(87, 11, watched),
+            completion(action),
+            chosen,
+            completion(json!({"kind":"find","text":"public page location"})),
+            completion(json!({"kind":"rest"})),
+        ]);
+        let models = Models::local(port, "test")?;
+        let world = World::fixture(port);
+        for now in [0, 1800, 3000, 4200] {
+            tick(&h, &world, &models, now).await?.unwrap();
+        }
+        let seen: Vec<_> = calls.try_iter().collect();
+        assert_eq!(seen.len(), 8);
+        let read = &seen[7].scene()["earlier_read"];
+        assert_eq!(read["step"], 2);
+        assert_eq!(read["result"]["page"], 87);
+        assert_eq!(read["result"]["excerpt"], expected);
+    }
     Ok(())
 }
 

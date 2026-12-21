@@ -26,6 +26,7 @@ section { display: grid; align-items: start; grid-template-columns: 1.15fr 1fr; 
 .label { color: var(--accent); font: 600 13px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .09em; margin: 0 0 20px; }
 h1, h2 { margin: 0; font: normal clamp(49px, 6.6vw, 86px)/1.01 var(--serif); letter-spacing: -.046em; text-wrap: balance; }
 .intro { font-size: clamp(19px, 1.65vw, 22px); line-height: 1.52; margin: 30px 0 0; max-width: 44ch; color: var(--muted); text-wrap: pretty; }
+.opening a { display: inline-block; margin-top: 22px; font-size: 15px; color: var(--accent); }
 figure { margin: 0; text-align: center; }
 figure img { display: block; max-width: 100%; height: auto; margin: auto; }
 figcaption { font-size: 13px; margin-top: 8px; color: var(--muted); }
@@ -111,6 +112,22 @@ footer span { margin-right: auto; }
 @media (max-width: 420px) {
   #first th { font-size: 13px; }
   #first th:first-child { width: 35%; }
+}
+#two-clocks h3 { border-bottom: 1px solid var(--rule); }
+#two-clocks .drafts { margin-top: 26px; }
+#two-clocks .drafts + p { margin: 12px 0 2px; font-size: 15px; }
+#two-clocks dl { margin: 22px 0; padding-left: 16px; border-left: 2px solid var(--accent); }
+#two-clocks dt { font-size: 13px; font-weight: 550; color: var(--accent); }
+#two-clocks dd { margin: 3px 0 12px; font: italic 19px/1.4 var(--serif); text-wrap: pretty; }
+#two-clocks th:first-child { width: 6em; padding-left: 0; text-align: left; }
+#two-clocks tbody th { border-block: 1px solid var(--rule); font: 13px var(--mono); color: var(--muted); }
+#two-clocks td { vertical-align: middle; }
+#two-clocks tr:last-child td { color: var(--accent); font-weight: 550; }
+@media (max-width: 450px) {
+  #two-clocks table { font-size: 13px; }
+  #two-clocks th:first-child { width: 5.5em; }
+  #two-clocks tbody th { font-size: 12px; }
+  #two-clocks td { padding: 10px 4px; }
 }
 @media print {
   :root { background: white; color: black; }
