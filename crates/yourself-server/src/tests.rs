@@ -1070,6 +1070,39 @@ async fn mismatched_title_and_id_never_open_an_unrelated_page() -> Result<()> {
 }
 
 #[tokio::test]
+async fn an_oversized_query_is_neither_sent_to_wikipedia_nor_recorded() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        completion(json!({"kind":"search","query":"溪".repeat(106)})),
+        completion(json!({"kind":"search","query":"海".repeat(100)})),
+        json!({"pages":[]}),
+    ]);
+    let model = Models::local(port, "test")?;
+    let web = World::fixture(port);
+    let too_long = tick(&h, &web, &model, 0).await?.unwrap();
+    assert_eq!(too_long.outcome["kind"], "failed");
+    assert_eq!(too_long.next_at, 3600);
+    assert!(too_long.plan.is_none());
+    assert!(!h.entry(1)?.unwrap().to_string().contains('溪'));
+    let next = tick(&h, &web, &model, too_long.next_at).await?.unwrap();
+    let seen: Vec<_> = calls.try_iter().collect();
+    assert_eq!(seen.len(), 4);
+    assert_eq!(seen[2].scene()["last"]["result"], too_long.outcome);
+    assert!(!seen[2].body.to_string().contains('溪'));
+    assert_eq!(
+        seen.iter()
+            .filter(|r| r.line.starts_with("GET /w/rest.php/v1/search/page?"))
+            .count(),
+        1
+    );
+    assert!(seen[3].line.starts_with("GET /w/rest.php/v1/search/page?"));
+    assert_eq!(next.outcome["kind"], "no_matches");
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_second_search_keeps_the_first_titles_without_repeating_old_snippets() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -1244,6 +1277,56 @@ fn a_fork_understands_an_old_empty_search_without_rewriting_it() -> Result<()> {
     );
     assert_eq!(child.entry(1)?, parent.entry(1)?);
     assert_eq!(child.entry(1)?.unwrap()["outcome"], old.outcome);
+    Ok(())
+}
+
+#[tokio::test]
+async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let offline = World::new(false)?;
+    let miss = |text: &str| {
+        answer(json!({"aim":"look for a door","next":"look outside",
+        "method":"check the handle","minutes":20,"action":{"kind":"find","text":text}}))
+    };
+    let (port, requests) = fixture(vec![
+        completion(writing("Morning", "A blackbird", None)),
+        miss("green door"),
+        miss("blue door"),
+        miss("blue door"),
+        miss("blue door"),
+        completion(json!({"kind":"find","text":"blackbird"})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let model = Models::local(port, "test")?;
+    for n in 0..7 {
+        tick(&h, &offline, &model, n * 1200).await?.unwrap();
+    }
+    let calls: Vec<_> = requests.try_iter().collect();
+    assert_eq!(calls.len(), 7);
+    let different = calls[3].scene();
+    assert_eq!(different["purpose"]["next"], "look outside");
+    assert_eq!(different["method"]["hypothesis"], "check the handle");
+    assert_eq!(different["recent_newest_first"][0]["phrase"], "blue door");
+    for (i, count) in [(4, 2), (5, 3)] {
+        let view = calls[i].scene();
+        assert!(view.get("purpose").is_none() && view.get("method").is_none());
+        assert_eq!(view["last"]["action"]["text"], "blue door");
+        assert_eq!(view.to_string().matches("blue door").count(), 1);
+        let recent = &view["recent_newest_first"];
+        for j in 0..count {
+            assert_eq!(recent[j], json!({"step":i-j,"result":"not_recalled"}));
+        }
+        assert_eq!(recent[count]["phrase"], "green door");
+        assert!(calls[i].guide().contains(r#""kind":"find""#));
+    }
+    assert_eq!(h.entry(4)?.unwrap()["plan"]["next"], "look outside");
+    assert_eq!(h.entry(5)?.unwrap()["outcome"]["kind"], "not_recalled");
+    let next = calls[6].scene();
+    assert_eq!(next["recalled"]["action"]["text"], "A blackbird");
+    assert_eq!(next["purpose"]["aim"], "collect echoes");
+    assert_eq!(next["method"]["hypothesis"], "check the handle");
+    assert_eq!(next["recent_newest_first"][1]["phrase"], "blue door");
     Ok(())
 }
 
