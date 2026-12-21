@@ -402,6 +402,57 @@ async fn revised_text_requires_an_observed_edition_and_a_change() -> Result<()> 
 }
 
 #[tokio::test]
+async fn jevs_choice_breaks_a_tie_before_the_language_model_runs() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let tied = |choice: &str| {
+        json!({"answers":{"direction":{
+            "type":"choice", "choice":choice, "confidence":0.0,
+            "probabilities":{"rest":0.5,"change":0.5,"continue":0.0}
+        }}})
+    };
+    let (port, calls) = fixture(vec![
+        tied("change"),
+        completion(writing("Water", "A river changed course.", None)),
+        tied("rest"),
+        json!({"answers":{"direction":{"probabilities":{"continue":0.5,"rest":0.5}}}}),
+    ]);
+    let models = Models::fixture(port);
+    let world = World::new(false)?;
+    let first = tick(&h, &world, &models, 0).await?.unwrap();
+    assert_eq!(first.attention, Some(Attention::Change));
+    assert_eq!(h.work(1)?.as_deref(), Some("A river changed course."));
+    let next = tick(&h, &world, &models, first.next_at).await?.unwrap();
+    assert_eq!(next.attention, Some(Attention::Rest));
+    assert_eq!(next.next_at - next.at, 6 * 3600);
+    let legacy = tick(&h, &world, &models, next.next_at).await?.unwrap();
+    assert_eq!(legacy.attention, Some(Attention::Rest));
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 4);
+    assert_eq!(calls[1].scene()["attention"], "change");
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_explicit_but_inconsistent_jev_choice_cannot_start_the_writer() -> Result<()> {
+    for choice in [json!("rest"), json!("unknown"), Value::Null] {
+        let root = tempdir()?;
+        let h = Journal::open(root.path(), None, None)?;
+        let (port, calls) = fixture(vec![json!({"answers":{"direction":{
+            "type":"choice","choice":choice,
+            "probabilities":{"continue":0.7,"rest":0.2,"change":0.1}
+        }}})]);
+        let t = tick(&h, &World::new(false)?, &Models::fixture(port), 0)
+            .await?
+            .unwrap();
+        assert!(t.attention.is_none());
+        assert_eq!(t.outcome["kind"], "failed");
+        assert_eq!(calls.try_iter().count(), 1);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn unavailable_direction_does_not_fall_through_to_a_paid_writer() -> Result<()> {
     let root = tempdir()?;
     let h = Journal::open(root.path(), None, None)?;
