@@ -39,6 +39,7 @@ pub struct Models {
     http: Client,
     key: Option<String>,
     llm: Endpoint,
+    schema: bool,
     system_one: Option<Endpoint>,
 }
 
@@ -50,6 +51,7 @@ impl Models {
                 .timeout(Duration::from_secs(240))
                 .build()?,
             key: None,
+            schema: false,
             llm: Endpoint::local(port, model, "chat/completions")?,
             system_one: None,
         })
@@ -73,6 +75,7 @@ impl Models {
         Ok(Self {
             http: client().timeout(Duration::from_secs(120)).build()?,
             key: Some(key),
+            schema: false,
             llm: Endpoint {
                 name: model,
                 url: "https://api.teamorouter.com/v1/chat/completions".into(),
@@ -91,11 +94,23 @@ impl Models {
         models
     }
 
+    pub fn with_schema(mut self) -> Result<Self> {
+        if self.key.is_some() {
+            return Err("--schema requires --local".into());
+        }
+        self.schema = true;
+        Ok(self)
+    }
+
     pub fn name(&self) -> String {
         let prefix = if self.key.is_some() { "" } else { "local/" };
+        let suffix = if self.schema { " [schema]" } else { "" };
         match &self.system_one {
-            Some(choice) => format!("{prefix}{} + {prefix}{}", choice.name, self.llm.name),
-            None => format!("{prefix}{}", self.llm.name),
+            Some(choice) => format!(
+                "{prefix}{} + {prefix}{}{suffix}",
+                choice.name, self.llm.name
+            ),
+            None => format!("{prefix}{}{suffix}", self.llm.name),
         }
     }
 
@@ -163,10 +178,15 @@ impl Models {
             instructions.push_str(r#""method":"...","#);
         }
         instructions.push_str(r#""next":"...","minutes":N,"action":{"kind":"..."}}"#);
+        let format = if self.schema {
+            local_schema(scene)
+        } else {
+            json!({"type":"json_object"})
+        };
         let body = json!({"model":self.llm.name,"messages":[
             {"role":"system","content":instructions},
             {"role":"user","content":serde_json::to_string(scene)?}
-        ],"max_tokens":1600,"temperature":0.5,"stream":false,"response_format":{"type":"json_object"}});
+        ],"max_tokens":1600,"temperature":0.5,"stream":false,"response_format":format});
         let result = self.post(&self.llm, body).await?;
         let choice = &result["choices"][0];
         if choice["finish_reason"]
@@ -186,6 +206,78 @@ impl Models {
             }
         })
     }
+}
+
+// Optional decoding constraints for a local writer. The same Rust checks
+// and lookup rules still apply, even if a server ignores response_format.
+fn local_schema(scene: &Value) -> Value {
+    fn action(kind: &str, mut properties: Value, keys: &[&str]) -> Value {
+        properties["kind"] = json!({"type":"string","enum":[kind]});
+        let mut required = vec!["kind"];
+        required.extend_from_slice(keys);
+        json!({"type":"object","properties":properties,"required":required,"additionalProperties":false})
+    }
+    let string = json!({"type":"string"});
+    let mut sources = vec![Value::Null];
+    for (step, _) in crate::visible_works(scene) {
+        if !sources.contains(&json!(step)) {
+            sources.push(json!(step));
+        }
+    }
+    let revisions = if sources.len() == 1 {
+        json!({"type":"null"})
+    } else {
+        json!({"enum":sources})
+    };
+    let mut actions = vec![
+        action(
+            "write",
+            json!({"title":string,"text":string,"revises":revisions}),
+            &["title", "text"],
+        ),
+        action("rest", json!({}), &[]),
+    ];
+    if scene["web"] == true {
+        actions.push(action("search", json!({"query":string}), &["query"]));
+        // A section is available only under its own title.
+        if let Some(menu) = scene["read_actions"].as_array() {
+            let watch = json!({"type":"boolean"});
+            let titles: Vec<_> = menu
+                .iter()
+                .filter(|r| r["section"].is_null())
+                .map(|r| &r["title"])
+                .collect();
+            if !titles.is_empty() {
+                actions.push(action(
+                    "read",
+                    json!({"title":{"type":"string","enum":titles},"watch":watch}),
+                    &["title"],
+                ));
+            }
+            for item in menu.iter().filter(|r| r["section"].is_string()) {
+                actions.push(action(
+                    "read",
+                    json!({"title":{"type":"string","enum":[item["title"]]},
+                    "section":{"type":"string","enum":[item["section"]]},"watch":watch}),
+                    &["title", "section"],
+                ));
+            }
+        }
+    }
+    let mut fields = json!({"aim":string,"next":string,"minutes":{"type":"integer","minimum":1,"maximum":crate::MAX_MINUTES}});
+    if let Some(last) = scene["last"]["step"].as_i64() {
+        fields["method"] = string.clone();
+        actions.push(action(
+            "recall",
+            json!({"step":{"type":"integer","minimum":1,"maximum":last}}),
+            &["step"],
+        ));
+        actions.push(action("find", json!({"text":string}), &["text"]));
+    }
+    fields["action"] = json!({"anyOf":actions});
+    json!({"type":"json_schema","json_schema":{"name":"plan","schema":{
+        "type":"object","properties":fields,"required":["aim","next","minutes","action"],"additionalProperties":false
+    }}})
 }
 
 // Keep the original strict parse authoritative. Never put rejected text or a

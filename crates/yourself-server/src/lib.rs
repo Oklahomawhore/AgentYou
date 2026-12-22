@@ -55,6 +55,7 @@ pub enum Action {
 // Explanatory notes have a small reading budget, separate from the
 // maximum size of text we accept into the journal.
 const MAX_TEXT: usize = 4_000;
+const MAX_MINUTES: u32 = 1440;
 
 fn bounded(value: &str, max: usize) -> bool {
     value.chars().count() <= max && valid_text(value)
@@ -76,11 +77,23 @@ fn lookup_terms(field: &str, value: &str, limit: usize) -> Result<bool> {
     Ok(valid_text(value))
 }
 
+fn visible_works(scene: &Value) -> impl Iterator<Item = (i64, &str)> {
+    ["last", "recalled", "before_pause"]
+        .into_iter()
+        .filter_map(move |key| {
+            let item = &scene[key];
+            if item["result"]["kind"] != "written" {
+                return None;
+            }
+            Some((item["step"].as_i64()?, item["action"]["text"].as_str()?))
+        })
+}
+
 impl Plan {
     fn check(&self, history: &Journal, scene: &Value) -> Result<()> {
         if !bounded(&self.aim, MAX_TEXT)
             || !bounded(&self.next, MAX_TEXT)
-            || !(1..=1440).contains(&self.minutes)
+            || !(1..=MAX_MINUTES).contains(&self.minutes)
         {
             return Err("invalid aim, next thought or return time".into());
         }
@@ -108,15 +121,9 @@ impl Plan {
                     && bounded(text, MAX_TEXT)
                     && match revises {
                         None => true,
-                        Some(step) => [&scene["last"], &scene["recalled"], &scene["before_pause"]]
-                            .into_iter()
-                            .any(|seen| {
-                                seen["step"] == *step
-                                    && seen["result"]["kind"] == "written"
-                                    && seen["action"]["text"]
-                                        .as_str()
-                                        .is_some_and(|previous| previous.trim() != text.trim())
-                            }),
+                        Some(step) => visible_works(scene).any(|(id, text_before)| {
+                            id == *step && text_before.trim() != text.trim()
+                        }),
                     }
             }
             Action::Recall { step } => history.entry(*step)?.is_some(),

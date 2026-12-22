@@ -55,6 +55,22 @@ There is no prompt. Look for step 1 with cause `birth`. Compare `plan.action` wi
 
 **What did it actually do?** We tried each starting point once on Apple silicon with 0.6.5, Ollama 0.40.25 and Qwen2.5 1.5B Instruct Q4_K_M. The fresh instance wrote two sentences about sustainable energy. Attending a workshop was just an idea in `plan.next`. The seven- and nineteen-step forks searched for `first breath` and `shadows ripple like ink in water`. Both phrases matched titles exactly. The journal recorded steps 1 and 4 respectively for retrieval at the next wake.
 
+## Local action schema
+
+一次实测里，Qwen2.5 0.5B 看见九个标题，把整张清单抄了七遍，没选出要读哪一篇。支持 [JSON Schema 的本机服务](https://docs.ollama.com/capabilities/structured-outputs)可以试用 `--schema`。每次轮到语言模型时，程序把当时能用的动作写进回答格式。模型仍自己决定目的、做什么、多久以后回来。
+
+One Qwen2.5 0.5B run copied the same nine titles seven times and never picked an article. With a local server that supports [structured outputs](https://docs.ollama.com/capabilities/structured-outputs), try `--schema`. The program describes which actions are available at this wake. The model still chooses its aim, action and return time.
+
+在源码目录沿用上面的本机模型，运行下面的命令。Run this from a source checkout with the same local model.
+
+```sh
+cargo run --locked -- --local MODEL --port 11434 --schema --data-dir .local/shaped --once
+```
+
+这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
+
+On this first offline wake, the choices are writing or resting. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
+
 ## Local System One
 
 **三次醒来，写了一次。** 把同样三个起点各跑一遍。这次先让一个小模型看一眼近况。空白开局时，它选了转向。Qwen 随后写了《丢失的钥匙》，一名年轻女子在爷爷的阁楼里找到一把钥匙，改动过去后却猜不到未来会变成什么样。它想半小时后回来。从七步和十九步的旧日记出发时，小模型两次都选了休息。程序把下次醒来的时间定在六小时后。这两次都没有调用 Qwen。

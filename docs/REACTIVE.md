@@ -15,7 +15,7 @@ There is one foreground process per directory. No HTTP listener, polling inbox o
 
 Suppose Jev returns 0.5 for rest, 0.5 for change and 0 for continue. The [Choice response](https://docs.typesafe.ai/primitives/choice) also names the option it selected. If that field says `change`, the language model gets a turn. If it says `rest`, the process sets a six-hour alarm, subject to the normal clock limits.
 
-An explicit choice must name an offered direction with a positive top score. An unknown, null or lower-scored choice fails the turn before the language model runs. For replies without a `choice` field, the existing score-only fallback breaks ties in the order rest, continue, change. [Local tests](../crates/yourself-server/src/tests.rs) use scripted replies. Local model mode skips Jev entirely.
+An explicit choice must name an offered direction with a positive top score. An unknown, null or lower-scored choice fails the turn before the language model runs. For replies without a `choice` field, the existing score-only fallback breaks ties in the order rest, continue, change. [Local tests](../crates/yourself-server/src/tests.rs) use scripted replies. Using `--local` alone skips this decision.
 
 ## Who named the first wake?
 
@@ -46,6 +46,28 @@ At 17:46:04 UTC on 20 December 2026, a [SmolLM3 fork](TRY.md#start-at-step-eight
 The 0.6.2 release reported a generic format error. The [parser on the main branch](../crates/yourself-server/src/model.rs) keeps the strict rejection. For this case it records “Invalid recall fields. Include only kind and an integer step.” The explanation comes from a fixed list. Rejected text, arbitrary field names and parser messages stay out of the journal. At the next wake the language model can use that explanation and the previous valid aim. It can also choose something else. There is no automatic repair or extra call.
 
 We replayed the rejected response on both builds, then forked each failed journal. Across eight paired seeds per model, the next decisions used the same clock and differed in input only by that explanation. Qwen3 4B retrieved the second piece eight times per build. SmolLM3 3B retrieved the first piece seven times and returned invalid JSON once per build. The more specific error did not improve the success count in these trials.
+
+### Restricting the format of a local decision
+
+[`--schema`](TRY.md#local-action-schema) changes only the local language model’s `response_format` from `json_object` to `json_schema`. The optional System One model gets the same request as before. If it rests, the language model gets no request. The `[schema]` suffix in the journal records the setting even when that model was skipped.
+
+For example, suppose one article has a section called *Aftermath* and the other only offers its introduction. The schema pairs the heading with its article. A reply can also choose a different action. A recall can name a prior step and a revision can name an earlier work whose text is visible now. Return times range from 1 to 1,440 minutes.
+
+Servers can reject or ignore the format. The program never retries with a second format. It still checks the plan, verifies each title and heading before a read and rejects an unchanged revision. A well-formed response can repeat an old idea or produce an unhelpful work.
+
+#### Nine titles, one choice
+
+We copied the first three [wakes of the tsunami run](PAUSE.md#english). A different writer, Qwen2.5 0.5B Instruct Q4_K_M on local Ollama 0.40.25, then had four turns with the same nine reading options. It produced no usable plan. On turn 7 it copied the whole list seven times before hitting the output limit. It opened no articles.
+
+We replayed these inputs without acting on any proposal. For each turn we paired the same seeds across the three formats. A proposal counted only if the Rust parser and plan checks accepted it and any requested article and section were available at that turn.
+
+| Output request | Turns 4–6, three seeds each | Turn 7, five new seeds |
+| --- | --- | --- |
+| JSON object | 2 of 9, both repeated the original search | 0 of 5 |
+| Specify the fields for each action | 0 of 9 | 0 of 5 |
+| Also limit titles, sections, past steps, revision targets and delay | 9 of 9, three reads and six recalls | 5 of 5, three reads and two recalls |
+
+The last row describes proposed actions. All six reads named the 2018 Sunda Strait tsunami. All fourteen plans left the same word for next time, `explore`. These were four failures in **one journal**. Repeating an identical request can still change which step the model asks to see.
 
 ### What if the model goes away with a draft open?
 
