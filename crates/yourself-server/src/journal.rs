@@ -223,7 +223,8 @@ impl Journal {
 
     // Only a completed decision can use a requested lookup. A rejected plan
     // or unavailable model leaves it pending. Other observations wait only
-    // through Jev rests. A watched edit starts a new observation.
+    // while the writer is skipped, whether System One rests or fails to
+    // choose. An interruption is not proof that the writer was skipped.
     fn resume_observation(&self, step: i64, scene: &mut Value) -> Result<()> {
         let raw: Option<String> = self
             .db
@@ -236,9 +237,12 @@ impl Journal {
                     ORDER BY id DESC LIMIT 1
                 ) AS prior WHERE entry->>'$.outcome.kind'='recalled' OR (
                     (entry->>'$.attention'='rest' OR
+                     (entry->>'$.update' IS NOT NULL AND entry->>'$.outcome.kind'='failed'
+                      AND json_type(entry,'$.attention')='null') OR
                      (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled')))
                     AND NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>prior.id
-                                    AND entry->>'$.outcome.kind'='failed')
+                                    AND entry->>'$.outcome.kind'='failed'
+                                    AND json_type(entry,'$.attention') IS NOT 'null')
                 )",
                 [step - 1],
                 |r| r.get(0),
@@ -246,7 +250,8 @@ impl Journal {
             .optional()?;
         let Some(raw) = raw else { return Ok(()) };
         let mut turn = observed(serde_json::from_str(&raw)?);
-        let paused = turn["attention"] == "rest";
+        // Only a pending edit can reach this point from a skipped turn.
+        let paused = turn["attention"] == "rest" || turn["outcome"]["kind"] == "failed";
         let recalled = turn["outcome"]["kind"] == "recalled";
         // A lookup can share a step with the edit that prompted it. After a
         // pause, last no longer carries that edit alongside the older text.
@@ -569,7 +574,7 @@ impl Journal {
                 }
                 scene["timing"] = timing;
                 // A paused edit is already shown with both excerpts.
-                if t["attention"] == "rest" {
+                if scene["while_paused"]["observed_step"] == t["step"] {
                     t["update"].take();
                 }
                 scene["last"] = action_result(&t);
