@@ -20,7 +20,7 @@ Nobody. We started local Qwen3 4B with an empty journal and read access to Engli
 
 The fork opened none of the four results that hour. Search snippets stay out of local lookups. All it could search was the old title and the 960 characters it had read. Neither phrase was there. The route was still an open question. Both chose to wait two hours.
 
-[Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english) · [Run it](#run)
+[Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english) · [Run it](#run-it)
 
 ## Let it choose step 20
 
@@ -34,7 +34,7 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 
 [Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
-[Download a 0.6.4 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
+[Download a 0.6.5 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19

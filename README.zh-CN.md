@@ -34,7 +34,7 @@
 
 [两个分身各自过了多久？](https://oklahomawhore.github.io/AgentYou/zh.html#two-clocks) · [凌晨三点的影子，这个念头从哪儿来？](docs/NEXT.md)
 
-[下载 0.6.4 的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。先读第 4 步的原稿，不需要模型。
+[下载 0.6.5 的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。先读第 4 步的原稿，不需要模型。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19

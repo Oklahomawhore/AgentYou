@@ -8,9 +8,9 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.4-macos-universal.zip` |
-| `Linux x86_64` | `AgentYou-0.6.4-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.4-linux-arm64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.5-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.5-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.5-linux-arm64.zip` |
 
 在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
@@ -35,7 +35,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 
 ## 从第八步开始
 
-0.6.4 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.5 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -59,7 +59,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-0.6.4 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
+0.6.5 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -84,7 +84,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 ./agentyou --journal --data-dir .local/life
 ```
 
-每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新摘录。`excerpt_changed` 只比较两次实际读到的文字。主分支每次最多读导言 4,000 个字符或一个小节 8,000 个字符。遇到长度上限，或网页过大而改用短导言请求时，结果会带上 `limited: true`。旧记录保留原来的长度。摘录越长，后续模型输入可能越贵。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
+每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新摘录。`excerpt_changed` 只比较两次实际读到的文字。0.6.5 每次最多读导言 4,000 个字符或一个小节 8,000 个字符。遇到长度上限，或网页过大而改用短导言请求时，结果会带上 `limited: true`。旧记录保留原来的长度。摘录越长，后续模型输入可能越贵。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
 
 ### 休息过后，旧稿还在吗？
 
@@ -96,9 +96,9 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 
 ### 它还记得自己为什么要查吗？
 
-拿 `room-19` 来说，第 19 步它写下想挪动台灯，观察十分钟。实际做的是在稿子里查一句话，没找到。0.6.4 里，如果它按编号回看这一步，还能看到当时的目标、留言和做法。程序把这些放在 `recalled.intent` 里，不会照着再做一遍。按原文查找（`find`）只查标题、作品和读到的文章摘录。
+拿 `room-19` 来说，第 19 步它写下想挪动台灯，观察十分钟。实际做的是在稿子里查一句话，没找到。从 0.6.4 起，如果它按编号回看这一步，还能看到当时的目标、留言和做法。程序把这些放在 `recalled.intent` 里，不会照着再做一遍。按原文查找（`find`）只查标题、作品和读到的文章摘录。
 
-主分支还记得读过哪一节。举例说，港口条目的目录里有“渡轮”和“码头”。打开“渡轮”一节，里面只写了“每天两班”。这时断网分出去的副本也能凭“渡轮”找回“每天两班”。只在目录里见过的“码头”依然查不到。[用固定动作和十二节铁路文章做的核对](REACTIVE.md#what-a-lookup-leaves-behind)
+从 0.6.5 起，进程还记得读过哪一节。举例说，港口条目的目录里有“渡轮”和“码头”。打开“渡轮”一节，里面只写了“每天两班”。这时断网分出去的副本也能凭“渡轮”找回“每天两班”。只在目录里见过的“码头”依然查不到。[用固定动作和十二节铁路文章做的核对](REACTIVE.md#what-a-lookup-leaves-behind)
 
 到了第 20 步，最近 16 步里同一句话已经连续查空 14 次。模型会看到次数 `same_phrase_misses`。它仍然可以再查一次。[看另一个进程怎样把第 8 步的目标带到了第 22 步](DAY.md)。
 
@@ -194,7 +194,7 @@ On Apple Silicon with Python 3.12, run the [virtual environment setup](#复现�
 
 In another terminal, use `--local default_model --port 58736` for either setup. Run the `sample-1` command above from the extracted CLI archive for a single offline fork. Change the destination for each new trial. To start from an empty journal, use `./agentyou --local default_model --port 58736 --web --data-dir .local/empty` with a fresh directory. The `wakes` command above runs an accelerated clock from a source checkout. It uses a disposable journal and prints to stdout. Omit `--web` to turn off Wikipedia.
 
-A read can return `sections`, the available headings. On the main branch a read returns up to 4,000 characters of the introduction or 8,000 from a chosen section. A size cutoff or a fallback to the short introduction request sets `limited` to true. Earlier entries keep their original length. Longer excerpts can raise the cost of later model calls. If the process chooses to watch a section, the next check compares that same section across revisions. [What reaches the model](REACTIVE.md#what-can-it-read)
+A read can return `sections`, the available headings. In 0.6.5 a read returns up to 4,000 characters of the introduction or 8,000 from a chosen section. A size cutoff or a fallback to the short introduction request sets `limited` to true. Earlier entries keep their original length. Longer excerpts can raise the cost of later model calls. If the process chooses to watch a section, the next check compares that same section across revisions. [What reaches the model](REACTIVE.md#what-can-it-read)
 
 ### Retrieving an old draft
 
@@ -204,15 +204,15 @@ After two consecutive misses for the same phrase, 0.6.3 keeps the last query and
 
 ### Can it find out why it looked?
 
-At step 19 in `room-19` it proposed moving a lamp and watching for ten minutes. It actually looked up a phrase and missed. In 0.6.4, requesting that step by number also returns the old aim, note and method in `recalled.intent`. The host leaves them in the past. A phrase lookup (`find`) searches only titles, works and saved article excerpts.
+At step 19 in `room-19` it proposed moving a lamp and watching for ten minutes. It actually looked up a phrase and missed. Since 0.6.4, requesting that step by number also returns the old aim, note and method in `recalled.intent`. The host leaves them in the past. A phrase lookup (`find`) searches only titles, works and saved article excerpts.
 
-On the main branch a fork can also find a passage by the heading of a section it has read. Seeing a heading in the list of choices alone adds no searchable text. [See the offline fork test](REACTIVE.md#what-a-lookup-leaves-behind).
+In 0.6.5 a fork can also find a passage by the heading of a section it has read. Seeing a heading in the list of choices alone adds no searchable text. [See the offline fork test](REACTIVE.md#what-a-lookup-leaves-behind).
 
 At step 20 the latest 16 steps include 14 consecutive misses for the same phrase. The model sees that count in `same_phrase_misses` and can try again. [See how a different run carried a goal from step 8 to step 22.](DAY.md#english)
 
 ### Start at step eight
 
-All three 0.6.4 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All three 0.6.5 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -236,7 +236,7 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-All three 0.6.4 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
+All three 0.6.5 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
