@@ -551,6 +551,41 @@ async fn a_long_search_reports_its_length_without_sending_or_repeating_it() -> R
 }
 
 #[tokio::test]
+async fn an_overlong_find_is_not_a_miss_or_a_shortened_hit() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let text = "雨".repeat(120);
+    let (port, calls) = fixture(vec![
+        completion(writing("Rain", &text, None)),
+        completion(json!({"kind":"find","text":format!("{text}雪")})),
+        completion(json!({"kind":"find","text":text})),
+    ]);
+    let local = Models::local(port, "test")?;
+    let world = World::new(false)?;
+    tick(&history, &world, &local, 0).await?.unwrap();
+    let bad = tick(&history, &world, &local, 1200).await?.unwrap();
+    assert!(bad.plan.is_none());
+    assert_eq!(bad.next_at, 4800);
+    assert_eq!(
+        bad.outcome,
+        json!({"kind":"failed",
+        "error":"Find phrase was 121 characters. Use at most 120."})
+    );
+    assert!(tick(&history, &world, &local, 4799).await?.is_none());
+    drop(history);
+
+    let history = Journal::open(dir.path(), None, None)?;
+    assert!(!history.entry(2)?.unwrap().to_string().contains('雪'));
+    let ok = tick(&history, &world, &local, 4800).await?.unwrap();
+    assert_eq!(ok.outcome, json!({"kind":"recalled","step":1}));
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 3);
+    assert_eq!(requests[2].scene()["last"]["result"], bad.outcome);
+    assert!(!requests[2].body.to_string().contains('雪'));
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;

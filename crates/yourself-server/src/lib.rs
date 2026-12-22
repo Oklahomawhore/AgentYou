@@ -57,11 +57,23 @@ pub enum Action {
 const MAX_TEXT: usize = 4_000;
 
 fn bounded(value: &str, max: usize) -> bool {
+    value.chars().count() <= max && valid_text(value)
+}
+
+fn valid_text(value: &str) -> bool {
     !value.trim().is_empty()
-        && value.chars().count() <= max
         && !value
             .chars()
             .any(|c| c.is_control() && !matches!(c, '\n' | '\t'))
+}
+
+// Give the next decision a length and a limit, never the rejected words.
+fn lookup_terms(field: &str, value: &str, limit: usize) -> Result<bool> {
+    let length = value.chars().count();
+    if length > limit {
+        return Err(format!("{field} was {length} characters. Use at most {limit}.").into());
+    }
+    Ok(valid_text(value))
 }
 
 impl Plan {
@@ -82,15 +94,7 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => {
-                const LIMIT: usize = 100;
-                let length = query.chars().count();
-                if web && length > LIMIT {
-                    return Err(format!(
-                        "Search query was {length} characters. Use at most {LIMIT}."
-                    )
-                    .into());
-                }
-                web && bounded(query, LIMIT) && !query.contains(['\r', '\n'])
+                web && lookup_terms("Search query", query, 100)? && !query.contains(['\r', '\n'])
             }
             Action::Read { title, section, .. } => {
                 web && bounded(title, 120) && section.as_ref().is_none_or(|s| bounded(s, 120))
@@ -116,7 +120,7 @@ impl Plan {
                     }
             }
             Action::Recall { step } => history.entry(*step)?.is_some(),
-            Action::Find { text } => bounded(text, 120),
+            Action::Find { text } => lookup_terms("Find phrase", text, 120)?,
             Action::Rest {} => true,
         };
         if !allowed {
