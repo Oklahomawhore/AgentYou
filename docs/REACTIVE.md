@@ -45,7 +45,11 @@ We replayed the rejected response on both builds, then forked each failed journa
 
 A web read starts with a visible title. The host resolves the page ID and asks the [MediaWiki TextExtracts API](https://www.mediawiki.org/wiki/Extension:TextExtracts#API) for plain text with wiki-style headings. A response larger than 256,000 bytes stops the download. For an introduction the host then tries once with the old intro-only request. A section read cannot substitute an introduction.
 
-An introduction yields at most 960 characters and the first twelve distinct, unambiguous headings with text of their own. Empty sections and repeated headings are skipped. Each heading becomes a possible read. Only if the model chooses one does the host fetch the page again and return up to 4,000 characters under that exact heading, stopping at the next heading. The section name stays out of the Wikipedia request. The receipt links to the revision returned by that read.
+On the main branch, an introduction yields at most 4,000 characters and the first twelve distinct, unambiguous headings with text of their own. Empty sections and repeated headings are skipped. Each heading becomes a possible read. Only if the model chooses one does the host fetch the page again and return up to 8,000 characters under that exact heading, stopping at the next heading. The section name stays out of the Wikipedia request. The receipt links to the revision returned by that read.
+
+The reader counts Unicode scalar values. Near a cut through a word it looks back up to 80 characters for whitespace. A size cutoff or the 960-character fallback request sets `limited` to true. The fallback can return a short passage, so this flag alone does not prove more text exists. The larger limits apply to new reads only. An upgrade can change the length of the excerpt compared on a watch. The change flag compares the two saved strings.
+
+[Measured lengths](passage-lengths.csv) cover six saved responses. A longer read can increase input tokens and cost on later wakes. The local writing limit stays at 4,000 characters.
 
 On the main branch, only the newest revision of a page in the current observation supplies section choices. If it lists no sections, only the introduction is available. An older read can still show what the process saw then. Page IDs keep the choices consistent across a rename. A title that points to two different IDs stays unavailable.
 
