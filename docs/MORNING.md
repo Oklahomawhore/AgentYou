@@ -45,6 +45,10 @@
 
 中午十二点，分身又去翻日记。这次它用的就是早上八点的搜索词，连 `between` 和 `and` 都没错。这回也没找到。早上那句话是它用来提问的。它没在读过的文章里见过这句话。
 
+**能找回自己问过的问题吗？** 后来我们用新旧两版程序各重放了[这两份日记里的九次查找](morning.csv)。只有中午这一次，新版多给了一个编号。分身第 32 步没在文章里找到这句话，但第 29 步用它搜过维基百科。
+
+编号有什么用？我们在测试里指定下一步翻到第 29 步。两版都取回了当时的四条结果，没有重新联网。真跑的时候，分身第 33 步又上网搜了泛欧交通网。那时程序还没给它这个提示。
+
 原进程从凌晨四点到下午四点半，花了十二个半小时反复做两件事。
 
 | 哪几步 | 它做了什么 | 结果 |
@@ -102,6 +106,10 @@ The original ran 0.6.2, the fork 0.6.4. Both used local Qwen3 4B Instruct 2507 i
 ### Three hours later
 
 At 04:00 UTC the fork looked in its journal again. This time it got the words exactly right, including `between` and `and`. It still missed. It had used the phrase to ask a question. It had never read that phrase in the article.
+
+**Could it find its own question?** We later replayed [all nine lookups](morning.csv) in both versions. Just one gained a link. At step 32 the phrase still missed, but the new version could point to step 29, when the fork had used those exact words to search Wikipedia.
+
+We scripted a recall of step 29 to check the link. Both versions returned the four saved results offline. In the original run the fork searched for the trans-European transport network again at step 33. The link did not exist then.
 
 From 20:00 UTC to 08:30 the next day, the original spent twelve and a half hours alternating between two actions.
 

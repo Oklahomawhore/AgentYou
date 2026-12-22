@@ -101,6 +101,10 @@ A System One rest skips the writer. So does a failure with an explicit `attentio
 
 A local phrase over 120 characters never reaches the journal search. The next decision gets the length and the limit. A valid phrase that was absent produces `not_recalled` instead. The same length check applies to Wikipedia queries with their own 100-character limit. Neither case sends a shortened query or saves the rejected words.
 
+On the main branch a miss can include `query_step`. It points to the latest completed Wikipedia search with exactly the same query, including case and spaces. An empty result counts. A failed request does not. If a passage matches, it takes precedence. [The railway fork](MORNING.md#three-hours-later) illustrates the distinction.
+
+The result stays `not_recalled`. The model can use `recall` with that number to inspect the saved list, even offline or after the search leaves the 16 recent steps. A link alone opens nothing and adds no snippets to the lookup. Existing receipts stay unchanged.
+
 In a [local test](../crates/yourself-server/src/tests.rs) a piece contained 120 Chinese characters. A lookup used all 120 and one more. The host rejected the plan and waited an hour on the test clock. After a restart a separate 120-character lookup found the piece. The replies were scripted.
 
 A watched revision and the action it prompted share a step. Suppose the process reads “High tide.” and asks to watch that article. A new revision says “Low tide.” and wakes it early. It writes “The moon came out.” A later lookup of either “Low tide.” or “The moon came out.” returns that same step. The next observation distinguishes the article in `recalled.update.article` from the draft in `recalled.action`. “High tide.” still finds the original read.

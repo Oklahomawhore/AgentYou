@@ -221,6 +221,21 @@ impl Journal {
             .optional()?)
     }
 
+    // A question can be remembered even when no passage contains it.
+    // Match the full query and require that the search actually returned.
+    pub(crate) fn query_step(&self, text: &str) -> Result<Option<i64>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT id FROM turns WHERE done
+             AND entry->>'$.outcome.kind' IN ('found','no_matches')
+             AND entry->>'$.plan.action.query'=? ORDER BY id DESC LIMIT 1",
+                [text],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     // Only a completed decision can use a requested lookup. A rejected plan
     // or unavailable model leaves it pending. Other observations wait only
     // while the writer is skipped, whether System One rests or fails to

@@ -3183,3 +3183,113 @@ async fn an_accepted_decision_uses_up_the_lookup_even_if_the_read_fails() -> Res
     assert!(next.get("recalled").is_none());
     Ok(())
 }
+
+#[tokio::test]
+async fn a_miss_can_point_to_an_old_question_without_opening_the_answer() -> Result<()> {
+    let original = tempdir()?;
+    let branch = tempdir()?;
+    let parent = Journal::open(original.path(), None, None)?;
+    let query = "rail between two towns";
+    let mut replies = vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        completion(json!({"kind":"search","query":query})),
+        json!({"pages":[{"id":8,"title":"Railway","excerpt":"Three trains a day."}]}),
+        completion(writing("Note", "A different question.", None)),
+    ];
+    replies.extend(vec![completion(json!({"kind":"rest"})); 15]);
+    let (port, calls) = fixture(replies);
+    let web = World::fixture(port);
+    let models = Models::local(port, "writer")?;
+    for n in 0..17 {
+        tick(&parent, &web, &models, n * 1200).await?.unwrap();
+    }
+    assert_eq!(calls.try_iter().count(), 19);
+    let fork = Journal::open(branch.path(), None, Some(original.path()))?;
+    let offline = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        completion(json!({"kind":"find","text":"rail from two towns"})),
+        completion(json!({"kind":"find","text":"Three trains a day."})),
+        completion(json!({"kind":"find","text":query})),
+        completion(json!({"kind":"recall","step":1})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "writer")?;
+    for n in 17..22 {
+        tick(&fork, &offline, &models, n * 1200).await?.unwrap();
+    }
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 5);
+    for call in &calls[1..3] {
+        assert_eq!(
+            call.scene()["last"]["result"],
+            json!({"kind":"not_recalled"})
+        );
+    }
+    let miss = calls[3].scene();
+    assert_eq!(
+        miss["last"]["result"],
+        json!({"kind":"not_recalled","query_step":1})
+    );
+    assert!(calls[3].guide().contains("query_step"));
+    assert!(miss.get("recalled").is_none());
+    assert!(!miss.to_string().contains("Railway"));
+    assert_eq!(
+        calls[4].scene()["recalled"]["result"],
+        parent.entry(1)?.unwrap()["outcome"]
+    );
+    assert!(parent.entry(18)?.is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_query_link_prefers_the_latest_reply_and_never_displaces_a_passage() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let search = completion(json!({"kind":"search","query":"Port %_"}));
+    let find = completion(json!({"kind":"find","text":"Port %_"}));
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        search.clone(),
+        json!({"pages":[{"id":8,"title":"Rail"}]}),
+        search.clone(),
+        json!({"pages":[]}),
+        search,
+        json!({"error":"unavailable"}),
+        completion(json!({"kind":"find","text":"Port"})),
+        find.clone(),
+        completion(writing("Note", "Port %_ in the log.", None)),
+        find,
+    ]);
+    let web = World::fixture(port);
+    let models = Models::local(port, "writer")?;
+    let mut now = 0;
+    for kind in [
+        "found",
+        "no_matches",
+        "failed",
+        "not_recalled",
+        "not_recalled",
+        "written",
+        "recalled",
+    ] {
+        let turn = tick(&h, &web, &models, now).await?.unwrap();
+        assert_eq!(turn.outcome["kind"], kind);
+        now = turn.next_at;
+    }
+    assert_eq!(
+        h.entry(4)?.unwrap()["outcome"],
+        json!({"kind":"not_recalled"})
+    );
+    assert_eq!(h.query_step("port %_")?, None);
+    assert_eq!(h.query_step("Port %_ ")?, None);
+    assert_eq!(
+        h.entry(5)?.unwrap()["outcome"],
+        json!({"kind":"not_recalled","query_step":2})
+    );
+    assert_eq!(
+        h.entry(7)?.unwrap()["outcome"],
+        json!({"kind":"recalled","step":6})
+    );
+    assert_eq!(calls.try_iter().count(), 11);
+    Ok(())
+}
