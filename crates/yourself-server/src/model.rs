@@ -148,6 +148,12 @@ impl Models {
         if scene.get("before_pause").is_some() {
             instructions.push_str("before_pause shows a result from before a pause and any edit that prompted it. A work visible there can also be revised.\n");
         }
+        if ["last", "before_pause", "recalled"]
+            .iter()
+            .any(|key| scene[*key]["result"]["query_step"].is_number())
+        {
+            instructions.push_str("query_step points to a search you made with those exact words. You can recall that step to see the results. The phrase occurred in your question. No passage matched.\n");
+        }
         if !scene["earlier_read"].is_null() {
             instructions.push_str("earlier_read is a previously read Wikipedia excerpt. Its title appears in the last query or section request. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
         }

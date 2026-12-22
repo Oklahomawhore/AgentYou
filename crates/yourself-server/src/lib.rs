@@ -163,7 +163,10 @@ async fn act(
         Action::Recall { step } => Ok(json!({"kind":"recalled","step":step})),
         Action::Find { text } => Ok(match history.find(text)? {
             Some(step) => json!({"kind":"recalled","step":step}),
-            None => json!({"kind":"not_recalled"}),
+            None => match history.query_step(text)? {
+                Some(step) => json!({"kind":"not_recalled","query_step":step}),
+                None => json!({"kind":"not_recalled"}),
+            },
         }),
         Action::Rest {} => Ok(json!({"kind":"rested"})),
     }
