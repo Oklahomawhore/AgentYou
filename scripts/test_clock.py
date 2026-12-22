@@ -71,7 +71,16 @@ class ClockTest(unittest.TestCase):
 
     def test_public_sample_stops_before_the_eighth_decision(self):
         source = json.loads((ROOT / "docs" / "lookup-history.json").read_bytes())
-        self.check_sample(["first_seven.py"], "first-seven", source["run"]["turns"][:7], [2, 1])
+        turns = source["run"]["turns"][:7]
+        view = self.check_sample(["first_seven.py"], "first-seven", turns, [2, 1])
+        self.assertEqual(view["cause"], "fork")
+        recalled = view["recalled"]
+        self.assertEqual(recalled["step"], 5)
+        self.assertEqual(recalled["observed_at"], turns[4]["time"])
+        self.assertEqual(recalled["cause"], "due")
+        self.assertEqual(recalled["attention"], "open")
+        self.assertEqual(recalled["action"], {"kind": "recall", "step": 3})
+        self.assertNotIn("sights", recalled)
 
     def test_room_fork_starts_after_fourteen_identical_misses(self):
         turns = json.loads((ROOT / "docs" / "missed-phrase.json").read_bytes())["room"]

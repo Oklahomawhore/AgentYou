@@ -1036,6 +1036,49 @@ async fn a_daily_feed_skips_unavailable_days_and_same_day_copies() -> Result<()>
 }
 
 #[tokio::test]
+async fn recalling_a_pause_restores_its_time_and_trigger_without_repeating_it() -> Result<()> {
+    let root = tempdir()?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":2})),
+        direction("change"),
+        completion(writing("Morning", "A sparrow landed.", None)),
+    ]);
+    let models = Models::fixture(port);
+    let parent = Journal::open(root.path(), None, None)?;
+    tick(&parent, &world, &models, 86_200).await?.unwrap();
+    let pause = tick(&parent, &world, &models, 86_400).await?.unwrap();
+    assert_eq!(
+        (pause.cause, pause.attention),
+        ("day", Some(Attention::Rest))
+    );
+    let path = root.path().join("fork");
+    let fork = Journal::open(&path, None, Some(root.path()))?;
+    let ask = tick(&fork, &world, &models, 86_500).await?.unwrap();
+    drop(fork);
+    let fork = Journal::open(&path, None, None)?;
+    let now = tick(&fork, &world, &models, ask.next_at).await?.unwrap();
+    assert_eq!(now.outcome["kind"], "written");
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 7);
+    assert!(calls[5].body["state"].get("recalled").is_none());
+    let scene = calls[6].scene();
+    assert_eq!(scene["cause"], "due");
+    assert_eq!(scene["attention"], "change");
+    assert_eq!(scene["recalled"]["observed_at"], pause.time);
+    assert_eq!(scene["recalled"]["cause"], "day");
+    assert_eq!(scene["recalled"]["attention"], "rest");
+    assert!(scene["recalled"].get("intent").is_none());
+    assert!(scene["recalled"].get("sights").is_none());
+    assert!(parent.entry(3)?.is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()> {
     let root = tempdir()?;
     let parent = Journal::open(root.path(), None, None)?;
@@ -1070,6 +1113,8 @@ async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()
     let calls: Vec<_> = calls.try_iter().collect();
     let view = calls[6].scene();
     assert_eq!(view["recalled"]["observed_at"], first.time);
+    assert!(view["recalled"].get("cause").is_none());
+    assert_eq!(view["recalled"]["attention"], "open");
     assert_eq!(view["recalled"]["sights"], first.sights);
     assert_eq!(view["today"]["pages"], pause.sights["pages"]);
     assert_eq!(
@@ -2228,6 +2273,9 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
     let next = calls[6].scene();
     assert_eq!(next["recalled"]["action"]["text"], "A blackbird");
     assert!(next["recalled"].get("intent").is_none());
+    for key in ["observed_at", "cause", "attention"] {
+        assert!(next["recalled"].get(key).is_none());
+    }
     assert_eq!(next["purpose"]["aim"], "collect echoes");
     assert_eq!(next["method"]["hypothesis"], "check the handle");
     assert!(!next.to_string().contains("blue door"));

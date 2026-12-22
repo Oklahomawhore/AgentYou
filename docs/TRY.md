@@ -150,6 +150,8 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 ### 它还记得自己为什么要查吗？
 
+在 [`first-seven` 这份样本](lookup-history.json)里，知微在第 7 步想翻第 5 步。用主分支从这儿分出副本，语言模型能看到两次醒来的原因。现在是因为刚创建了副本。第 5 步则是闹钟响了，当时的模拟时间是凌晨 2 点 15 分（UTC），它翻回了第 3 步。[看程序怎样把两次醒来分开](REACTIVE.md#what-woke-it-back-then)
+
 拿 `room-19` 来说，第 19 步它写下想挪动台灯，观察十分钟。实际做的是在稿子里查一句话，没找到。从 0.6.4 起，如果它按编号回看这一步，还能看到当时的目标、留言和做法。程序把这些放在 `recalled.intent` 里，不会照着再做一遍。按原文查找（`find`）只查标题、作品和读到的文章摘录。
 
 从 0.6.5 起，进程还记得读过哪一节。举例说，港口条目的目录里有“渡轮”和“码头”。打开“渡轮”一节，里面只写了“每天两班”。这时断网分出去的副本也能凭“渡轮”找回“每天两班”。只在目录里见过的“码头”依然查不到。[用固定动作和十二节铁路文章做的核对](REACTIVE.md#what-a-lookup-leaves-behind)
@@ -259,6 +261,8 @@ In [a test with simulated responses](REACTIVE.md#what-happens-if-jev-pauses-afte
 After two consecutive misses for the same phrase, 0.6.3 keeps the last query and each outcome and sets the plan aside for a turn. [The story about the lamp](NEXT.md#what-happened-later) shows where this helped and where it did not.
 
 ### Can it find out why it looked?
+
+At step 7 in [`first-seven`](lookup-history.json), AgentYou asked for step 5. With the main branch, a new fork shows the writer what triggered both wakes. Creating the fork started the current turn. An alarm triggered step 5 at 02:15 UTC on the simulated clock. That was when it asked for step 3. [See both wake reasons](REACTIVE.md#what-woke-it-back-then).
 
 At step 19 in `room-19` it proposed moving a lamp and watching for ten minutes. It actually looked up a phrase and missed. Since 0.6.4, requesting that step by number also returns the old aim, note and method in `recalled.intent`. The host leaves them in the past. A phrase lookup (`find`) searches only titles, works and saved article excerpts.
 
