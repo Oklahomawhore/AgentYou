@@ -1,6 +1,6 @@
 # 运行与复核
 
-[English](#english) · [Ollama](#ollama) · [Linux CPU](#linux-cpu)
+[English](#english) · [Ollama](#ollama) · [两个本机模型](#local-system-one) · [Linux CPU](#linux-cpu)
 
 ## 启动
 
@@ -54,6 +54,38 @@ There is no prompt. Look for step 1 with cause `birth`. Compare `plan.action` wi
 **它真的做了什么？** 用 0.6.5 的 Apple 芯片版、Ollama 0.40.25 和 Qwen2.5 1.5B Instruct Q4_K_M，各跑了一次。空白开局时它写了两句关于可持续能源的话。它还说想去参加研讨会，那只是 `plan.next` 里的念头。从七步和十九步样本出发时，它分别查了 `first breath` 和 `shadows ripple like ink in water`。这两个词组恰好是样本里第 1 步和第 4 步的标题。日记记下了两个编号，等下次醒来再看原稿。
 
 **What did it actually do?** We tried each starting point once on Apple silicon with 0.6.5, Ollama 0.40.25 and Qwen2.5 1.5B Instruct Q4_K_M. The fresh instance wrote two sentences about sustainable energy. Attending a workshop was just an idea in `plan.next`. The seven- and nineteen-step forks searched for `first breath` and `shadows ripple like ink in water`. Both phrases matched titles exactly. The journal recorded steps 1 and 4 respectively for retrieval at the next wake.
+
+## Local System One
+
+**三次醒来，写了一次。** 把同样三个起点各跑一遍。这次先让一个小模型看一眼近况。空白开局时，它选了转向。Qwen 随后写了《丢失的钥匙》，一名年轻女子在爷爷的阁楼里找到一把钥匙，改动过去后却猜不到未来会变成什么样。它想半小时后回来。从七步和十九步的旧日记出发时，小模型两次都选了休息。程序把下次醒来的时间定在六小时后。这两次都没有调用 Qwen。
+
+**Three wakes, one piece of writing.** We tried each starting point once with a small model looking at a brief summary first. With an empty journal it chose `change`. Qwen wrote “The Lost Key” about a woman who can change the past but cannot predict what that will do to the future. It chose to return in 30 minutes. With seven and nineteen steps behind it, the first model chose `rest` both times. The process set two six-hour alarms and skipped Qwen on both turns.
+
+| 日记里能看到什么 / Journal | 谁做了决定 / Who decided |
+| --- | --- |
+| `attention: rest`, `plan: null` | 第一个模型选了休息，跳过第二个模型。The first model chose rest. |
+| `attention: continue` or `change` | 第二个模型决定目标和行动。它也可以选 `rest`。The second model sets its aim and can still choose to rest in `plan.action.kind`. |
+| `attention: null`, `outcome.kind: failed` | 没有拿到有效方向，本轮失败。No usable direction. The turn failed. |
+
+**源码版试跑。** 在 Apple 芯片的 Mac 上，另开一个终端运行 [Jev-Style 0.6.3](https://pypi.org/project/jev-style/0.6.3/) 的 MLX 服务。把 `DIR` 换成已下载并核对的[模型目录](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353)，包含运行代码和 `8bit` 子目录。它和托管 Jev 是两个独立的模型。
+
+**From source.** On Apple silicon with [Jev-Style](https://github.com/lawrence3699/jev-style) 0.6.3 and its MLX dependencies installed, run the first command in a separate terminal. Use a trusted path to the [model directory](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353) for `DIR`. The server loads Python code and the `8bit` weights from it. Jev-Style is independent of hosted Jev.
+
+```sh
+jev-style serve --backend mlx --release 0.8b-v3 --precision 8bit \
+  --model-dir DIR --host 127.0.0.1 --port 8009
+```
+
+在编译后的仓库根目录运行。把 `MODEL` 换成 `ollama ls` 里的模型名。From a built checkout, replace `MODEL` with the local name from `ollama ls`.
+
+```sh
+./target/release/agentyou --local MODEL --port 11434 \
+  --system-one jev-style-0.8b-decision-v3 8009 --data-dir .local/pair --once
+```
+
+`--system-one` 请求本机的 `/v1/systemone`，`--local` 请求本机的 `/v1/chat/completions`，都不带密钥。休息期间遇到 UTC 换日会提前醒。上面的命令让两个服务同时运行。实测用同款 Qwen2.5、真实时钟和随机本机端口，没有开启联网。为节省内存，测试程序在转交第一个模型的原始答复前先卸载它。这三次经历不能预测下一次的选择。
+
+Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest short. The commands above keep both services available. The three observations used the same Qwen2.5 model as above, real time, temporary ports and no web. To save memory, a test relay unloaded the first model before returning its unmodified reply. Choices can vary.
 
 ## 从第八步开始
 
@@ -200,7 +232,7 @@ On the second trial the fork submitted an invalid plan. `--once` exits with a no
 
 ## English
 
-[First wake with Ollama](#ollama) · [Linux CPU](#linux-cpu)
+[First wake with Ollama](#ollama) · [Local System One](#local-system-one) · [Linux CPU](#linux-cpu)
 
 Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 

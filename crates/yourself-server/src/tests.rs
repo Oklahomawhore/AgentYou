@@ -403,6 +403,72 @@ async fn revised_text_requires_an_observed_edition_and_a_change() -> Result<()> 
 }
 
 #[tokio::test]
+async fn two_local_models_use_separate_ports_and_only_the_writer_can_set_a_goal() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let (choice, decisions) = fixture(vec![
+        direction("rest"),
+        direction("change"),
+        json!({}),
+        direction("continue"),
+    ]);
+    let (writer, drafts) = fixture(vec![
+        completion(writing("Night", "The river runs on.", None)),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local_pair(writer, "writer", choice, "gate")?;
+
+    let rest = tick(&history, &world, &models, 0).await?.unwrap();
+    assert_eq!(rest.model, "local/gate + local/writer");
+    assert_eq!(rest.attention, Some(Attention::Rest));
+    assert_eq!(rest.next_at, 6 * 3600);
+    assert!(rest.plan.is_none() && drafts.try_recv().is_err());
+
+    let work = tick(&history, &world, &models, rest.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(work.attention, Some(Attention::Change));
+    assert_eq!(work.plan.unwrap().aim, "collect echoes");
+    let draft = drafts.try_recv()?;
+    assert!(draft.line.starts_with("POST /v1/chat/completions ") && !draft.auth);
+    assert_eq!(draft.body["model"], "writer");
+    assert_eq!(draft.scene()["attention"], "change");
+    assert_eq!(draft.scene()["last"]["result"]["kind"], "rested");
+
+    let failure = tick(&history, &world, &models, work.next_at)
+        .await?
+        .unwrap();
+    assert!(failure.attention.is_none() && failure.plan.is_none());
+    assert_eq!(failure.outcome["kind"], "failed");
+    assert_eq!(
+        failure.outcome["error"],
+        "System One gave no usable direction"
+    );
+    assert!(drafts.try_recv().is_err());
+
+    let pause = tick(&history, &world, &models, failure.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(pause.attention, Some(Attention::Continue));
+    assert_eq!(pause.next_at, pause.at + 20 * 60);
+    assert_eq!(pause.outcome["kind"], "rested");
+    assert!(matches!(pause.plan.unwrap().action, Action::Rest {}));
+    assert_eq!(drafts.try_recv()?.scene()["attention"], "continue");
+
+    let calls: Vec<_> = decisions.try_iter().collect();
+    assert_eq!(calls.len(), 4);
+    for call in &calls {
+        assert!(call.line.starts_with("POST /v1/systemone ") && !call.auth);
+        assert_eq!(call.body["model"], "gate");
+        assert!(call.body.get("messages").is_none());
+    }
+    assert_eq!(calls[2].body["state"]["last_result"], "written");
+    assert!(!calls[2].body.to_string().contains("The river runs on."));
+    Ok(())
+}
+
+#[tokio::test]
 async fn jevs_choice_breaks_a_tie_before_the_language_model_runs() -> Result<()> {
     let root = tempdir()?;
     let h = Journal::open(root.path(), None, None)?;
