@@ -14,7 +14,7 @@
 
 如果它只等了五分钟呢？我们在本机重放最后一次判断。保留当时的时刻、网页和记忆，只把“打算等多久”和“实际等了多久”都从半小时改成五分钟。**这次 Jev-Style 选了“换方向”。** 重放到此为止，没有再调用 Qwen。
 
-[看这七次醒来，包括两次故障](docs/PAUSE.md) · [逐次分数](docs/pause.csv) · [接上两个本机模型](docs/TRY.md#local-system-one) · [直接运行](#运行)
+[看两个模型怎样接力](https://oklahomawhore.github.io/AgentYou/zh.html#pause) · [七次记录和两次故障](docs/PAUSE.md) · [逐次分数](docs/pause.csv) · [接上两个本机模型](docs/TRY.md#local-system-one) · [直接运行](#运行)
 
 ## 另一次，它花了 26 小时才点开第一篇文章
 

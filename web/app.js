@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
+const seven = require('../docs/pause.json');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const rail = require('../docs/first-read.json');
@@ -138,6 +139,60 @@ function firstDay({ firstDay: c, split }, zh) {
   </section>`;
 }
 
+function pause(c, zh) {
+  const { turns, replay } = seven;
+  const clock = at => at.slice(11, 16);
+  const wait = minutes => minutes < 60 ? `${minutes} ${c.mins}` : `${minutes / 60} ${c.hours}`;
+  let n = 0;
+  const rows = turns.map(t => {
+    const delay = (Date.parse(t.next_utc) - Date.parse(t.utc)) / 60_000;
+    let pair;
+    if (t.outcome === 'failed') pair = `<td colspan="2">${c.low}</td>`;
+    else if (t.attention === 'rest') pair = `<td><strong>${c.rest}</strong></td><td>${c.stopped}</td>`;
+    else {
+      n++;
+      const action = zh ? `第 ${n} 次${c.search}` : `${c.search} ${n}`;
+      pair = `<td class="pass">${c.change}</td><td>${action}</td>`;
+    }
+    return `<tr><th scope="row"><time datetime="${esc(t.utc)}">${clock(t.utc)}</time></th>${pair}<td>${wait(delay)}</td></tr>`;
+  });
+  const scores = (t, title, minutes) => {
+    const cells = ['change', 'rest', 'continue'].map(key => {
+      const score = t.scores[key].toFixed(4);
+      return `<td>${key === t.attention ? `<strong>${score}</strong>` : score}</td>`;
+    });
+    return `<tr><th scope="row">${title} · ${wait(minutes)}</th>${cells.join('')}</tr>`;
+  };
+  return `<section id="pause" class="observation">
+    <div>
+      <p class="label">Jev-Style 0.8B + Qwen2.5 1.5B</p>
+      <h2>${c.title}</h2>
+      <p>${c.first}</p>
+      <p>${c.second}</p>
+      <p>${c.third}</p>
+      <a href="${repo}/blob/master/docs/PAUSE.md${zh ? '' : '#english'}">${c.how} ↗</a>
+    </div>
+    <div class="branches">
+      <h3 id="seven-wakes">${c.heading} <span>${turns[0].utc.slice(0, 10)}</span></h3>
+      <table aria-labelledby="seven-wakes">
+        <thead><tr><th scope="col">UTC</th><th scope="col">Jev-Style</th><th scope="col">Qwen</th><th scope="col">${c.delay}</th></tr></thead>
+        <tbody>${rows.join('\n')}</tbody>
+      </table>
+      <details>
+        <summary id="five-minutes">${c.test}</summary>
+        <p>${c.about}</p>
+        <table aria-labelledby="five-minutes">
+          <thead><tr><th scope="col">${c.delay}</th><th scope="col">${c.change}</th><th scope="col">${c.rest}</th><th scope="col">${c.again}</th></tr></thead>
+          <tbody>${scores(turns.at(-1), c.live, turns.at(-2).minutes)}
+${scores(replay, c.replay, replay.requested_minutes)}</tbody>
+        </table>
+        <a href="pause.csv">${c.scores} ↗</a>
+      </details>
+      <a href="pause.json">${c.results} ↗</a>
+    </div>
+  </section>`;
+}
+
 function archive(locale) {
   const c = notes[locale];
   const zh = locale === 'zh';
@@ -203,6 +258,7 @@ function archive(locale) {
       <h1>${c.title}</h1>
       <p class="intro">${c.intro}</p>
       <div class="contents">
+        <a href="#pause">${c.pause.link} <span aria-hidden="true">↓</span></a>
         <a href="#first-day">${c.followDay} <span aria-hidden="true">↓</span></a>
         <a href="#two-clocks">${c.followForks} <span aria-hidden="true">↓</span></a>
       </div>
@@ -226,6 +282,7 @@ function archive(locale) {
       <a href="field-test.json">${c.data} ↗</a>
     </div>
   </section>
+  ${pause(c.pause, zh)}
   ${firstDay(c, zh)}
   <section class="observation" id="first">
     <div>

@@ -1,0 +1,161 @@
+{
+  "version": "0.6.6",
+  "start": "empty",
+  "web": "English Wikipedia",
+  "gate": "jev-style-0.8b-decision-v3",
+  "writer": "Qwen2.5 1.5B Instruct Q4_K_M",
+  "clock": "system",
+  "source": "3c590aa2d337b88414d320d01bd0057407c475bd",
+  "turns": [
+    {
+      "step": 1,
+      "utc": "2026-12-22T15:00:14Z",
+      "next_utc": "2026-12-22T15:15:14Z",
+      "cause": "birth",
+      "attention": "change",
+      "action": "search",
+      "outcome": "found",
+      "scores": {
+        "change": 0.4882678921308322,
+        "continue": 0.23138692254250584,
+        "rest": 0.28034518532666197
+      },
+      "alarm_set_by": "writer",
+      "query": "2018 Sunda Strait tsunami",
+      "next": "explore",
+      "minutes": 15,
+      "page_ids": [
+        59466638,
+        177179,
+        58907002,
+        65263449
+      ]
+    },
+    {
+      "step": 2,
+      "utc": "2026-12-22T15:15:14Z",
+      "next_utc": "2026-12-22T16:15:14Z",
+      "cause": "due",
+      "attention": null,
+      "action": null,
+      "outcome": "failed",
+      "reason": "test relay skipped the first model because memory was below its threshold",
+      "alarm_set_by": "program"
+    },
+    {
+      "step": 3,
+      "utc": "2026-12-22T16:15:14Z",
+      "next_utc": "2026-12-22T17:15:14Z",
+      "cause": "due",
+      "attention": null,
+      "action": null,
+      "outcome": "failed",
+      "reason": "test relay skipped the first model because memory was below its threshold",
+      "alarm_set_by": "program"
+    },
+    {
+      "step": 4,
+      "utc": "2026-12-22T17:15:14Z",
+      "next_utc": "2026-12-22T17:20:14Z",
+      "cause": "due",
+      "attention": "change",
+      "action": "search",
+      "outcome": "found",
+      "scores": {
+        "change": 0.4146526249296297,
+        "continue": 0.34114180893346385,
+        "rest": 0.24420556613690644
+      },
+      "alarm_set_by": "writer",
+      "query": "2018 Sunda Strait tsunami",
+      "next": "search",
+      "minutes": 5,
+      "page_ids": [
+        59466638,
+        177179,
+        58907002,
+        65263449
+      ],
+      "same_list_as": 1
+    },
+    {
+      "step": 5,
+      "utc": "2026-12-22T17:20:14Z",
+      "next_utc": "2026-12-22T17:25:14Z",
+      "cause": "due",
+      "attention": "change",
+      "action": "search",
+      "outcome": "found",
+      "scores": {
+        "change": 0.3843399578012727,
+        "continue": 0.27795410040250523,
+        "rest": 0.337705941796222
+      },
+      "alarm_set_by": "writer",
+      "query": "2018 Sunda Strait tsunami",
+      "next": "search",
+      "minutes": 5,
+      "page_ids": [
+        59466638,
+        177179,
+        58907002,
+        65263449
+      ],
+      "same_list_as": 1
+    },
+    {
+      "step": 6,
+      "utc": "2026-12-22T17:25:14Z",
+      "next_utc": "2026-12-22T17:55:14Z",
+      "cause": "due",
+      "attention": "change",
+      "action": "search",
+      "outcome": "found",
+      "scores": {
+        "change": 0.3936465368358255,
+        "continue": 0.21818363202078478,
+        "rest": 0.3881698311433898
+      },
+      "alarm_set_by": "writer",
+      "query": "2018 Sunda Strait tsunami",
+      "next": "search",
+      "minutes": 30,
+      "page_ids": [
+        59466638,
+        177179,
+        58907002,
+        65263449
+      ],
+      "same_list_as": 1
+    },
+    {
+      "step": 7,
+      "utc": "2026-12-22T17:55:14Z",
+      "next_utc": "2026-12-22T23:55:14Z",
+      "cause": "due",
+      "attention": "rest",
+      "action": null,
+      "outcome": "rested",
+      "scores": {
+        "change": 0.3831892219637876,
+        "continue": 0.21752164190230916,
+        "rest": 0.3992891361339032
+      },
+      "alarm_set_by": "program"
+    }
+  ],
+  "replay": {
+    "step": 7,
+    "series": "split",
+    "trial": 23,
+    "requested_minutes": 5,
+    "elapsed_seconds": 300,
+    "scores": {
+      "change": 0.39598865304646663,
+      "rest": 0.37992771015072446,
+      "continue": 0.22408363680280896
+    },
+    "attention": "change",
+    "writer_called": false
+  }
+}
