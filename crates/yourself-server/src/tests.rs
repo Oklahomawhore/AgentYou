@@ -1765,6 +1765,46 @@ async fn a_second_search_keeps_the_first_titles_without_repeating_old_snippets()
 }
 
 #[test]
+fn repeated_lists_leave_room_for_the_last_different_search() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    for (i, pages) in [
+        json!([{"page":1,"title":"Too old"}]),
+        json!([{"page":2,"title":"Ferry","excerpt":"earlier snippet"}]),
+        json!([{"page":3,"title":"Rail"}]),
+        json!([{"page":4,"title":"Road"},{"page":3,"title":"Rail","excerpt":"changed"}]),
+        json!([{"page":3,"title":"Rail"},{"page":4,"title":"Road"}]),
+        json!([{"page":3,"title":"Rail"},{"page":4,"title":"Road"}]),
+        json!([{"page":5,"title":"Rail"}]),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut turn = history.claim(i as i64 * 60, "local".into(), None)?.unwrap();
+        if i >= 5 {
+            let (scene, hits) = history.scene(&turn)?;
+            assert_eq!(hits.len(), 2);
+            let available = world::read_options(&scene, &hits);
+            assert_eq!(available["Ferry"].id, 2);
+            assert_eq!(available["Rail"].id, 3);
+            assert_eq!(available["Road"].id, 4);
+            assert_eq!(available.len(), 3);
+            assert!(!scene.to_string().contains("earlier snippet"));
+            assert_eq!(scene["repeated_search"] == true, i == 6);
+        }
+        turn.outcome = json!({"kind":"found","pages":pages});
+        history.finish(&mut turn, 1)?;
+    }
+    let turn = history.claim(420, "local".into(), None)?.unwrap();
+    let (scene, hits) = history.scene(&turn)?;
+    let available = world::read_options(&scene, &hits);
+    assert_eq!(hits.len(), 2);
+    assert_eq!(available.len(), 1);
+    assert_eq!(available["Road"].id, 4);
+    Ok(())
+}
+
+#[test]
 fn at_most_two_nonempty_searches_within_sixteen_turns_remain_open() -> Result<()> {
     let dir = tempdir()?;
     let history = Journal::open(dir.path(), None, None)?;

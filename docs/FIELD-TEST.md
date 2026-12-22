@@ -248,7 +248,11 @@ SmolLM3 这次很难看出偏好。算上删减和重跑，120 次里有 97 次�
 
 **搜完另一遍，还能读上一遍看见的文章吗？** 换成 12 月 10 日的首页后，本机 Qwen3 从空白开始搜了四次。它想读的条目在第二、三次都出现过，第四次消失了。接下来四次它都想打开这篇文章。[当时的程序](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91)四次都在发出请求前拒绝了它。
 
-现在它还能选最近 16 步内最后两次搜到的条目。我们分别恢复到四次失败前，逐次重放当时的选择。四次都向本机模拟网页请求了正确的条目编号。另换 12 月 8 日的首页，用真网络从头跑了八步。它搜了六次，读了一篇，在本地查了一次，没有主动重开旧结果。两次从头跑都用加速时钟。
+[那次修改](https://github.com/Oklahomawhore/AgentYou/pull/41)保留了最近 16 步内最后两次搜到的条目。我们分别恢复到四次失败前，逐次重放当时的选择。四次都向本机模拟网页请求了正确的条目编号。另换 12 月 8 日的首页，用真网络从头跑了八步。它搜了六次，读了一篇，在本地查了一次，没有主动重开旧结果。两次从头跑都用加速时钟。
+
+**如果最近两次搜到的文章完全相同呢？** 铁路那次，第 30 步和第 28 步的四条结果一模一样。按两次算，第 25 步的四篇就全挤掉了，包括它后来真的打开过的[《欧洲高速铁路》](DAY.md#第二天它第一次打开了文章)。改完后，拿同一份日记往前走一步，能选的条目从 10 篇变成 14 篇。
+
+我们用两份真实时钟和五份加速时钟的日记比了 73 个时点。9 个时点多了 22 次打开旧文章的机会，含重复标题。其余 64 次发给模型的内容完全相同。**这 22 次是我们指定读什么**，程序都向本机模拟接口请求了正确的页面编号。
 
 ### 如何复核
 
@@ -546,7 +550,11 @@ What did the extra text change? We used two paired seeds at each of seven starti
 
 **Can it open a result after another search?** Starting empty on the Dec 10 feed, local Qwen3 made four searches. A title appeared in the second and third lists and disappeared from the fourth. It tried to open that title four times. The [previous build](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91) rejected all four before making a request.
 
-The last two nonempty searches within 16 steps now stay available. We restored each of the four histories separately and replayed that decision. All four requested the correct page ID from a local fixture. In a fresh run with the Dec 8 feed and live Wikipedia, the model searched six times, read once and made one local lookup. It never chose an older result. Both fresh runs used an accelerated clock.
+[That change](https://github.com/Oklahomawhore/AgentYou/pull/41) kept the last two nonempty searches within 16 steps. We restored each of the four histories separately and replayed that decision. All four requested the correct page ID from a local fixture. In a fresh run with the Dec 8 feed and live Wikipedia, the model searched six times, read once and made one local lookup. It never chose an older result. Both fresh runs used an accelerated clock.
+
+**What if the last two searches return the same articles?** The four results at step 30 of the rail run were identical to those at step 28. Counting both lists displaced all four from step 25, including [the article it opened](DAY.md#english). The new rule brought the next choice from 10 titles to 14 on a copy of that history.
+
+Across 73 points in two real-time and five accelerated journals, nine offered 22 additional opportunities to open a title, counting repeats. The other 64 requests were unchanged. **We supplied the 22 read actions.** Each requested the expected page ID from a loopback fixture.
 
 ### How to repeat the setup
 

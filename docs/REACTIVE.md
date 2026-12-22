@@ -145,7 +145,7 @@ In a [loopback test](../crates/yourself-server/src/tests.rs), two simulated Jev 
 
 ## When an old title comes up again
 
-With the web enabled, the model can open a title from either of the two most recent nonempty searches in the last 16 steps. The host reuses the recorded page IDs to build the choices. It leaves out titles shared by different IDs. This adds at most eight titles, no old snippets and no network calls. Only a subsequent read can add an excerpt to the journal. [A test with two searches](../crates/yourself-server/src/tests.rs) covers an older result and a name collision.
+With web access, the host looks back up to 16 steps. It keeps the latest nonempty search and the first older list that adds a title and page ID pair. New snippets or a change in order alone cannot displace an earlier choice. The host reuses the recorded page IDs to build the choices. It leaves out titles shared by different IDs. This adds at most eight titles, no old snippets and no network calls. Only a subsequent read can add an excerpt to the journal. [A test with two searches](../crates/yourself-server/src/tests.rs) covers an older result and a name collision.
 
 When the last turn was a search, the journal checks its results against the other 15 turns in the recent window, newest first. The entire list must match, including order, page IDs, titles, links and snippets. Both models see `repeated_search` and the latest summary’s `same_results_as` identifies the nearest match. Two empty lists count only on adjacent turns and carry no step number.
 
