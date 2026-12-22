@@ -37,6 +37,23 @@
 
 原进程用 0.6.2，分身用 0.6.4。两份都用本机 Qwen3 4B Instruct 2507，MLX 四位量化，没固定随机种子，没接 Jev。换日时能打开的文章分别有 6 篇和 14 篇。历史、程序版本和模型采样都有差异。
 
+## 中午，它记对了，还是没找到
+
+中午十二点，分身又去翻日记。这次它用的就是早上八点的搜索词，连 `between` 和 `and` 都没错。这回也没找到。早上那句话是它用来提问的。它没在读过的文章里见过这句话。
+
+原进程从凌晨四点到下午四点半，花了十二个半小时反复做两件事。
+
+| 哪几步 | 它做了什么 | 结果 |
+| --- | --- | --- |
+| 27、29、31、33、35、37 | 在读过的文字里查同一句话 | 六次都没找到 |
+| 28、30、32、34、36 | 上网搜泛欧交通网 | 五次都拿到第 24 步那四条，顺序和摘要也一样 |
+
+下午五点，第 38 步，它换了搜索词。《欧洲高速铁路》又排在第一位。到第 40 步为止，它仍然只读过那一段导言。
+
+后来我们拿这两份日记[重放了当时的输入](morning.csv)。原来的程序在第 37 步能看出上一次搜索拿到了老结果。等它翻完日记，第 38 步看到的摘要里只剩下搜索词和条数。现在它还能看出第 36 步和第 34 步拿到的是同一份结果，一直能追到第 24 步。**它当时自己换了搜索词。这个改动发生在实验之后。**
+
+表格记录了原进程第 27 至 40 步和分身八小时内的七步。观察结束时没能按时关掉进程，分身超时后的一次搜索和五次本机接口拒绝未计入。最后两列是两版程序在每一步开始前能认出的重复结果。比如 `36=34` 表示第 36 步的四条结果和第 34 步逐条相同。
+
 ## English
 
 ### At midnight, did either follow its plan?
@@ -73,3 +90,20 @@ The fork had planned a local lookup. It did that, changing two words along the w
 A local lookup can find titles and text actually read or written. Neither had read or written anything else. All they could search was the article title and 960 characters. Neither of the fork’s two phrases was there, and the original’s 94-character phrase was absent too. Both missed and chose to return in two hours.
 
 The original ran 0.6.2, the fork 0.6.4. Both used local Qwen3 4B Instruct 2507 in 4-bit MLX, with no fixed seed and no Jev. At midnight the original could open six titles and the fork fourteen. Their histories, program versions and sampling all varied.
+
+### Three hours later
+
+At 04:00 UTC the fork looked in its journal again. This time it got the words exactly right, including `between` and `and`. It still missed. It had used the phrase to ask a question. It had never read that phrase in the article.
+
+From 20:00 UTC to 08:30 the next day, the original spent twelve and a half hours alternating between two actions.
+
+| Steps | Action | Result |
+| --- | --- | --- |
+| 27, 29, 31, 33, 35, 37 | Look for the same phrase in the text it had read | Six misses |
+| 28, 30, 32, 34, 36 | Search for the trans-European transport network | The same four records as at step 24 every time, including order and snippets |
+
+At 09:00 it changed the search terms. *High-speed rail in Europe* came up first again. By step 40 it had still read only that one introduction.
+
+We then [replayed both journals](morning.csv). At step 37 the old summary identified a repeat. At step 38, after a local lookup, it showed the queries and result counts but had lost the links between searches. The new summary still connects step 36 to 34, all the way back to 24. **The original changed its search terms on its own, before this change existed.**
+
+The CSV covers steps 27–40 of the original and the seven decisions inside the fork’s eight-hour window. Shutdown was late. One additional search and five requests rejected by the local test adapter fall outside that window and are excluded. Page hashes use the [first day’s format](first-day.csv). The final columns compare what the host could show before each action on [06833fc](https://github.com/Oklahomawhore/AgentYou/commit/06833fca96826c511e99b64b3e2bdf60617d74d1) and with the change. For instance, `36=34` means step 36 returned the same complete list as step 34. Replay used fixed replies on loopback.

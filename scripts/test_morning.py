@@ -1,4 +1,5 @@
 """Check the two real decisions at midnight UTC and their following alarms."""
+import csv
 import json
 import unittest
 from datetime import datetime
@@ -57,3 +58,40 @@ class MorningTest(unittest.TestCase):
         self.assertEqual(copy["action"]["kind"], "find")
         self.assertEqual(copy["action"]["text"], right[-1]["action"]["query"].replace(
             "between Serbia and Germany", "from Serbia to Germany"))
+
+    def test_search_links_after_a_lookup(self):
+        with (DOCS / "morning.csv").open(encoding="utf-8", newline="") as file:
+            rows = list(csv.DictReader(file))
+        with (DOCS / "first-day.csv").open(encoding="utf-8", newline="") as file:
+            day = next(r for r in csv.DictReader(file) if r["run"] == "web" and r["step"] == "24")
+        self.assertEqual(len(rows), 21)
+        for name, end in [("parent", 40), ("fork", 33)]:
+            run = [r for r in rows if r["run"] == name]
+            self.assertEqual([int(r["step"]) for r in run], list(range(27, end + 1)))
+            for previous, current in zip(run, run[1:]):
+                self.assertEqual(previous["next_utc"], current["utc"])
+            last = {day["page_hashes"]: 24}
+            links = []
+            for step, row in enumerate(run, 27):
+                self.assertEqual(row["replay_links"], " ".join(links))
+                recent = links[0] if links and links[0].startswith(f"{step - 1}=") else ""
+                self.assertEqual(row["replay_06833fc"], recent)
+                hashes = row["page_hashes"]
+                if row["action"] == "find":
+                    self.assertEqual((row["result"], hashes), ("not_recalled", ""))
+                else:
+                    self.assertEqual((row["action"], row["result"]), ("search", "found"))
+                    self.assertEqual(len(hashes.split()), 4)
+                    if hashes in last:
+                        links.insert(0, f"{step}={last[hashes]}")
+                    last[hashes] = step
+            if name == "parent":
+                for group in [run[:11:2], run[1:11:2]]:
+                    self.assertEqual(len({r["terms"] for r in group}), 1)
+                self.assertNotEqual(run[11]["terms"], run[9]["terms"])
+                self.assertEqual({r["page_hashes"] for r in run[1:11:2]}, {day["page_hashes"]})
+                self.assertEqual(run[11]["replay_links"], "36=34 34=32 32=30 30=28 28=24")
+                self.assertEqual(run[11]["replay_06833fc"], "")
+            else:
+                self.assertEqual(run[5]["terms"], run[2]["terms"])
+                self.assertEqual((run[5]["action"], run[2]["action"]), ("find", "search"))

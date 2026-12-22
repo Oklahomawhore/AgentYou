@@ -149,7 +149,7 @@ In the CSV, `previous` uses those eight selected points. `later` starts after ea
 
 ## What happens if Jev pauses after a lookup?
 
-Suppose the process asks to see a piece it wrote a week ago. Jev chooses rest twice. The language model has had no turn to read the piece yet. When Jev lets it continue, the model sees the most recent rest in `last` and the requested piece in `recalled`. It may revise the piece, leave it alone or do something else. A rest chosen by the language model itself uses that opportunity. A failed or interrupted turn also ends it.
+Suppose the process asks to see a piece it wrote a week ago. Jev chooses rest twice. The language model has had no turn to read the piece yet. When Jev lets it continue, the model sees the most recent rest in `last` and the requested piece in `recalled`. It may revise the piece, leave it alone or do something else. A rest chosen by the language model itself uses that opportunity. An interruption ends it. A [failed decision without an accepted plan](#what-if-the-model-goes-away-with-a-draft-open) keeps the requested text available.
 
 In a [loopback test](../crates/yourself-server/src/tests.rs), two simulated Jev rests, midnight and a restart all fell between requesting a draft and revising it.
 
@@ -157,7 +157,9 @@ In a [loopback test](../crates/yourself-server/src/tests.rs), two simulated Jev 
 
 With web access, the host looks back up to 16 steps. It keeps the latest nonempty search and the first older list that adds a title and page ID pair. New snippets or a change in order alone cannot displace an earlier choice. The host reuses the recorded page IDs to build the choices. It leaves out titles shared by different IDs. This adds at most eight titles, no old snippets and no network calls. Only a subsequent read can add an excerpt to the journal. [A test with two searches](../crates/yourself-server/src/tests.rs) covers an older result and a name collision.
 
-When the last turn was a search, the journal checks its results against the other 15 turns in the recent window, newest first. The entire list must match, including order, page IDs, titles, links and snippets. Both models see `repeated_search` and the latest summary’s `same_results_as` identifies the nearest match. Two empty lists count only on adjacent turns and carry no step number.
+Each nonempty search in the last 16 turns can point to the nearest earlier identical list in that window. The entire list must match, including order, page IDs, titles, links and snippets. The link is called `same_results_as`. Any link already stored on a receipt for consecutive searches remains visible. Jev sees the newest four summaries. The language model sees up to 16. A link can refer to a step outside Jev’s shorter view.
+
+Only a repeat on the **latest** turn sets `repeated_search`. Two empty lists count only on adjacent turns and carry no step number. After a local lookup, [the same four Wikipedia results](MORNING.md#three-hours-later) can still be identified in earlier summaries. This adds no snippets and makes no network requests.
 
 For example, step 14 returned the same list as steps 8–11. Step 12 was a lookup and step 13 returned a different list. The latest summary points to step 11. The stored result for step 14 stays unchanged. [See the two histories](overnight.json).
 
