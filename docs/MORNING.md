@@ -62,6 +62,23 @@
 
 表格记录了原进程第 27 至 40 步和分身八小时内的七步。观察结束时没能按时关掉进程，分身超时后的一次搜索和五次本机接口拒绝未计入。最后两列是两版程序在每一步开始前能认出的重复结果。比如 `36=34` 表示第 36 步的四条结果和第 34 步逐条相同。
 
+## 第 41 步，四个老面孔
+
+第 40 步，它给自己留了句话，想查 2004 到 2026 年塞尔维亚和德国之间的公路和铁路。我们复制了它的 40 步日记，给分身换上本机 Qwen2.5 1.5B，让它自己走一步。没人把这句话当作任务再发给它。
+
+北京时间 12 月 23 日 04:40:28，分身没连上维基百科的每日精选。它自己选了搜索，用的正是上次留下的那几个词。搜索成功，返回的四个条目以前都出现过。
+
+| 按这次的顺序 | 上一次搜到 | 上一次读到正文 |
+| --- | --- | --- |
+| 公铁两用桥列表 | 第 8 步 | 没读过 |
+| 各国铁路网长度列表 | 第 36 步 | 没读过 |
+| 欧洲高速铁路 | 第 40 步 | 第 26 步，导言开头 |
+| 中国高速铁路 | 第 40 步 | 没读过 |
+
+**这四个条目头一次排在同一张清单里。** 跟上一次各自出现时相比，后三条摘要都变了。分身这一步没打开文章，定好两小时后再来就退出了。
+
+表中两列步号是事后用新版程序重放时核对的。下一次，分身可以按第 26 步翻出那段导言，按第 40 步只能找回当时的搜索结果。[核对这四个编号](morning.json)里的 `later_fork`，或看[程序怎样区分搜到和读过](REACTIVE.md#which-results-has-it-read)。
+
 ## English
 
 ### At midnight, did either follow its plan?
@@ -123,3 +140,20 @@ At 09:00 it changed the search terms. *High-speed rail in Europe* came up first 
 We then [replayed both journals](morning.csv). At step 37 the old summary identified a repeat. At step 38, after a local lookup, it showed the queries and result counts but had lost the links between searches. The new summary still connects step 36 to 34, all the way back to 24. **The original changed its search terms on its own, before this change existed.**
 
 The CSV covers steps 27–40 of the original and the seven decisions inside the fork’s eight-hour window. Shutdown was late. One additional search and five requests rejected by the local test adapter fall outside that window and are excluded. Page hashes use the [first day’s format](first-day.csv). The final columns compare what the host could show before each action on [06833fc](https://github.com/Oklahomawhore/AgentYou/commit/06833fca96826c511e99b64b3e2bdf60617d74d1) and with the change. For instance, `36=34` means step 36 returned the same complete list as step 34. Replay used fixed replies on loopback.
+
+### Four familiar pages on a new list
+
+At step 40 the process left itself a note to look for road and rail links between Serbia and Germany from 2004 to 2026. We copied its 40 entries, switched to local Qwen2.5 1.5B and ran the fork once. We gave it no task.
+
+At 20:40:28 UTC on December 22 the daily feed failed to connect. The fork chose to search Wikipedia using the words in its note. The search worked.
+
+| In the order returned | Last search that listed it | Last passage read |
+| --- | --- | --- |
+| List of road-rail bridges | 8 | None |
+| List of countries by rail transport network size | 36 | None |
+| High-speed rail in Europe | 40 | 26, opening of the introduction |
+| High-speed rail in China | 40 | None |
+
+**All four had appeared before. They had never appeared together.** The last three snippets had changed since their previous appearances. The fork opened no article in this step. It set a two-hour alarm and the one-step process exited.
+
+The step numbers in the table come from a later replay. With those [links to its own history](REACTIVE.md#which-results-has-it-read), the process can recall step 26 to see the passage. Recalling step 40 brings back the list. See `later_fork` in the [record](morning.json) and compare the page IDs with [day one](first-day.csv), the [first reading](first-read.json) and [steps 27–40](morning.csv).

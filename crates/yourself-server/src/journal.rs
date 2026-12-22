@@ -324,6 +324,42 @@ impl Journal {
         Ok(())
     }
 
+    // Compare page IDs as JSON, not titles or rounded SQLite numbers. These
+    // pointers describe what was known before this list, even during recall.
+    pub(crate) fn page_history(&self, view: &mut Value) -> Result<()> {
+        let result = &view["result"];
+        if result["kind"] != "found" {
+            return Ok(());
+        }
+        let Some(step) = view["step"].as_i64() else {
+            return Ok(());
+        };
+        let mut stmt = self.db.prepare(
+            "WITH seen(step,page,source) AS (
+                 SELECT t.id, p.value->'$.page', 'search_step'
+                 FROM turns t, json_each(t.entry,'$.outcome.pages') p
+                 WHERE t.done AND t.id<?1 AND p.type='object' AND t.entry->>'$.outcome.kind'='found'
+                 UNION ALL
+                 SELECT id, entry->'$.outcome.page', 'read_step' FROM turns
+                 WHERE done AND id<?1 AND entry->>'$.outcome.kind'='read'
+                 UNION ALL
+                 SELECT id, entry->'$.update.article.page', 'read_step' FROM turns
+                 WHERE done AND id<?1 AND entry->>'$.update.article.page' IS NOT NULL
+             )
+             SELECT page,source,max(step) FROM seen
+             WHERE page IN (SELECT value->'$.page' FROM json_each(?2)
+                            WHERE type='object' AND json_type(value,'$.page')='integer')
+             GROUP BY page,source",
+        )?;
+        let mut rows = stmt.query(params![step, result["pages"].to_string()])?;
+        while let Some(row) = rows.next()? {
+            let page: String = row.get(0)?;
+            let source: String = row.get(1)?;
+            view["page_history"][page][source] = json!(row.get::<_, i64>(2)?);
+        }
+        Ok(())
+    }
+
     // A phrase miss stays a miss. An old article whose entire title occurs
     // between spaces in the query is a separate observation, with its source.
     fn earlier_read(&self, scene: &Value) -> Result<Option<Value>> {

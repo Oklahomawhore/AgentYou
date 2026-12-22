@@ -300,5 +300,67 @@
         "scheduled": "2026-12-22T03:00:00Z"
       }
     }
+  },
+  "later_fork": {
+    "parent_steps": 40,
+    "parent_sha256": "7bb9ed48939c89d8c8806481ca84164aa4e9fd490708f93c6ec5126e5e71366a",
+    "step_25_page_ids": [
+      14227171,
+      54089,
+      58365002,
+      361421
+    ],
+    "model": "Local Qwen2.5 1.5B Instruct Q4_K_M, Ollama 0.40.25, no System One, no assigned task or seed.",
+    "step": 41,
+    "utc": "2026-12-22T20:40:28Z",
+    "cause": "fork",
+    "feed": "connection failed",
+    "action": {
+      "kind": "search",
+      "query": "rail and road transport between Serbia and Germany 2004–2026"
+    },
+    "minutes": 120,
+    "next_utc": "2026-12-22T22:40:28Z",
+    "result": "found",
+    "ordered_pages": [
+      {
+        "page": 2789889,
+        "title": "List of road-rail bridges",
+        "sha256": "b634ad185df3553a49fe8b3433caa6d62361722f84afaaeaa70b91f69912875f"
+      },
+      {
+        "page": 295884,
+        "title": "List of countries by rail transport network size",
+        "sha256": "b98d003836a9130a3de28eace58f73813cde6be45e4f8cc01280c5927b38162c"
+      },
+      {
+        "page": 14227171,
+        "title": "High-speed rail in Europe",
+        "sha256": "d7200c5c2637fe925ca1efe5a60078b18a02344793e2597050ebfd1480383d6f"
+      },
+      {
+        "page": 8870138,
+        "title": "High-speed rail in China",
+        "sha256": "d4e2ae89503751dc839a15d117bc52ebe6b14982823c3df54fb305434f3ac9ba"
+      }
+    ],
+    "replay": {
+      "note": "Computed later, with a local fixture for the next decision. Page IDs refer to earlier searches and actual passages. A repeated ID allows a changed snippet.",
+      "page_history": {
+        "14227171": {
+          "read_step": 26,
+          "search_step": 40
+        },
+        "2789889": {
+          "search_step": 8
+        },
+        "295884": {
+          "search_step": 36
+        },
+        "8870138": {
+          "search_step": 40
+        }
+      }
+    }
   }
 }
