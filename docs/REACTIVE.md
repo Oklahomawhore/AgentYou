@@ -33,6 +33,12 @@ For example, the feed fails at 08:00 UTC. At 08:20 the process sees the failure 
 
 A fork keeps a copy of the parent's history. Even if the fork starts offline, it fetches its own feed when it first wakes with web access.
 
+## Which links has it seen before?
+
+When the web is on and today's feed is available, both models can see `today.previous` if the journal has a successful feed from an earlier UTC day. It gives the most recent such step and its observation time. The writer can recall that step to see the old list. The field `also_listed_page_ids` lists common page IDs once each, in today's order. A page can change its title or text and keep its ID. A link alone says nothing about what the process has read.
+
+We replayed [two journals at midnight](MORNING.md#english) with fixed replies. The same six links overlapped the original's earlier list by two and the fork's by three. Each fork fetches its own list. A same-day copy never counts as a previous day. When a day is missing, the comparison reaches back to the last successful observation and shows its date. The comparison adds no fetch, alarm or reading option, and leaves the stored lists intact.
+
 ## When a decision has extra fields
 
 At 17:46:04 UTC on 20 December 2026, a [SmolLM3 fork](TRY.md#start-at-step-eight) tried to reopen step 1 with `{"kind":"recall","step":1,"revises":null}`. Even an empty revision number is outside the recall format. Nothing was retrieved.

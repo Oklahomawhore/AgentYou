@@ -171,12 +171,15 @@ async fn act(
 
 async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Models) -> Result<u32> {
     let (mut scene, searches) = history.scene(turn)?;
-    if world.online() && scene["today"].is_null() {
-        turn.sights = match world.today(&turn.time).await {
-            Ok(value) => value,
-            Err(e) => json!({"unavailable":e.to_string()}),
-        };
-        scene["today"] = turn.sights.clone();
+    if world.online() {
+        if scene["today"].is_null() {
+            turn.sights = match world.today(&turn.time).await {
+                Ok(value) => value,
+                Err(e) => json!({"unavailable":e.to_string()}),
+            };
+            scene["today"] = turn.sights.clone();
+        }
+        history.compare_feed(turn.at, &mut scene["today"])?;
     }
     scene["web"] = json!(world.online());
     let attention = models.attend(&scene).await?;

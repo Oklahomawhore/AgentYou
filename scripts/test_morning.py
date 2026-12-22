@@ -59,6 +59,20 @@ class MorningTest(unittest.TestCase):
         self.assertEqual(copy["action"]["text"], right[-1]["action"]["query"].replace(
             "between Serbia and Germany", "from Serbia to Germany"))
 
+    def test_shared_pages_depend_on_when_each_copy_saw_the_feed(self):
+        data = json.loads((DOCS / "morning.json").read_bytes())
+        replay = data["feed_replay"]
+        today = replay["page_ids"]
+        self.assertEqual(len(today), len(data["new_day"]))
+        for name, step, count in [("parent", 8, 2), ("fork", 27, 3)]:
+            before = replay[name]
+            common = [page for page in today if page in before["page_ids"]]
+            self.assertEqual(before["previous"]["step"], step)
+            self.assertEqual(before["previous"]["also_listed_page_ids"], common)
+            self.assertEqual(len(common), count)
+        differ = set(replay["fork"]["page_ids"]) - set(replay["parent"]["page_ids"])
+        self.assertEqual(differ, {today[data["new_day"].index("2026 Kulti coal mine disaster")]})
+
     def test_search_links_after_a_lookup(self):
         with (DOCS / "morning.csv").open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file))
