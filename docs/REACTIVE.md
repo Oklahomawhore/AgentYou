@@ -73,17 +73,23 @@ The article must have the same id and a strictly newer revision. An unchanged ve
 
 What if Jev chooses rest just as a watched article changes? A [loopback test](../crates/yourself-server/src/tests.rs) starts with “High tide.” The new revision adds a section called “Boats” and says “Low tide.” Jev pauses twice. Midnight passes, the daily feed changes and the process restarts. At the next decision the language model can still choose “Boats”. Opening it fetches the current version, which can differ again.
 
-The earlier edit stays in `while_paused` until the first turn that is not a Jev rest. Jev gets the original observation time, title and change flag. The language model also sees the old excerpt, the recorded update and its step number. This history does not restart the watch or change the reason for waking. A rest chosen by the language model, a failure or an interruption ends the deferral.
+The earlier edit stays in `while_paused` while the first model rests or cannot give a direction. The first model sees the original observation time, title and change flag. The writer also sees the old excerpt, the recorded update and its step number. This history leaves the watch closed and the wake reason unchanged.
 
 ## The first decision after Jev rests
 
 A process reads an introduction and gets a choice of sections. Jev rests twice. By the time the language model returns, the daily links have changed. It can still choose a section from that read. The host fetches the selected page again, so the section may come from a newer revision.
 
-On the main branch, `last` still records the rest. A read, search, piece of writing or missed phrase lookup just before the pause appears in `before_pause`, with the original step and time. The language model can see the old excerpt, use a search result even outside the sixteen-step window, or revise the visible draft. Jev receives none of that extra text. An edit that arrives as Jev chooses rest goes in `while_paused`. A successful lookup brings back its target in `recalled`.
+After a rest, `last` still records the rest. A read, search, piece of writing or missed phrase lookup just before the pause appears in `before_pause`, with the original step and time. The language model can see the old excerpt, use a search result even outside the sixteen-step window, or revise the visible draft. Jev receives none of that extra text. An edit that arrives as Jev chooses rest goes in `while_paused`. A successful lookup brings back its target in `recalled`.
 
 An edit can also prompt the lookup itself. In a [local test](../crates/yourself-server/src/tests.rs), revision 9 lists Ferries. Revision 11 replaces it with Boats and wakes the process. The model asks to see the old reading. Jev pauses at the next alarm. At midnight the model can compare revision 9 in `recalled` with revision 11 in `before_pause.update.article`. Only Boats is available for a new read. Opening it fetches revision 12. If the lookup missed, the earlier edit and the miss remain visible together. No earlier text is returned as a match.
 
-For an ordinary observation only consecutive Jev rests defer delivery. The next attempt consumes it, even on failure or interruption. A successful [lookup](#what-if-the-model-goes-away-with-a-draft-open) can also survive a failure with no accepted plan. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
+### What if the first model is unavailable?
+
+At 15:00:14 UTC on December 22, 2026, we started 0.6.6 with an empty journal, two local models and English Wikipedia. From six leads it searched for `2018 Sunda Strait tsunami`. It got four snippets and set a 15-minute alarm. At 15:15:14 it woke on time. Our test relay had too little memory available to load Jev-Style, so it returned HTTP 503. Qwen received no request.
+
+We copied those two entries and simulated the next alarm with a scripted `continue`. Both builds offered the same nine titles and showed the 503 in `last`. The first model's requests were identical. The 0.6.6 writer saw none of the snippets. With this change it saw all four in `before_pause`, labeled with the time and step of the original search. The test writer chose rest. The replay fetched no new articles and tells us nothing about which title a model would choose.
+
+A System One rest skips the writer. So does a failure with an explicit `attention: null`. Both defer the observation. A writer attempt uses it up even if the answer is unusable. An interrupted turn also ends the deferral because we cannot tell how far it got. A successful [lookup](#what-if-the-model-goes-away-with-a-draft-open) has a separate rule that keeps the requested material until a plan is accepted or a turn is interrupted. No extra wake, request or article check is scheduled.
 
 ## What a lookup leaves behind
 

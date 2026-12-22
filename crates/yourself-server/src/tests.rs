@@ -2714,6 +2714,95 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
 }
 
 #[tokio::test]
+async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<()> {
+    let dir = tempdir()?;
+    let (choice, decisions) = fixture(vec![
+        direction("change"),
+        json!({}),
+        direction("continue"),
+        direction("continue"),
+    ]);
+    let (writer, drafts) = fixture(vec![
+        completion(json!({"kind":"search","query":"harbour"})),
+        json!({}), // The writer gets the result, but its reply is unusable.
+        completion(json!({"kind":"rest"})),
+    ]);
+    let (wiki, visits) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        json!({"pages":[{"id":8,"title":"Port","excerpt":"The ferry runs at noon."}]}),
+    ]);
+    let models = Models::local_pair(writer, "writer", choice, "gate")?;
+    let web = World::fixture(wiki);
+    let h = Journal::open(dir.path(), None, None)?;
+    let search = tick(&h, &web, &models, 0).await?.unwrap();
+    assert_eq!(search.outcome["kind"], "found");
+    drafts.try_recv()?;
+    let missed = tick(&h, &web, &models, search.next_at).await?.unwrap();
+    assert!(missed.attention.is_none() && drafts.try_recv().is_err());
+    assert_eq!(missed.outcome["kind"], "failed");
+    assert_eq!(missed.next_at, missed.at + 3600);
+    drop(h);
+
+    let h = Journal::open(dir.path(), None, None)?;
+    assert!(tick(&h, &web, &models, missed.next_at - 1).await?.is_none());
+    let attempt = tick(&h, &web, &models, missed.next_at).await?.unwrap();
+    let view = drafts.try_recv()?.scene();
+    assert_eq!(view["last"]["result"], missed.outcome);
+    assert_eq!(view["before_pause"]["result"], search.outcome);
+    assert_eq!(view["before_pause"]["observed_at"], search.time);
+    assert_eq!(view["before_pause"]["step"], 1);
+    assert!(view.get("recalled").is_none());
+    assert_eq!(attempt.outcome["kind"], "failed");
+    assert_eq!(attempt.attention, Some(Attention::Continue));
+    tick(&h, &web, &models, attempt.next_at).await?.unwrap();
+    assert!(drafts.try_recv()?.scene().get("before_pause").is_none());
+    assert_eq!(visits.try_iter().count(), 2);
+    for call in decisions.try_iter() {
+        assert!(!call.body.to_string().contains("ferry runs"));
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_edit_waits_through_a_missing_direction_and_a_rest() -> Result<()> {
+    let dir = tempdir()?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        read_and_watch(),
+        article(87, 9, "High tide."),
+        article(87, 11, "Low tide."),
+        json!({}),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let h = Journal::open(dir.path(), None, None)?;
+    let web = World::fixture(port);
+    let models = Models::fixture(port);
+    tick(&h, &web, &models, 0).await?.unwrap();
+    let edit = tick(&h, &web, &models, 1800).await?.unwrap();
+    assert_eq!(edit.cause, "revision");
+    assert!(edit.attention.is_none());
+    let rest = tick(&h, &web, &models, edit.next_at).await?.unwrap();
+    let resume = tick(&h, &web, &models, rest.next_at).await?.unwrap();
+    assert_eq!(resume.cause, "due");
+    assert!(resume.update.is_none());
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 9);
+    for req in &requests[6..8] {
+        assert_eq!(req.body["state"]["while_paused"]["observed_at"], edit.time);
+        assert!(!req.body.to_string().contains("tide."));
+    }
+    let view = requests[8].scene();
+    assert_eq!(view["while_paused"]["observed_step"], edit.step);
+    assert_eq!(view["while_paused"]["previous_excerpt"], "High tide.");
+    assert_eq!(view["while_paused"]["article"]["excerpt"], "Low tide.");
+    assert!(view.get("before_pause").is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn before_pause_a_page_can_supply_a_section_after_midnight() -> Result<()> {
     let dir = tempdir()?;
     let read = json!({"kind":"read","title":"Public page"});
@@ -2816,6 +2905,8 @@ fn before_pause_a_result_can_outlive_the_recent_window() -> Result<()> {
     assert!(hits.is_empty());
     assert_eq!(scene["before_pause"]["observed_at"], "1970-01-01T00:00:00Z");
     assert_eq!(world::read_options(&scene, &hits)["Harbour"].id, 4);
+    // Once the writer was selected, a failure ends the deferral.
+    t.attention = Some(Attention::Continue);
     t.outcome = json!({"kind":"failed"});
     h.finish(&mut t, 60)?;
     let next = h.claim(t.next_at, "test".into(), None)?.unwrap();
