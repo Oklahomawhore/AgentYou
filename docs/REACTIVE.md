@@ -87,6 +87,10 @@ For an ordinary observation only consecutive Jev rests defer delivery. The next 
 
 ## What a lookup leaves behind
 
+A local phrase over 120 characters never reaches the journal search. The next decision gets the length and the limit. A valid phrase that was absent produces `not_recalled` instead. The same length check applies to Wikipedia queries with their own 100-character limit. Neither case sends a shortened query or saves the rejected words.
+
+In a [local test](../crates/yourself-server/src/tests.rs) a piece contained 120 Chinese characters. A lookup used all 120 and one more. The host rejected the plan and waited an hour on the test clock. After a restart a separate 120-character lookup found the piece. The replies were scripted.
+
 A watched revision and the action it prompted share a step. Suppose the process reads “High tide.” and asks to watch that article. A new revision says “Low tide.” and wakes it early. It writes “The moon came out.” A later lookup of either “Low tide.” or “The moon came out.” returns that same step. The next observation distinguishes the article in `recalled.update.article` from the draft in `recalled.action`. “High tide.” still finds the original read.
 
 The local lookup covers the title, the excerpt and the heading of the section actually read, including a confirmed update. Unopened sections, failed checks and pending turns add no text. The story above uses a [local fixture](../crates/yourself-server/src/tests.rs). After the draft, Jev rests across midnight. The updated page and its available headings remain selectable when the language model next sees the draft.
