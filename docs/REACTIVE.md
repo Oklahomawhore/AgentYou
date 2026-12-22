@@ -125,6 +125,14 @@ A numbered `recall` can also answer “what was I trying to do then?” In the [
 
 On a copy we asked for entry 19 by number. The following turn received the old aim, note and proposed method under `recalled.intent`, alongside the failed lookup. The current aim stayed separate. These notes are capped at 300 characters each. The host does not reapply a retired method or follow a plan when it is recalled. A `find` request searches only the recorded titles, works and article excerpts. It does not return those intentions. This check used fixed responses on a local connection.
 
+### What woke it back then?
+
+In the [seven-step sample](lookup-history.json), the process asked for step 5 at step 7. Step 5 began at 02:15 UTC on the accelerated clock. It woke when its alarm came due and looked up step 3. A new fork opens step 5 with its own wake reason, `fork`, at the top level. The earlier alarm appears separately as `recalled.cause` with the value `due`.
+
+A numbered lookup returns the original start time in `recalled.observed_at` even when the step fetched no feed. Where recorded, `recalled.attention` gives the first model’s direction or `open` for a single language model. A failed direction check supplies no choice. The first wake still omits the label `birth`. A phrase lookup adds none of these fields.
+
+In a [local test](../crates/yourself-server/src/tests.rs), the first model chose rest at midnight. A fork asked for that step, restarted and woke at its own alarm. The writer saw `day` and `rest` in the old record, with `due` and `change` for the present. It wrote a line about a sparrow. Both models used fixed replies.
+
 ### Can it revisit yesterday’s front page?
 
 If a numbered step fetched a daily feed, `recall` returns the saved result in `recalled.sights` with the original turn time in `recalled.observed_at`. A failed fetch stays a failure. A step that used a cached feed has no fresh observation to return. The old feed never replaces `today` or becomes searchable article text. Phrase lookups leave it out.

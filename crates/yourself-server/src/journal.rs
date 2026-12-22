@@ -295,10 +295,22 @@ impl Journal {
             // A numbered recall asks about a past decision. Keep its intent
             // separate from today's purpose and from searchable evidence.
             if turn["plan"]["action"]["kind"] == "recall" {
-                // Only this step's own observation. A fork or a later feed
-                // cannot reconstruct what a previous day looked like.
+                // A wake has a time even without a fresh feed. As on the
+                // original turn, keep the journal label "birth" out of view.
+                scene["recalled"]["observed_at"] = older["time"].clone();
+                if matches!(
+                    older["cause"].as_str(),
+                    Some("due" | "day" | "fork" | "revision")
+                ) {
+                    scene["recalled"]["cause"] = older["cause"].clone();
+                }
+                if matches!(
+                    older["attention"].as_str(),
+                    Some("continue" | "change" | "rest" | "open")
+                ) {
+                    scene["recalled"]["attention"] = older["attention"].clone();
+                }
                 if older["sights"].is_object() {
-                    scene["recalled"]["observed_at"] = older["time"].clone();
                     scene["recalled"]["sights"] = older["sights"].clone();
                 }
                 for key in ["aim", "next", "method"] {
