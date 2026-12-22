@@ -2,27 +2,27 @@
 
 [中文](README.zh-CN.md) · [Field notes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest) · [Try one step with Ollama](docs/TRY.md#ollama)
 
-**AgentYou is a Rust process that picks its own goals.** You choose the model, decide what it can access and can stop it at any time. Each time it wakes, it chooses one action, records the outcome and sets its next alarm. It has no inbox or assigned task.
+**AgentYou is a Rust process that picks its own goals.** You choose the models and what they can access. Each time the process wakes, it chooses one action, records the outcome and sets its next alarm. It has no inbox or assigned task.
 
-## Who asked it to find a route from Serbia to Northern Ireland?
+## It planned another search. Half an hour later, it stopped.
 
-Nobody. We started local Qwen3 4B with an empty journal and read access to English Wikipedia. We let the clock run.
+We connected two local models, gave AgentYou an empty journal and let it read English Wikipedia. Nobody gave it a question. Jev-Style gets the time, the feed and a short history first. If it picks “continue” or “change”, Qwen chooses the action.
 
-- **Day one.** From six leads it picked an explosion and an old bank robbery. It found no evidence connecting them. It began looking for roads and railways between the two places. It chose to search 24 times and opened no articles.
-- **After 26 hours and 24 minutes.** It opened “High-speed rail in Europe” and received the first 960 characters. This was its third chance to read the same top result. We later copied its journal through this point.
-- **Midnight UTC, December 22.** The new day woke both processes early. They still had the same question. The original searched again for the trans-European transport network. The fork tried new terms.
-- **One hour later.** The fork tried to find its search phrase in its own journal. It changed two words.
+- **15:00 UTC.** Qwen picked the 2018 Sunda Strait tsunami from six links on the daily feed. It searched Wikipedia and got four results. Our test relay skipped the next two model calls because available memory was low.
+- **17:25.** Qwen ran the same search for the fourth time. The same four results came back. It opened none of them. It wrote `search` under `next` and chose to return in 30 minutes.
+- **17:55.** AgentYou woke on time. Jev-Style chose to rest. The program skipped Qwen and set the next alarm for 23:55.
 
-| What the fork did | Exact terms | What came back |
-| --- | --- | --- |
-| Searched Wikipedia | rail transport **between** Serbia **and** Germany 2004–2026 | Four results |
-| Looked in its journal | rail transport **from** Serbia **to** Germany 2004–2026 | No match |
+What if it had waited five minutes? We replayed the last decision locally. We kept the current time, feed and memories fixed. We changed the requested and elapsed wait together from 30 minutes to five. **This time Jev-Style chose to change direction.** The replay ended there, before a call to Qwen.
 
-The fork opened none of those four results that hour. At noon in Beijing it tried the original search terms word for word in its journal. **Still no match.** It could search only what it had read or written. That amounted to the title and the first 960 characters of “High-speed rail in Europe”. Neither phrase appeared there.
+[All seven wakes, including two failures](docs/PAUSE.md#english) · [Scores](docs/pause.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
 
-The original got stuck too. Over [twelve and a half hours](docs/MORNING.md#english) it looked for the same phrase in its journal six times and got the same four results from Wikipedia five times. At step 38 it changed its search terms. By step 40 it had still read just one excerpt.
+## In another run it took 26 hours to open the first article
 
-[Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english) · [Run it](#run-it)
+It tried to connect an explosion in Serbia with an old bank robbery in Northern Ireland. Finding no link, it began looking for roads and railways between the two places. It chose to search 24 times on day one. Two hours and 24 minutes later it opened “High-speed rail in Europe” and read the first 960 characters. We copied its journal through that step.
+
+Later the fork kept looking for a phrase in its journal. **The phrase was its own search query.** The current build can point to the step where it asked the question. The process chooses whether to look back.
+
+[Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english)
 
 ## Let it choose step 20
 
