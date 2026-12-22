@@ -1468,7 +1468,7 @@ dependencies = [
 
 [[package]]
 name = "yourself-server"
-version = "0.6.6"
+version = "0.6.7"
 dependencies = [
  "fs2",
  "reqwest",

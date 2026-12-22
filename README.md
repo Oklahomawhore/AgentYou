@@ -36,7 +36,7 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 
 [Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
-[Download a 0.6.6 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
+[Download a 0.6.7 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
