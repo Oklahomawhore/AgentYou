@@ -970,11 +970,105 @@ fn read_and_watch() -> Value {
 }
 
 #[tokio::test]
+async fn passage_end_can_be_read_and_found_without_opening_the_next_section() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let lead = format!("{}first crossing", "a ".repeat(478));
+    let body = format!("{}dwellings along the shore.", "潮 ".repeat(1998));
+    let text = format!("{lead}\n== Coast ==\n{body}\n== Inland ==\nAnother county.");
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 3, &text),
+        completion(json!({"kind":"read","title":"Public page","section":"Coast"})),
+        article(8, 3, &text),
+        completion(json!({"kind":"find","text":"dwellings along the shore"})),
+    ]);
+    let web = World::fixture(port);
+    let model = Models::local(port, "test")?;
+    let first = tick(&h, &web, &model, 0).await?.unwrap();
+    assert_eq!(first.outcome["excerpt"], lead);
+    assert_eq!(h.find("first crossing")?, Some(1));
+    assert_eq!(h.find("dwellings")?, None);
+    let second = tick(&h, &web, &model, first.next_at).await?.unwrap();
+    assert_eq!(second.outcome["excerpt"], body);
+    assert!(second.outcome.get("limited").is_none());
+    let third = tick(&h, &web, &model, second.next_at).await?.unwrap();
+    assert_eq!(third.outcome, json!({"kind":"recalled","step":2}));
+    assert_eq!(h.find("Another county")?, None);
+    let all: Vec<_> = calls.try_iter().collect();
+    assert_eq!(all.len(), 6);
+    assert_eq!(all[5].scene()["last"]["result"]["excerpt"], body);
+    assert!(!all[5].body.to_string().contains("Another county"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn passage_edit_beyond_the_old_cutoff_reaches_only_the_reader_in_full() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let start = "a ".repeat(480);
+    let old = format!("{start}One ferry.");
+    let new = format!("{start}Two ferries.");
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        direction("continue"),
+        read_and_watch(),
+        article(87, 9, &old),
+        article(87, 11, &new),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let (web, models) = (World::fixture(port), Models::fixture(port));
+    tick(&history, &web, &models, 0).await?.unwrap();
+    let edit = tick(&history, &web, &models, 1800).await?.unwrap();
+    assert_eq!(edit.cause, "revision");
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 7);
+    let state = &requests[5].body["state"];
+    assert_eq!(state["excerpt_changed"], true);
+    assert!(!state.to_string().contains(&start));
+    let view = requests[6].scene();
+    assert_eq!(view["last"]["result"]["excerpt"], old);
+    assert_eq!(view["update"]["article"]["excerpt"], new);
+    Ok(())
+}
+
+#[tokio::test]
+async fn passage_limits_count_characters_and_keep_a_word_whole_when_possible() -> Result<()> {
+    for (section, limit) in [(None, 4000), (Some("Coast"), 8000)] {
+        let lead = if section.is_some() {
+            "Intro.\n== Coast ==\n"
+        } else {
+            ""
+        };
+        let full = "水".repeat(limit);
+        let start = "🌊".repeat(limit - 5);
+        let (port, _calls) = fixture(vec![
+            article(8, 1, &format!("{lead}{full}")),
+            article(8, 2, &format!("{lead}{start} dwellings")),
+            article(8, 3, &format!("{lead}{full}山")),
+        ]);
+        let world = World::fixture(port);
+        let exact = world.read(8, section).await?;
+        assert_eq!(exact["excerpt"], full);
+        assert!(exact.get("limited").is_none());
+        let cut = world.read(8, section).await?;
+        assert_eq!(cut["excerpt"], start);
+        assert_eq!(cut["limited"], true);
+        let continuous = world.read(8, section).await?;
+        assert_eq!(continuous["excerpt"], full);
+        assert_eq!(continuous["limited"], true);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_section_is_a_separate_read_and_a_watch_compares_that_section() -> Result<()> {
     let dir = tempdir()?;
     let history = Journal::open(dir.path(), None, None)?;
     let read = json!({"kind":"read","title":"Public page"});
-    let long = "潮".repeat(4000);
+    let long = "潮".repeat(8000);
     let text = format!("Intro.\n\n== Empty ==\n\n=== 水位 ===\n{long}unseen\n\n== Other ==\nprivate paragraph\n\n== Twice ==\nA\n\n== Twice ==\nB");
     let (port, calls) = fixture(vec![
         json!({"tfa":{"pageid":8,"title":"Public_page"}}),
@@ -1198,6 +1292,7 @@ async fn an_oversized_article_still_has_a_bounded_intro() -> Result<()> {
         .await?
         .unwrap();
     assert_eq!(t.outcome["excerpt"], "Short introduction.");
+    assert_eq!(t.outcome["limited"], true);
     assert_eq!(t.outcome["revision"], 2);
     let calls: Vec<_> = calls.try_iter().collect();
     assert_eq!(calls.len(), 4);

@@ -154,15 +154,16 @@ impl World {
         };
         // Send only the page ID to Wikipedia. Keep the bounded intro
         // available on articles too large to inspect for sections.
-        let response = match bounded_json(request()?, 256_000).await? {
-            Some(data) => data,
-            None if section.is_none() => {
+        let (response, full) = match bounded_json(request()?, 256_000).await? {
+            Some(data) => (data, true),
+            None if section.is_none() => (
                 receive(
                     request()?.query(&[("exintro", "1"), ("exchars", "960")]),
                     256_000,
                 )
-                .await?
-            }
+                .await?,
+                false,
+            ),
             None => return Err("article too large to read that section".into()),
         };
         let p = &response["query"]["pages"][0];
@@ -176,19 +177,36 @@ impl World {
         let (intro, sections) = article_parts(p["extract"].as_str().ok_or("missing article text")?);
         let mut result = json!({"kind":"read","page":page,"title":short(p["title"].as_str().ok_or("missing title")?,120),
             "revision":revision,"source":format!("{}/w/index.php?oldid={revision}",self.base)});
-        if let Some(name) = section {
+        let (text, limit) = if let Some(name) = section {
             let (_, body) = sections
                 .iter()
                 .find(|(k, _)| *k == name)
                 .ok_or("section missing or ambiguous in this revision")?;
             result["section"] = json!(name);
-            result["excerpt"] = json!(short(body, crate::MAX_TEXT));
+            (*body, 8_000)
         } else {
             if intro.is_empty() {
                 return Err("empty introduction".into());
             }
-            result["excerpt"] = json!(short(intro, 960));
+            (intro, if full { 4_000 } else { 960 })
+        };
+        let mut excerpt = short(text, limit);
+        // The fallback response may have been shortened by Wikipedia.
+        if !full || excerpt.len() < text.len() {
+            result["limited"] = json!(true);
         }
+        // Cut back at most 80 characters to avoid ending inside a word.
+        if excerpt.len() < text.len() && !text[excerpt.len()..].starts_with(char::is_whitespace) {
+            if let Some((i, _)) = excerpt
+                .char_indices()
+                .rev()
+                .take(80)
+                .find(|(_, c)| c.is_whitespace())
+            {
+                excerpt.truncate(i);
+            }
+        }
+        result["excerpt"] = Value::String(excerpt);
         if !sections.is_empty() {
             result["sections"] = json!(sections.iter().take(12).map(|s| s.0).collect::<Vec<_>>());
         }

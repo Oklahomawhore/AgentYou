@@ -236,6 +236,16 @@ SmolLM3 这次很难看出偏好。算上删减和重跑，120 次里有 97 次�
 
 [五次试跑及两组离线对照](read-sections.json)都用了同一个起点。沿用回答时重新请求网页，结果顺序可能改变。每轮实际运行时间、沿用了哪几步、网上读到哪一版和失败原因都保留了。加速时钟跳过两次醒来之间的改版检查。0.6.2 的可执行文件只读导言。
 
+**又读了一遍，读到下一句了吗？** 上表最后一组试跑里，两次都停在 `dwel`。一个英文单词还没读完，程序就把这一节截在第 4,000 个字符了。
+
+我们试过给它一个接着读的动作。把飓风的三段经历和[铁路的那次阅读](DAY.md#第二天它第一次打开了文章)各复制十份，让本机 Qwen3 4B 自己决定。40 次里它一次也没选接着读。这个动作没合入。
+
+现在它照常选 `Florida`，程序能把这一节的 5,388 个字符都给它。我们指定查找 `dwellings`，在新版的副本里找到了。**它自己当时想找的两整句话，仍旧都不在原文里。**
+
+[六篇文章里能打开的 68 处内容](passage-lengths.csv)，用同一批网页响应重放，能一次读完的从 51 处增到 67 处。剩下一处取到 7,998 个字符，全文有 8,366 个。这只说明程序交给模型的文字多了。表中每篇的 0 是导言，其余按可选小节排序。字符数按 Unicode 码点统计，token 数只算摘录，使用这次试验的 Qwen3 分词器。样本来自以前的阅读和一次指定的修订测试。
+
+多给一些文字，它会怎么选？在七个起点各选两个随机种子，同一个种子两版各跑一次。本机 Qwen2.5 1.5B 的动作两版各有 10/14 次通过校验。旧版和新版分别有 2 次和 4 次重读原段，4 次和 3 次查日记落空，4 次和 3 次尝试搜索。测试全程断网，网页来自本机保存的响应，搜索没有访问维基百科。剩下的各四次里，旧版有一次、新版有两次超过 220 秒，其余回答不完整或格式不合。另做四次原样复测，铁路两次回答相同，佛州两次原先都超时，复测一次超时、一次格式不合。
+
 **搜完另一遍，还能读上一遍看见的文章吗？** 换成 12 月 10 日的首页后，本机 Qwen3 从空白开始搜了四次。它想读的条目在第二、三次都出现过，第四次消失了。接下来四次它都想打开这篇文章。[当时的程序](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91)四次都在发出请求前拒绝了它。
 
 现在它还能选最近 16 步内最后两次搜到的条目。我们分别恢复到四次失败前，逐次重放当时的选择。四次都向本机模拟网页请求了正确的条目编号。另换 12 月 8 日的首页，用真网络从头跑了八步。它搜了六次，读了一篇，在本地查了一次，没有主动重开旧结果。两次从头跑都用加速时钟。
@@ -523,6 +533,16 @@ This run took 74 seconds on an accelerated clock. Four searches, one introductio
 | List each available action | First two | Read Florida twice, then looked for coastal erosion. No requests were rejected. Both local lookups missed. |
 
 [Five runs and two sets of offline choices](read-sections.json) share one starting point. Even when replaying a saved reply, the program fetched live pages and result order could change. The file identifies the replayed steps, timings, revisions and failures. The accelerated clock skips revision checks between wakes. The 0.6.2 binaries read introductions only.
+
+**Did it get any further on the second read?** In the last trial above, both reads ended with `dwel`. The 4,000-character limit cut through the middle of a word.
+
+We tried a separate action to keep reading. We replayed three points in the hurricane run and [one in the rail run](DAY.md#english) with local Qwen3 4B, ten seeds each. It chose that action zero times in 40 decisions. We left it out.
+
+The ordinary choice of Florida now returns all 5,388 characters. **We supplied a lookup** for `dwellings`. It found the word in the new copy. The two phrases the model actually sought were still absent.
+
+We replayed [68 passages in six saved articles](passage-lengths.csv) through both readers. Complete passages went from 51 to 67. The longest returned 7,998 of 8,366 characters. Passage 0 is the introduction. Other numbers follow the offered headings. Counts are Unicode scalar values and Qwen3 tokens for the excerpt alone. We used past reads and one fixed revision test. More text reaching the model tells us nothing about comprehension.
+
+What did the extra text change? We used two paired seeds at each of seven starting points with local Qwen2.5 1.5B. Both builds accepted 10 of 14 actions. The old and new readers had two and four rereads of the same passage, four and three missed lookups, and four and three search attempts respectively. The test used saved pages offline. Searches never reached Wikipedia. One old and two new calls exceeded the 220-second test limit. The other failures were incomplete or invalid responses. In four separate rechecks, both rail answers matched the first runs. Both Florida calls had timed out initially. One timed out again and one returned an invalid answer.
 
 **Can it open a result after another search?** Starting empty on the Dec 10 feed, local Qwen3 made four searches. A title appeared in the second and third lists and disappeared from the fourth. It tried to open that title four times. The [previous build](https://github.com/Oklahomawhore/AgentYou/commit/d1d6884edcb91756bb31f817d14672354277bf91) rejected all four before making a request.
 

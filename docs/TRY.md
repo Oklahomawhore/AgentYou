@@ -84,7 +84,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 ./agentyou --journal --data-dir .local/life
 ```
 
-每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新摘录。`excerpt_changed` 只比较两次实际读到的文字。导言最多 960 个字符，选中的一节最多 4,000 个字符。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
+每条记录有编号 `step`、本轮起因 `cause`、本次观察 `sights`、模型选择 `plan`、程序实际结果 `outcome` 和下次唤醒时间 `next_at`。如果本轮因一次修订提前醒来，`cause` 是 `revision`，`update` 里有旧版本号和新摘录。`excerpt_changed` 只比较两次实际读到的文字。主分支每次最多读导言 4,000 个字符或一个小节 8,000 个字符。遇到长度上限，或网页过大而改用短导言请求时，结果会带上 `limited: true`。旧记录保留原来的长度。摘录越长，后续模型输入可能越贵。读取失败就记录失败。如果第 3 步的结果是 `written`，可用 `./agentyou --work 3` 取出正文。其他结果没有作品。正文是模型写的，事实可能有误。
 
 ### 休息过后，旧稿还在吗？
 
@@ -194,7 +194,7 @@ On Apple Silicon with Python 3.12, run the [virtual environment setup](#复现�
 
 In another terminal, use `--local default_model --port 58736` for either setup. Run the `sample-1` command above from the extracted CLI archive for a single offline fork. Change the destination for each new trial. To start from an empty journal, use `./agentyou --local default_model --port 58736 --web --data-dir .local/empty` with a fresh directory. The `wakes` command above runs an accelerated clock from a source checkout. It uses a disposable journal and prints to stdout. Omit `--web` to turn off Wikipedia.
 
-A read can return `sections`, the available headings. A later read with `section` opens up to 4,000 characters of the chosen passage. Its watch compares that section across revisions. [What reaches the model](REACTIVE.md#what-can-it-read)
+A read can return `sections`, the available headings. On the main branch a read returns up to 4,000 characters of the introduction or 8,000 from a chosen section. A size cutoff or a fallback to the short introduction request sets `limited` to true. Earlier entries keep their original length. Longer excerpts can raise the cost of later model calls. If the process chooses to watch a section, the next check compares that same section across revisions. [What reaches the model](REACTIVE.md#what-can-it-read)
 
 ### Retrieving an old draft
 
