@@ -130,6 +130,7 @@ function firstDay({ firstDay: c, split }, zh) {
           <dd lang="en">${esc(after.action.text).replace('from Serbia to', '<mark>from</mark> Serbia <mark>to</mark>')}</dd>
         </dl>
         <p>${esc(c.laterAgain)}</p>
+        <p>${esc(c.noon)}</p>
         <a href="${repo}/blob/master/docs/MORNING.md${zh ? '' : '#english'}">${esc(c.compareMorning)} ↗</a>
       </details>
       <a href="first-read.json">${esc(c.verify)} ↗</a>

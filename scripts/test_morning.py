@@ -2,7 +2,7 @@
 import csv
 import json
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -86,6 +86,9 @@ class MorningTest(unittest.TestCase):
                         links.insert(0, f"{step}={last[hashes]}")
                     last[hashes] = step
             if name == "parent":
+                start, last_miss = (datetime.fromisoformat(run[i]["utc"][:-1]) for i in (0, 10))
+                self.assertEqual(last_miss - start, timedelta(hours=12, minutes=30))
+                self.assertEqual([r["action"] for r in run[:11]], ["find", "search"] * 5 + ["find"])
                 for group in [run[:11:2], run[1:11:2]]:
                     self.assertEqual(len({r["terms"] for r in group}), 1)
                 self.assertNotEqual(run[11]["terms"], run[9]["terms"])
@@ -93,5 +96,6 @@ class MorningTest(unittest.TestCase):
                 self.assertEqual(run[11]["replay_links"], "36=34 34=32 32=30 30=28 28=24")
                 self.assertEqual(run[11]["replay_06833fc"], "")
             else:
+                self.assertEqual(run[5]["utc"], "2026-12-22T04:00:00Z")
                 self.assertEqual(run[5]["terms"], run[2]["terms"])
                 self.assertEqual((run[5]["action"], run[2]["action"]), ("find", "search"))

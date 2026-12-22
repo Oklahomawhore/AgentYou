@@ -1,6 +1,6 @@
 # 运行与复核
 
-[English](#english) · [Linux CPU](#linux-cpu)
+[English](#english) · [Ollama](#ollama) · [Linux CPU](#linux-cpu)
 
 ## 启动
 
@@ -32,6 +32,28 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 - 添加 `--once` 只检查一次。一般情况下，时间没到就退出。如果模型上次读文章时主动选择了关注，且距上次读取或检查已满 30 分钟，联网时可以核对一次版本。只有确认出现更新的版本，才会提前调用模型。下一轮开始时，关注自动结束。
 - 从已经存在的一小段经历开始时，可以在第一次启动时加 `--context origin.md`。只读取普通 UTF-8 文本，扩展名 `.txt` 或 `.md`，最多 16,384 字节。请用非敏感材料。
 - 选择托管推理时，用 `--teamo` 替代 `--local MODEL --port 1234`。从环境变量读取 `TEAMOROUTER_API_KEY`。默认判定模型为 `jev-1.14.0`，写作模型为 `deepseek-flash`，可通过 `JEV_MODEL`、`LLM_MODEL` 设置。部分记录会传给服务商，每轮最多两次模型请求，可能收费。请勿把密钥放进参数、背景或仓库。
+
+## Ollama
+
+已经在本机运行 Ollama 的话，在解压目录里执行 `ollama ls`。选一个已经下载、能输出 JSON 的本机模型，把 `MODEL` 换成它的完整名字，包括冒号后面的标签。下面用的是 [Ollama 默认端口](https://docs.ollama.com/faq) 11434。第一次运行请用新目录。
+
+With [Ollama running locally](https://docs.ollama.com/cli), use `ollama ls` and replace `MODEL` with the full name and tag of a downloaded model that can produce JSON. Open a terminal in the extracted directory. Use a fresh destination and your server’s port, normally 11434.
+
+```sh
+./agentyou --local MODEL --port 11434 --data-dir .local/first --once
+```
+
+不用给它题目。第一行里 `step` 应为 `1`，`cause` 是 `birth`。看 `plan.action` 知道它选了什么，看 `outcome` 知道结果。若 `outcome.kind` 是 `failed`，读 `outcome.error`。想让它继续，就在原目录里去掉 `--once` 再运行。离下次醒来还有一段时间的话，终端暂时不会有输出。
+
+There is no prompt. Look for step 1 with cause `birth`. Compare `plan.action` with `outcome`. For a failed turn, check `outcome.error`. To continue, run the same command without `--once`. The process waits quietly until its next wake.
+
+`--local` 把模型请求发到本机的 [OpenAI 兼容接口](https://docs.ollama.com/api/openai-compatibility)。推理在哪里进行取决于模型服务。请选择已下载的本地模型。也可以在启动 Ollama 服务时设置 [`OLLAMA_NO_CLOUD=1`](https://docs.ollama.com/faq) 关闭云端功能。这里没开 `--web`，知微不访问维基百科。
+
+`--local` sends model requests to loopback. To keep inference local too, choose local weights and avoid cloud models. You can [disable Ollama cloud features](https://docs.ollama.com/faq) with `OLLAMA_NO_CLOUD=1` when starting the server. This example leaves Wikipedia off.
+
+**它真的做了什么？** 用 0.6.5 的 Apple 芯片版、Ollama 0.40.25 和 Qwen2.5 1.5B Instruct Q4_K_M，各跑了一次。空白开局时它写了两句关于可持续能源的话。它还说想去参加研讨会，那只是 `plan.next` 里的念头。从七步和十九步样本出发时，它分别查了 `first breath` 和 `shadows ripple like ink in water`。这两个词组恰好是样本里第 1 步和第 4 步的标题。日记记下了两个编号，等下次醒来再看原稿。
+
+**What did it actually do?** We tried each starting point once on Apple silicon with 0.6.5, Ollama 0.40.25 and Qwen2.5 1.5B Instruct Q4_K_M. The fresh instance wrote two sentences about sustainable energy. Attending a workshop was just an idea in `plan.next`. The seven- and nineteen-step forks searched for `first breath` and `shadows ripple like ink in water`. Both phrases matched titles exactly. The journal recorded steps 1 and 4 respectively for retrieval at the next wake.
 
 ## 从第八步开始
 
@@ -177,6 +199,8 @@ In another terminal in the extracted AgentYou directory, the first command start
 On the second trial the fork submitted an invalid plan. `--once` exits with a nonzero status after recording a failure. Inspect the result with `./agentyou --journal --data-dir .local/fork-cpu`. [All four observations](first-wake.json) are in `linux`.
 
 ## English
+
+[First wake with Ollama](#ollama) · [Linux CPU](#linux-cpu)
 
 Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 
