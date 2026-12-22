@@ -652,6 +652,56 @@ async fn an_overlong_find_is_not_a_miss_or_a_shortened_hit() -> Result<()> {
 }
 
 #[tokio::test]
+async fn an_oversized_work_leaves_only_the_field_length_and_limit() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let title = "雨".repeat(120);
+    let text = "🌱".repeat(4000);
+    let (port, calls) = fixture(vec![
+        completion(writing(&format!("{title}雪"), "discard me", None)),
+        answer(
+            json!({"aim":"write","next":"try again","minutes":1,"method":"discard me",
+            "action":writing("discard me", &format!("{text}雪"), None)}),
+        ),
+        completion(writing(&title, &text, None)),
+    ]);
+    let local = Models::local(port, "test")?.with_schema()?;
+    let first = tick(&h, &world, &local, 0).await?.unwrap();
+    let second = tick(&h, &world, &local, 3600).await?.unwrap();
+    assert_eq!(first.next_at, 3600);
+    assert_eq!(second.next_at, 7200);
+    assert_eq!(
+        first.outcome["error"],
+        "Work title was 121 characters. Use at most 120."
+    );
+    assert_eq!(
+        second.outcome["error"],
+        "Work text was 4001 characters. Use at most 4000."
+    );
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    for step in [1, 2] {
+        let entry = h.entry(step)?.unwrap();
+        assert!(entry["plan"].is_null() && h.work(step)?.is_none());
+        assert!(!entry.to_string().contains("discard me"));
+        assert!(!entry.to_string().contains(['雨', '🌱', '雪']));
+    }
+    let third = tick(&h, &world, &local, 7200).await?.unwrap();
+    assert_eq!(third.outcome["kind"], "written");
+    assert_eq!(h.work(3)?.as_deref(), Some(text.as_str()));
+    let sent: Vec<_> = calls.try_iter().collect();
+    assert_eq!(sent.len(), 3);
+    assert_eq!(sent[1].scene()["last"]["result"], first.outcome);
+    assert_eq!(sent[2].scene()["last"]["result"], second.outcome);
+    for request in sent {
+        assert!(!request.body.to_string().contains("discard me"));
+        assert!(!request.body.to_string().contains(['雨', '🌱', '雪']));
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;

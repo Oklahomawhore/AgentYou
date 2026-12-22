@@ -69,7 +69,7 @@ fn valid_text(value: &str) -> bool {
 }
 
 // Give the next decision a length and a limit, never the rejected words.
-fn lookup_terms(field: &str, value: &str, limit: usize) -> Result<bool> {
+fn checked_text(field: &str, value: &str, limit: usize) -> Result<bool> {
     let length = value.chars().count();
     if length > limit {
         return Err(format!("{field} was {length} characters. Use at most {limit}.").into());
@@ -107,7 +107,7 @@ impl Plan {
         let web = scene["web"] == true;
         let allowed = match &self.action {
             Action::Search { query } => {
-                web && lookup_terms("Search query", query, 100)? && !query.contains(['\r', '\n'])
+                web && checked_text("Search query", query, 100)? && !query.contains(['\r', '\n'])
             }
             Action::Read { title, section, .. } => {
                 web && bounded(title, 120) && section.as_ref().is_none_or(|s| bounded(s, 120))
@@ -117,8 +117,8 @@ impl Plan {
                 text,
                 revises,
             } => {
-                bounded(title, 120)
-                    && bounded(text, MAX_TEXT)
+                checked_text("Work title", title, 120)?
+                    && checked_text("Work text", text, MAX_TEXT)?
                     && match revises {
                         None => true,
                         Some(step) => visible_works(scene).any(|(id, text_before)| {
@@ -127,7 +127,7 @@ impl Plan {
                     }
             }
             Action::Recall { step } => history.entry(*step)?.is_some(),
-            Action::Find { text } => lookup_terms("Find phrase", text, 120)?,
+            Action::Find { text } => checked_text("Find phrase", text, 120)?,
             Action::Rest {} => true,
         };
         if !allowed {
