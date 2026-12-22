@@ -3341,3 +3341,142 @@ async fn a_query_link_prefers_the_latest_reply_and_never_displaces_a_passage() -
     assert_eq!(calls.try_iter().count(), 11);
     Ok(())
 }
+
+#[tokio::test]
+async fn local_schema_changes_only_the_response_format_and_keeps_rust_validation() -> Result<()> {
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, requests) = fixture(vec![
+        rest,
+        completion(json!({"kind":"rest","receipt":"done"})),
+    ]);
+    let scene = json!({"web":false,"step":1,"origin":"a private detail"});
+    assert!(Models::fixture(port).with_schema().is_err());
+    Models::local(port, "writer")?.choose(&scene).await?;
+    let writer = Models::local(port, "writer")?.with_schema()?;
+    assert!(writer.choose(&scene).await.is_err());
+    let mut ordinary = requests.try_recv()?.body;
+    let mut constrained = requests.try_recv()?.body;
+    assert_eq!(
+        ordinary["response_format"].take(),
+        json!({"type":"json_object"})
+    );
+    let format = constrained["response_format"].take();
+    assert_eq!(ordinary, constrained);
+    assert_eq!(format["type"], "json_schema");
+    assert!(!format.to_string().contains("private detail"));
+    let schema = &format["json_schema"]["schema"];
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(
+        schema["required"],
+        json!(["aim", "next", "minutes", "action"])
+    );
+    let fields = &schema["properties"];
+    assert!(fields.get("method").is_none());
+    assert_eq!(
+        fields["minutes"],
+        json!({"type":"integer","minimum":1,"maximum":1440})
+    );
+    let actions = fields["action"]["anyOf"].as_array().unwrap();
+    assert_eq!(actions.len(), 2);
+    assert_eq!(actions[0]["properties"]["kind"]["enum"], json!(["write"]));
+    assert_eq!(actions[0]["properties"]["revises"]["type"], "null");
+    assert_eq!(actions[1]["properties"]["kind"]["enum"], json!(["rest"]));
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_schema_follows_visible_work_and_skips_a_resting_gate() -> Result<()> {
+    let root = tempdir()?;
+    let history = Journal::open(root.path(), None, None)?;
+    let (gate, choices) = fixture(vec![
+        direction("rest"),
+        direction("change"),
+        direction("continue"),
+    ]);
+    let (writer, drafts) = fixture(vec![
+        completion(writing("First", "water", None)),
+        completion(writing("Second", "tide", Some(2))),
+    ]);
+    let models = Models::local_pair(writer, "writer", gate, "gate")?.with_schema()?;
+    let offline = World::new(false)?;
+    let pause = tick(&history, &offline, &models, 100).await?.unwrap();
+    assert_eq!(pause.model, "local/gate + local/writer [schema]");
+    assert!(pause.plan.is_none() && drafts.try_recv().is_err());
+    let first = tick(&history, &offline, &models, pause.next_at)
+        .await?
+        .unwrap();
+    let second = tick(&history, &offline, &models, first.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(second.outcome["kind"], "written");
+    assert_eq!(history.work(2)?.as_deref(), Some("water"));
+    assert_eq!(history.work(3)?.as_deref(), Some("tide"));
+    assert!(choices
+        .try_iter()
+        .all(|c| !c.auth && c.body.get("response_format").is_none()));
+    for n in 1..=2 {
+        let req = drafts.try_recv()?;
+        assert!(!req.auth);
+        let fields = &req.body["response_format"]["json_schema"]["schema"]["properties"];
+        assert_eq!(fields["method"]["type"], "string");
+        let actions = &fields["action"]["anyOf"];
+        assert_eq!(actions[2]["properties"]["step"]["maximum"], n);
+        if n == 2 {
+            assert_eq!(
+                actions[0]["properties"]["revises"]["enum"],
+                json!([null, 2])
+            );
+        }
+        assert_eq!(actions.as_array().unwrap().len(), 4);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_local_schema_pairs_headings_with_the_article_that_offered_them() -> Result<()> {
+    let root = tempdir()?;
+    let history = Journal::open(root.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"},"news":[{"links":[{"pageid":9,"title":"River"}]}]}),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 3, "Intro.\n\n== 水位 ==\nHigh tide."),
+        completion(json!({"kind":"read","title":"River","section":"水位"})),
+    ]);
+    let models = Models::local(port, "reader")?.with_schema()?;
+    let world = World::fixture(port);
+    let read = tick(&history, &world, &models, 100).await?.unwrap();
+    assert_eq!(read.outcome["kind"], "read");
+    // Even a schema-ignoring server cannot fetch a heading under a different title.
+    let failed = tick(&history, &world, &models, read.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(failed.outcome["kind"], "failed");
+    assert!(failed.outcome["error"]
+        .as_str()
+        .unwrap()
+        .contains("no such section"));
+    let seq: Vec<_> = calls.try_iter().collect();
+    assert_eq!(seq.len(), 4);
+    let rules =
+        &seq[3].body["response_format"]["json_schema"]["schema"]["properties"]["action"]["anyOf"];
+    let reads: Vec<_> = rules
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|rule| rule["properties"]["kind"]["enum"][0] == "read")
+        .collect();
+    assert_eq!(reads.len(), 2);
+    assert_eq!(
+        reads[0]["properties"]["title"]["enum"],
+        json!(["Public page", "River"])
+    );
+    assert!(reads[0]["properties"].get("section").is_none());
+    assert_eq!(
+        reads[1]["properties"]["title"]["enum"],
+        json!(["Public page"])
+    );
+    assert_eq!(reads[1]["properties"]["section"]["enum"], json!(["水位"]));
+    assert_eq!(reads[1]["required"], json!(["kind", "title", "section"]));
+    assert_eq!(reads[1]["properties"]["watch"]["type"], "boolean");
+    Ok(())
+}

@@ -85,3 +85,33 @@ fn a_local_pair_records_a_failed_first_request_without_credentials() {
     assert!(record["attention"].is_null());
     assert_eq!(record["outcome"]["kind"], "failed");
 }
+
+#[test]
+fn the_action_schema_is_an_explicit_local_choice() {
+    let dir = tempdir().unwrap();
+    let run = |args: &[&str]| {
+        Command::new(EXE)
+            .current_dir(dir.path())
+            .env_remove("TEAMOROUTER_API_KEY")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    for args in [
+        &["--schema", "--teamo"][..],
+        &["--schema", "--journal"],
+        &["--local", "writer", "--schema", "--schema"],
+    ] {
+        assert!(!run(args).status.success());
+    }
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    let socket = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = socket.local_addr().unwrap().port().to_string();
+    drop(socket);
+    let out = run(&["--local", "writer", "--schema", "--port", &port, "--once"]);
+    assert!(!out.status.success());
+    let turn: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(turn["model"], "local/writer [schema]");
+    assert_eq!(turn["outcome"]["kind"], "failed");
+    assert_eq!(run(&["--journal"]).stdout, out.stdout);
+}
