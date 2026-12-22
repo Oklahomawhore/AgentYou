@@ -2789,3 +2789,79 @@ async fn a_fork_can_match_an_entire_body_beyond_its_recent_window() -> Result<()
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn requested_work_survives_a_rejected_plan_and_a_model_outage() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let bad = json!({"kind":"recall","step":1,"revises":null});
+    let (port, calls) = fixture(vec![
+        completion(writing("Shore", "A gull circles.", None)),
+        completion(json!({"kind":"recall","step":1})),
+        completion(bad),
+        json!({"error":"unavailable"}),
+        completion(writing("Shore", "Two gulls circle.", Some(1))),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let model = Models::local(port, "test")?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let mut now = 0;
+    for kind in ["written", "recalled", "failed", "failed"] {
+        let t = tick(&history, &world, &model, now).await?.unwrap();
+        assert_eq!(t.outcome["kind"], kind);
+        if kind == "failed" {
+            assert!(t.plan.is_none());
+            assert_eq!(t.next_at, now + 3600);
+            assert!(tick(&history, &world, &model, t.next_at - 1)
+                .await?
+                .is_none());
+        }
+        now = t.next_at;
+    }
+    drop(history);
+    let h = Journal::open(dir.path(), None, None)?;
+    let revision = tick(&h, &world, &model, now).await?.unwrap();
+    tick(&h, &world, &model, revision.next_at).await?;
+    let reqs: Vec<_> = calls.try_iter().collect();
+    assert_eq!(reqs.len(), 6);
+    for (i, req) in reqs.iter().enumerate().take(5).skip(3) {
+        let view = req.scene();
+        assert_eq!(view["last"]["step"], i);
+        assert_eq!(view["last"]["result"]["kind"], "failed");
+        assert_eq!(view["recalled"], reqs[2].scene()["recalled"]);
+        assert_eq!(view["recalled"]["action"]["text"], "A gull circles.");
+    }
+    assert!(reqs[5].scene().get("recalled").is_none());
+    assert_eq!(h.work(1)?.as_deref(), Some("A gull circles."));
+    assert_eq!(h.work(5)?.as_deref(), Some("Two gulls circle."));
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_accepted_decision_uses_up_the_lookup_even_if_the_read_fails() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        completion(writing("Shore", "A gull circles.", None)),
+        completion(json!({"kind":"find","text":"gull"})),
+        completion(json!({"kind":"read","title":"Unlisted"})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let model = Models::local(port, "test")?;
+    let (wiki, pages) = fixture(vec![json!({"tfa":{"pageid":11,"title":"Gull"}})]);
+    let world = World::fixture(wiki);
+    let mut now = 0;
+    for outcome in ["written", "recalled", "failed", "rested"] {
+        let t = tick(&h, &world, &model, now).await?.unwrap();
+        assert_eq!(t.outcome["kind"], outcome);
+        assert!(t.plan.is_some());
+        now = t.next_at;
+    }
+    let reqs: Vec<_> = calls.try_iter().collect();
+    assert_eq!(pages.try_iter().count(), 1);
+    assert_eq!(reqs[2].scene()["recalled"]["step"], 1);
+    let next = reqs[3].scene();
+    assert_eq!(next["last"]["result"]["kind"], "failed");
+    assert!(next.get("recalled").is_none());
+    Ok(())
+}

@@ -221,18 +221,25 @@ impl Journal {
             .optional()?)
     }
 
-    // The language model hasn't seen the last result if Jev kept resting.
-    // A watched edit supersedes the read that triggered it.
+    // Only a completed decision can use a requested lookup. A rejected plan
+    // or unavailable model leaves it pending. Other observations wait only
+    // through Jev rests. A watched edit starts a new observation.
     fn resume_observation(&self, step: i64, scene: &mut Value) -> Result<()> {
         let raw: Option<String> = self
             .db
             .query_row(
                 "SELECT entry FROM (
                     SELECT id,entry FROM turns WHERE done AND
-                        (entry->>'$.attention' IS NOT 'rest' OR entry->>'$.update' IS NOT NULL)
+                        (entry->>'$.update' IS NOT NULL OR
+                         (entry->>'$.attention' IS NOT 'rest' AND
+                          (entry->>'$.outcome.kind' IS NOT 'failed' OR entry->>'$.plan' IS NOT NULL)))
                     ORDER BY id DESC LIMIT 1
-                ) WHERE entry->>'$.outcome.kind'='recalled' OR entry->>'$.attention'='rest'
-                   OR (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled'))",
+                ) AS prior WHERE entry->>'$.outcome.kind'='recalled' OR (
+                    (entry->>'$.attention'='rest' OR
+                     (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled')))
+                    AND NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>prior.id
+                                    AND entry->>'$.outcome.kind'='failed')
+                )",
                 [step - 1],
                 |r| r.get(0),
             )

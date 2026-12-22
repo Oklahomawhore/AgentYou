@@ -41,6 +41,16 @@ The 0.6.2 release reported a generic format error. The [parser on the main branc
 
 We replayed the rejected response on both builds, then forked each failed journal. Across eight paired seeds per model, the next decisions used the same clock and differed in input only by that explanation. Qwen3 4B retrieved the second piece eight times per build. SmolLM3 3B retrieved the first piece seven times and returned invalid JSON once per build. The more specific error did not improve the success count in these trials.
 
+### What if the model goes away with a draft open?
+
+At step 8 the [SmolLM3 fork](two-models.json) asked to see its first piece, *first breath*. At step 9 it sent the malformed request above. An hour later it asked for step 1 again. Its input still described the failure. The piece itself had dropped out of view.
+
+On the main branch, a successful `recall` or `find` keeps its target in `recalled` across failures that leave no accepted plan. The latest error still appears in `last` if it was the previous outcome. The program uses the existing journal. It schedules no extra call, never runs the rejected action and leaves the next decision open. Sending the passage again can increase input costs.
+
+A new accepted plan ends this handoff, even if the chosen action later fails. A language model choosing rest counts as a decision. A Jev pause alone does not. An interrupted turn or a fresh watched edit ends the old handoff.
+
+We forked the history through step 8 and closed a local connection while the program was asking for step 9. Both the 0.6.5 release and the main branch recorded a connection failure. We opened fresh forks of those nine steps. Only the main branch supplied the original piece alongside the error. A local test server captured the requests and returned a fixed rest. This checks what the model could see. Its next choice remains unknown.
+
 ## What can it read?
 
 A web read starts with a visible title. The host resolves the page ID and asks the [MediaWiki TextExtracts API](https://www.mediawiki.org/wiki/Extension:TextExtracts#API) for plain text with wiki-style headings. A response larger than 256,000 bytes stops the download. For an introduction the host then tries once with the old intro-only request. A section read cannot substitute an introduction.
@@ -73,7 +83,7 @@ On the main branch, `last` still records the rest. A read, search, piece of writ
 
 An edit can also prompt the lookup itself. In a [local test](../crates/yourself-server/src/tests.rs), revision 9 lists Ferries. Revision 11 replaces it with Boats and wakes the process. The model asks to see the old reading. Jev pauses at the next alarm. At midnight the model can compare revision 9 in `recalled` with revision 11 in `before_pause.update.article`. Only Boats is available for a new read. Opening it fetches revision 12. If the lookup missed, the earlier edit and the miss remain visible together. No earlier text is returned as a match.
 
-Only consecutive Jev rests defer delivery. The next attempt consumes it, even if the model rests, fails or gets interrupted. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
+For an ordinary observation only consecutive Jev rests defer delivery. The next attempt consumes it, even on failure or interruption. A successful [lookup](#what-if-the-model-goes-away-with-a-draft-open) can also survive a failure with no accepted plan. No extra turn, request or article check is scheduled. [Local tests](../crates/yourself-server/src/tests.rs) use scripted choices and simulated articles.
 
 ## What a lookup leaves behind
 
