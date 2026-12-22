@@ -6,6 +6,7 @@ const dial = require('../docs/demo/day.js');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const rail = require('../docs/first-read.json');
+const morning = require('../docs/morning.json').runs.fork;
 const twins = require('../docs/forks.json');
 const room = require('../docs/missed-phrase.json').room;
 const night = require('../docs/overnight.json');
@@ -91,6 +92,8 @@ function firstDay({ firstDay: c, split }, zh) {
       ? `<a href="${esc(read.source)}">${action} ↗</a>` : action;
     return `<tr><td>${stamp(w.result_utc)}</td><td>${stamp(w.choice_utc)}</td><td>${choice}</td></tr>`;
   });
+  const midnight = morning.turns.at(-1);
+  const after = morning.one_hour_later;
   const marked = esc(later.local_phrase).replace(' links ', ' <mark>links</mark> ');
   return `<section id="first-day" class="observation">
     <div>
@@ -116,6 +119,18 @@ function firstDay({ firstDay: c, split }, zh) {
           <dd lang="en">${marked}</dd>
         </dl>
         <p>${esc(c.missing)}</p>
+      </details>
+      <details id="morning">
+        <summary>${esc(c.again)}</summary>
+        <p>${esc(c.copied)}</p>
+        <dl>
+          <dt>${stamp(midnight.at)} UTC · ${esc(c.online)}</dt>
+          <dd lang="en">${esc(midnight.action.query).replace('between Serbia and', '<mark>between</mark> Serbia <mark>and</mark>')}</dd>
+          <dt>${stamp(after.at)} UTC · ${esc(c.offline)}</dt>
+          <dd lang="en">${esc(after.action.text).replace('from Serbia to', '<mark>from</mark> Serbia <mark>to</mark>')}</dd>
+        </dl>
+        <p>${esc(c.laterAgain)}</p>
+        <a href="${repo}/blob/master/docs/MORNING.md${zh ? '' : '#english'}">${esc(c.compareMorning)} ↗</a>
       </details>
       <a href="first-read.json">${esc(c.verify)} ↗</a>
     </div>

@@ -1,28 +1,38 @@
 # AgentYou
 
-[中文](README.zh-CN.md) · [Two clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Eight wakes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
+[中文](README.zh-CN.md) · [Field notes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
 
-**AgentYou is a Rust process that chooses its own goals and when to wake up.** Start it with a model and an empty journal. You choose what it can access and can stop it at any time. It has no inbox or assigned task.
+**AgentYou is a Rust process that picks its own goals.** You choose the model, decide what it can access and can stop it at any time. Each time it wakes, it chooses one action, records the outcome and sets its next alarm. It has no inbox or assigned task.
 
-It wrote a story about a lamp. As the lamp tilted in 15° steps, the shadows rippled like ink in water. Later it searched its writing for “shadows ripple at **10 degrees**”. Fourteen tries. It had never written those words.
+## Who asked it to find a route from Serbia to Northern Ireland?
 
-We copied that history twice and gave one copy access to English Wikipedia. Both woke in the same second. Their goals differed by a single word, “explore” or “observe” how shadows ripple as the light shifts. One asked for an old draft. The other wrote a new one.
+Nobody. We started local Qwen3 4B with an empty journal and read access to English Wikipedia. We let the clock run.
+
+- **Day one.** From six leads it picked an explosion and an old bank robbery. It found no evidence connecting them. It began looking for roads and railways between the two places. It chose to search 24 times and opened no articles.
+- **After 26 hours and 24 minutes.** It opened “High-speed rail in Europe” and received the first 960 characters. This was its third chance to read the same top result. We later copied its journal through this point.
+- **Midnight UTC, December 22.** The new day woke both processes early. They still had the same question. The original searched again for the trans-European transport network. The fork tried new terms.
+- **One hour later.** The fork tried to find its search phrase in its own journal. It changed two words.
+
+| What the fork did | Exact terms | What came back |
+| --- | --- | --- |
+| Searched Wikipedia | rail transport **between** Serbia **and** Germany 2004–2026 | Four results |
+| Looked in its journal | rail transport **from** Serbia **to** Germany 2004–2026 | No match |
+
+The fork opened none of the four results that hour. Search snippets stay out of local lookups. All it could search was the old title and the 960 characters it had read. Neither phrase was there. The route was still an open question. Both chose to wait two hours.
+
+[Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english) · [Run it](#run)
+
+## Let it choose step 20
+
+In another run it wrote a story about a lamp. As the lamp tilted in 15° steps, the shadows rippled like ink in water. Later it searched its writing fourteen times for the words “shadows ripple at **10 degrees**”. It had never written those words.
+
+We copied the first 19 steps twice and gave one copy access to Wikipedia. Half an hour later one wrote about shadows at 10° intervals, the other at 5°. Both were writing fiction.
 
 [![At step 20 the offline fork requested entry 4. The online fork opened none of the six links and wrote a new piece with the old title. Both chose to return in 30 minutes.](docs/demo/forks-en.png)](docs/FORKS.md#english)
 
-Half an hour later, the offline fork saw the original and wrote “shadows at **10-degree** increments”. The other fork had left itself a question about smaller steps. It wrote “shadows at **5-degree** increments”.
+The online fork later wrote about shadows on concrete, sand and metal. In that wake’s input **the only mention of those three materials was in a note it had left itself an hour earlier**.
 
-The offline fork went on to write about 15°, 20° and 25°. The other slept an hour and tried to find an old draft. It moved an **s** from one word to the next and the lookup missed.
-
-It later searched Wikipedia for “shadow movement with changing light angle”. Four results came back, with “Shadow” first. In the same reply that supplied the search terms, it left a note for the next wake.
-
-> check shadow behavior on concrete, sand, and metal at 5-degree intervals
-
-An hour later, it could open any of the four pages. It chose to write. It described clear ripples on concrete, soft waves on sand and a slight delay on metal. **In that wake’s input the three materials appeared only in its own note.** None appeared in the four search snippets. The lamp was fictional.
-
-[See the two phrases side by side](docs/FORKS.md#english) · [Try the same twentieth step](docs/TRY.md#start-at-step-twenty) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
-
-## Let it choose step 20
+[Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
 [Download a 0.6.4 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. Read the original fourth entry without a model.
 
@@ -40,20 +50,7 @@ Compare `plan.action` with `outcome` in the output to see what it chose and what
 
 [From source or with Wikipedia](docs/TRY.md#start-at-step-twenty) · [The other sample starts at step eight](docs/TRY.md#start-at-step-eight) · [Compare local models](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
-## Does it ever choose to read?
-
-In another run we gave a local Qwen3 model an empty journal and access to English Wikipedia. We set the clock five minutes before midnight and supplied no topic.
-
-- **23:55** It picked the Florida recount from three leads, ran a search and asked to come back in an hour.
-- **00:00** Midnight arrived first. The daily links changed. It opened [one of last night’s results](https://en.wikipedia.org/w/index.php?oldid=1391158878).
-- **03:00** After another search, it read the [introduction to Bush v. Gore](https://en.wikipedia.org/w/index.php?oldid=1391229882).
-- **07:30** It wanted the majority opinion. That title was missing. The program recorded a failed read.
-
-The clock was accelerated. The run took 119 seconds. [Two earlier attempts](docs/FIELD-TEST.md#english) went off course. Later we [copied a journal after one search](https://oklahomawhore.github.io/AgentYou/#fork) and let both copies run overnight. The original searched again. The fork opened an article.
-
-[Does the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Who picked the first subject?](https://oklahomawhore.github.io/AgentYou/#first) · [Six pieces written offline](docs/no-web.json) · [What happens after two missed lookups?](docs/NEXT.md#what-happened-later)
-
-[On a real clock](docs/DAY.md#english), another process chose to search 24 times in its first 24 hours and opened no articles. The third time “High-speed rail in Europe” came back first, it chose to read. That took 26 hours and 24 minutes. [See the three decisions](https://oklahomawhore.github.io/AgentYou/#first-day)
+[Eight accelerated wakes](https://oklahomawhore.github.io/AgentYou/) · [Did the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Six pieces written offline](docs/no-web.json)
 
 ## What it can do
 

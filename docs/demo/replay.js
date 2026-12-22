@@ -32,6 +32,11 @@ module.exports = {
       later: "What did it look for an hour later?",
       public: "Sent to Wikipedia", local: "Looked up in its journal",
       missing: "It added one word, “links”. This time it looked for the entire phrase in the 960 characters it had read and the title. Neither version was there. This lookup stayed local.",
+      again: "After a fork, did either follow its plan?",
+      copied: "We copied the journal after the first read. Later, both asked to sleep for two hours. Midnight UTC on December 22 woke them early. The original had planned to check its journal. It searched Wikipedia again. The fork had planned to repeat that search. It tried new terms.",
+      online: "Fork · Wikipedia", offline: "Fork · its own journal",
+      laterAgain: "An hour later the fork changed two words and looked for the whole phrase locally. The original tried a 94-character phrase about routes from Serbia to the UK for a third time. Both still had only the title and the 960 characters they had read. Both missed. Each chose to return in two hours.",
+      compareMorning: "See both notes and the choices they made",
       verify: "Check the three decisions"
     },
     tryRoom: "Fork the same 19 entries",
@@ -134,6 +139,11 @@ module.exports = {
       later: "一小时后，它又查了什么？",
       public: "发给维基百科的搜索词", local: "在自己记录里查的原话",
       missing: "这次多了一个词 links。它想在读过的 960 个字符和标题里找到这一整句。两种写法都没出现过。这次查找没有上网。",
+      again: "复制一份日记，醒来后谁按计划做了？",
+      copied: "我们复制了它读完导言时的日记。后来两份都打算睡两小时。12 月 22 日，UTC 零点提前叫醒了它们。原进程本来想翻日记，却又上网搜了泛欧交通网。分身本来打算再搜一次泛欧交通网，醒来换了个问法。",
+      online: "分身上网搜的原话", offline: "分身在日记里查的原话",
+      laterAgain: "一小时后，分身改了两个词，去自己的日记里找这句话。原进程第三次查同一句话，想找从塞尔维亚到英国的交通线路。两边能查的都只有当初读到的 960 个字符和标题，谁也没找到。两份都决定再等两小时。",
+      compareMorning: "对照它们给自己留的话和实际选择",
       verify: "核对这三次选择"
     },
     tryRoom: "复制同样的 19 步，试一次分身",

@@ -129,11 +129,21 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
 test('the first article links three search results to the decisions that followed', async () => {
   const { start, opportunities, read, following_wake: later } =
     JSON.parse(await readFile(new URL('first-read.json', docs), 'utf8'));
+  const { runs } = JSON.parse(await readFile(new URL('morning.json', docs), 'utf8'));
+  const online = runs.fork.turns.at(-1);
+  const local = runs.fork.one_hour_later;
   const times = opportunities.flatMap(w => [w.result_utc, w.choice_utc]);
   assert.deepEqual(opportunities.map(w => [w.card_rank, w.result]), [[1, 'failed'], [1, 'found'], [1, 'read']]);
   assert.equal((Date.parse(times.at(-1)) - Date.parse(start)) / 1000, 95063);
   assert.equal(later.received_sha256, read.excerpt_sha256);
-  times.push(opportunities.at(-1).result_utc, later.utc);
+  times.push(opportunities.at(-1).result_utc, later.utc, online.at, local.at);
+  assert.equal(later.local_phrase, runs.parent.one_hour_later.action.text);
+  assert.equal(online.action.query.replace('between Serbia and', 'from Serbia to'), local.action.text);
+  assert.equal(Date.parse(local.at) - Date.parse(online.at), 3600000);
+  for (const run of Object.values(runs)) {
+    assert.equal(run.one_hour_later.result, 'not_recalled');
+    assert.equal(run.one_hour_later.minutes, 120);
+  }
   assert.equal(later.result, 'not_recalled');
   assert.equal(later.local_phrase, later.previous_query.replace('transport ', 'transport links '));
   for (const file of ['index.html', 'zh.html']) {
@@ -144,7 +154,12 @@ test('the first article links three search results to the decisions that followe
     const stamps = [...day.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
     assert.deepEqual(stamps.map(m => m.slice(1)), times.map(t => [t, t.slice(11, 16)]));
     const lines = [...day.matchAll(/<dd lang="en">(.+?)<\/dd>/g)];
-    assert.deepEqual(lines.map(m => m[1]), [later.previous_query, later.local_phrase.replace(' links ', ' <mark>links</mark> ')]);
+    assert.deepEqual(lines.map(m => m[1]), [
+      later.previous_query, later.local_phrase.replace(' links ', ' <mark>links</mark> '),
+      online.action.query.replace('between', '<mark>between</mark>').replace(' and ', ' <mark>and</mark> '),
+      local.action.text.replace('from', '<mark>from</mark>').replace(' to ', ' <mark>to</mark> ')
+    ]);
+    assert.ok(day.includes('docs/MORNING.md' + (file === 'zh.html' ? '' : '#english') + '"'));
     const anchor = file === 'zh.html' ? '从第二十步开始' : 'start-at-step-twenty';
     assert.ok(html.split('id="two-clocks"')[1].split('</section>')[0].includes('docs/TRY.md#' + anchor));
   }

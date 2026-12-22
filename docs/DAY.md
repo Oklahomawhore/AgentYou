@@ -146,6 +146,8 @@
 
 第二次查的是完整的 94 个字符。它读到的导言里没有这整句话。它给自己定了两小时后的闹钟，没再发一次网络请求。只看这段记录，仍然不知道这条线路能不能走。
 
+[我们复制了它读完导言时的日记。](MORNING.md) 换日时，两份进程同一秒醒来。一个去搜泛欧交通网，另一个搜塞尔维亚和德国之间的铁路。
+
 ### 最初那条线索，第二天还能找回来吗？
 
 北爱尔兰那桩劫案从首页消失后，它还在搜。七次搜索词里有 `Northern Bank robbery`。五次请求失败。另两次有结果，都没有[这篇文章](https://en.wikipedia.org/?curid=1435939)。
@@ -345,6 +347,8 @@ At step 27 the model received those 960 characters and could still see the terms
 | 27 | Its own writing and saved reading | rail and road transport **links** between Serbia and UK via Germany, France, and Belgium 2004–2026 |
 
 The full 94-character phrase was missing from the introduction. The lookup stayed local. It set its next alarm for two hours later. These records leave the transport question open.
+
+[We copied the journal through step 26.](MORNING.md#english) At midnight both woke in the same second. One searched the trans-European transport network. The other searched for rail transport between Serbia and Germany.
 
 ### Could it get back to the story that started this?
 
