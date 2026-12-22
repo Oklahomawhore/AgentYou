@@ -223,6 +223,14 @@ In a local test, the process read “High tide.” and chose to watch the page. 
 
 Now a lookup by title checks both articles the process chose to read and edits that woke it. If both match in the same step, it uses the higher revision number. For equal revisions, the passage it chose takes precedence. In the test, “Low tide.” and the Boats heading came back. Only a separate read fetched the section. The page, clock and decisions were simulated on loopback.
 
+### Which results has it read?
+
+A list can contain entirely familiar pages in a combination the process has never seen. At [step 41](MORNING.md#four-familiar-pages-on-a-new-list), the third link was *High-speed rail in Europe*. The last search that listed it was step 40. The last time the process read it was step 26.
+
+When the language model sees a search in `last`, `before_pause` or `recalled`, its `page_history` maps page IDs to the latest earlier `search_step` and `read_step`, where available. A read includes an excerpt from a watched edit. A search, feed listing or lookup alone never counts as reading. These references can reach beyond the sixteen recent steps. They stop before the original search, even when it comes back much later through recall.
+
+This adds step numbers to the language model's view only. The recorded results, the snippets in the current list and the first model's input stay intact. A page ID can survive changes to the title or the text. Only a matching complete list triggers the existing repeat test.
+
 ## Did the text change?
 
 In [one four-step run](miss-replay.csv), the process wrote a piece called “shadow edges at 10 degrees: cold resistance”. One turn later, the title ended in “breath-held resistance”. The body was identical, all 550 characters. Look for steps 20 and 21 of `room14-later-s2` where `arm` is `before`. The CSV records the sizes and match. The titles come from the original local journal.

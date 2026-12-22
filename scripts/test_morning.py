@@ -113,3 +113,37 @@ class MorningTest(unittest.TestCase):
                 self.assertEqual(run[5]["utc"], "2026-12-22T04:00:00Z")
                 self.assertEqual(run[5]["terms"], run[2]["terms"])
                 self.assertEqual((run[5]["action"], run[2]["action"]), ("find", "search"))
+
+    def test_one_new_list_of_four_previously_returned_pages(self):
+        fork = json.loads((DOCS / "morning.json").read_bytes())["later_fork"]
+        read = json.loads((DOCS / "first-read.json").read_bytes())
+        with (DOCS / "first-day.csv").open(encoding="utf-8", newline="") as file:
+            results = {
+                int(r["step"]): (r["detail"].split(" (")[0].split()[2:], r["page_hashes"].split())
+                for r in csv.DictReader(file) if r["run"] == "web" and r["result"] == "found"
+            }
+        results[25] = (list(map(str, fork["step_25_page_ids"])), [])
+        with (DOCS / "morning.csv").open(encoding="utf-8", newline="") as file:
+            for r in csv.DictReader(file):
+                if r["run"] == "parent" and r["result"] == "found":
+                    results[int(r["step"])] = (r["pages"].split(), r["page_hashes"].split())
+
+        self.assertEqual((fork["parent_steps"], fork["step"], fork["cause"]), (40, 41, "fork"))
+        pages = fork["ordered_pages"]
+        ids = [str(p["page"]) for p in pages]
+        self.assertEqual(len(set(ids)), 4)
+        self.assertFalse(any(set(past) == set(ids) for past, _ in results.values()))
+        history = {}
+        unchanged = []
+        for page, item in zip(ids, pages):
+            step = max(n for n, (past, _) in results.items() if page in past)
+            prior, hashes = results[step]
+            if item["sha256"] == hashes[prior.index(page)]:
+                unchanged.append(page)
+            history[page] = {"search_step": step}
+            if item["page"] == read["page"]:
+                history[page]["read_step"] = read["read"]["step"]
+        self.assertEqual(unchanged, [ids[0]])
+        self.assertEqual([v["search_step"] for v in history.values()], [8, 36, 40, 40])
+        self.assertEqual(history[ids[2]]["read_step"], 26)
+        self.assertEqual(fork["replay"]["page_history"], history)

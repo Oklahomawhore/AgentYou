@@ -169,6 +169,12 @@ impl Models {
         {
             instructions.push_str("query_step points to a search you made with those exact words. You can recall that step to see the results. The phrase occurred in your question. No passage matched.\n");
         }
+        if ["last", "before_pause", "recalled"]
+            .iter()
+            .any(|key| scene[*key]["page_history"].is_object())
+        {
+            instructions.push_str("page_history links page IDs to the latest earlier search_step (a listing) and read_step (a passage from a read or watched edit) before that list. You can recall those steps. The page may have changed.\n");
+        }
         if !scene["earlier_read"].is_null() {
             instructions.push_str("earlier_read is a previously read Wikipedia excerpt. Its title appears in the last query or section request. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
         }

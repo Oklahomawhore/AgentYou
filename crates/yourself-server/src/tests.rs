@@ -2673,6 +2673,101 @@ async fn repeated_searches_can_surface_an_old_read_but_never_turn_it_into_a_new_
     Ok(())
 }
 
+#[test]
+fn page_history_skips_missing_ids_and_keeps_large_ids_distinct() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    let mut first = history.claim(0, "old".into(), None)?.unwrap();
+    first.outcome = json!({"kind":"found","pages":["A", {"page":null}, {"page":u64::MAX}]});
+    history.finish(&mut first, 1)?;
+    let mut view = json!({"step":2,"result":{"kind":"found","pages":[
+            {"page":u64::MAX-1},{"page":null},"A",{"page":u64::MAX}]}});
+    history.page_history(&mut view)?;
+    assert_eq!(
+        view["page_history"],
+        json!({"18446744073709551615":{"search_step":1}})
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn search_history_uses_page_ids_and_stops_at_the_original_list() -> Result<()> {
+    let dir = tempdir()?;
+    let history = Journal::open(dir.path(), None, None)?;
+    for n in 1..=22 {
+        let mut turn = history.claim(n * 60, "old".into(), None)?.unwrap();
+        turn.outcome = match n {
+            1 => {
+                json!({"kind":"found","pages":[{"page":7,"title":"Port"},{"page":8,"title":"Boats"}]})
+            }
+            2 => json!({"kind":"read","page":7,"title":"Port","excerpt":"High tide."}),
+            3 => {
+                turn.update =
+                    Some(json!({"article":{"page":7,"title":"Port","excerpt":"Low tide."}}));
+                json!({"kind":"found","pages":[{"page":8,"title":"Boats"}]})
+            }
+            4 => json!({"kind":"failed","error":"connection failed","page":8}),
+            22 => json!({"kind":"found","pages":[
+                {"page":8,"title":"Boats","snippet":"Different snippet"},
+                {"page":7,"title":"Harbour"},
+                {"page":9,"title":"Port"}]}),
+            _ => json!({"kind":"rested"}),
+        };
+        history.finish(&mut turn, 1)?;
+    }
+    let receipt = history.entry(22)?.unwrap();
+    drop(history);
+
+    let expected = json!({"7":{"search_step":1,"read_step":3},"8":{"search_step":3}});
+    let (port, calls) = fixture(vec![
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":22})),
+        completion(json!({"kind":"recall","step":3})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let child = Journal::open(&dir.path().join("copy"), None, Some(dir.path()))?;
+    let offline = World::new(false)?;
+    let pair = Models::fixture(port);
+    tick(&child, &offline, &pair, 1400).await?.unwrap();
+    tick(&child, &offline, &pair, child.due()?).await?.unwrap();
+    for _ in 0..2 {
+        tick(
+            &child,
+            &offline,
+            &Models::local(port, "test")?,
+            child.due()?,
+        )
+        .await?
+        .unwrap();
+    }
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 5);
+    for r in &requests[..2] {
+        assert!(!r.body.to_string().contains("page_history"));
+    }
+    for (request, key) in [(&requests[2], "before_pause"), (&requests[3], "recalled")] {
+        let scene = request.scene();
+        assert_eq!(scene[key]["page_history"], expected);
+        assert_eq!(scene[key]["result"], receipt["outcome"]);
+        assert!(!scene.to_string().contains("Low tide."));
+        assert!(scene.get("repeated_search").is_none());
+    }
+    // Recalling step 3 shows its watch separately. Its own result can't
+    // point forward to the newer listing at step 22 or back to itself.
+    let view = requests[4].scene();
+    assert_eq!(
+        view["recalled"]["page_history"],
+        json!({"8":{"search_step":1}})
+    );
+    assert_eq!(
+        view["recalled"]["update"]["article"]["excerpt"],
+        "Low tide."
+    );
+    assert_eq!(child.entry(22)?.unwrap(), receipt);
+    Ok(())
+}
+
 #[tokio::test]
 async fn a_fork_recognizes_returning_results_without_modifying_the_search() -> Result<()> {
     let dir = tempdir()?;
@@ -2718,6 +2813,8 @@ async fn a_fork_recognizes_returning_results_without_modifying_the_search() -> R
     assert_eq!(full["repeated_search"], true);
     assert_eq!(full["recent_newest_first"][0]["same_results_as"], 2);
     assert_eq!(full["last"]["result"], receipt["outcome"]);
+    // Step 2 had the identical snippet. A newer search also listed this ID.
+    assert_eq!(full["last"]["page_history"], json!({"9":{"search_step":6}}));
     assert_eq!(copy.entry(7)?.unwrap(), receipt);
     // One result, two in opposite order, or an updated snippet are distinct.
     for request in requests.iter().filter(|r| r.body["messages"].is_array()) {

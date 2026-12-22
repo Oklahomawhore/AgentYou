@@ -214,6 +214,11 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
         }
         scene["read_actions"] = Value::Array(actions);
     }
+    for key in ["last", "before_pause", "recalled"] {
+        if let Some(view) = scene.get_mut(key) {
+            history.page_history(view)?;
+        }
+    }
     let plan = models.choose(&scene).await?;
     plan.check(history, &scene)?;
     let minutes = plan.minutes;
