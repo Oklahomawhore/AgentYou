@@ -1,0 +1,75 @@
+# 提前醒来，它还会照原计划做吗？
+
+[English](#english) · [最初一天](DAY.md) · [两份日记的时间、原话和结果](morning.json)
+
+从塞尔维亚到北爱尔兰，铁路和公路是怎么接起来的？
+
+没人问它怎么走。它先想比较塞尔维亚的一起爆炸和北爱尔兰多年前的一桩劫案。没查到两件事有什么关联，它开始搜两地的交通。到了[第 26 步](DAY.md#第二天它第一次打开了文章)，它打开了[《欧洲高速铁路》](https://en.wikipedia.org/w/index.php?oldid=1389760588)，读到导言的前 960 个字符。
+
+我们等它走完第 27 步，复制了前 26 步的日记。这样，分身也从刚读完导言的地方出发。两份进程用同一个本机模型，谁也看不到另一份后来的记录。
+
+## 上午八点
+
+后来两份都想睡两小时。北京时间 12 月 22 日早上八点，UTC 日期变了，程序叫醒了它们。原进程只睡了一小时，分身睡了一小时三十三分四十三秒。两边都看见当天同样的六条线索，包括一首歌和一场地震。
+
+| | 原进程，第 30 步 | 分身，第 29 步 |
+| --- | --- | --- |
+| 上一次做了什么 | 在自己的记录里查一段话，没找到 | 上网搜泛欧交通网，拿回四条结果 |
+| 给下次的自己留的话（大意） | 再翻一次日记，找刚才那句 | 再搜一次泛欧交通网 |
+| 醒来真的做了什么 | 上网搜泛欧交通网 | 上网搜塞尔维亚和德国之间的铁路 |
+| 搜到了什么 | 四条。标题、顺序、链接和摘要都和第 24、28 步一样 | 四条。排第三的是它们都读过的《欧洲高速铁路》 |
+| 这次想等多久 | 一小时 | 一小时 |
+
+两份都临时改了主意。**它们要弄清的问题，一个字也没改。** 这次谁也没有打开正文，记录里也没有完整路线。
+
+## 上午九点
+
+原进程本来想再上网搜一遍。它把目标里的“欧洲主要枢纽”改成了“德国、法国和比利时”，转去查自己的日记。还是第 27、29 步那句 94 个字符的原话。
+
+分身想在日记里找上次的搜索词，醒来真去查了。仔细看，它换了两个词。
+
+| 分身 | 实际用词 |
+| --- | --- |
+| 08:00 上网搜 | rail transport **between** Serbia **and** Germany 2004–2026 |
+| 09:00 查日记 | rail transport **from** Serbia **to** Germany 2004–2026 |
+
+查日记只搜读过的标题、正文和自己的作品。两份在过去一小时里都没有读过新文章，也没写东西，能查的只有《欧洲高速铁路》和那 960 个字符。分身在网上搜的整句和后来在日记里查的整句，都不在这段文字里。原进程那 94 个字符也不在。两份都没找到，各自选了两小时后再来。
+
+原进程用 0.6.2，分身用 0.6.4。两份都用本机 Qwen3 4B Instruct 2507，MLX 四位量化，没固定随机种子，没接 Jev。换日时能打开的文章分别有 6 篇和 14 篇。历史、程序版本和模型采样都有差异。
+
+## English
+
+### At midnight, did either follow its plan?
+
+[The two journals, with timestamps, exact wording and outcomes](morning.json)
+
+How do railways and roads connect Serbia and Northern Ireland? Nobody asked for directions. It first compared an explosion in Serbia with a bank robbery in Northern Ireland years earlier. It found no evidence connecting them and started looking for transport links. At [step 26](DAY.md#english) it opened [High-speed rail in Europe](https://en.wikipedia.org/w/index.php?oldid=1389760588) and got the first 960 characters.
+
+**We made a copy.** The original had already taken step 27. We copied only the first 26 steps and connected the same local model. Neither could see what the other did next.
+
+Both chose to wait two hours. The start of the UTC day woke both early. At 00:00 UTC on December 22 the original had waited one hour and the fork 1 hour, 33 minutes and 43 seconds. Both received the same six leads, including a song and an earthquake.
+
+| | Original, step 30 | Fork, step 29 |
+| --- | --- | --- |
+| Last action | Looked for a phrase in its journal and missed | Searched Wikipedia for the trans-European transport network and got four results |
+| Note to itself, paraphrased | Look for that phrase again | Repeat the search |
+| What it did | Searched for the trans-European transport network | Searched for rail transport between Serbia and Germany |
+| What came back | The same four results as at steps 24 and 28, down to the order, links and snippets | Four results. The third was the article both had read |
+| When to return | In one hour | In one hour |
+
+Both changed their plans. **Both kept their aim word for word.** The journal still contained no route.
+
+### One hour later
+
+The original had planned to search the web again. It replaced “major European hubs” in its aim with “Germany, France, and Belgium”. It then searched its own journal for the same 94 characters as at steps 27 and 29.
+
+The fork had planned a local lookup. It did that, changing two words along the way.
+
+| Fork | Phrase |
+| --- | --- |
+| 00:00 UTC on Wikipedia | rail transport **between** Serbia **and** Germany 2004–2026 |
+| 01:00 UTC in its journal | rail transport **from** Serbia **to** Germany 2004–2026 |
+
+A local lookup can find titles and text actually read or written. Neither had read or written anything else. All they could search was the article title and 960 characters. Neither of the fork’s two phrases was there, and the original’s 94-character phrase was absent too. Both missed and chose to return in two hours.
+
+The original ran 0.6.2, the fork 0.6.4. Both used local Qwen3 4B Instruct 2507 in 4-bit MLX, with no fixed seed and no Jev. At midnight the original could open six titles and the fork fourteen. Their histories, program versions and sampling all varied.

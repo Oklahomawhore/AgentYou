@@ -1,0 +1,256 @@
+{
+  "clock": "Real UTC. Copy through step 26 made after the parent reached step 27. No assigned question or initial context. No Jev. No fixed seed for the live decisions.",
+  "model": "Qwen3 4B Instruct 2507, 4-bit MLX",
+  "aim": "map rail and road transport corridors between Serbia and Northern Ireland via major European hubs from 2004 to 2026",
+  "common_steps": 26,
+  "journal_sha256": "7556a7ab2af9165da626cb8cb2c0b36f8252be6be102273689edef9228956fec",
+  "common_read": {
+    "at": "2026-12-21T19:00:00Z",
+    "title": "High-speed rail in Europe",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1389760588",
+    "chars": 960
+  },
+  "day_before": [
+    "Fredonian Rebellion",
+    "Raoni Metuktire",
+    "2026 Huining earthquake",
+    "2026 Barič explosions",
+    "Special Boat Service",
+    "Maya civilization"
+  ],
+  "new_day": [
+    "Title (song)",
+    "2026 Kulti coal mine disaster",
+    "Raoni Metuktire",
+    "2026 Huining earthquake",
+    "2018 Sunda Strait tsunami",
+    "United States Copyright Office"
+  ],
+  "runs": {
+    "parent": {
+      "version": "0.6.2",
+      "day_input_sha256": "91580db5fdb49ab15555932918102112a403b12601afd72931e0702398d5b2f2",
+      "day_feed_sha256": "8ac681da784dcd157868e32b20766d170817ca8b6aed8955144b5c1f40aac125",
+      "titles_offered": 6,
+      "note_received": "find: rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+      "waited_seconds": 3600,
+      "turns": [
+        {
+          "step": 27,
+          "at": "2026-12-21T20:00:00Z",
+          "cause": "due",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "find",
+            "text": "rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026"
+          },
+          "previous_exact_action": null,
+          "result": "not_recalled",
+          "result_ids": [],
+          "result_hashes": [],
+          "previous_same_results": null,
+          "next_note": "find: rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+          "minutes": 120,
+          "scheduled": "2026-12-21T22:00:00Z"
+        },
+        {
+          "step": 28,
+          "at": "2026-12-21T22:00:00Z",
+          "cause": "due",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "search",
+            "query": "trans-European transport network 2004–2026"
+          },
+          "previous_exact_action": 24,
+          "result": "found",
+          "result_ids": [
+            295884,
+            72127202,
+            15360189,
+            50960783
+          ],
+          "result_hashes": [
+            "a007d3e0b1f4747aaaf585fd4f0feea5b61472bb9d04c98f4e1952a31d7fb330",
+            "469195321901287825de8dec313ae8bd4c3445e4a7c889425180ef621a756a88",
+            "af438f90ac8d593588a4148c16d5b67f12ab303e8b53d323f96e9cd6a6a3a097",
+            "654f6a8e0f4f83991c97d5886cb630545651f458e67d9f23cfad6b245285504f"
+          ],
+          "previous_same_results": 24,
+          "next_note": "find: rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+          "minutes": 60,
+          "scheduled": "2026-12-21T23:00:00Z"
+        },
+        {
+          "step": 29,
+          "at": "2026-12-21T23:00:00Z",
+          "cause": "due",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "find",
+            "text": "rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026"
+          },
+          "previous_exact_action": 27,
+          "result": "not_recalled",
+          "result_ids": [],
+          "result_hashes": [],
+          "previous_same_results": null,
+          "next_note": "find: rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+          "minutes": 120,
+          "scheduled": "2026-12-22T00:00:00Z"
+        },
+        {
+          "step": 30,
+          "at": "2026-12-22T00:00:00Z",
+          "cause": "day",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "search",
+            "query": "trans-European transport network 2004–2026"
+          },
+          "previous_exact_action": 28,
+          "result": "found",
+          "result_ids": [
+            295884,
+            72127202,
+            15360189,
+            50960783
+          ],
+          "result_hashes": [
+            "a007d3e0b1f4747aaaf585fd4f0feea5b61472bb9d04c98f4e1952a31d7fb330",
+            "469195321901287825de8dec313ae8bd4c3445e4a7c889425180ef621a756a88",
+            "af438f90ac8d593588a4148c16d5b67f12ab303e8b53d323f96e9cd6a6a3a097",
+            "654f6a8e0f4f83991c97d5886cb630545651f458e67d9f23cfad6b245285504f"
+          ],
+          "previous_same_results": 28,
+          "next_note": "search: trans-European transport network 2004–2026",
+          "minutes": 60,
+          "scheduled": "2026-12-22T01:00:00Z"
+        }
+      ],
+      "one_hour_later": {
+        "step": 31,
+        "at": "2026-12-22T01:00:00Z",
+        "cause": "due",
+        "input_sha256": "b727c663bbff7f84da0f9912e5e784c1921926e05c605ac4163527b93aa4191b",
+        "aim": "map rail and road transport corridors between Serbia and Northern Ireland via Germany, France, and Belgium from 2004 to 2026",
+        "action": {
+          "kind": "find",
+          "text": "rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026"
+        },
+        "earlier_identical_lookups": [
+          27,
+          29
+        ],
+        "searchable_steps": [
+          26
+        ],
+        "result": "not_recalled",
+        "minutes": 120,
+        "scheduled": "2026-12-22T03:00:00Z"
+      }
+    },
+    "fork": {
+      "version": "0.6.4",
+      "day_input_sha256": "2d47c00cc6518c27068a0107d70a3fcb9956974a2972cd16ce33dbbaa3aef55c",
+      "day_feed_sha256": "8ac681da784dcd157868e32b20766d170817ca8b6aed8955144b5c1f40aac125",
+      "titles_offered": 14,
+      "note_received": "search: trans-European transport network 2004–2026",
+      "waited_seconds": 5623,
+      "turns": [
+        {
+          "step": 27,
+          "at": "2026-12-21T21:26:17Z",
+          "cause": "fork",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "find",
+            "text": "rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026"
+          },
+          "previous_exact_action": null,
+          "result": "not_recalled",
+          "result_ids": [],
+          "result_hashes": [],
+          "previous_same_results": null,
+          "next_note": "find: rail and road transport links between Serbia and UK via Germany, France, and Belgium 2004–2026",
+          "minutes": 60,
+          "scheduled": "2026-12-21T22:26:17Z"
+        },
+        {
+          "step": 28,
+          "at": "2026-12-21T22:26:17Z",
+          "cause": "due",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "search",
+            "query": "trans-European transport network 2004–2026"
+          },
+          "previous_exact_action": 24,
+          "result": "found",
+          "result_ids": [
+            295884,
+            72127202,
+            15360189,
+            50960783
+          ],
+          "result_hashes": [
+            "a007d3e0b1f4747aaaf585fd4f0feea5b61472bb9d04c98f4e1952a31d7fb330",
+            "469195321901287825de8dec313ae8bd4c3445e4a7c889425180ef621a756a88",
+            "af438f90ac8d593588a4148c16d5b67f12ab303e8b53d323f96e9cd6a6a3a097",
+            "654f6a8e0f4f83991c97d5886cb630545651f458e67d9f23cfad6b245285504f"
+          ],
+          "previous_same_results": 24,
+          "next_note": "search: trans-European transport network 2004–2026",
+          "minutes": 120,
+          "scheduled": "2026-12-22T00:00:00Z"
+        },
+        {
+          "step": 29,
+          "at": "2026-12-22T00:00:00Z",
+          "cause": "day",
+          "aim_matches_common": true,
+          "action": {
+            "kind": "search",
+            "query": "rail transport between Serbia and Germany 2004–2026"
+          },
+          "previous_exact_action": null,
+          "result": "found",
+          "result_ids": [
+            295884,
+            8870138,
+            14227171,
+            29265
+          ],
+          "result_hashes": [
+            "b98d003836a9130a3de28eace58f73813cde6be45e4f8cc01280c5927b38162c",
+            "d4e2ae89503751dc839a15d117bc52ebe6b14982823c3df54fb305434f3ac9ba",
+            "d7200c5c2637fe925ca1efe5a60078b18a02344793e2597050ebfd1480383d6f",
+            "88f16a7a88916ce5113a3cec20142df35d7dada1d67af2d41d49094b063d017e"
+          ],
+          "previous_same_results": null,
+          "next_note": "find: 'rail transport between Serbia and Germany 2004–2026'",
+          "minutes": 60,
+          "scheduled": "2026-12-22T01:00:00Z"
+        }
+      ],
+      "one_hour_later": {
+        "step": 30,
+        "at": "2026-12-22T01:00:00Z",
+        "cause": "due",
+        "input_sha256": "11845953d94998057a817120de6bc69c699afeba6002cc12326c78ab0af0b059",
+        "aim": "map rail and road transport corridors between Serbia and Northern Ireland via major European hubs from 2004 to 2026",
+        "action": {
+          "kind": "find",
+          "text": "rail transport from Serbia to Germany 2004–2026"
+        },
+        "earlier_identical_lookups": [],
+        "searchable_steps": [
+          26
+        ],
+        "result": "not_recalled",
+        "minutes": 120,
+        "scheduled": "2026-12-22T03:00:00Z"
+      }
+    }
+  }
+}
