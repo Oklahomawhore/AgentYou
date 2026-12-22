@@ -4,6 +4,7 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
+    collections::HashSet,
     fs::{self, File, OpenOptions},
     io::Write,
     path::Path,
@@ -534,9 +535,10 @@ impl Journal {
         scene["has_text"] = json!(has_text);
         let mut index: Vec<Value> = Vec::new();
         let mut searches = Vec::new();
+        let mut offered = HashSet::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
-        let mut aims = std::collections::HashSet::new();
+        let mut aims = HashSet::new();
         let mut stmt = self
             .db
             .prepare("SELECT entry,at,due FROM turns WHERE done ORDER BY id DESC LIMIT 16")?;
@@ -617,13 +619,19 @@ impl Journal {
                     }
                 }
             }
-            // A new search need not erase the previous choices. Keep the
-            // receipts outside the prompt. Only the host resolves page IDs.
-            if searches.len() < 2
-                && t["outcome"]["kind"] == "found"
-                && t["outcome"]["pages"][0].is_object()
-            {
-                searches.push(t["outcome"].take());
+            // Rank and snippet changes matter to the observation above,
+            // but a second list earns its place only by adding a title or ID.
+            if searches.len() < 2 && t["outcome"]["kind"] == "found" {
+                let count = offered.len();
+                for page in t["outcome"]["pages"].as_array().into_iter().flatten() {
+                    if let (Some(id), Some(title)) = (page["page"].as_u64(), page["title"].as_str())
+                    {
+                        offered.insert((id, title.to_owned()));
+                    }
+                }
+                if offered.len() > count {
+                    searches.push(t["outcome"].take());
+                }
             }
             index.push(summary);
         }
