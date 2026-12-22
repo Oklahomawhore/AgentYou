@@ -126,6 +126,28 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
   });
 }
 
+test('seven real wakes separate the two failed starts from the first model’s rest', async () => {
+  const { turns, replay } = JSON.parse(await readFile(new URL('pause.json', docs), 'utf8'));
+  for (const file of ['index.html', 'zh.html']) {
+    const html = pages[file];
+    assert.ok(html.split('</section>')[0].includes('href="#pause"'));
+    const section = html.split('<section id="pause"')[1].split('</section>')[0];
+    const timeline = section.split('<details>')[0];
+    assert.deepEqual([...timeline.matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]), turns.map(t => t.utc));
+    assert.equal(timeline.match(/class="pass"/g).length, turns.filter(t => t.action === 'search').length);
+    assert.equal(timeline.match(/colspan="2"/g).length, turns.filter(t => t.outcome === 'failed').length);
+    assert.ok(timeline.includes(file === 'index.html' ? 'No call' : '未调用'));
+    const scores = section.split('<details>')[1].split('</details>')[0];
+    for (const entry of [turns.at(-1), replay]) {
+      for (const [key, score] of Object.entries(entry.scores)) {
+        const value = score.toFixed(4);
+        assert.ok(scores.includes(key === entry.attention ? `<strong>${value}</strong>` : `<td>${value}</td>`));
+      }
+    }
+    for (const f of ['pause.json', 'pause.csv', 'docs/PAUSE.md']) assert.ok(section.includes(f));
+  }
+});
+
 test('the first article links three search results to the decisions that followed', async () => {
   const { start, opportunities, read, following_wake: later } =
     JSON.parse(await readFile(new URL('first-read.json', docs), 'utf8'));

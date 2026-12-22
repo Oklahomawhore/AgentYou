@@ -78,7 +78,7 @@ The wait affected this choice. We ran only the first model in replay. We don't k
 
 ## 怎样核对 / Checking the result
 
-[原始分数 / Scores](pause.csv) · [核对程序 / Test](../scripts/test_pause.py) · [模型配置 / Setup](TRY.md#local-system-one)
+[七次记录 / Seven wakes](pause.json) · [原始分数 / Scores](pause.csv) · [核对程序 / Test](../scripts/test_pause.py) · [模型配置 / Setup](TRY.md#local-system-one)
 
 两个真实输入只有五处不同。我们先把三项时间信息一起换，再分开换。下表里每行都固定另外四项，只替换其中一项。每项有 16 对可以比较。
 

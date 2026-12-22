@@ -14,7 +14,7 @@ We connected two local models, gave AgentYou an empty journal and let it read En
 
 What if it had waited five minutes? We replayed the last decision locally. We kept the current time, feed and memories fixed. We changed the requested and elapsed wait together from 30 minutes to five. **This time Jev-Style chose to change direction.** The replay ended there, before a call to Qwen.
 
-[All seven wakes, including two failures](docs/PAUSE.md#english) · [Scores](docs/pause.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
+[Follow both models](https://oklahomawhore.github.io/AgentYou/#pause) · [Seven wakes and two failures](docs/PAUSE.md#english) · [Scores](docs/pause.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
 
 ## In another run it took 26 hours to open the first article
 

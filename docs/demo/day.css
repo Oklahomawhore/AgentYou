@@ -149,6 +149,36 @@ footer span { margin-right: auto; }
   #first-day th, #first-day td, #first-day td a { font-size: 13px; }
   #first-day td:first-child::after { right: 4px; }
 }
+
+@media (max-width: 400px) {
+  .opening .contents { column-gap: 15px; }
+}
+#pause .label { text-transform: none; }
+#pause h3 { gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+#pause th:first-child { width: 20%; text-align: left; padding-left: 0; }
+#pause th:last-child, #pause td:last-child { width: 20%; text-align: right; padding-right: 0; }
+#pause th, #pause td { padding: 10px 3px; vertical-align: middle; border-left: 0; }
+#pause tbody th { font-weight: 400; border-block: 1px solid var(--rule); }
+#pause time { font: 14px var(--mono); color: var(--muted); }
+#pause td[colspan] { color: var(--muted); font-size: 14px; }
+#pause strong { color: var(--accent); }
+#pause tbody tr { position: relative; }
+#pause .pass::after {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); content: "";
+  width: 1.5em; height: .67em; background: var(--accent);
+  clip-path: polygon(0 43%, 79% 43%, 65% 10%, 71% 0, 100% 50%, 71% 100%, 65% 90%, 79% 57%, 0 57%);
+}
+#pause summary { grid-template-columns: 1fr auto; font-weight: 550; padding: 15px 0; }
+#pause details p { font-size: 15px; margin: 0 0 12px; }
+#pause details th:first-child { width: 35%; }
+#pause details th:last-child { width: 24%; }
+#pause details td { font: 14px var(--mono); }
+#pause details a { margin: 12px 0 15px; }
+@media (max-width: 990px) {
+  #pause table, #pause time, #pause td[colspan] { font-size: 13px; }
+  #pause .pass::after { width: 1.1em; }
+  #pause details td { font-size: 12px; }
+}
 @media print {
   :root { background: white; color: black; }
   nav { display: none; }
