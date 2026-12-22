@@ -2492,6 +2492,33 @@ async fn a_fork_recognizes_returning_results_without_modifying_the_search() -> R
             );
         }
     }
+    // After resting, the match belongs to the search, not to the rest.
+    let (port, calls) = fixture(vec![
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    tick(
+        &copy,
+        &World::new(false)?,
+        &Models::fixture(port),
+        copy.due()?,
+    )
+    .await?
+    .unwrap();
+    let brief = calls.try_recv()?.body;
+    let full = calls.try_recv()?.scene();
+    assert_ne!(brief["state"]["repeated_search"], true);
+    assert!(full.get("repeated_search").is_none());
+    for rows in [&brief["state"]["recent"], &full["recent_newest_first"]] {
+        assert_eq!(rows[0]["result"], "rested");
+        assert_eq!(rows[1]["step"], 7);
+        assert_eq!(rows[1]["same_results_as"], 2);
+        assert!(rows[2].get("same_results_as").is_none());
+        assert!(rows[3].get("same_results_as").is_none());
+        assert!(!rows.to_string().contains("snippet"));
+    }
+    assert_eq!(full["recent_newest_first"][6]["same_results_as"], 1);
+    assert_eq!(copy.entry(7)?.unwrap(), receipt);
     Ok(())
 }
 
@@ -2548,6 +2575,7 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
     for (pages, gap, repeat) in [
         (json!([]), 0, true),
         (json!([]), 1, false),
+        (json!([{"page":3}]), 13, true),
         (json!([{"page":3}]), 14, true),
         (json!([{"page":3}]), 15, false),
     ] {
@@ -2562,7 +2590,7 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
             };
             history.finish(&mut turn, 1)?;
         }
-        let last = history.claim((gap + 2) * 60, "new".into(), None)?.unwrap();
+        let mut last = history.claim((gap + 2) * 60, "new".into(), None)?.unwrap();
         let (scene, _) = history.scene(&last)?;
         assert_eq!(scene["repeated_search"] == true, repeat);
         let prior = &scene["recent_newest_first"][0]["same_results_as"];
@@ -2571,6 +2599,15 @@ fn only_adjacent_empty_lists_repeat_and_the_search_window_stays_bounded() -> Res
         } else {
             assert!(prior.is_null());
         }
+        last.outcome = json!({"kind":"rested"});
+        history.finish(&mut last, 1)?;
+        let next = history.claim(last.next_at, "new".into(), None)?.unwrap();
+        let (scene, _) = history.scene(&next)?;
+        assert!(scene.get("repeated_search").is_none());
+        assert_eq!(
+            scene["recent_newest_first"][1]["same_results_as"].as_i64(),
+            (gap < 14 && !pages.as_array().unwrap().is_empty()).then_some(1)
+        );
     }
     Ok(())
 }

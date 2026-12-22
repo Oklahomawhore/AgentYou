@@ -4,7 +4,7 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs::{self, File, OpenOptions},
     io::Write,
     path::Path,
@@ -542,6 +542,7 @@ impl Journal {
         scene["has_text"] = json!(has_text);
         let mut index: Vec<Value> = Vec::new();
         let mut searches = Vec::new();
+        let mut results = HashMap::new();
         let mut offered = HashSet::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
@@ -579,16 +580,18 @@ impl Journal {
                 if index[0].get("reordered_results_from").is_none() && reordered(latest, pages) {
                     index[0]["reordered_results_from"] = t["step"].clone();
                 }
-                // Newest first. Keep the nearest exact match in the summary,
-                // leaving the actual receipt intact. Empty lists have no
-                // specific page in common, so only compare adjacent ones.
-                if scene["repeated_search"] != true
-                    && (index.len() == 1 || !pages.is_empty())
-                    && latest == pages
-                {
+                // Empty lists share no page. Only consecutive ones count.
+                if index.len() == 1 && latest.is_empty() && pages.is_empty() {
                     scene["repeated_search"] = json!(true);
-                    if !pages.is_empty() {
-                        index[0]["same_results_as"] = t["step"].clone();
+                }
+            }
+            // Walking backwards, each list points to the nearest later copy.
+            // Mark that copy even if something else has happened since.
+            if let Some(pages) = t["outcome"]["pages"].as_array().filter(|p| !p.is_empty()) {
+                if let Some(newer) = results.insert(pages.clone(), index.len()) {
+                    index[newer]["same_results_as"] = t["step"].clone();
+                    if newer == 0 {
+                        scene["repeated_search"] = json!(true);
                     }
                 }
             }
