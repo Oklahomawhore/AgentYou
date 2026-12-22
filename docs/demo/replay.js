@@ -36,6 +36,7 @@ module.exports = {
       copied: "We copied the journal after the first read. Later, both asked to sleep for two hours. Midnight UTC on December 22 woke them early. The original had planned to check its journal. It searched Wikipedia again. The fork had planned to repeat that search. It tried new terms.",
       online: "Fork · Wikipedia", offline: "Fork · its own journal",
       laterAgain: "An hour later the fork changed two words and looked for the whole phrase locally. The original tried a 94-character phrase about routes from Serbia to the UK for a third time. Both still had only the title and the 960 characters they had read. Both missed. Each chose to return in two hours.",
+      noon: "At noon in Beijing the fork tried the exact query in its journal. It missed again. The question it had asked never appeared in the passage it read. Over twelve and a half hours the original alternated between six misses in its journal and five Wikipedia searches that returned the same four results. At step 38 it changed its search terms.",
       compareMorning: "See both notes and the choices they made",
       verify: "Check the three decisions"
     },
@@ -143,6 +144,7 @@ module.exports = {
       copied: "我们复制了它读完导言时的日记。后来两份都打算睡两小时。12 月 22 日，UTC 零点提前叫醒了它们。原进程本来想翻日记，却又上网搜了泛欧交通网。分身本来打算再搜一次泛欧交通网，醒来换了个问法。",
       online: "分身上网搜的原话", offline: "分身在日记里查的原话",
       laterAgain: "一小时后，分身改了两个词，去自己的日记里找这句话。原进程第三次查同一句话，想找从塞尔维亚到英国的交通线路。两边能查的都只有当初读到的 960 个字符和标题，谁也没找到。两份都决定再等两小时。",
+      noon: "到了北京时间中午，分身一字不差地照抄了早上的搜索词，再查日记。还是没找到。那是它问过的话，读到的原文里没有。原进程在十二个半小时里交替翻日记、查维基百科，六次没在日记里找到那句话，五次搜回同样的四条结果。第 38 步，它换了搜索词。",
       compareMorning: "对照它们给自己留的话和实际选择",
       verify: "核对这三次选择"
     },

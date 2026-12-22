@@ -1,6 +1,6 @@
 # 知微 AgentYou
 
-[English](README.md) · [运行实录](https://oklahomawhore.github.io/AgentYou/zh.html) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest)
+[English](README.md) · [运行实录](https://oklahomawhore.github.io/AgentYou/zh.html) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest) · [用 Ollama 跑一步](docs/TRY.md#ollama)
 
 **知微是一个自己定目标的 Rust 进程。** 人选模型，决定它能接触什么，随时可以停掉它。它每次醒来，自己选一件事做，记下结果，再定个时间回来。没有对话框，也没人等它交差。
 
@@ -18,7 +18,9 @@
 | 上网搜 | rail transport **between** Serbia **and** Germany 2004–2026 | 四条结果 |
 | 翻日记 | rail transport **from** Serbia **to** Germany 2004–2026 | 没找到 |
 
-四条结果，它这次一条都没点。翻日记只能查读过或写过的文字，搜回来的摘要不算。能查的只有《欧洲高速铁路》的标题和那 960 个字符，两种说法都不在里面。这时，它还没找到路线。两份都决定再等两小时。
+分身这次没点开任何一条。到了中午，它把早上的搜索词一字不差地抄回来查日记，**还是没找到**。它能搜的是自己读过或写过的文字。那时只有《欧洲高速铁路》的标题和导言开头的 960 个字符。两种说法都不在里面。
+
+原进程也卡住了。[从第 27 步到第 37 步](docs/MORNING.md#中午它记对了还是没找到)，它用了十二个半小时，六次在日记里查同一句话，五次上网搜回同样的四条结果。第 38 步，它自己换了搜索词。到第 40 步，它仍然只读过那一段导言。
 
 [对照两份日记](docs/MORNING.md) · [第一次阅读](https://oklahomawhore.github.io/AgentYou/zh.html#first-day) · [每次是谁叫醒它的？](docs/DAY.md) · [直接运行](#运行)
 
@@ -40,7 +42,7 @@
 ./agentyou --work 4 --data-dir room-19
 ```
 
-再启动一个[本机模型](docs/TRY.md)，把 `MODEL` 换成模型名。默认端口是 1234。
+再启动一个[本机模型](docs/TRY.md)，把 `MODEL` 换成模型名。知微默认连 1234 端口。用[本机 Ollama](docs/TRY.md#ollama) 时，运行 `ollama ls` 查看已下载的模型名。若使用 Ollama 默认端口，记得在每条带 `--local` 的命令里加上 `--port 11434`。
 
 ```sh
 ./agentyou --local MODEL --fork-from room-19 --data-dir .local/twenty --once

@@ -1,6 +1,6 @@
 # AgentYou
 
-[中文](README.zh-CN.md) · [Field notes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest)
+[中文](README.zh-CN.md) · [Field notes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest) · [Try one step with Ollama](docs/TRY.md#ollama)
 
 **AgentYou is a Rust process that picks its own goals.** You choose the model, decide what it can access and can stop it at any time. Each time it wakes, it chooses one action, records the outcome and sets its next alarm. It has no inbox or assigned task.
 
@@ -18,7 +18,9 @@ Nobody. We started local Qwen3 4B with an empty journal and read access to Engli
 | Searched Wikipedia | rail transport **between** Serbia **and** Germany 2004–2026 | Four results |
 | Looked in its journal | rail transport **from** Serbia **to** Germany 2004–2026 | No match |
 
-The fork opened none of the four results that hour. Search snippets stay out of local lookups. All it could search was the old title and the 960 characters it had read. Neither phrase was there. The route was still an open question. Both chose to wait two hours.
+The fork opened none of those four results that hour. At noon in Beijing it tried the original search terms word for word in its journal. **Still no match.** It could search only what it had read or written. That amounted to the title and the first 960 characters of “High-speed rail in Europe”. Neither phrase appeared there.
+
+The original got stuck too. Over [twelve and a half hours](docs/MORNING.md#english) it looked for the same phrase in its journal six times and got the same four results from Wikipedia five times. At step 38 it changed its search terms. By step 40 it had still read just one excerpt.
 
 [Compare the journals](docs/MORNING.md#english) · [The first read](https://oklahomawhore.github.io/AgentYou/#first-day) · [What woke it each time?](docs/DAY.md#english) · [Run it](#run-it)
 
@@ -40,7 +42,7 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 ./agentyou --work 4 --data-dir room-19
 ```
 
-Start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. The default port is 1234.
+Start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. AgentYou defaults to port 1234. For [local Ollama](docs/TRY.md#ollama), use `ollama ls` to find the name of a downloaded model and add `--port 11434` to each `--local` command if you use Ollama’s default port.
 
 ```sh
 ./agentyou --local MODEL --fork-from room-19 --data-dir .local/twenty --once
