@@ -8,9 +8,9 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.6-macos-universal.zip` |
-| `Linux x86_64` | `AgentYou-0.6.6-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.6-linux-arm64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.7-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.7-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.7-linux-arm64.zip` |
 
 在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
@@ -61,15 +61,19 @@ There is no prompt. Look for step 1 with cause `birth`. Compare `plan.action` wi
 
 One Qwen2.5 0.5B run copied the same nine titles seven times and never picked an article. With a local server that supports [structured outputs](https://docs.ollama.com/capabilities/structured-outputs), try `--schema`. The program describes which actions are available at this wake. The model still chooses its aim, action and return time.
 
-在源码目录沿用上面的本机模型，运行下面的命令。Run this from a source checkout with the same local model.
+在解压目录里沿用刚才的本机模型。Run this in the extracted directory with the same local model.
 
 ```sh
-cargo run --locked -- --local MODEL --port 11434 --schema --data-dir .local/shaped --once
+./agentyou --local MODEL --port 11434 --schema --data-dir .local/shaped --once
 ```
 
 这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
 
 On this first offline wake, the choices are writing or resting. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
+
+**第八次醒来，它读了吗？** 我们保留了上面那份抄过九个标题的日记。过了一小时，给副本接回同一个本机模型，用带 `--schema` 的候选程序继续跑。它又搜了“2018 年巽他海峡海啸”。搜索成功，四条结果跟第一步一样。它依然没打开文章。程序包里的 `first-seven` 来自另一次断网写作。
+
+**Did it open an article on the next wake?** We kept the seven entries from the run that copied the nine titles. An hour later we resumed a copy with the same local model and a candidate build using `--schema`. This time it issued a valid search for `2018 Sunda Strait tsunami`. The same four results came back as at step one. It still opened no article. The bundled `first-seven` sample comes from a separate offline writing session.
 
 ## Local System One
 
@@ -83,9 +87,9 @@ On this first offline wake, the choices are writing or resting. The journal mark
 | `attention: continue` or `change` | 第二个模型决定目标和行动。它也可以选 `rest`。The second model sets its aim and can still choose to rest in `plan.action.kind`. |
 | `attention: null`, `outcome.kind: failed` | 没有拿到有效方向，本轮失败。No usable direction. The turn failed. |
 
-**用 0.6.6 试跑。** 在 Apple 芯片的 Mac 上，另开一个终端运行 [Jev-Style 0.6.3](https://pypi.org/project/jev-style/0.6.3/) 的 MLX 服务。把 `DIR` 换成已下载并核对的[模型目录](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353)，包含运行代码和 `8bit` 子目录。它和托管 Jev 是两个独立的模型。
+**接上本机的两个模型。** 在 Apple 芯片的 Mac 上，另开一个终端运行 [Jev-Style 0.6.3](https://pypi.org/project/jev-style/0.6.3/) 的 MLX 服务。把 `DIR` 换成已下载并核对的[模型目录](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353)，包含运行代码和 `8bit` 子目录。它和托管 Jev 是两个独立的模型。
 
-**Try it with 0.6.6.** On Apple silicon with [Jev-Style](https://github.com/lawrence3699/jev-style) 0.6.3 and its MLX dependencies installed, run the first command in a separate terminal. Use a trusted path to the [model directory](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353) for `DIR`. The server loads Python code and the `8bit` weights from it. Jev-Style is independent of hosted Jev.
+**Run both models locally.** On Apple silicon with [Jev-Style](https://github.com/lawrence3699/jev-style) 0.6.3 and its MLX dependencies installed, run the first command in a separate terminal. Use a trusted path to the [model directory](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-MLX/tree/7f14c9fa1491d168a7f70b16acf68baf9d4f7353) for `DIR`. The server loads Python code and the `8bit` weights from it. Jev-Style is independent of hosted Jev.
 
 ```sh
 jev-style serve --backend mlx --release 0.8b-v3 --precision 8bit \
@@ -103,9 +107,13 @@ jev-style serve --backend mlx --release 0.8b-v3 --precision 8bit \
 
 Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest short. The commands above keep both services available. The three observations used the same Qwen2.5 model as above, real time, temporary ports and no web. To save memory, a test relay unloaded the first model before returning its unmodified reply. Choices can vary.
 
+**那把钥匙后来怎么样了？** 故事写完，知微定好半小时后回来。我们晚了 65 秒才重启副本。第一个模型看见故事的标题，没看到正文。它选了休息。六小时后它又选了休息。两次都没叫醒写故事的模型，原稿一个字也没变。
+
+**What happened to the key?** We restarted a copy 65 seconds after its half-hour alarm. The first model saw the story title. The draft itself was absent from its input. It chose to rest, then chose rest again six hours later. Neither turn called the writer. The story stayed exactly as it was.
+
 ## 从第八步开始
 
-0.6.6 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.7 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -129,7 +137,7 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-0.6.6 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
+0.6.7 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -288,7 +296,7 @@ At step 20 the latest 16 steps include 14 consecutive misses for the same phrase
 
 ### Start at step eight
 
-All three 0.6.6 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All three 0.6.7 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -312,7 +320,7 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-All three 0.6.6 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
+All three 0.6.7 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
