@@ -132,6 +132,9 @@ impl Models {
         let mut instructions = String::from(GUIDE);
         if scene["web"] == true {
             instructions.push_str(WEB);
+            if scene["today"].get("previous").is_some() {
+                instructions.push_str("today.previous.step identifies the last feed seen on an earlier UTC date. You can recall it. also_listed_page_ids occur on both lists, regardless of edits.\n");
+            }
         }
         if scene["has_text"] == true {
             instructions.push_str(FIND);

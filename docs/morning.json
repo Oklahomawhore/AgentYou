@@ -26,6 +26,54 @@
     "2018 Sunda Strait tsunami",
     "United States Copyright Office"
   ],
+  "feed_replay": {
+    "note": "Later replay using fixed model replies and the three recorded lists. The live decisions did not see this comparison. Each page_ids list preserves feed order.",
+    "page_ids": [
+      44889218,
+      85047101,
+      32050951,
+      85051084,
+      59466638,
+      226986
+    ],
+    "parent": {
+      "page_ids": [
+        463570,
+        32050951,
+        85051084,
+        85036618,
+        154105,
+        18449273
+      ],
+      "previous": {
+        "also_listed_page_ids": [
+          32050951,
+          85051084
+        ],
+        "observed_at": "2026-12-21T00:00:00Z",
+        "step": 8
+      }
+    },
+    "fork": {
+      "page_ids": [
+        463570,
+        85047101,
+        32050951,
+        85051084,
+        154105,
+        18449273
+      ],
+      "previous": {
+        "also_listed_page_ids": [
+          85047101,
+          32050951,
+          85051084
+        ],
+        "observed_at": "2026-12-21T21:26:17Z",
+        "step": 27
+      }
+    }
+  },
   "runs": {
     "parent": {
       "version": "0.6.2",

@@ -12,6 +12,10 @@
 
 后来两份都想睡两小时。北京时间 12 月 22 日早上八点，UTC 日期变了，程序叫醒了它们。原进程只睡了一小时，分身睡了一小时三十三分四十三秒。两边都看见当天同样的六条线索，包括一首歌和一场地震。
 
+**这六条里，它们各自见过几条？** 对照上一次看见的列表，原进程见过两条，分身见过三条。多出来的是印度的 Kulti 煤矿事故。原进程在 12 月 21 日早上八点看了当日的列表。分身到 22 日凌晨 5 点 26 分才启动，读到的列表已经换了一条。两份日记都没有这篇文章的正文。
+
+我们后来用新版程序重放了这两个时刻。它能指回原进程的第 8 步和分身的第 27 步。[对照用的条目编号](morning.json)保存在 `feed_replay` 里。下面两次真实选择发生得更早，当时模型没有收到这份对照。
+
 | | 原进程，第 30 步 | 分身，第 29 步 |
 | --- | --- | --- |
 | 上一次做了什么 | 在自己的记录里查一段话，没找到 | 上网搜泛欧交通网，拿回四条结果 |
@@ -65,6 +69,10 @@ How do railways and roads connect Serbia and Northern Ireland? Nobody asked for 
 **We made a copy.** The original had already taken step 27. We copied only the first 26 steps and connected the same local model. Neither could see what the other did next.
 
 Both chose to wait two hours. The start of the UTC day woke both early. At 00:00 UTC on December 22 the original had waited one hour and the fork 1 hour, 33 minutes and 43 seconds. Both received the same six leads, including a song and an earthquake.
+
+**How many of those six links had each seen on its previous list?** Two for the original, three for the fork. The extra one linked to the Kulti coal mine disaster. The original saw the December 21 feed at 00:00 UTC. By the time the fork started at 21:26 UTC, that link had appeared. Neither journal contained the article text.
+
+We later replayed these two moments with the new code. It pointed to step 8 for the original and step 27 for the fork. The page IDs are in [the record](morning.json) under `feed_replay`. Both live decisions below predate this comparison.
 
 | | Original, step 30 | Fork, step 29 |
 | --- | --- | --- |

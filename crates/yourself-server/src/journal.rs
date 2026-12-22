@@ -341,6 +341,36 @@ impl Journal {
         Ok(Some(json!({"step":step,"result":result})))
     }
 
+    // Compare page identities, even across a rename. A copied or cached
+    // observation from this UTC day is not an earlier day's baseline.
+    pub(crate) fn compare_feed(&self, now: i64, today: &mut Value) -> Result<()> {
+        let Some(pages) = today["pages"].as_array() else {
+            return Ok(());
+        };
+        let prior: Option<(i64, String, String)> = self
+            .db
+            .query_row(
+                "SELECT id,entry->>'$.time',entry->'$.sights.pages' FROM turns
+             WHERE done AND at<? AND json_array_length(entry,'$.sights.pages')>0
+             ORDER BY id DESC LIMIT 1",
+                [now / DAY * DAY],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        if let Some((step, time, raw)) = prior {
+            let old: Vec<Value> = serde_json::from_str(&raw)?;
+            let mut shared = Vec::new();
+            for id in pages.iter().filter_map(|page| page["page"].as_u64()) {
+                if !shared.contains(&id) && old.iter().any(|page| page["page"] == id) {
+                    shared.push(id);
+                }
+            }
+            today["previous"] =
+                json!({"step":step,"observed_at":time,"also_listed_page_ids":shared});
+        }
+        Ok(())
+    }
+
     pub fn due(&self) -> Result<i64> {
         Ok(self.db.query_row(
             "SELECT COALESCE((SELECT due FROM turns ORDER BY id DESC LIMIT 1),0)",

@@ -947,6 +947,95 @@ async fn a_feed_outage_can_end_on_a_later_wake_without_scheduling_one() -> Resul
 }
 
 #[tokio::test]
+async fn a_daily_feed_compares_ids_without_reopening_yesterdays_pages() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":7,"title":"Old name"},
+               "news":[{"links":[{"pageid":8,"title":"Market"}]},
+                       {"links":[{"pageid":9,"title":"Ferry"}]}]}),
+        direction("rest"),
+        json!({"tfa":{"pageid":7,"title":"New name"},
+               "news":[{"links":[{"pageid":77,"title":"Market"}]},
+                       {"links":[{"pageid":7,"title":"New name"}]}]}),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":1})),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let web = World::fixture(port);
+    let models = Models::fixture(port);
+    let first = tick(&h, &web, &models, 86_200).await?.unwrap();
+    let next = tick(&h, &web, &models, first.next_at).await?.unwrap();
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    let lookup = tick(&h, &web, &models, next.next_at).await?.unwrap();
+    tick(&h, &web, &models, lookup.next_at).await?;
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 8);
+    assert_eq!(calls[1].body["state"]["today"], first.sights);
+    let previous = json!({"step":1,"observed_at":first.time,"also_listed_page_ids":[7]});
+    let fresh = &calls[3].body["state"]["today"];
+    assert_eq!(fresh["previous"], previous);
+    assert_eq!(fresh["pages"], next.sights["pages"]);
+    assert!(h.entry(2)?.unwrap()["sights"].get("previous").is_none());
+    let cached = calls[5].scene();
+    assert_eq!(cached["today"], calls[4].body["state"]["today"]);
+    assert_eq!(cached["today"]["previous"], previous);
+    assert_eq!(cached["today"]["observed_seconds_ago"], 21_600);
+    assert!(!cached.to_string().contains("Ferry"));
+    assert!(!calls[4].body.to_string().contains("Ferry"));
+    assert_eq!(calls[7].scene()["recalled"]["sights"], first.sights);
+    assert!(calls[7].scene()["read_actions"]
+        .as_array()
+        .unwrap()
+        .contains(&json!({"kind":"read","title":"Ferry"})));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_daily_feed_skips_unavailable_days_and_same_day_copies() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let listed = json!({"tfa":{"pageid":5,"title":"Harbor"}});
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, calls) = fixture(vec![
+        listed.clone(),
+        rest.clone(),
+        json!({}),
+        rest.clone(),
+        json!({"tfa":{"pageid":6,"title":"Harbor"}}),
+        rest.clone(),
+        listed.clone(),
+        rest.clone(),
+        listed,
+        rest,
+    ]);
+    let web = World::fixture(port);
+    let model = Models::local(port, "local")?;
+    let first = tick(&h, &web, &model, 0).await?.unwrap();
+    tick(&h, &web, &model, 86_400).await?;
+    let third = tick(&h, &web, &model, 172_800).await?.unwrap();
+    let copy = Journal::open(&root.path().join("copy"), None, Some(root.path()))?;
+    let fourth = tick(&copy, &web, &model, third.at + 1).await?.unwrap();
+    tick(&copy, &web, &model, 259_200).await?;
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 10);
+    assert!(calls[3].scene()["today"].get("previous").is_none());
+    assert_eq!(
+        calls[5].scene()["today"]["previous"],
+        json!({"step":1,"observed_at":first.time,"also_listed_page_ids":[]})
+    );
+    assert_eq!(calls[7].scene()["today"]["previous"]["step"], 1);
+    assert_eq!(
+        calls[9].scene()["today"]["previous"],
+        json!({"step":4,"observed_at":fourth.time,"also_listed_page_ids":[5]})
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()> {
     let root = tempdir()?;
     let parent = Journal::open(root.path(), None, None)?;
