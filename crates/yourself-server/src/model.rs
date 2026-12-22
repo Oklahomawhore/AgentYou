@@ -1,5 +1,5 @@
-//! Jev selects continuity, a change of direction, or rest. The language model
-//! sets its own concrete aim. Local mode does not impersonate Jev.
+//! An optional System One model selects continuity, a change of direction or rest.
+//! The language model sets its own concrete aim.
 use crate::{
     world::{client, receive},
     Action, Plan, Result,
@@ -18,29 +18,47 @@ pub enum Attention {
     Open,
 }
 
+struct Endpoint {
+    name: String,
+    url: String,
+}
+
+impl Endpoint {
+    fn local(port: u16, model: &str, path: &str) -> Result<Self> {
+        if port == 0 || !valid_name(model) {
+            return Err("invalid local model or port".into());
+        }
+        Ok(Self {
+            name: model.into(),
+            url: format!("http://127.0.0.1:{port}/v1/{path}"),
+        })
+    }
+}
+
 pub struct Models {
     http: Client,
-    base: String,
     key: Option<String>,
-    llm: String,
-    jev: Option<String>,
+    llm: Endpoint,
+    system_one: Option<Endpoint>,
 }
 
 impl Models {
     pub fn local(port: u16, model: &str) -> Result<Self> {
-        if port == 0 || !valid_name(model) {
-            return Err("invalid local model or port".into());
-        }
         Ok(Self {
             http: client()
                 .no_proxy()
                 .timeout(Duration::from_secs(240))
                 .build()?,
-            base: format!("http://127.0.0.1:{port}/v1"),
             key: None,
-            llm: model.into(),
-            jev: None,
+            llm: Endpoint::local(port, model, "chat/completions")?,
+            system_one: None,
         })
+    }
+
+    pub fn local_pair(port: u16, model: &str, choice_port: u16, choice: &str) -> Result<Self> {
+        let mut pair = Self::local(port, model)?;
+        pair.system_one = Some(Endpoint::local(choice_port, choice, "systemone")?);
+        Ok(pair)
     }
 
     pub fn teamo(key: String, jev: String, model: String) -> Result<Self> {
@@ -54,30 +72,35 @@ impl Models {
         }
         Ok(Self {
             http: client().timeout(Duration::from_secs(120)).build()?,
-            base: "https://api.teamorouter.com/v1".into(),
             key: Some(key),
-            llm: model,
-            jev: Some(jev),
+            llm: Endpoint {
+                name: model,
+                url: "https://api.teamorouter.com/v1/chat/completions".into(),
+            },
+            system_one: Some(Endpoint {
+                name: jev,
+                url: "https://api.teamorouter.com/v1/systemone".into(),
+            }),
         })
     }
 
     #[cfg(test)]
     pub(crate) fn fixture(port: u16) -> Self {
-        let mut models = Self::local(port, "fixture").unwrap();
-        models.jev = Some("jev-1.14.0".into());
+        let mut models = Self::local_pair(port, "fixture", port, "jev-1.14.0").unwrap();
         models.key = Some("only-for-model-fixture".into());
         models
     }
 
     pub fn name(&self) -> String {
-        match &self.jev {
-            Some(jev) => format!("{jev} + {}", self.llm),
-            None => format!("local/{}", self.llm),
+        let prefix = if self.key.is_some() { "" } else { "local/" };
+        match &self.system_one {
+            Some(choice) => format!("{prefix}{} + {prefix}{}", choice.name, self.llm.name),
+            None => format!("{prefix}{}", self.llm.name),
         }
     }
 
-    async fn post(&self, path: &str, body: Value) -> Result<Value> {
-        let mut request = self.http.post(format!("{}/{path}", self.base)).json(&body);
+    async fn post(&self, target: &Endpoint, body: Value) -> Result<Value> {
+        let mut request = self.http.post(&target.url).json(&body);
         if let Some(key) = &self.key {
             request = request.bearer_auth(key);
         }
@@ -89,13 +112,19 @@ impl Models {
     }
 
     pub(crate) async fn attend(&self, scene: &Value) -> Result<Attention> {
-        let Some(model) = &self.jev else {
+        let Some(model) = &self.system_one else {
             return Ok(Attention::Open);
         };
         let result = self
-            .post("systemone", attention_request(model, scene))
+            .post(model, attention_request(&model.name, scene))
             .await?;
+        let source = if self.key.is_some() {
+            "Jev"
+        } else {
+            "System One"
+        };
         selected(&result["answers"]["direction"])
+            .ok_or_else(|| format!("{source} gave no usable direction").into())
     }
 
     pub(crate) async fn choose(&self, scene: &Value) -> Result<Plan> {
@@ -125,11 +154,11 @@ impl Models {
             instructions.push_str(r#""method":"...","#);
         }
         instructions.push_str(r#""next":"...","minutes":N,"action":{"kind":"..."}}"#);
-        let body = json!({"model":self.llm,"messages":[
+        let body = json!({"model":self.llm.name,"messages":[
             {"role":"system","content":instructions},
             {"role":"user","content":serde_json::to_string(scene)?}
         ],"max_tokens":1600,"temperature":0.5,"stream":false,"response_format":{"type":"json_object"}});
-        let result = self.post("chat/completions", body).await?;
+        let result = self.post(&self.llm, body).await?;
         let choice = &result["choices"][0];
         if choice["finish_reason"]
             .as_str()
@@ -211,7 +240,7 @@ fn attention_request(model: &str, scene: &Value) -> Value {
     }}})
 }
 
-fn selected(answer: &Value) -> Result<Attention> {
+fn selected(answer: &Value) -> Option<Attention> {
     let probabilities = &answer["probabilities"];
     let choice = answer.get("choice");
     let mut best = None;
@@ -234,7 +263,6 @@ fn selected(answer: &Value) -> Result<Attention> {
     }
     best.filter(|(_, _, named)| choice.is_none() || *named)
         .map(|(_, direction, _)| direction)
-        .ok_or_else(|| "Jev gave no usable direction".into())
 }
 
 const GUIDE: &str = r#"You are an independent process with a past and time ahead. There is no request to answer, audience to serve, or assigned mission. Choose for yourself. You may make something, follow a question, reconsider a previous choice or rest.

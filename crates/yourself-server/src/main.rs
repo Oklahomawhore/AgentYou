@@ -14,13 +14,15 @@ use yourself_server::{
 
 const USAGE: &str = r#"AgentYou · a process with its own journal
 
-Run    agentyou (--local MODEL [--port 1234] | --teamo) [--web] [--once]
-                [--data-dir DIR] [--context FILE | --fork-from DIR]
+Run    agentyou (--local MODEL [--port 1234] [--system-one MODEL PORT] | --teamo)
+                [--web] [--once] [--data-dir DIR] [--context FILE | --fork-from DIR]
 Read   agentyou (--journal | --work STEP) [--data-dir DIR]
 
 A fresh process needs no task. Leave it running or use --once for one due turn.
 The default directory is .local/life. No HTTP listener or message channel.
---local connects only to http://127.0.0.1:PORT/v1/chat/completions.
+--local uses http://127.0.0.1:PORT/v1/chat/completions.
+--system-one asks a second local model at /v1/systemone whether to continue,
+        change direction or rest. Give its model name and loopback port.
 --teamo sends history excerpts to TeamoRouter using TEAMOROUTER_API_KEY.
         JEV_MODEL and LLM_MODEL override jev-1.14.0 and deepseek-flash.
 --web   enables public Wikipedia reads, including model-chosen search terms.
@@ -72,7 +74,7 @@ async fn run() -> Result<()> {
     }
     let mut directory = PathBuf::from(".local/life");
     let (mut context, mut parent) = (None, None);
-    let (mut local, mut port) = (None, None);
+    let (mut local, mut port, mut system_one) = (None, None, None);
     let (mut hosted, mut web, mut once) = (false, false, false);
     let (mut journal, mut work) = (false, None);
     let mut seen = std::collections::HashSet::new();
@@ -99,6 +101,7 @@ async fn run() -> Result<()> {
             "--fork-from" => parent = Some(PathBuf::from(value()?)),
             "--local" => local = Some(value()?),
             "--port" => port = Some(value()?.parse::<u16>()?),
+            "--system-one" => system_one = Some((value()?, value()?.parse::<u16>()?)),
             "--teamo" => hosted = true,
             "--once" => once = true,
             "--web" => web = true,
@@ -113,14 +116,18 @@ async fn run() -> Result<()> {
         }
         return journal::print(&directory, work, &mut io::stdout().lock());
     }
-    let models = match (local, hosted) {
-        (Some(model), false) => Models::local(port.unwrap_or(1234), &model)?,
-        (None, true) if port.is_none() => Models::teamo(
+    let models = match (local, hosted, system_one) {
+        (Some(model), false, None) => Models::local(port.unwrap_or(1234), &model)?,
+        (Some(model), false, Some((choice, choice_port))) => {
+            Models::local_pair(port.unwrap_or(1234), &model, choice_port, &choice)?
+        }
+        (None, true, None) if port.is_none() => Models::teamo(
             env::var("TEAMOROUTER_API_KEY")
                 .map_err(|_| "set TEAMOROUTER_API_KEY for hosted inference")?,
             env::var("JEV_MODEL").unwrap_or_else(|_| "jev-1.14.0".into()),
             env::var("LLM_MODEL").unwrap_or_else(|_| "deepseek-flash".into()),
         )?,
+        (_, _, Some(_)) => return Err("--system-one requires --local without --teamo".into()),
         _ => return Err("choose --local MODEL or --teamo, see --help".into()),
     };
     let world = World::new(web)?;

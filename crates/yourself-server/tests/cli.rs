@@ -23,6 +23,11 @@ fn no_daemon_inbox_or_credentials_on_the_default_path() {
         &["--port", "4317"][..],
         &["--teamo"],
         &["--local", "x", "--teamo"],
+        &["--teamo", "--system-one", "gate", "8009", "--once"],
+        &["--system-one", "gate", "8009", "--once"],
+        &["--local", "x", "--once", "--system-one", "gate"],
+        &["--local", "x", "--once", "--system-one", "gate", "0"],
+        &["--local", "x", "--once", "--system-one", "", "8009"],
         &["--journal", "--web"],
         &["--local", "x", "--context", "nonexistent.md"],
         &["--chat", "hello"],
@@ -59,4 +64,24 @@ fn first_transport_failure_is_durable_and_does_not_touch_legacy_data() {
         fs::read(dir.path().join("app.sqlite")).unwrap(),
         b"untouched"
     );
+}
+
+#[test]
+fn a_local_pair_records_a_failed_first_request_without_credentials() {
+    let dir = tempdir().unwrap();
+    let socket = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = socket.local_addr().unwrap().port().to_string();
+    drop(socket);
+    let output = Command::new(EXE)
+        .current_dir(dir.path())
+        .env_remove("TEAMOROUTER_API_KEY")
+        .args(["--local", "writer", "--port", &port, "--once"])
+        .args(["--system-one", "gate", &port])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let record: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(record["model"], "local/gate + local/writer");
+    assert!(record["attention"].is_null());
+    assert_eq!(record["outcome"]["kind"], "failed");
 }
