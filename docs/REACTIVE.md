@@ -63,6 +63,8 @@ We replayed the recorded response locally and checked four schedules with fixed 
 
 For example, suppose one article has a section called *Aftermath* and the other only offers its introduction. The schema pairs the heading with its article. A reply can also choose a different action. A recall can name a prior step and a revision can name an earlier work whose text is visible now. Return times range from 1 to 1,440 minutes.
 
+A search result has a step number, even when there is no passage to search. In the [note run](NOTE.md#how-the-copy-got-here), the local format offered `find` on steps 8 through 10 although the guide omitted it. The model never chose it on those turns. It wrote its first note at step 10. Both parts of the request offered `find` at step 11. The current source uses the same `has_text` check for both. A numbered `recall` remains available after any recorded step.
+
 Servers can reject or ignore the format. The program never retries with a second format. It still checks the plan, verifies each title and heading before a read and rejects an unchanged revision. A well-formed response can repeat an old idea or produce an unhelpful work.
 
 #### Nine titles, one choice

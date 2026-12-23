@@ -280,6 +280,8 @@ fn local_schema(scene: &Value) -> Value {
             json!({"step":{"type":"integer","minimum":1,"maximum":last}}),
             &["step"],
         ));
+    }
+    if scene["has_text"] == true {
         actions.push(action("find", json!({"text":string}), &["text"]));
     }
     fields["action"] = json!({"anyOf":actions});
