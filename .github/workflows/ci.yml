@@ -19,6 +19,7 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
       - run: cargo run --locked -p yourself-server -- --version
+      - run: python scripts/check_binary.py target/debug/agentyou
       - run: python -m unittest discover -s tests -v
         working-directory: reference
       - run: python -m unittest discover -s scripts -v
@@ -34,3 +35,27 @@ jobs:
           test -x "$YOURSELF_CHROMIUM"
           node --test scripts/browser.test.mjs
       - run: cargo run --locked -p mind-runtime -- replay examples/events.jsonl --db /tmp/yourself-ci.sqlite --guards examples/task-updates.json
+
+  windows:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: cargo build --release --locked --bin agentyou
+      - run: cargo test --release --locked -p yourself-server
+      - run: python scripts/check_binary.py target/release/agentyou.exe
+      - run: Get-FileHash -Algorithm SHA256 target/release/agentyou.exe | Format-List
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: agentyou-windows-amd64
+          path: target/release/agentyou.exe
+          if-no-files-found: error
+          retention-days: 3
