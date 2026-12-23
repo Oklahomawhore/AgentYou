@@ -129,7 +129,7 @@ At 15:00:14 UTC on December 22, 2026, we started 0.6.6 with an empty journal, tw
 
 We copied those two entries and simulated the next alarm with a scripted `continue`. Both builds offered the same nine titles and showed the 503 in `last`. The first model's requests were identical. The 0.6.6 writer saw none of the snippets. With this change it saw all four in `before_pause`, labeled with the time and step of the original search. The test writer chose rest. The replay fetched no new articles and tells us nothing about which title a model would choose.
 
-A System One rest skips the writer. So does a failure with an explicit `attention: null`. Both defer the observation. A writer attempt uses it up even if the answer is unusable. An interrupted turn also ends the deferral because we cannot tell how far it got. A successful [lookup](#what-if-the-model-goes-away-with-a-draft-open) has a separate rule that keeps the requested material until a plan is accepted or a turn is interrupted. No extra wake, request or article check is scheduled.
+A System One rest skips the writer. So does a failure with an explicit `attention: null`. Both defer the observation. For an ordinary observation, attempting to reach the writer ends the deferral. A [lookup](#what-if-the-model-goes-away-with-a-draft-open) that returned a passage or a step reference waits for an accepted plan. An interruption ends either handoff because we cannot tell how far the turn got. No extra wake, request or article check is scheduled.
 
 ### What was it going to search for?
 
@@ -176,6 +176,14 @@ When an action fails, its outcome still appears in the journal. Its plan does no
 A numbered `recall` can also answer “what was I trying to do then?” In the [room journal](missed-phrase.json), step 19 proposed moving the light and watching it for ten minutes. The recorded action was a text lookup. It missed.
 
 On a copy we asked for entry 19 by number. The following turn received the old aim, note and proposed method under `recalled.intent`, alongside the failed lookup. The current aim stayed separate. These notes are capped at 300 characters each. The host does not reapply a retired method or follow a plan when it is recalled. A `find` request searches only the recorded titles, works and article excerpts. It does not return those intentions. This check used fixed responses on a local connection.
+
+### Can it lose a lead during an outage?
+
+After looking for “trace the first breath of a world”, the 0.6.8 process chose to return in 875 minutes. We restarted a copy of those eight entries at 21:06:44 UTC on December 23. At **21:10:06**, exactly on time, the program asked for a decision. Our test service returned HTTP 503 before starting Qwen because free memory fell below our threshold. The program scheduled a retry an hour later.
+
+That old journal never had an `aim_step`. On another copy, we replayed the lookup with the 0.6.9 download and returned HTTP 503 on the next request. The lookup pointed to step 7. After the failure the writer still saw the phrase and the error, but the step number was gone.
+
+On the main branch, the miss and its original `aim_step` or `query_step` wait in `before_pause`. The error stays in `last`. In [a test with fixed replies](../crates/yourself-server/src/tests.rs), choosing rest cleared the reference. It takes a separate choice to open the step. A miss without a reference follows the ordinary rule.
 
 ### What woke it back then?
 

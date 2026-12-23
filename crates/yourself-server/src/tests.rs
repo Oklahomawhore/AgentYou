@@ -3712,6 +3712,61 @@ async fn finding_an_old_aim_keeps_the_miss_and_allows_a_separate_recall() -> Res
 }
 
 #[tokio::test]
+async fn a_missed_phrase_keeps_its_leads_until_the_writer_can_decide() -> Result<()> {
+    for (aim, query) in [
+        ("Port", "Lake"),
+        ("Map", "Port"),
+        ("Port", "Port"),
+        ("Map", "Lake"),
+    ] {
+        let dir = tempdir()?;
+        let (port, calls) = fixture(vec![
+            json!({"tfa":{"pageid":1,"title":"Island"}}),
+            answer(json!({"aim":aim,"next":"wait","minutes":5,
+                "action":{"kind":"search","query":query}})),
+            json!({"pages":[]}),
+            completion(writing("Log", "Two islands", None)),
+            completion(json!({"kind":"find","text":"Port"})),
+            json!({"error":"unavailable"}),
+            completion(json!({"kind":"rest"})),
+            completion(json!({"kind":"rest"})),
+        ]);
+        let world = World::fixture(port);
+        let m = Models::local(port, "writer")?.with_schema()?;
+        let h = Journal::open(dir.path(), None, None)?;
+        for _ in 0..4 {
+            tick(&h, &world, &m, h.due()?).await?.unwrap();
+        }
+        let miss = h.entry(3)?.unwrap();
+        assert_eq!(miss["outcome"]["kind"], "not_recalled");
+        let failed = h.entry(4)?.unwrap();
+        assert_eq!(failed["outcome"]["kind"], "failed");
+        assert!(failed["plan"].is_null());
+        drop(h);
+
+        let h = Journal::open(dir.path(), None, None)?;
+        for _ in 0..2 {
+            tick(&h, &world, &m, h.due()?).await?.unwrap();
+        }
+        let calls: Vec<_> = calls.try_iter().collect();
+        let retry = calls[6].scene();
+        assert_eq!(retry["last"]["result"], failed["outcome"]);
+        assert!(retry.get("recalled").is_none());
+        assert_eq!(calls[6].guide().contains("aim_step"), aim == "Port");
+        assert_eq!(calls[6].guide().contains("query_step"), query == "Port");
+        if aim == "Port" || query == "Port" {
+            assert_eq!(retry["before_pause"]["step"], 3);
+            assert_eq!(retry["before_pause"]["result"], miss["outcome"]);
+        } else {
+            assert!(retry.get("before_pause").is_none());
+        }
+        assert!(calls[7].scene().get("before_pause").is_none());
+        assert_eq!(h.entry(3)?.unwrap(), miss);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn an_aim_and_a_search_can_share_words_without_becoming_evidence() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
