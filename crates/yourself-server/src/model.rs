@@ -163,16 +163,14 @@ impl Models {
         if scene.get("before_pause").is_some() {
             instructions.push_str("before_pause shows a result from before a pause and any edit that prompted it. A work visible there can also be revised.\n");
         }
-        if ["last", "before_pause", "recalled"]
-            .iter()
-            .any(|key| scene[*key]["result"]["query_step"].is_number())
-        {
+        let views = ["last", "before_pause", "recalled"].map(|key| &scene[key]);
+        if views.iter().any(|v| v["same_title_feed_step"].is_number()) {
+            instructions.push_str("same_title_feed_step identifies a daily list with the same title as your work. You can recall that step. A title match alone says nothing about what you read.\n");
+        }
+        if views.iter().any(|v| v["result"]["query_step"].is_number()) {
             instructions.push_str("query_step points to a search you made with those exact words. You can recall that step to see the results. The phrase occurred in your question. No passage matched.\n");
         }
-        if ["last", "before_pause", "recalled"]
-            .iter()
-            .any(|key| scene[*key]["page_history"].is_object())
-        {
+        if views.iter().any(|v| v["page_history"].is_object()) {
             instructions.push_str("page_history links page IDs to the latest earlier search_step (a listing) and read_step (a passage from a read or watched edit) before that list. You can recall those steps. The page may have changed.\n");
         }
         if !scene["earlier_read"].is_null() {

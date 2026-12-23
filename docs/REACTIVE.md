@@ -171,6 +171,14 @@ If a numbered step fetched a daily feed, `recall` returns the saved result in `r
 
 With web access, an unambiguous title from that record can be opened by page ID. This fetches the current version only when the model chooses to read. Without web access, the saved titles remain visible. [Replay from the first day](DAY.md#could-it-get-back-to-the-story-that-started-this)
 
+### Where did it see that title?
+
+A [small local model](https://github.com/Oklahomawhore/AgentYou/blob/ff63e24e5c5850596d37869608c1ca8267f9dbe6/docs/NOTE.md) saw “2026 Huining earthquake” in the daily list at step 9. It saved a note with that title at step 10 and wrote the same sentence again at step 11. It never opened the article.
+
+On a copy, we supplied a phrase lookup for the title. It found the second note. The writer could see the sentence and a new field, `same_title_feed_step: 9`. We then supplied a numbered recall of step 9. That brought back the saved list, even offline. Opening the article would take a separate choice and web access. We used fixed replies for these checks. The original process made neither lookup.
+
+When a saved work is visible in `last`, `before_pause` or `recalled`, the writer gets a step number if a daily list contained exactly that title. It points to the latest such list at or before the work. Matching uses the stored spelling and case. It cannot establish what inspired the work or whether two identical titles refer to the same thing. Later listings and search results do not count. The field adds no requests or new reading options.
+
 ## What if it keeps looking for a sentence it never wrote?
 
 In one offline run it wrote a story about a lamp. At step 4 it gave a piece the title “shadows ripple like ink in water”. Step 5 found it. From steps 6 through 19 it searched for “shadows ripple at 10 degrees” fourteen times. Those words appeared in its plans. They never appeared in any piece. There is no lamp attached to this program.

@@ -1305,6 +1305,93 @@ async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()
 }
 
 #[tokio::test]
+async fn a_work_can_point_to_an_old_feed_without_opening_the_article() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page","description":"Hidden label"}}),
+        completion(json!({"kind":"rest"})),
+        completion(writing("Public page", "I wonder about the port.", None)),
+        json!({"tfa":{"pageid":9,"title":"River"}}),
+        direction("rest"),
+        json!({"tfa":{"pageid":10,"title":"Bay"}}),
+        direction("continue"),
+        completion(json!({"kind":"find","text":"Public page"})),
+        completion(json!({"kind":"recall","step":1})),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 12, "The port is open."),
+    ]);
+    let web = World::fixture(port);
+    let local = Models::local(port, "test")?.with_schema()?;
+    let pair = Models::fixture(port);
+    tick(&h, &web, &local, 84_000).await?;
+    let work = tick(&h, &web, &local, 85_200).await?.unwrap();
+    assert!(work.sights.is_null());
+    assert_eq!(work.outcome, json!({"kind":"written"}));
+    tick(&h, &web, &pair, 86_400).await?;
+    let found = tick(&h, &web, &pair, 172_800).await?.unwrap();
+    assert_eq!(found.outcome, json!({"kind":"recalled","step":2}));
+    tick(&h, &web, &local, found.next_at).await?;
+    assert_eq!(h.find("Hidden label")?, None);
+    assert_eq!(h.find("The port is open")?, None);
+    let read = tick(&h, &web, &local, h.due()?).await?.unwrap();
+    assert_eq!(read.outcome["revision"], 12);
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 11);
+    assert!(!calls[6].body.to_string().contains("same_title_feed_step"));
+    for (i, key) in [(7, "before_pause"), (8, "recalled")] {
+        let view = calls[i].scene();
+        assert_eq!(view[key]["same_title_feed_step"], 1);
+        assert_eq!(view[key]["step"], 2);
+        assert_eq!(view[key]["result"], work.outcome);
+        assert_eq!(view["today"]["previous"]["step"], 3);
+        assert_eq!(view["read_actions"], json!([{"kind":"read","title":"Bay"}]));
+        assert!(calls[i].guide().contains("same_title_feed_step"));
+        assert!(!calls[i].body.to_string().contains("Hidden label"));
+    }
+    assert!(!calls[9].guide().contains("same_title_feed_step"));
+    assert_eq!(
+        calls[9].scene()["recalled"]["sights"]["pages"][0]["page"],
+        8
+    );
+    assert!(calls[10].line.contains("pageids=8"));
+    assert_eq!(h.find("The port is open")?, Some(6));
+    Ok(())
+}
+
+#[test]
+fn a_title_match_stops_at_the_work_and_never_uses_a_later_feed() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    for step in 1..=4 {
+        let mut t = h.claim(step * 60, "test".into(), None)?.unwrap();
+        t.sights = match step {
+            1 | 3 | 4 => json!({"pages":[{"title":"Pier","page":step}]}),
+            _ => json!({"pages":["Pier",{"title":"Pier"},{"title":"Pier","page":null}]}),
+        };
+        t.outcome = json!({"kind":"found","pages":[{"title":"Dock","page":5}]});
+        h.finish(&mut t, 1)?;
+    }
+    for (step, title, expected) in [
+        (2, "Pier", Some(1)),
+        (3, "Pier", Some(3)),
+        (3, "pier", None),
+        (3, "Pie", None),
+        (3, "Dock", None),
+    ] {
+        let mut view = json!({"step":step,"action":{"kind":"write","title":title},
+                              "result":{"kind":"written"}});
+        h.page_history(&mut view)?;
+        assert_eq!(
+            view.get("same_title_feed_step"),
+            expected.map(Value::from).as_ref()
+        );
+        assert!(view.get("page_history").is_none());
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn only_a_numbered_recall_brings_back_a_feed_offline() -> Result<()> {
     let root = tempdir()?;
     let h = Journal::open(root.path(), None, None)?;
