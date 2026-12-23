@@ -18,7 +18,7 @@ class Writer(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.calls.append(json.loads(body["messages"][1]["content"]))
         plan = {"aim": "look back", "next": "compare", "minutes": 30,
-                "action": {"kind": "recall", "step": 4}}
+                "action": self.server.lookup}
         reply = json.dumps({"choices": [{"finish_reason": "stop",
                                         "message": {"content": json.dumps(plan)}}]}).encode()
         self.send_response(200)
@@ -40,11 +40,17 @@ def check(exe, root):
     source = root / "room-19" / "life.sqlite"
     original = source.read_bytes()
     before = run("--journal", "--data-dir", "room-19")
-    work = json.loads(before.splitlines()[3])["plan"]["action"]["text"]
+    miss, draft, hit = map(json.loads, before.splitlines()[2:5])
+    lookup = miss["plan"]["action"]
+    assert lookup == hit["plan"]["action"] == {"kind": "find", "text": draft["plan"]["action"]["title"]}
+    assert miss["outcome"] == {"kind": "not_recalled"}
+    assert hit["outcome"] == {"kind": "recalled", "step": 4}
+    work = draft["plan"]["action"]["text"]
     assert run("--work", "4", "--data-dir", "room-19") == work + "\n"
 
     child = "fork 二十"
     with HTTPServer(("127.0.0.1", 0), Writer) as server:
+        server.lookup = lookup
         server.calls = []
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
@@ -57,7 +63,8 @@ def check(exe, root):
         scene, = server.calls
 
     assert scene["step"] == 20 and scene["cause"] == "fork" and not scene["web"]
-    assert json.loads(line)["outcome"] == {"kind": "recalled", "step": 4}
+    turn = json.loads(line)
+    assert turn["plan"]["action"] == lookup and turn["outcome"] == hit["outcome"]
     assert run("--journal", "--data-dir", child) == before + line
     assert source.read_bytes() == original
     print("Both samples opened. Fork recalled step 4. Original journal unchanged.")

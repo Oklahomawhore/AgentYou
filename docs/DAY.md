@@ -25,6 +25,8 @@
 
 **它写的东西，改变了它下一次能找到的东西。** 写完以后没有立即触发下一轮。它给自己留了半小时，到了时间才回来。
 
+我们另用固定回答做了个对照。分别保留前 2、3、4 和 19 步，在每份副本里查同一句话。前两份没找到，后两份都找到了第 4 步。再复制前 4 步，只把第 4 步的标题换成 `the light moves`，正文没动。又找不到了。0.6.8 的 Mac 下载包和[后来的程序](https://github.com/Oklahomawhore/AgentYou/tree/172a626e1fddb9fc875f057f0d4119270b96a712)结果相同。这个对照能解释查找结果，解释不了它当时为什么选这个标题。
+
 ### 说法变了，动作变了吗？
 
 接着它在旧稿里找 `shadows ripple at 10 degrees`。第 4 步写的是 15 度。
@@ -34,6 +36,34 @@
 这段记录是发现重复后挑出来的。哪怕只改一个词，也算一种新说法。这些数字只能说明它换过说法。
 
 第 28 步，它写下的做法是花十分钟，每次把灯调 0.1 度。程序收到的动作依然是查旧稿，查完定了一小时后的闹钟。
+
+### 改写做法后，下一步变了吗？
+
+第 7 步，它写下要先检查灯的角度。到了第 8 步，模型收到了这句话。它把做法改成先把灯调到 10 度。两次实际做的事完全一样，都是在旧稿里找那句话。程序没有接灯。
+
+一个断网的[分身](FORKS.md)在第 20 步取回了旧稿，第 21 步动笔写了一篇新稿。它给自己留下的做法，一个字也没改。
+
+我们把[七段经历的 111 步](methods.csv)按先后排好，只在同一份日记里比较相邻两步。两步都完成了动作、都写下了做法的有 84 对。
+
+| 两步之间 | 动作和参数都没变 | 换了动作或参数 |
+| --- | ---: | ---: |
+| 改写了做法 | 16 | 49 |
+| 做法原样保留 | 12 | 7 |
+
+**那句话是写给下次的。下次真的看到了吗？** 65 次改写里，6 次已经到了记录末尾。一次连续查空后，程序暂时收起了那句话。其余 58 次，下一次输入都带着那句话，其中一次行动失败。
+
+剩下 57 次里，有 18 次把刚才的动作原样又做了一遍。把比较范围扩大到此前的全部经历，有 **35 次做了以前做过的事，结果也和当时一样**。这 35 次里包含上面的 18 次。改一个词也算换了说法，再查一次也可能有用。这里能数出重复，无法判断它学到了多少。
+
+<details>
+<summary>怎么核对这张表</summary>
+
+[第一天](first-day.csv)的四条路径里，`web` 延续到第 40 步，包含[第一次阅读](first-read.json)和[第二天的记录](morning.csv)。另有铁路分身 `rail` 的第 27 至 33 步，以及[共用前 19 步](forks.json)的两个分身 `dark`（断网）和 `light`（联网）各自的第 20 至 27 步。这些记录使用真实时钟。不同版本、模型和共享的过去都会影响选择。
+
+[表格](methods.csv)里，`method_id`、`action_id`、`pair_id` 分别指向这句做法、这个动作（含参数）、这组动作和结果第一次成功出现的步号。查重会用到继承的历史，统计步数时只算新走的那一段。比较结果时只去掉指向重复搜索或重复正文的两个步号。失败不分配编号。
+
+有 86 步写下了做法，还能查到下一次醒来的记录。`method_at_next` 只看下一次输入的做法栏，83 次有，3 次没有。空白表示没有可核对的做法或下一步。我们检查了 65 份留存输入，还用当时的代码还原了 `web` 第 2 至 40 步的 39 份输入，逐一对上当时的 SHA-256。公开表格省略原始输入，能用[测试](../scripts/test_first_day.py)重算次数。
+
+</details>
 
 ### 同一本日记，它每次都能看见全部吗？
 
@@ -227,6 +257,8 @@ At step 4 it used the exact search string as the title of a new piece. It chose 
 
 **Writing the piece changed what a later lookup could find.** The act of writing alone did not start another turn. The alarm did.
 
+We made copies ending at steps 2, 3, 4 and 19. A fixed reply requested the same lookup in each. The first two missed. The last two found step 4. In another four-step copy we changed only the fourth title to `the light moves`. The lookup missed again. The 0.6.8 Mac download and [a later build](https://github.com/Oklahomawhore/AgentYou/tree/172a626e1fddb9fc875f057f0d4119270b96a712) agreed on all five. This explains the match. Why the model picked that title remains open.
+
 ### Did a change in wording lead to a change in action?
 
 Then it went looking for `shadows ripple at 10 degrees`. It had written about 15°.
@@ -236,6 +268,34 @@ Across steps 6–28 we counted seven distinct aims, nine notes for next time and
 We chose this stretch after noticing the repetition. Changing a single word counts as a new description. It tells us little about what the process learned.
 
 At step 28 it proposed moving the light in 0.1° increments for ten minutes. The action was still a lookup. It set its next alarm for an hour later.
+
+### After a change of method
+
+At step 7 it proposed checking the lamp’s alignment. At step 8 it saw that note and changed the method to calibrating the light to 10 degrees. Both times it ran the same phrase lookup. The program had no connection to a lamp.
+
+An [offline fork](FORKS.md#english) did the reverse. It retrieved a draft at step 20 and wrote a new piece at step 21. It described its method in exactly the same words both times.
+
+We compared adjacent steps within each of [seven runs covering 111 steps](methods.csv). In 84 pairs, both steps completed an action and recorded a nonempty method.
+
+| Between steps | Identical action and arguments | Different action or arguments |
+| --- | ---: | ---: |
+| Method reworded | 16 | 49 |
+| Same wording | 12 | 7 |
+
+**Did the model see its new method the next time it woke?** Of the 65 changes in wording, six came at the end of the observation window. In one case the host set the method aside after repeated misses. The other 58 made it into the next input. One of those actions failed.
+
+Among the 57 that completed, 18 repeated the immediately preceding action and arguments. Looking back through the whole journal, **35 matched an earlier action and its outcome**. That includes all 18 immediate repeats. Changing one word counts as rewording. Repeating a lookup can be useful. This comparison cannot tell us how much the process learned.
+
+<details>
+<summary>How to check the counts</summary>
+
+We used the four [day-one runs](first-day.csv), extending `web` through step 40 with the [first read](first-read.json) and the [next morning](morning.csv). We included steps 27–33 of the railway fork (`rail`) and steps 20–27 of [two forks of the same story](forks.json), offline (`dark`) and online (`light`). All used real clocks. Builds and models differed. Some runs share earlier entries.
+
+In the [table](methods.csv), `method_id`, `action_id` and `pair_id` give the first successful step in that journal with the same wording, the same action including arguments, or the same action and outcome together. Inherited entries count as history only. Outcome comparisons omit only the two pointers to repeated search results or text. Failures have no IDs.
+
+Of 86 steps with a nonempty method and a following wake, 83 had that method in the next input and three did not. The `method_at_next` column checks the method field only. A blank means there was no eligible method or no next wake. We checked 65 saved inputs and rebuilt 39 for `web` steps 2–40 with the original code. All 39 matched the recorded SHA-256 hashes. The public data leaves out raw inputs. [Recount the steps offline](../scripts/test_first_day.py).
+
+</details>
 
 ### Same journal. Same view of it?
 
