@@ -18,7 +18,7 @@ class Writer(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.calls.append(json.loads(body["messages"][1]["content"]))
         plan = {"aim": "look back", "next": "compare", "minutes": 30,
-                "action": self.server.lookup}
+                "action": self.server.action}
         reply = json.dumps({"choices": [{"finish_reason": "stop",
                                         "message": {"content": json.dumps(plan)}}]}).encode()
         self.send_response(200)
@@ -50,15 +50,19 @@ def check(exe, root):
 
     child, early = "fork 二十", "fork 四"
     with HTTPServer(("127.0.0.1", 0), Writer) as server:
-        server.lookup = lookup
+        server.action = lookup
         server.calls = []
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
-            line = run("--local", "fixture", "--port", str(server.server_port), "--schema",
-                       "--fork-from", "room-19", "--data-dir", child, "--once")
-            alternative = run("--local", "fixture", "--port", str(server.server_port), "--schema",
-                              "--fork-at", "3", "--fork-from", "room-19", "--data-dir", early, "--once")
+            def fork(sample, target, *options):
+                return run("--local", "fixture", "--port", str(server.server_port), "--schema",
+                           "--fork-from", sample, "--data-dir", target, "--once", *options)
+
+            line = fork("room-19", child)
+            alternative = fork("room-19", early, "--fork-at", "3")
+            server.action = draft["plan"]["action"]
+            copy = json.loads(fork("room-25", "two drafts"))
             same = subprocess.run(
                 [exe, "--local", "fixture", "--port", str(server.server_port), "--once",
                  "--fork-from", "room-19", "--fork-at", "3", "--data-dir", "room-19/."],
@@ -68,7 +72,7 @@ def check(exe, root):
         finally:
             server.shutdown()
             worker.join()
-        scene, earlier = server.calls
+        scene, earlier, both = server.calls
 
     assert scene["step"] == 20 and scene["cause"] == "fork" and not scene["web"]
     turn = json.loads(line)
@@ -83,7 +87,15 @@ def check(exe, root):
     assert run("--journal", "--data-dir", early) == "".join(before.splitlines(True)[:3]) + alternative
     assert not (source.parent / "life.sqlite.lock").exists()
     assert source.read_bytes() == original
-    print("Both samples opened. Same lookup missed after step 3 and found step 4 after step 19. Original journal unchanged.")
+    # Returning the older draft verbatim is a new entry, not a revision.
+    assert both["step"] == 26 and both["cause"] == "fork" and both["last"]["step"] == 25
+    assert both["recalled"]["step"] == 4 and both["recalled"]["action"]["text"] == work
+    recent, = both["earlier_works"]
+    assert recent["step"] == 24
+    assert run("--work", "24", "--data-dir", "room-25") == recent["action"]["text"] + "\n"
+    assert copy["outcome"] == {"kind": "written", "same_text_as": 4}
+    assert len(run("--journal", "--data-dir", "room-25").splitlines()) == 25
+    print("Three samples opened. Lookup missed after 3, matched after 19. Both drafts visible after 25.")
 
 
 if __name__ == "__main__":

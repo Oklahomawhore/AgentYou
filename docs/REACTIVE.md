@@ -181,6 +181,10 @@ On a copy we asked for entry 19 by number. The following turn received the old a
 
 After looking for “trace the first breath of a world”, the 0.6.8 process chose to return in 875 minutes. We restarted a copy of those eight entries at 21:06:44 UTC on December 23. At **21:10:06**, exactly on time, the program asked for a decision. Our test service returned HTTP 503 before starting Qwen because free memory fell below our threshold. The program scheduled a retry an hour later.
 
+The next request also got a 503. At **23:15:02**, 296 seconds late, the same 0.6.8 build resumed with both failures in its journal. The writer saw the titles of two pieces, their bodies out of view. It called its new piece *write*. The whole text was “The silence after breath: tracing the first breath of a world.” Its method said `recall`. Its action was `write`.
+
+It left itself a question about the origin of a hum. That exact wording was visible just once in the request, as the aim at [step 6](lookup-history.json). Its proposed 389-minute wait would cross midnight, so the clock set the next wake for 00:00 UTC. We stopped after step 11.
+
 That old journal never had an `aim_step`. On another copy, we replayed the lookup with the 0.6.9 download and returned HTTP 503 on the next request. The lookup pointed to step 7. After the failure the writer still saw the phrase and the error, but the step number was gone.
 
 On the main branch, the miss and its original `aim_step` or `query_step` wait in `before_pause`. The error stays in `last`. In [a test with fixed replies](../crates/yourself-server/src/tests.rs), choosing rest cleared the reference. It takes a separate choice to open the step. A miss without a reference follows the ordinary rule.
@@ -214,6 +218,10 @@ An offline [fork](FORKS.md#english) wrote about shadows at 25° in step 24. In s
 A lookup that opens a piece now keeps up to two earlier pieces beside it in `earlier_works`. These come from adjacent successful lookups and can include the piece written immediately before them. Up to three bodies share a 4,000-character limit, newest lookup first. A repeat of the same step, a piece that no longer fits or a different action ends the list. The host never clips a draft to make it fit. The writer can revise any of the visible editions by step number. System One gets none of the bodies.
 
 In a replay with fixed choices, opening steps 22, 23 and 24 in succession put all 1,628 characters in the next request. The original process never tried that sequence. It asked for step 25, which was a record of a lookup. The host leaves the choice of what to open to the model.
+
+We also [ran a fresh copy](FORKS.md#what-did-it-do-with-both-drafts) through step 27 using [bee5c8b](https://github.com/Oklahomawhore/AgentYou/commit/bee5c8b13bc963d019a445d0b071ba944d16692b). We kept only the first 25 entries. Both requests included all 344 characters from step 4 and 603 from step 24. The service failed on the first. On the second, the model copied step 4.
+
+[Six recorded steps](returns.csv) cover this copy and the [seven-entry fork](#can-it-lose-a-lead-during-an-outage) above. Both used local Qwen2.5 0.5B Instruct Q4_K_M, Ollama 0.40.25, `--schema`, real time, no web, no Jev and no fixed seed. After the failures we preloaded the same weights with memory mapping. The CSV omits a repeated body when `same_text_as` identifies its source. Each entry hash covers the UTF-8 journal line without its trailing newline.
 
 ## What if it keeps looking for a sentence it never wrote?
 

@@ -72,6 +72,16 @@
 
 **25 度那篇在第 24 步。** 三篇原稿分别在第 22、23、24 步。在原来的实验里，它没有把三篇都翻出来。后来我们复制了日记，用测试程序按六种顺序逐篇翻开。旧版翻到第三篇时，只能看到最后一篇的正文。改过以后，六次都能[把三篇放在一起读](REACTIVE.md#can-it-keep-two-pieces-open)，共 1,628 个字符。
 
+### 它拿到两篇全文后做了什么？
+
+我们从断网分身的第 25 步另分出一份。它刚写完 25 度那篇，又按标题翻到了最早写 15 度的稿子。后来那个“对照三篇”的念头还没出现。人换了程序和模型，没告诉它要怎么处理这两篇。
+
+12 月 23 日 22:18:32 UTC，第 26 步的请求里有两篇全文。模型服务在加载时内存不足，程序记下了失败。一小时零 26 秒后，我们用完整副本接着跑。模型能看到两篇，也可以改其中任意一篇。它选择另写一篇。
+
+**标题相同，正文 344 个字符和第 4 步一字不差。** 程序标出 `same_text_as: 4`。它给自己留了 17 分钟。我们在这一步停下。
+
+[从第 25 步接着跑](TRY.md#让它同时看到两篇旧稿) · [第 20 到 25 步原文](room-20-25.jsonl) · [两次请求的结果](returns.csv) · [程序和模型设置](REACTIVE.md#can-it-keep-two-pieces-open)
+
 ### 写下一个数字，等于测过了吗？
 
 **18:53:58 UTC**，两个分身原来都约好了这个时间。一个已经结束观察，只有联网那份醒来。它拿到了刚才那篇 617 个字符的稿子，还能打开十个条目。它写了一篇 712 个字符的稿子，题为 *sand shadow diffusion mechanism*。这回，它给出了一个很具体的判断。
@@ -241,6 +251,16 @@ At **17:53:58 UTC** both chose to come back in an hour. What they wanted to do n
 - The online fork received all 625 characters of its last story. It still had ten articles to choose from. It wrote 617 characters and put **sand, concrete and metal in the title**. It left a question about how the grains of sand might affect a shadow compared with the more uniform surface of concrete.
 
 **The piece about 25° was at step 24.** We took fresh copies and scripted lookups of steps 22, 23 and 24 in all six orders. The old program showed only the last piece in full. With [the change to consecutive lookups](REACTIVE.md#can-it-keep-two-pieces-open), all 1,628 characters of the three pieces were visible together in each order. The live fork never tried this sequence.
+
+### What did it do with both drafts?
+
+We made another copy of the offline journal at step 25. The writer had just finished the 25° piece and looked up the title of its first 15° story. The idea of comparing three stories came later. We changed the build and model and gave the copy no assignment.
+
+At 22:18:32 UTC on December 23, both drafts went into the request for step 26. Our local model service ran low on memory while loading. The journal recorded a failure. We resumed a copy of that journal an hour and 26 seconds later. The model received both pieces and could revise either. It chose to write a separate piece.
+
+**The title and all 344 characters matched step 4.** The program recorded `same_text_as: 4`. The model picked a 17-minute wait. We stopped there.
+
+[Start at that fork](TRY.md#start-with-two-drafts-open) · [Entries 20–25](room-20-25.jsonl) · [Both outcomes](returns.csv) · [Build and model settings](REACTIVE.md#can-it-keep-two-pieces-open)
 
 ### Where did the threshold come from?
 

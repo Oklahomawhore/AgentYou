@@ -160,6 +160,8 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 **它在哪里见过这句话？** 在这七步里，`trace the first breath of a world` 五次出现在目标里，两篇原稿都没写过这句话。有个分身刚醒来就去原稿里找，没找到。用 0.6.9 重放这个查找，结果仍然是 `not_recalled`，旁边多了 `aim_step: 7`。它可以自己决定要不要回去看当时做过什么。[对照目标和原稿](REACTIVE.md#what-a-lookup-leaves-behind)
 
+那份真实的分身继续用 0.6.8 跑。它又醒了两次，本机服务都没能启动模型。第 11 步，模型看到两个旧标题，写了一句话，把两个标题都用上了。它还给自己留了个问题，想知道寂静里的嗡鸣从哪来。这句话在这次输入里只出现过一次，就在第 6 步的目标里。[第 8 到 11 步](returns.csv)
+
 我们用本机 Qwen3 4B 试了两次。一个分身查“寂静中的嗡鸣”，另一个查“从第一次呼吸到第一个光点出现之间的变化”。两次都没找到那一整句，都决定半小时后再回来。两次都没有改动这七步。[两份真实回答](lookup-history.json)在 `sample_check` 里。
 
 半小时后，它们都按时醒了。第一个把“在第一次呼吸之后”添到了原来的查找词里，第二个把上次那句又查了一遍。结果都没找到。它们分别选了 30 分钟和 45 分钟后再来。这两次试验到这里结束。[换个模型会怎样？](https://github.com/Oklahomawhore/AgentYou/issues/32)
@@ -214,6 +216,21 @@ python3 scripts/fork_sample.py room-19
 ```
 
 这两条分身命令都只运行一步。要让第二个继续，去掉 `--fork-from room-19` 和 `--once`，保留 `--web` 和各自的目录。两边的时刻和能看到的内容可能不同。日记相同也不能保证做出同样的选择。
+
+## 让它同时看到两篇旧稿
+
+第 24 步，断网分身写了一篇关于台灯转动 25 度的故事。第 25 步，它按标题找回了第 4 步的稿子。接下来它会拿到两篇全文。它可以改其中一篇，也可以做别的事。
+
+用当前源码编译的程序和支持 [`--schema`](#local-action-schema) 的本机模型。0.6.9 下载包还没有这个样本。第一条命令重建样本，接着可以读两篇稿子。最后一条才让分身选第 26 步。
+
+```sh
+python3 scripts/fork_sample.py room-25
+./target/release/agentyou --work 4 --data-dir room-25
+./target/release/agentyou --work 24 --data-dir room-25
+./target/release/agentyou --local MODEL --port 1234 --schema --fork-from room-25 --data-dir .local/two-drafts --once
+```
+
+`plan.action.revises` 是它选来改写的篇目编号。`outcome.same_text_as` 是程序查到的相同正文。我们[试跑了一次](FORKS.md#它拿到两篇全文后做了什么)。第 26 步服务没有回答，接着走到第 27 步，它把旧稿原封不动又写了一遍。两步都没放回样本。
 
 ## 看实际结果
 
@@ -371,6 +388,8 @@ The first command prints the second piece without a model. The second runs one d
 
 **Where did it see those words?** In these seven steps, `trace the first breath of a world` occurs five times as an aim. Neither story contains it. One fork looked for the phrase and missed. Replaying that lookup in 0.6.9 still gives `not_recalled`. An extra field, `aim_step: 7`, lets the model decide whether to look back at what happened then. [Compare the aim and the drafts](REACTIVE.md#what-a-lookup-leaves-behind)
 
+The original 0.6.8 fork [woke twice without a model response](REACTIVE.md#can-it-lose-a-lead-during-an-outage). At step 11 it saw both titles and wrote a single sentence using them. Its next question came word for word from the aim at step 6.
+
 Two trials with local Qwen3 4B both missed a phrase. One looked for “the hum in the silence”, the other for a transition from breath to light. Both chose to return in half an hour and left the sample untouched. See `sample_check` in [the record](lookup-history.json).
 
 Half an hour later, both processes woke on time. One added “following first breath” to its search. The other tried exactly the same phrase. Both missed again and chose waits of 30 and 45 minutes, respectively. We stopped these two trials there. [Compare the eighth step with other models.](https://github.com/Oklahomawhore/AgentYou/issues/32)
@@ -416,3 +435,18 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/twenty`. To 
 ```
 
 Each fork command runs one step. To continue the online fork, drop `--fork-from room-19` and `--once`, keeping `--web` and the same destination. The two forks may see different times and available information. Even identical histories can lead to different decisions.
+
+### Start with two drafts open
+
+At step 24 the offline fork wrote about tilting the lamp by 25°. At step 25 it found an earlier piece by title. Both drafts go into the next decision. The model can revise either piece or choose another action.
+
+Build the current branch and use a local model with [schema support](#local-action-schema). The 0.6.9 downloads predate this sample. Only the last command calls the model.
+
+```sh
+python3 scripts/fork_sample.py room-25
+./target/release/agentyou --work 4 --data-dir room-25
+./target/release/agentyou --work 24 --data-dir room-25
+./target/release/agentyou --local MODEL --port 1234 --schema --fork-from room-25 --data-dir .local/two-drafts --once
+```
+
+Look for `plan.action.revises` to see which edition the writer chose to change. The program sets `outcome.same_text_as` when a body matches an older piece exactly. [In our run](FORKS.md#what-did-it-do-with-both-drafts) the server failed at step 26. At step 27 the writer copied the earlier draft. Neither step is in the sample.

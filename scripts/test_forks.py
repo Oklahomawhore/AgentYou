@@ -26,6 +26,32 @@ class ForkTest(unittest.TestCase):
         with (DOCS / "fork-choices.csv").open(encoding="utf-8", newline="") as f:
             cls.rows = list(csv.DictReader(f))
 
+    def test_room_25_adds_only_the_six_published_offline_steps(self):
+        turns = self.run_data["sides"]["offline"]["turns"][:6]
+        lines = (DOCS / "room-20-25.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([json.loads(line)["step"] for line in lines], list(range(20, 26)))
+        self.assertEqual([digest(line) for line in lines], [t["entry_sha256"] for t in turns])
+
+    def test_returns_after_service_failures(self):
+        with (DOCS / "returns.csv").open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([r["journal"] for r in rows], ["first-seven"] * 4 + ["room-25"] * 2)
+        self.assertEqual([int(r["step"]) for r in rows], [8, 9, 10, 11, 26, 27])
+        for run in (rows[:4], rows[4:]):
+            self.assertEqual((run[0]["cause"], run[0]["late_seconds"]), ("fork", ""))
+            for previous, current in zip(run, run[1:]):
+                self.assertEqual(stamp(current["utc"]) - stamp(previous["alarm_utc"]),
+                                 timedelta(seconds=int(current["late_seconds"])))
+        for r in (rows[1], rows[2], rows[4]):
+            self.assertEqual((r["error"], r["action"], r["minutes"]), ("HTTP 503", "", ""))
+            self.assertEqual(stamp(r["alarm_utc"]) - stamp(r["utc"]), timedelta(hours=1))
+        breath = json.loads((DOCS / "lookup-history.json").read_bytes())["run"]["turns"]
+        self.assertEqual(rows[3]["aim"], rows[0]["text"])
+        self.assertEqual(rows[3]["next"], breath[5]["plan"]["aim"])
+        room = json.loads((DOCS / "missed-phrase.json").read_bytes())["room"]
+        self.assertEqual((rows[-1]["same_text_as"], rows[-1]["title"]),
+                         ("4", room[3]["plan"]["action"]["title"]))
+
     def test_both_forks_start_at_twenty(self):
         run = self.run_data
         room = json.loads((DOCS / "missed-phrase.json").read_bytes())["room"]
