@@ -3218,6 +3218,9 @@ async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<(
     let dir = tempdir()?;
     let (choice, decisions) = fixture(vec![
         direction("change"),
+        direction("rest"),
+        direction("rest"),
+        direction("rest"),
         json!({}),
         direction("continue"),
         direction("continue"),
@@ -3237,7 +3240,11 @@ async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<(
     let search = tick(&h, &web, &models, 0).await?.unwrap();
     assert_eq!(search.outcome["kind"], "found");
     drafts.try_recv()?;
-    let missed = tick(&h, &web, &models, search.next_at).await?.unwrap();
+    let mut due = search.next_at;
+    for _ in 0..3 {
+        due = tick(&h, &web, &models, due).await?.unwrap().next_at;
+    }
+    let missed = tick(&h, &web, &models, due).await?.unwrap();
     assert!(missed.attention.is_none() && drafts.try_recv().is_err());
     assert_eq!(missed.outcome["kind"], "failed");
     assert_eq!(missed.next_at, missed.at + 3600);
@@ -3257,7 +3264,15 @@ async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<(
     tick(&h, &web, &models, attempt.next_at).await?.unwrap();
     assert!(drafts.try_recv()?.scene().get("before_pause").is_none());
     assert_eq!(visits.try_iter().count(), 2);
-    for call in decisions.try_iter() {
+    let calls: Vec<_> = decisions.try_iter().collect();
+    assert_eq!(calls.len(), 7);
+    assert_eq!(calls[4].body["state"]["recent"][3]["query"], "harbour");
+    assert_eq!(
+        calls[5].body["state"]["before_pause"],
+        json!({"step":1,"query":"harbour","result":"found"})
+    );
+    for (i, call) in calls.iter().enumerate() {
+        assert_eq!(call.body["state"].get("before_pause").is_some(), i == 5);
         assert!(!call.body.to_string().contains("ferry runs"));
     }
     Ok(())
