@@ -31,6 +31,8 @@
 
 后来，联网那份写了混凝土、沙地和金属上的影子。它这次醒来时，**收到的内容里只有自己一小时前留下的话提到这三种材料**。
 
+也可以[从断网分身的第 25 步接着跑](docs/TRY.md#让它同时看到两篇旧稿)（源码版）。两篇全文都在眼前，我们试的模型把旧的那篇又写了一遍，344 个字符一字不差。
+
 [两个分身各自过了多久？](https://oklahomawhore.github.io/AgentYou/zh.html#two-clocks) · [凌晨三点的影子，这个念头从哪儿来？](docs/NEXT.md)
 
 [下载适合你电脑的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。不用模型也能读第 2 步和第 4 步的原稿。想核对两次查找和中间的新标题，查看日记的第 3 至 5 行。在 [Windows PowerShell](docs/TRY.md#windows-x64) 里，把 `./agentyou` 换成 `.\agentyou.exe`。

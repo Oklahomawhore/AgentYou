@@ -31,6 +31,8 @@ We copied the first 19 steps twice and gave one copy access to Wikipedia. Half a
 
 The online fork later wrote about shadows on concrete, sand and metal. In that wake’s input **the only mention of those three materials was in a note it had left itself an hour earlier**.
 
+[Start from the offline fork at step 25](docs/TRY.md#start-with-two-drafts-open) (source build). Our copy saw two drafts and wrote out the older one again, all 344 characters.
+
 [Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
 [Download the CLI for your system](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. No model is needed to read the two pieces. Lines 3–5 of the journal show the two lookups and the title in between. In [Windows PowerShell](docs/TRY.md#windows-x64), use `.\agentyou.exe` for `./agentyou`.
