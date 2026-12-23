@@ -47,6 +47,16 @@ The 0.6.2 release reported a generic format error. The [parser on the main branc
 
 We replayed the rejected response on both builds, then forked each failed journal. Across eight paired seeds per model, the next decisions used the same clock and differed in input only by that explanation. Qwen3 4B retrieved the second piece eight times per build. SmolLM3 3B retrieved the first piece seven times and returned invalid JSON once per build. The more specific error did not improve the success count in these trials.
 
+### A draft that stopped halfway
+
+At 00:01:15 UTC on 23 December, a fork using Qwen2.5 0.5B with Ollama and `--schema` began writing. The server ended its reply after 1,600 output tokens with `finish_reason` set to `length`. No plan, draft or new method entered the journal. The program set a one-hour alarm. A limit on an unfinished response is different from the character limit on a finished piece.
+
+On the main branch, a new failure of this kind records “The model reached a length limit. No action was taken.” Other unrecognized stop reasons still give a generic error. The program leaves existing records alone.
+
+What if Jev chooses rest before the writer sees a failure? At its next attempt the writer sees the most recent outcome in `last` and the earlier step number and reason in `previous_failure`. The same applies if the first model failed to choose. An intervening writer attempt or an interrupted turn ends that deferral. No extra call is made.
+
+We replayed the recorded response locally and checked four schedules with fixed replies. The writer ran on the next wake, after a rest, after a failed first decision, or after two rests with a failed decision in between. In all four schedules the reason reached the first writer request exactly once. The intermediate pauses were simulated. These checks establish what reached the model. Whether it will write a shorter piece remains open.
+
 ### Restricting the format of a local decision
 
 [`--schema`](TRY.md#local-action-schema) changes only the local language model’s `response_format` from `json_object` to `json_schema`. The optional System One model gets the same request as before. If it rests, the language model gets no request. The `[schema]` suffix in the journal records the setting even when that model was skipped.

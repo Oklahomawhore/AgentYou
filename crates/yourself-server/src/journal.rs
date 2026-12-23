@@ -619,6 +619,26 @@ impl Journal {
             scene["method"] = json!({"from_step":source,"hypothesis":hypothesis});
         }
         self.resume_observation(current.step, &mut scene)?;
+        // Only skip turns that demonstrably never reached the writer. A
+        // later attempt or interruption ends the deferral, even on failure.
+        let feedback = self
+            .db
+            .query_row(
+                "SELECT id,entry->>'$.outcome.error' FROM (
+                SELECT id,entry FROM turns WHERE done AND entry->>'$.attention' IS NOT 'rest'
+                    AND (entry->>'$.outcome.kind' IS NOT 'failed'
+                         OR json_type(entry,'$.attention') IS NOT 'null')
+                ORDER BY id DESC LIMIT 1
+             ) WHERE id<? AND entry->>'$.outcome.kind'='failed'
+                 AND entry->>'$.attention' IN ('open','continue','change')
+                 AND json_type(entry,'$.outcome.error')='text'",
+                [current.step - 1],
+                |r| Ok(json!({"step":r.get::<_,i64>(0)?, "error":r.get::<_,String>(1)?})),
+            )
+            .optional()?;
+        if let Some(reason) = feedback {
+            scene["previous_failure"] = reason;
+        }
         // Six titles make older work discoverable even after many turns of
         // reading or rest. These titles alone never supply a body.
         let mut works = self.db.prepare(

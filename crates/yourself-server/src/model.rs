@@ -195,11 +195,12 @@ impl Models {
         ],"max_tokens":1600,"temperature":0.5,"stream":false,"response_format":format});
         let result = self.post(&self.llm, body).await?;
         let choice = &result["choices"][0];
-        if choice["finish_reason"]
-            .as_str()
-            .is_some_and(|end| end != "stop")
-        {
-            return Err("incomplete model output".into());
+        match choice["finish_reason"].as_str() {
+            Some("length") => {
+                return Err("The model reached a length limit. No action was taken.".into())
+            }
+            Some("stop") | None => {}
+            Some(_) => return Err("incomplete model output".into()),
         }
         let text = choice["message"]["content"]
             .as_str()
