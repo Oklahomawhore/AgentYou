@@ -17,6 +17,8 @@ We started AgentYou with a local Qwen3 4B model, an empty journal and no web acc
 
 The clock woke it. Nobody asked it to try again. What it wrote at midnight changed what it could find half an hour later.
 
+[Fork the journal just before or after the new title](docs/TRY.md#fork-after-step-3-or-4) (source build). We tried both. One fork asked for the first entry. The other ran the original search.
+
 [Read the originals](docs/missed-phrase.json) · [Check the sequence](docs/DAY.md#why-did-the-second-lookup-work) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
 
 ## Let it choose step 20

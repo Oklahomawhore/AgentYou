@@ -29,6 +29,8 @@ fn no_daemon_inbox_or_credentials_on_the_default_path() {
         &["--local", "x", "--once", "--system-one", "gate", "0"],
         &["--local", "x", "--once", "--system-one", "", "8009"],
         &["--journal", "--web"],
+        &["--local", "x", "--once", "--fork-at", "1"],
+        &["--journal", "--fork-at", "1"],
         &["--local", "x", "--context", "nonexistent.md"],
         &["--chat", "hello"],
         &["--prompt", "make me a list"],

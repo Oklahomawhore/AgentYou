@@ -96,8 +96,39 @@ fn action_result(t: &Value) -> Value {
 
 impl Journal {
     pub fn open(dir: &Path, origin: Option<&str>, parent: Option<&Path>) -> Result<Self> {
+        Self::open_at(dir, origin, parent, None)
+    }
+
+    /// A fork through step N inherits exactly the completed steps 1..=N.
+    pub fn open_at(
+        dir: &Path,
+        origin: Option<&str>,
+        parent: Option<&Path>,
+        through: Option<i64>,
+    ) -> Result<Self> {
         if origin.is_some() && parent.is_some() {
             return Err("choose a single origin".into());
+        }
+        if let Some(source) = parent {
+            if dir.try_exists()? && dir.canonicalize()? == source.canonicalize()? {
+                return Err("choose a --data-dir separate from --fork-from".into());
+            }
+        }
+        // Validate and copy the same snapshot, even if the parent is still
+        // running. A missing or pending step must not create a shorter fork.
+        let mut source = parent.map(reader).transpose()?;
+        let snapshot = source.as_mut().map(Connection::transaction).transpose()?;
+        if let Some(step) = through {
+            let db = snapshot.as_ref().ok_or("--fork-at requires --fork-from")?;
+            if step < 1
+                || db.query_row(
+                    "SELECT COUNT(*) FROM turns WHERE done AND id BETWEEN 1 AND ?",
+                    [step],
+                    |r| r.get::<_, i64>(0),
+                )? != step
+            {
+                return Err("fork requires a completed history through the requested step".into());
+            }
         }
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
@@ -129,16 +160,13 @@ impl Journal {
             return Err("origin and fork require a fresh journal".into());
         }
         if !exists {
-            if let Some(source) = parent {
-                // A single read transaction sees a stable prefix even while the
-                // parent is between deciding and recording its result.
-                let mut copy = reader(source)?;
-                let snapshot = copy.transaction()?;
+            if let Some(snapshot) = snapshot {
                 let seed: String =
                     snapshot.query_row("SELECT origin FROM point WHERE id=1", [], |r| r.get(0))?;
-                let mut stmt =
-                    snapshot.prepare("SELECT id,at,due,entry FROM turns WHERE done ORDER BY id")?;
-                let mut rows = stmt.query([])?;
+                let mut stmt = snapshot.prepare(
+                    "SELECT id,at,due,entry FROM turns WHERE done AND id BETWEEN 1 AND ? ORDER BY id",
+                )?;
+                let mut rows = stmt.query([through.unwrap_or(i64::MAX)])?;
                 while let Some(row) = rows.next()? {
                     tx.execute(
                         "INSERT INTO turns VALUES(?,?,?,1,?)",

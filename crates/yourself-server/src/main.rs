@@ -15,7 +15,7 @@ use yourself_server::{
 const USAGE: &str = r#"AgentYou · a process with its own journal
 
 Run    agentyou (--local MODEL [--port 1234] [--system-one MODEL PORT] [--schema] | --teamo)
-                [--web] [--once] [--data-dir DIR] [--context FILE | --fork-from DIR]
+                [--web] [--once] [--data-dir DIR] [--context FILE | --fork-from DIR [--fork-at STEP]]
 Read   agentyou (--journal | --work STEP) [--data-dir DIR]
 
 A fresh process needs no task. Leave it running or use --once for one due turn.
@@ -29,6 +29,7 @@ The default directory is .local/life. No HTTP listener or message channel.
 --web   enables public Wikipedia reads, including model-chosen search terms.
 --context copies a short UTF-8 background once. Use only non-sensitive text.
 --fork-from copies the recorded history to a new directory. No model keys.
+--fork-at STEP copies only steps 1 through STEP. The fork chooses STEP + 1.
 --journal prints completed turns as JSON Lines. --work prints one edition.
 Stop with Ctrl+C. Resume with the same directory and no origin flags."#;
 
@@ -74,7 +75,7 @@ async fn run() -> Result<()> {
         return Ok(());
     }
     let mut directory = PathBuf::from(".local/life");
-    let (mut context, mut parent) = (None, None);
+    let (mut context, mut parent, mut fork_at) = (None, None, None);
     let (mut local, mut port, mut system_one) = (None, None, None);
     let mut schema = false;
     let (mut hosted, mut web, mut once) = (false, false, false);
@@ -101,6 +102,7 @@ async fn run() -> Result<()> {
             "--data-dir" => directory = PathBuf::from(value()?),
             "--context" => context = Some(PathBuf::from(value()?)),
             "--fork-from" => parent = Some(PathBuf::from(value()?)),
+            "--fork-at" => fork_at = Some(value()?.parse::<i64>()?),
             "--local" => local = Some(value()?),
             "--port" => port = Some(value()?.parse::<u16>()?),
             "--system-one" => system_one = Some((value()?, value()?.parse::<u16>()?)),
@@ -138,7 +140,7 @@ async fn run() -> Result<()> {
     }
     let world = World::new(web)?;
     let seed = context.as_deref().map(origin).transpose()?;
-    let history = Journal::open(&directory, seed.as_deref(), parent.as_deref())?;
+    let history = Journal::open_at(&directory, seed.as_deref(), parent.as_deref(), fork_at)?;
     let running = async {
         loop {
             if let Some(turn) = tick(&history, &world, &models, now()?).await? {

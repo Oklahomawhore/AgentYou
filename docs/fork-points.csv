@@ -1,0 +1,3 @@
+inherited_through,step,utc,cause,aim,action,argument,outcome,matched_step,requested_minutes,next_utc,prefix_sha256,journal_sha256
+3,4,2026-12-23T22:35:00Z,fork,take a different step on the unfinished thread,recall,1,recalled,1,1440,2026-12-24T00:00:00Z,d9b79a2a997d894cc4095a786507d3231a0a66a5604eb127f187795c30048951,8256c1e95081166759b4576dccc4df5fa2d2cd2152fcab549c3e1e68a58162ca
+4,5,2026-12-23T22:35:55Z,fork,observe how shadows ripple as light angle shifts slowly,find,shadows ripple like ink in water,recalled,4,1440,2026-12-24T00:00:00Z,a941e8bf5915b0c9e1257d814ea1bf883bfe767dc6d21c691ac16051d414a51c,69326663862d01423afc1babd1b2369b4aa88c63497189c3cd90b7602e2496c9
