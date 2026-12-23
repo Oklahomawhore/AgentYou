@@ -19,6 +19,14 @@ impl Request {
         self.body["messages"][0]["content"].as_str().unwrap()
     }
 
+    fn offers(&self, kind: &str) -> bool {
+        self.body["response_format"]["json_schema"]["schema"]["properties"]["action"]["anyOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["properties"]["kind"]["enum"][0] == kind)
+    }
+
     fn scene(&self) -> Value {
         serde_json::from_str(self.body["messages"][1]["content"].as_str().unwrap()).unwrap()
     }
@@ -3869,7 +3877,49 @@ async fn the_schema_follows_visible_work_and_skips_a_resting_gate() -> Result<()
                 json!([null, 2])
             );
         }
-        assert_eq!(actions.as_array().unwrap().len(), 4);
+        assert!(req.offers("recall"));
+        assert_eq!(req.offers("find"), n == 2);
+        assert_eq!(
+            actions.as_array().unwrap().len(),
+            if n == 2 { 4 } else { 3 }
+        );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_schema_waits_for_a_passage_even_after_a_search_hit() -> Result<()> {
+    let root = tempdir()?;
+    let history = Journal::open(root.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"River"}}),
+        completion(json!({"kind":"search","query":"echo"})),
+        json!({"pages":[{"id":8,"title":"Public page","excerpt":"a sound"}]}),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 3, "A reflection of sound."),
+        completion(json!({"kind":"find","text":"reflection"})),
+    ]);
+    let models = Models::local(port, "reader")?.with_schema()?;
+    let world = World::fixture(port);
+    let found = tick(&history, &world, &models, 100).await?.unwrap();
+    assert_eq!(found.outcome["kind"], "found");
+    let read = tick(&history, &world, &models, found.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(read.outcome["kind"], "read");
+    let lookup = tick(&history, &world, &models, read.next_at)
+        .await?
+        .unwrap();
+    assert_eq!(lookup.outcome, json!({"kind":"recalled","step":2}));
+    let requests: Vec<_> = calls
+        .try_iter()
+        .filter(|r| r.line.starts_with("POST "))
+        .collect();
+    assert_eq!(requests.len(), 3);
+    for (i, request) in requests.iter().enumerate() {
+        assert_eq!(request.offers("recall"), i > 0);
+        assert_eq!(request.offers("find"), i == 2);
+        assert_eq!(request.guide().contains(r#""kind":"find""#), i == 2);
     }
     Ok(())
 }

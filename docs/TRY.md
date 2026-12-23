@@ -100,9 +100,9 @@ One Qwen2.5 0.5B run copied the same nine titles seven times and never picked an
 ./agentyou --local MODEL --port 11434 --schema --data-dir .local/shaped --once
 ```
 
-这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
+这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。用当前源码运行时，睡醒后可以按步号回看那次休息。写过东西或读过文章后，才会多出按原文查找的选项。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
 
-On this first offline wake, the choices are writing or resting. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
+On this first offline wake, the choices are writing or resting. With the current source, a rest can be recalled by number. The format offers phrase lookup once the journal holds a piece of writing or a passage it read. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
 
 **第八次醒来，它读了吗？** 我们保留了上面那份抄过九个标题的日记。过了一小时，给副本接回同一个本机模型，用带 `--schema` 的候选程序继续跑。它又搜了“2018 年巽他海峡海啸”。搜索成功，四条结果跟第一步一样。它依然没打开文章。程序包里的 `first-seven` 来自另一次断网写作。
 
