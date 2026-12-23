@@ -137,6 +137,12 @@ On the main branch a miss can include `query_step`. It points to the latest comp
 
 The result stays `not_recalled`. The model can use `recall` with that number to inspect the saved list, even offline or after the search leaves the 16 recent steps. A link alone opens nothing and adds no snippets to the lookup. Existing receipts stay unchanged.
 
+A model searched two stories for the words it used to describe its goal. In a [run from the seven-step sample](https://github.com/Oklahomawhore/AgentYou/issues/32), local Qwen2.5 0.5B on the 0.6.8 Mac download looked for “trace the first breath of a world”. Those words were the entire aim at steps 1, 2, 3, 5 and 7. Neither story contained the phrase. That run stopped with `not_recalled`.
+
+On the main branch the same miss also returns `aim_step: 7`. A separate numbered recall can show what actually happened at step 7. It asked for step 5. We supplied both choices on a copy, using fixed replies. The model made only the original lookup.
+
+`aim_step` points to the latest successful prior plan whose entire aim matches the phrase, including case and spaces. The current attempt cannot match itself. When an earlier search used the same words, the miss can carry both step numbers. A real passage still wins. We checked nine histories. Seven of them supplied 50 phrase lookups to replay. Two found a passage, 48 missed and only this one gained an aim reference. Old receipts stay unchanged.
+
 In a [local test](../crates/yourself-server/src/tests.rs) a piece contained 120 Chinese characters. A lookup used all 120 and one more. The host rejected the plan and waited an hour on the test clock. After a restart a separate 120-character lookup found the piece. The replies were scripted.
 
 A watched revision and the action it prompted share a step. Suppose the process reads “High tide.” and asks to watch that article. A new revision says “Low tide.” and wakes it early. It writes “The moon came out.” A later lookup of either “Low tide.” or “The moon came out.” returns that same step. The next observation distinguishes the article in `recalled.update.article` from the draft in `recalled.action`. “High tide.” still finds the original read.
