@@ -311,6 +311,46 @@ fn interrupted_turn_does_not_replay_or_travel_in_a_fork() -> Result<()> {
 }
 
 #[tokio::test]
+async fn a_fork_can_start_before_a_later_work_without_seeing_it() -> Result<()> {
+    let root = tempdir()?;
+    let source = root.path().join("source");
+    let dest = root.path().join("child");
+    let parent = Journal::open(&source, Some("at the station"), None)?;
+    let (port, calls) = fixture(vec![
+        completion(writing("A", "westbound", None)),
+        completion(writing("B", "eastbound", None)),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "test")?;
+    let offline = World::new(false)?;
+    tick(&parent, &offline, &models, 0).await?;
+    tick(&parent, &offline, &models, 1200).await?;
+    let pending = parent.claim(2400, "test".into(), None)?.unwrap();
+    for limit in [0, -1, pending.step, pending.step + 1] {
+        assert!(Journal::open_at(&dest, None, Some(&source), Some(limit)).is_err());
+        assert!(!dest.exists());
+    }
+
+    let child = Journal::open_at(&dest, None, Some(&source), Some(1))?;
+    assert_eq!(child.entry(1)?, parent.entry(1)?);
+    assert_eq!(child.find("eastbound")?, None);
+    let own = tick(&child, &offline, &models, 2401).await?.unwrap();
+    assert_eq!((own.step, own.cause), (2, "fork"));
+    assert_eq!(own.outcome["kind"], "rested");
+    let scene = calls.try_iter().nth(2).unwrap().scene();
+    assert_eq!(scene["origin"], "at the station");
+    assert_eq!(scene["timing"], json!({"elapsed_seconds":2401}));
+    assert!(!scene.to_string().contains("eastbound"));
+    drop(child);
+    assert!(Journal::open_at(&dest, None, Some(&source), Some(2)).is_err());
+    let reopened = Journal::open(&dest, None, None)?;
+    assert_eq!(reopened.entry(2)?.unwrap()["outcome"], own.outcome);
+    assert_eq!(parent.work(2)?.unwrap(), "eastbound");
+    assert!(parent.entry(pending.step)?.is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;

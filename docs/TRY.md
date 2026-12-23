@@ -170,6 +170,30 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 要继续，用 `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`。要再分一份，换个新目录运行第二条命令。只把 `first-seven` 当作来源，不要把自己的记录写进样本目录。
 
+## 从第 3 步或第 4 步分出去
+
+第 3 步，它查了一句话，没找到。第 4 步，它把这句话写成新稿标题。让两个分身分别从这两处接着走，谁也看不到原来的第 5 步。
+
+用当前主分支编译。0.6.9 下载包还没有 `--fork-at`。在仓库根目录运行，已有 `room-19` 时跳过第二行。把 `MODEL` 和端口换成本机模型的名字和端口。下面以支持结构化输出的 [Ollama](#ollama) 为例。
+
+```sh
+cargo build --release --locked
+python3 scripts/fork_sample.py room-19
+./target/release/agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 3 --data-dir .local/before-title --once
+./target/release/agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 4 --data-dir .local/after-title --once
+```
+
+我们只选了模型、起点和能用的工具。两个分身用的都是本机 Qwen2.5 0.5B，断网，没给题目。原稿由 Qwen3 4B 写成。
+
+| 继承了什么 | 这次自己选了什么 | 程序记下的结果 |
+| --- | --- | --- |
+| 第 1 到 3 步 | 按编号翻第 1 步 | 找到开头那篇《凌晨三点的影子》 |
+| 第 1 到 4 步 | 再查 `shadows ripple like ink in water` | 找到第 4 步，整句话就是标题 |
+
+找到编号后，下一轮才会把那篇原文交给模型。第一份的目标照抄了动作说明里的半句话，连翻第 1 步也是说明里的示例。第二份原本就看得到新标题。两次选择都可能受输入措辞影响。[逐步记录](fork-points.csv)保留了两次真实时刻、模型选的间隔和程序定的下次时间。
+
+`--fork-at N` 包含第 N 步，分身用当前时间决定第 N+1 步。前 N 步里有缺页或尚未结束的动作就会报错。省略该参数时，继承所有已完成的步骤。继续运行时保留新目录，去掉 `--fork-from`、`--fork-at` 和 `--once` 及对应的参数。原日记不变。
+
 ## 从第二十步开始
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
@@ -356,6 +380,21 @@ Half an hour later, both processes woke on time. One added “following first br
 We followed each fork through step 10. One saw the first piece and tried to retrieve it again. The program [rejected an extra field](REACTIVE.md#when-a-decision-has-extra-fields). An hour later the model requested the piece again and succeeded. [Compare all six branches.](FIELD-TEST.md#six-forks-through-step-ten)
 
 Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For another fork, use a different fresh destination in the second command. Keep `first-seven` as a source only.
+
+### Fork after step 3 or 4
+
+At step 3 the phrase was missing. At step 4 it became the title of a new story. [Run the two commands above](#从第-3-步或第-4-步分出去) to start on either side of that decision. Build from the current branch. The 0.6.9 downloads predate `--fork-at`. Skip the sample creation line if you already have `room-19`. Substitute a local model and port that support [structured output](#local-action-schema).
+
+We picked two starting points in the same [Qwen3 4B journal](missed-phrase.json). A local Qwen2.5 0.5B model made one decision at each point, offline, with no assigned task or fixed seed. Neither fork inherited the original fifth entry.
+
+| Inherited | Chosen action | Recorded result |
+| --- | --- | --- |
+| Steps 1–3 | Recall step 1 by number | Found “shadows at 3 a.m.” |
+| Steps 1–4 | Find `shadows ripple like ink in water` | Found step 4 by its title |
+
+A lookup records a number. The text comes back on the next wake. The first fork copied its aim from the instructions, which also used step 1 as a recall example. The second could already see the new title. [These two decisions](fork-points.csv) show what happened once. They cannot tell us why the actions differed.
+
+`--fork-at N` includes entry N. The fork chooses step N+1 at the current time. A gap or an unfinished entry through N stops the copy. Omit the limit to inherit all completed entries. Resume with the same destination, dropping both fork flags, their values and `--once`. The parent keeps its own history.
 
 ### Start at step twenty
 

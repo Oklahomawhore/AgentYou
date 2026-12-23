@@ -48,7 +48,7 @@ def check(exe, root):
     work = draft["plan"]["action"]["text"]
     assert run("--work", "4", "--data-dir", "room-19") == work + "\n"
 
-    child = "fork 二十"
+    child, early = "fork 二十", "fork 四"
     with HTTPServer(("127.0.0.1", 0), Writer) as server:
         server.lookup = lookup
         server.calls = []
@@ -57,17 +57,33 @@ def check(exe, root):
         try:
             line = run("--local", "fixture", "--port", str(server.server_port), "--schema",
                        "--fork-from", "room-19", "--data-dir", child, "--once")
+            alternative = run("--local", "fixture", "--port", str(server.server_port), "--schema",
+                              "--fork-at", "3", "--fork-from", "room-19", "--data-dir", early, "--once")
+            same = subprocess.run(
+                [exe, "--local", "fixture", "--port", str(server.server_port), "--once",
+                 "--fork-from", "room-19", "--fork-at", "3", "--data-dir", "room-19/."],
+                cwd=root, capture_output=True, timeout=10,
+            )
+            assert same.returncode and b"--data-dir" in same.stderr
         finally:
             server.shutdown()
             worker.join()
-        scene, = server.calls
+        scene, earlier = server.calls
 
     assert scene["step"] == 20 and scene["cause"] == "fork" and not scene["web"]
     turn = json.loads(line)
     assert turn["plan"]["action"] == lookup and turn["outcome"] == hit["outcome"]
     assert run("--journal", "--data-dir", child) == before + line
+    # Same lookup, before the original fourth step made the title searchable.
+    assert earlier["step"] == 4 and earlier["cause"] == "fork" and earlier["last"]["step"] == 3
+    assert [w["step"] for w in earlier["works"]] == [2, 1]
+    assert work not in json.dumps(earlier, ensure_ascii=False)
+    assert json.loads(alternative)["plan"]["action"] == lookup
+    assert json.loads(alternative)["outcome"] == miss["outcome"]
+    assert run("--journal", "--data-dir", early) == "".join(before.splitlines(True)[:3]) + alternative
+    assert not (source.parent / "life.sqlite.lock").exists()
     assert source.read_bytes() == original
-    print("Both samples opened. Fork recalled step 4. Original journal unchanged.")
+    print("Both samples opened. Same lookup missed after step 3 and found step 4 after step 19. Original journal unchanged.")
 
 
 if __name__ == "__main__":
