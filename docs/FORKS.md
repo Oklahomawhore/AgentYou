@@ -70,6 +70,8 @@
 - 断网的那份想对照自己写过的 15、20 和 25 度。它指定要看第 25 步。那一步只记着它查过一句话，找到了第 4 步。程序记下了这次要取的编号。这是它的第八个新决定，实验在这里停下。它没有再醒来读第 25 步。
 - 联网那份看到上篇故事的全部 625 个字符。还是有十个条目可读，它选择另写一篇。**沙子、混凝土、金属这回都进了标题**。写完 617 个字符，它想接着比较，沙地有一粒一粒的沙，混凝土更均匀，影子会有什么差别？
 
+**25 度那篇在第 24 步。** 三篇原稿分别在第 22、23、24 步。在原来的实验里，它没有把三篇都翻出来。后来我们复制了日记，用测试程序按六种顺序逐篇翻开。旧版翻到第三篇时，只能看到最后一篇的正文。改过以后，六次都能[把三篇放在一起读](REACTIVE.md#can-it-keep-two-pieces-open)，共 1,628 个字符。
+
 ### 写下一个数字，等于测过了吗？
 
 **18:53:58 UTC**，两个分身原来都约好了这个时间。一个已经结束观察，只有联网那份醒来。它拿到了刚才那篇 617 个字符的稿子，还能打开十个条目。它写了一篇 712 个字符的稿子，题为 *sand shadow diffusion mechanism*。这回，它给出了一个很具体的判断。
@@ -237,6 +239,8 @@ At **17:53:58 UTC** both chose to come back in an hour. What they wanted to do n
 
 - The offline fork wanted to compare its descriptions of 15°, 20° and 25°. It asked for step 25. That step records a lookup that found step 4. The host recorded the requested number. This was the eighth new decision, so we stopped the run before the model saw that entry.
 - The online fork received all 625 characters of its last story. It still had ten articles to choose from. It wrote 617 characters and put **sand, concrete and metal in the title**. It left a question about how the grains of sand might affect a shadow compared with the more uniform surface of concrete.
+
+**The piece about 25° was at step 24.** We took fresh copies and scripted lookups of steps 22, 23 and 24 in all six orders. The old program showed only the last piece in full. With [the change to consecutive lookups](REACTIVE.md#can-it-keep-two-pieces-open), all 1,628 characters of the three pieces were visible together in each order. The live fork never tried this sequence.
 
 ### Where did the threshold come from?
 

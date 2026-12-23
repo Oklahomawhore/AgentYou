@@ -3905,6 +3905,130 @@ async fn local_schema_changes_only_the_response_format_and_keeps_rust_validation
 }
 
 #[tokio::test]
+async fn consecutive_work_lookups_can_be_read_together_and_revised() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let (gate, choices) = fixture(
+        (1..=9)
+            .map(|step| direction(if step == 6 { "rest" } else { "continue" }))
+            .collect(),
+    );
+    let (writer, requests) = fixture(vec![
+        completion(writing("First", "first paragraph", None)),
+        completion(writing("Second", "second paragraph", None)),
+        completion(writing("Third", "third paragraph", None)),
+        completion(json!({"kind":"find","text":"Second"})),
+        completion(json!({"kind":"recall","step":1})),
+        completion(writing("Third", "a new ending", Some(3))),
+        completion(json!({"kind":"rest"})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local_pair(writer, "writer", gate, "gate")?.with_schema()?;
+    let mut at = 0;
+    for _ in 1..=9 {
+        let db = Journal::open(dir.path(), None, None)?;
+        at = tick(&db, &world, &models, at).await?.unwrap().next_at;
+    }
+    let calls: Vec<_> = requests.try_iter().collect();
+    assert_eq!(calls.len(), 8);
+    for req in &calls[..4] {
+        assert!(req.scene().get("earlier_works").is_none());
+    }
+    let two = calls[4].scene();
+    assert_eq!(two["recalled"]["step"], 2);
+    assert_eq!(two["earlier_works"][0]["step"], 3);
+    assert_eq!(two["earlier_works"].as_array().unwrap().len(), 1);
+    let three = calls[5].scene();
+    assert_eq!(three["last"]["step"], 6);
+    assert_eq!(three["recalled"]["step"], 1);
+    assert_eq!(three["earlier_works"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        visible_works(&three).collect::<Vec<_>>(),
+        [
+            (1, "first paragraph"),
+            (2, "second paragraph"),
+            (3, "third paragraph")
+        ]
+    );
+    assert!(calls[5].guide().contains("earlier_works"));
+    let actions =
+        &calls[5].body["response_format"]["json_schema"]["schema"]["properties"]["action"]["anyOf"];
+    assert_eq!(
+        actions[0]["properties"]["revises"]["enum"],
+        json!([null, 1, 2, 3])
+    );
+    for req in &calls[6..] {
+        assert!(req.scene().get("earlier_works").is_none());
+        assert!(!req.guide().contains("earlier_works"));
+    }
+    let db = Journal::open(dir.path(), None, None)?;
+    assert_eq!(db.work(3)?.as_deref(), Some("third paragraph"));
+    assert_eq!(db.work(7)?.as_deref(), Some("a new ending"));
+    assert!(choices
+        .try_iter()
+        .all(|r| !r.body.to_string().contains("paragraph")
+            && r.body["state"].get("earlier_works").is_none()));
+    Ok(())
+}
+
+#[tokio::test]
+async fn consecutive_work_lookups_never_clip_or_cross_a_gap() -> Result<()> {
+    let dir = tempdir()?;
+    let world = World::new(false)?;
+    let db = Journal::open(dir.path(), None, None)?;
+    let open = |step| completion(json!({"kind":"recall","step":step}));
+    let (port, requests) = fixture(vec![
+        completion(writing("Long", &"潮".repeat(3999), None)),
+        completion(writing("Two", "月亮", None)),
+        completion(writing("One", "🌱", None)),
+        open(1),
+        open(2),
+        open(2),
+        open(6),
+        open(3),
+        completion(json!({"kind":"rest"})),
+        open(2),
+        open(3),
+        open(1),
+        open(3),
+        completion(writing("Four", "灯", None)),
+        completion(writing("Five", "窗", None)),
+        open(14),
+        open(2),
+        open(3),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local(port, "writer")?;
+    let mut at = 0;
+    for _ in 1..=19 {
+        at = tick(&db, &world, &models, at).await?.unwrap().next_at;
+    }
+    let calls: Vec<_> = requests.try_iter().map(|req| req.scene()).collect();
+    assert_eq!(calls.len(), 19);
+    let steps = |at: usize| {
+        visible_works(&calls[at - 1])
+            .map(|(step, _)| step)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(steps(5), [1, 3]);
+    assert_eq!(steps(6), [2]); // Two plus Long is over budget.
+    assert_eq!(steps(7), [2]); // Same step twice.
+    assert!(steps(8).is_empty()); // A lookup of a lookup.
+    assert_eq!(steps(9), [3]);
+    assert_eq!(steps(11), [2]); // The rest ended the sequence.
+    assert_eq!(steps(12), [3, 2]);
+    assert_eq!(steps(13), [1, 3]); // No partial copy of Two.
+    assert_eq!(steps(14), [3, 1]); // No second copy of One.
+    assert_eq!(steps(18), [2, 14, 15]);
+    assert_eq!(steps(19), [3, 2, 14]); // The fourth piece left the view.
+    assert_eq!(
+        visible_works(&calls[4]).next().unwrap().1,
+        "潮".repeat(3999)
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn the_schema_follows_visible_work_and_skips_a_resting_gate() -> Result<()> {
     let root = tempdir()?;
     let history = Journal::open(root.path(), None, None)?;
