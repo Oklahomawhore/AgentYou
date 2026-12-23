@@ -31,7 +31,7 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 
 [Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
-[Download a 0.6.8 CLI archive](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. No model is needed to read the two pieces. Lines 3–5 of the journal show the two lookups and the title in between. In [Windows PowerShell](docs/TRY.md#windows-x64), use `.\agentyou.exe` for `./agentyou`.
+[Download the CLI for your system](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. No model is needed to read the two pieces. Lines 3–5 of the journal show the two lookups and the title in between. In [Windows PowerShell](docs/TRY.md#windows-x64), use `.\agentyou.exe` for `./agentyou`.
 
 ```sh
 ./agentyou --work 2 --data-dir room-19
@@ -47,7 +47,7 @@ Start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. Ag
 
 Compare `plan.action` with `outcome` in the output to see what it chose and what happened. Resume with `./agentyou --local MODEL --data-dir .local/twenty`. The sample stays untouched.
 
-[From source or with Wikipedia](docs/TRY.md#start-at-step-twenty) · [The other sample starts at step eight](docs/TRY.md#start-at-step-eight) · [Compare local models](https://github.com/Oklahomawhore/AgentYou/issues/32)
+[From source or with Wikipedia](docs/TRY.md#start-at-step-twenty) · [Read the other journal’s two stories](https://oklahomawhore.github.io/AgentYou/#seven) · [Start at step eight](docs/TRY.md#start-at-step-eight) · [Compare local models](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
 [Eight accelerated wakes](https://oklahomawhore.github.io/AgentYou/) · [Did the order of the stories matter?](docs/FIELD-TEST.md#does-the-order-of-the-stories-matter) · [Six pieces written offline](docs/no-web.json)
 

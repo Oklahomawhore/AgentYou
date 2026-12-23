@@ -31,7 +31,7 @@
 
 [两个分身各自过了多久？](https://oklahomawhore.github.io/AgentYou/zh.html#two-clocks) · [凌晨三点的影子，这个念头从哪儿来？](docs/NEXT.md)
 
-[下载 0.6.8 的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。不用模型也能读第 2 步和第 4 步的原稿。想核对两次查找和中间的新标题，查看日记的第 3 至 5 行。在 [Windows PowerShell](docs/TRY.md#windows-x64) 里，把 `./agentyou` 换成 `.\agentyou.exe`。
+[下载适合你电脑的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。不用模型也能读第 2 步和第 4 步的原稿。想核对两次查找和中间的新标题，查看日记的第 3 至 5 行。在 [Windows PowerShell](docs/TRY.md#windows-x64) 里，把 `./agentyou` 换成 `.\agentyou.exe`。
 
 ```sh
 ./agentyou --work 2 --data-dir room-19
@@ -47,7 +47,7 @@
 
 看输出里的 `plan.action` 和 `outcome`。前者是它选的动作，后者是实际结果。要让它继续，运行 `./agentyou --local MODEL --data-dir .local/twenty`。原来的 19 步留在样本目录里。
 
-[用源码重建这段记忆，或只给一份分身联网](docs/TRY.md#从第二十步开始) · [另一个七步样本](docs/TRY.md#从第八步开始) · [不同模型会怎样接着写？](https://github.com/Oklahomawhore/AgentYou/issues/32)
+[用源码重建这段记忆，或只给一份分身联网](docs/TRY.md#从第二十步开始) · [读另一本日记里的两篇原稿](https://oklahomawhore.github.io/AgentYou/zh.html#seven) · [从第八步开始](docs/TRY.md#从第八步开始) · [不同模型会怎样接着写？](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
 [加速时钟下的八次选择](https://oklahomawhore.github.io/AgentYou/zh.html) · [换一下条目顺序，它还会选同一件事吗？](docs/FIELD-TEST.md#先看见哪条会改变选择吗) · [断网后写下的六篇原稿](docs/no-web.json)
 

@@ -8,10 +8,10 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.8-macos-universal.zip` |
-| `Linux x86_64` | `AgentYou-0.6.8-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.8-linux-arm64.zip` |
-| Windows x64 | `AgentYou-0.6.8-windows-amd64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.9-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.9-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.9-linux-arm64.zip` |
+| Windows x64 | `AgentYou-0.6.9-windows-amd64.zip` |
 
 在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
@@ -41,7 +41,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 In PowerShell, compare the ZIP digest with `SHA256SUMS.txt` from the release. Extract the ZIP and open PowerShell next to `agentyou.exe`. The two commands after extraction work offline without a model.
 
 ```powershell
-Get-FileHash .\AgentYou-0.6.8-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\AgentYou-0.6.9-windows-amd64.zip -Algorithm SHA256
 ```
 
 ```powershell
@@ -60,7 +60,7 @@ Use `.\agentyou.exe` in place of `./agentyou` below, or `.\target\release\agenty
 With Rust installed, use these commands to install the CLI and print its version. Use `agentyou` for `./agentyou` in later examples. Start a model separately. For a public journal, use the ZIPs or rebuild the samples from a checkout.
 
 ```sh
-cargo install --git https://github.com/Oklahomawhore/AgentYou.git --tag v0.6.8 --locked --bin agentyou yourself-server
+cargo install --git https://github.com/Oklahomawhore/AgentYou.git --tag v0.6.9 --locked --bin agentyou yourself-server
 agentyou --version
 ```
 
@@ -100,9 +100,9 @@ One Qwen2.5 0.5B run copied the same nine titles seven times and never picked an
 ./agentyou --local MODEL --port 11434 --schema --data-dir .local/shaped --once
 ```
 
-这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。用当前源码运行时，睡醒后可以按步号回看那次休息。写过东西或读过文章后，才会多出按原文查找的选项。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
+这条命令没开网络读取。新日记里，它可以写一篇东西，也可以休息。它可以按步号回看那次休息。从 0.6.9 起，写过东西或读过文章后，才会多出按原文查找的选项。日记的 `model` 一栏会多出 `[schema]`。如果服务不支持这种格式，去掉 `--schema` 即可。若已经记下一次失败，重启后还要等到下次醒来。[那九个标题里，它想读哪篇？](REACTIVE.md#nine-titles-one-choice)
 
-On this first offline wake, the choices are writing or resting. With the current source, a rest can be recalled by number. The format offers phrase lookup once the journal holds a piece of writing or a passage it read. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
+On this first offline wake, the choices are writing or resting. It can recall a rest by number. As of 0.6.9 the format offers phrase lookup only once it has written a piece or read a passage. The journal marks the configuration with `[schema]` in `model`. If the server rejects the format, omit the flag on restart. The existing alarm still applies. [Which constraints does the program check?](REACTIVE.md#restricting-the-format-of-a-local-decision)
 
 **第八次醒来，它读了吗？** 我们保留了上面那份抄过九个标题的日记。过了一小时，给副本接回同一个本机模型，用带 `--schema` 的候选程序继续跑。它又搜了“2018 年巽他海峡海啸”。搜索成功，四条结果跟第一步一样。它依然没打开文章。程序包里的 `first-seven` 来自另一次断网写作。
 
@@ -146,7 +146,9 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 ## 从第八步开始
 
-0.6.8 的四个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+[直接读两篇原稿](https://oklahomawhore.github.io/AgentYou/zh.html#seven)。展开「原稿 1」和「原稿 2」，就能看到它当时可以查找的文字。不用安装程序。
+
+0.6.9 的四个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -155,6 +157,8 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 ```
 
 第一条命令无需模型就能读原稿。第二条用真实时钟从第八步开始，只做一次决定。最后一条列出继承的七步和新增的一步。看末行的 `step`、`cause` 和 `outcome`。第八步的起因应是 `fork`，结果由这次实际执行决定。模型也可能休息、找不到原文或提交无效动作。
+
+**它在哪里见过这句话？** 在这七步里，`trace the first breath of a world` 五次出现在目标里，两篇原稿都没写过这句话。有个分身刚醒来就去原稿里找，没找到。用 0.6.9 重放这个查找，结果仍然是 `not_recalled`，旁边多了 `aim_step: 7`。它可以自己决定要不要回去看当时做过什么。[对照目标和原稿](REACTIVE.md#what-a-lookup-leaves-behind)
 
 我们用本机 Qwen3 4B 试了两次。一个分身查“寂静中的嗡鸣”，另一个查“从第一次呼吸到第一个光点出现之间的变化”。两次都没找到那一整句，都决定半小时后再回来。两次都没有改动这七步。[两份真实回答](lookup-history.json)在 `sample_check` 里。
 
@@ -170,7 +174,7 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-0.6.8 的四个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
+0.6.9 的四个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -329,7 +333,9 @@ At step 20 the latest 16 steps include 14 consecutive misses for the same phrase
 
 ### Start at step eight
 
-All four 0.6.8 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+[Read both stories without installing anything](https://oklahomawhore.github.io/AgentYou/#seven). Open *Piece 1* and *Piece 2* to see the text the process could search.
+
+All four 0.6.9 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -338,6 +344,8 @@ All four 0.6.8 CLI archives include `first-seven`. It contains the first seven e
 ```
 
 The first command prints the second piece without a model. The second runs one decision using the system clock and a local model. The third lists the seven inherited entries and the new one. Check the last line for step 8, cause `fork` and the actual outcome. The model may rest, miss a lookup or return an invalid action.
+
+**Where did it see those words?** In these seven steps, `trace the first breath of a world` occurs five times as an aim. Neither story contains it. One fork looked for the phrase and missed. Replaying that lookup in 0.6.9 still gives `not_recalled`. An extra field, `aim_step: 7`, lets the model decide whether to look back at what happened then. [Compare the aim and the drafts](REACTIVE.md#what-a-lookup-leaves-behind)
 
 Two trials with local Qwen3 4B both missed a phrase. One looked for “the hum in the silence”, the other for a transition from breath to light. Both chose to return in half an hour and left the sample untouched. See `sample_check` in [the record](lookup-history.json).
 
@@ -353,7 +361,7 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-All four 0.6.8 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
+All four 0.6.9 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
