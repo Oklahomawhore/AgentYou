@@ -21,9 +21,12 @@ cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo run --locked -- --version
+python3 scripts/check_binary.py target/debug/agentyou
 (cd reference && python3 -m unittest discover -s tests -q)
 python3 -m unittest discover -s scripts -q
 ```
+
+The binary check opens both public journals and tests a fork against a fixed local response. With a custom Cargo target directory, pass the path to the binary you built. On Windows, run `python scripts/check_binary.py .\target\debug\agentyou.exe`.
 
 The public field notes are static files. After editing the published observations or layout, rebuild with `node web/app.js` and run `node --test scripts/browser.test.mjs` with Node.js 22+ and Chrome or Chromium. Outside the default macOS location, set `YOURSELF_CHROMIUM` to the browser executable. The generator only reads files checked into the repository.
 
