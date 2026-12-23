@@ -302,6 +302,9 @@ impl Journal {
             scene["while_paused"] = change;
         } else {
             scene["recalled"] = action_result(&older);
+            if older["outcome"]["kind"] == "written" {
+                self.earlier_works(&turn, &older, scene)?;
+            }
             // A numbered recall asks about a past decision. Keep its intent
             // separate from today's purpose and from searchable evidence.
             if turn["plan"]["action"]["kind"] == "recall" {
@@ -330,6 +333,53 @@ impl Journal {
                     }
                 }
             }
+        }
+        Ok(())
+    }
+
+    // Keep what was open just before this lookup. Two earlier pieces and
+    // the requested one share a single body budget. Never clip an edition.
+    fn earlier_works(&self, lookup: &Value, current: &Value, scene: &mut Value) -> Result<()> {
+        let (Some(end), Some(text)) = (
+            lookup["step"].as_i64(),
+            current["plan"]["action"]["text"].as_str(),
+        ) else {
+            return Ok(());
+        };
+        let mut used = text.chars().count();
+        let mut seen = HashSet::from([current["step"].clone()]);
+        let mut works = Vec::new();
+        for id in (1..end).rev().take(2) {
+            let Some(mut prior) = self.entry(id)? else {
+                break;
+            };
+            let opened = prior["outcome"]["kind"] == "recalled";
+            if opened {
+                let Some(step) = prior["outcome"]["step"].as_i64() else {
+                    break;
+                };
+                let Some(work) = self.entry(step)? else { break };
+                prior = work;
+            }
+            if prior["outcome"]["kind"] != "written" || !seen.insert(prior["step"].clone()) {
+                break;
+            }
+            let action = &prior["plan"]["action"];
+            let Some(body) = action["text"].as_str() else {
+                break;
+            };
+            used += body.chars().count();
+            if used > crate::MAX_TEXT {
+                break;
+            }
+            works.push(json!({"step":prior["step"],"action":action,"result":prior["outcome"]}));
+            // Include a piece written immediately before the lookups, then stop.
+            if !opened {
+                break;
+            }
+        }
+        if !works.is_empty() {
+            scene["earlier_works"] = Value::Array(works);
         }
         Ok(())
     }

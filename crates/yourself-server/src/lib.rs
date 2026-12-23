@@ -80,8 +80,9 @@ fn checked_text(field: &str, value: &str, limit: usize) -> Result<bool> {
 fn visible_works(scene: &Value) -> impl Iterator<Item = (i64, &str)> {
     ["last", "recalled", "before_pause"]
         .into_iter()
-        .filter_map(move |key| {
-            let item = &scene[key];
+        .map(move |key| &scene[key])
+        .chain(scene["earlier_works"].as_array().into_iter().flatten())
+        .filter_map(|item| {
             if item["result"]["kind"] != "written" {
                 return None;
             }

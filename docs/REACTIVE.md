@@ -207,6 +207,14 @@ On a copy, we supplied a phrase lookup for the title. It found the second note. 
 
 When a saved work is visible in `last`, `before_pause` or `recalled`, the writer gets a step number if a daily list contained exactly that title. It points to the latest such list at or before the work. Matching uses the stored spelling and case. It cannot establish what inspired the work or whether two identical titles refer to the same thing. Later listings and search results do not count. The field adds no requests or new reading options.
 
+## Can it keep two pieces open?
+
+An offline [fork](FORKS.md#english) wrote about shadows at 25° in step 24. In step 25 it looked up an old title and found step 4. The input for step 26 included the old story in full. For the new piece it saw the title and step number. The writer later left itself a specific question about its own fiction. How did the shadows at 15°, 20° and 25° compare?
+
+A lookup that opens a piece now keeps up to two earlier pieces beside it in `earlier_works`. These come from adjacent successful lookups and can include the piece written immediately before them. Up to three bodies share a 4,000-character limit, newest lookup first. A repeat of the same step, a piece that no longer fits or a different action ends the list. The host never clips a draft to make it fit. The writer can revise any of the visible editions by step number. System One gets none of the bodies.
+
+In a replay with fixed choices, opening steps 22, 23 and 24 in succession put all 1,628 characters in the next request. The original process never tried that sequence. It asked for step 25, which was a record of a lookup. The host leaves the choice of what to open to the model.
+
 ## What if it keeps looking for a sentence it never wrote?
 
 In one offline run it wrote a story about a lamp. At step 4 it gave a piece the title “shadows ripple like ink in water”. Step 5 found it. From steps 6 through 19 it searched for “shadows ripple at 10 degrees” fourteen times. Those words appeared in its plans. They never appeared in any piece. There is no lamp attached to this program.
