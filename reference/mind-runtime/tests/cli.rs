@@ -1,16 +1,15 @@
-use std::{path::PathBuf, process::Command};
+use std::process::Command;
 
 #[test]
 fn replay_is_deterministic_and_never_overwrites_database() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let tmp = tempfile::tempdir().unwrap();
     let db = tmp.path().join("replay.sqlite");
     let run = || {
         Command::new(env!("CARGO_BIN_EXE_mind-runtime"))
-            .current_dir(&root)
-            .args(["replay", "examples/events.jsonl", "--db"])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(["replay", "tests/fixtures/events.jsonl", "--db"])
             .arg(&db)
-            .args(["--guards", "examples/task-updates.json"])
+            .args(["--guards", "tests/fixtures/task-updates.json"])
             .output()
             .unwrap()
     };

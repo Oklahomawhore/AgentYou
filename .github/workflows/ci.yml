@@ -34,7 +34,9 @@ jobs:
           export YOURSELF_CHROMIUM
           test -x "$YOURSELF_CHROMIUM"
           node --test scripts/browser.test.mjs
-      - run: cargo run --locked -p mind-runtime -- replay examples/events.jsonl --db /tmp/yourself-ci.sqlite --guards examples/task-updates.json
+      - name: Replay the archived assistant fixtures offline
+        working-directory: reference/mind-runtime
+        run: cargo run --locked -p mind-runtime -- replay tests/fixtures/events.jsonl --db /tmp/yourself-ci.sqlite --guards tests/fixtures/task-updates.json
 
   windows:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
