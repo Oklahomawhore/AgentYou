@@ -17,6 +17,8 @@ What changed the first model’s choice? We replayed the midnight decision local
 
 [Follow both models](https://oklahomawhore.github.io/AgentYou/#pause) · [Nine wakes including two failed starts](docs/PAUSE.md#english) · [Midnight replay data](docs/midnight.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
 
+We copied the first three entries and switched the copy to a smaller model. It wrote a sentence about wanting to study an earthquake and chose to return in two hours. On waking it had ten articles to choose from. **It opened none and wrote the same 104 characters again.** [What happened when we changed the title in the note?](docs/NOTE.md)
+
 ## In another run it took 26 hours to open the first article
 
 It tried to connect an explosion in Serbia with an old bank robbery in Northern Ireland. Finding no link, it began looking for roads and railways between the two places. It chose to search 24 times on day one. Two hours and 24 minutes later it opened “High-speed rail in Europe” and read the first 960 characters. We copied its journal through that step.
