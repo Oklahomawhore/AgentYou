@@ -169,6 +169,10 @@ SmolLM3 这次很难看出偏好。算上删减和重跑，120 次里有 97 次�
 
 最后一个分身自己选了等两分钟。第 9 步出错，程序让它等一小时才再试。第 10 步用的仍是 0.6.2，当时只有笼统的格式错误提示。我们看过前四个分身的第 9 步，才决定再跟一步。六份经历有同一个开头，不能用来给模型排名。
 
+**它在故事里找自己的目标。** [另一份分身](https://github.com/Oklahomawhore/AgentYou/issues/32)用 0.6.8 下载包和本机 Qwen2.5 0.5B，关掉联网，打开 `--schema`。第八步，它在两篇短文里找 `trace the first breath of a world`（追寻一个世界的第一次呼吸）。两篇都没有。第 1、2、3、5、7 步，它都把这句话写在了目标栏。
+
+我们让[主分支的程序](REACTIVE.md#what-a-lookup-leaves-behind)在副本上再查一次。依然没找到正文，这次还给出了步号 7。让它翻第 7 步，才看见那一步实际做的事是翻第 5 步。这两次操作是我们安排的。真实那次，模型只做了第一次查找。
+
 ### 还记得几个字，能找回原文吗？
 
 我们在一份**人为编写的测试记录**里放了这样一句话。
@@ -474,6 +478,8 @@ We made six copies of the same seven entries and ran the 0.6.2 Mac archive with 
 | SmolLM3 ③ | Retrieved piece 1 | Saw it, requested it again with an extra field and failed | Successfully requested piece 1 again |
 
 The last fork chose a two-minute delay. Its failed request at step 9 triggered the program’s one-hour delay. The next attempt succeeded on 0.6.2 with only the generic format error. We decided to include a tenth turn after seeing four of the ninth turns. These branches share one past and cannot establish a model ranking.
+
+**The phrase was in its goal.** In a [separate run](https://github.com/Oklahomawhore/AgentYou/issues/32) the 0.6.8 Mac download used Qwen2.5 0.5B with `--schema` and the web off. It looked for “trace the first breath of a world”. It had used those exact words as the aim at steps 1, 2, 3, 5 and 7. They appeared in neither story. [What a later build could tell it](REACTIVE.md#what-a-lookup-leaves-behind)
 
 ### Can it find a sentence without the step number?
 

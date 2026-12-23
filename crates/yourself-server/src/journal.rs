@@ -221,19 +221,28 @@ impl Journal {
             .optional()?)
     }
 
-    // A question can be remembered even when no passage contains it.
-    // Match the full query and require that the search actually returned.
-    pub(crate) fn query_step(&self, text: &str) -> Result<Option<i64>> {
-        Ok(self
-            .db
-            .query_row(
-                "SELECT id FROM turns WHERE done
-             AND entry->>'$.outcome.kind' IN ('found','no_matches')
-             AND entry->>'$.plan.action.query'=? ORDER BY id DESC LIMIT 1",
-                [text],
-                |row| row.get(0),
-            )
-            .optional()?)
+    // A question or an aim can explain a miss without turning it into a
+    // passage. Only use earlier completed steps, never the current lookup.
+    pub(crate) fn phrase_miss(&self, text: &str) -> Result<Value> {
+        let (query, aim): (Option<i64>, Option<i64>) = self.db.query_row(
+            "SELECT
+                (SELECT max(id) FROM turns WHERE done
+                 AND entry->>'$.outcome.kind' IN ('found','no_matches')
+                 AND entry->>'$.plan.action.query'=?1),
+                (SELECT max(id) FROM turns WHERE done
+                 AND entry->>'$.outcome.kind' NOT IN ('failed','interrupted','pending')
+                 AND entry->>'$.plan.aim'=?1)",
+            [text],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        let mut miss = json!({"kind":"not_recalled"});
+        if let Some(step) = query {
+            miss["query_step"] = json!(step);
+        }
+        if let Some(step) = aim {
+            miss["aim_step"] = json!(step);
+        }
+        Ok(miss)
     }
 
     // Only a completed decision can use a requested lookup. A rejected plan

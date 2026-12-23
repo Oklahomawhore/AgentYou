@@ -3645,6 +3645,92 @@ async fn a_miss_can_point_to_an_old_question_without_opening_the_answer() -> Res
 }
 
 #[tokio::test]
+async fn finding_an_old_aim_keeps_the_miss_and_allows_a_separate_recall() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let phrase = "trace the first breath of a world";
+    let plan = |action| answer(json!({"aim":phrase,"next":"wait","minutes":5,"action":action}));
+    let find = json!({"kind":"find","text":phrase});
+    let (port, calls) = fixture(vec![
+        plan(writing("first breath", "A point of light emerged.", None)),
+        plan(find.clone()),
+        direction("rest"),
+        direction("continue"),
+        completion(json!({"kind":"recall","step":1})),
+        completion(find),
+        completion(json!({"kind":"recall","step":2})),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let local = Models::local(port, "writer")?.with_schema()?;
+    let pair = Models::fixture(port);
+    let world = World::new(false)?;
+    for model in [&local, &local, &pair, &pair, &local, &local, &local] {
+        tick(&h, &world, model, h.due()?).await?.unwrap();
+    }
+    let first = json!({"kind":"not_recalled","aim_step":1});
+    assert_eq!(h.find(phrase)?, None);
+    assert_eq!(h.entry(2)?.unwrap()["outcome"], first);
+    assert_eq!(
+        h.entry(5)?.unwrap()["outcome"],
+        json!({"kind":"not_recalled","aim_step":2})
+    );
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 8);
+    assert_eq!(calls[4].scene()["before_pause"]["result"], first);
+    assert!(calls[4].scene().get("recalled").is_none());
+    assert_eq!(calls[5].scene()["recalled"]["intent"]["aim"], phrase);
+    assert_eq!(calls[7].scene()["recalled"]["result"], first);
+    for (i, req) in calls.iter().enumerate() {
+        if !matches!(i, 2 | 3) {
+            assert_eq!(req.guide().contains("aim_step"), matches!(i, 4 | 6 | 7));
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_aim_and_a_search_can_share_words_without_becoming_evidence() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let plan = |action| answer(json!({"aim":"Port %_","next":"wait","minutes":5,"action":action}));
+    let find = completion(json!({"kind":"find","text":"Port %_"}));
+    let (port, _calls) = fixture(vec![
+        json!({"tfa":{"pageid":1,"title":"Lake"}}),
+        plan(writing("Map", "Two islands", None)),
+        completion(json!({"kind":"search","query":"Port %_"})),
+        json!({"pages":[]}),
+        plan(json!({"kind":"search","query":"Harbour"})),
+        json!({"error":"unavailable"}),
+        completion(json!({"kind":"find","text":"port %_"})),
+        completion(json!({"kind":"find","text":"Port"})),
+        find.clone(),
+        completion(writing("Note", "The sign says Port %_.", None)),
+        find,
+    ]);
+    let model = Models::local(port, "writer")?;
+    let world = World::fixture(port);
+    for _ in 0..8 {
+        tick(&h, &world, &model, h.due()?).await?.unwrap();
+    }
+    assert_eq!(h.entry(3)?.unwrap()["outcome"]["kind"], "failed");
+    for i in [4, 5] {
+        assert_eq!(
+            h.entry(i)?.unwrap()["outcome"],
+            json!({"kind":"not_recalled"})
+        );
+    }
+    assert_eq!(
+        h.entry(6)?.unwrap()["outcome"],
+        json!({"kind":"not_recalled","query_step":2,"aim_step":1})
+    );
+    assert_eq!(
+        h.entry(8)?.unwrap()["outcome"],
+        json!({"kind":"recalled","step":7})
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_query_link_prefers_the_latest_reply_and_never_displaces_a_passage() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -3683,8 +3769,9 @@ async fn a_query_link_prefers_the_latest_reply_and_never_displaces_a_passage() -
         h.entry(4)?.unwrap()["outcome"],
         json!({"kind":"not_recalled"})
     );
-    assert_eq!(h.query_step("port %_")?, None);
-    assert_eq!(h.query_step("Port %_ ")?, None);
+    for miss in ["port %_", "Port %_ "] {
+        assert_eq!(h.phrase_miss(miss)?, json!({"kind":"not_recalled"}));
+    }
     assert_eq!(
         h.entry(5)?.unwrap()["outcome"],
         json!({"kind":"not_recalled","query_step":2})

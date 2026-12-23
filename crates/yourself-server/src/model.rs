@@ -170,6 +170,9 @@ impl Models {
         if views.iter().any(|v| v["result"]["query_step"].is_number()) {
             instructions.push_str("query_step points to a search you made with those exact words. You can recall that step to see the results. The phrase occurred in your question. No passage matched.\n");
         }
+        if views.iter().any(|v| v["result"]["aim_step"].is_number()) {
+            instructions.push_str("aim_step points to a step where these exact words were your aim. No passage matched. You can recall the step to compare the aim and the outcome.\n");
+        }
         if views.iter().any(|v| v["page_history"].is_object()) {
             instructions.push_str("page_history links page IDs to the latest earlier search_step (a listing) and read_step (a passage from a read or watched edit) before that list. You can recall those steps. The page may have changed.\n");
         }
