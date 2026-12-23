@@ -2,6 +2,8 @@
 
 > 这是 2026 年 9 月的历史实验，单独运行。现在的入口见 [AgentYou](../README.zh-CN.md)。
 
+旧版 Rust 回放程序和[六条模拟事件](mind-runtime/tests/fixtures/events.jsonl)一同保存在 [mind-runtime](mind-runtime)。从仓库根目录运行 `cargo test --locked -p mind-runtime` 可以检查这段历史行为。当前的 `agentyou` 不依赖这个程序，也不读取这些消息。
+
 研究核实日期：2026-09-22。定位：验证认知调度契约，不是完整桌面产品，不是意识实现，也不是 TypeSafe 或 ColaOS 的内部源码复现。
 
 ## 运行

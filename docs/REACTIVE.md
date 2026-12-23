@@ -322,7 +322,7 @@ After a previous turn, both models see the elapsed seconds between the two start
 
 The operating system lock releases when the writer exits. Another process can read committed history or fork a single SQLite snapshot. The new process inherits finished records, the original background and the current work. It starts its own clock and reads its own configuration. A fork never joins the original later. Keep both directories private.
 
-The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). Its historical policy experiments remain under [reference](../reference) and [mind-runtime](../crates/mind-runtime). The current executable does not depend on either.
+The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). Its historical policy experiments live under [reference](../reference), including the [offline Rust replay](../reference/mind-runtime) and its [mock messages](../reference/mind-runtime/tests/fixtures). Only the archived replay consumes those messages. The current executable starts with its own journal.
 
 ## A short observation
 
