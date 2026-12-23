@@ -126,17 +126,22 @@ for (const [file, lang] of [['index.html', 'en'], ['zh.html', 'zh-CN']]) {
   });
 }
 
-test('seven real wakes separate the two failed starts from the first model’s rest', async () => {
-  const { turns, replay } = JSON.parse(await readFile(new URL('pause.json', docs), 'utf8'));
+test('two rests end at different intervals when the UTC day changes', async () => {
+  const { turns, replay, following } = JSON.parse(await readFile(new URL('pause.json', docs), 'utf8'));
+  const all = turns.concat(following);
   for (const file of ['index.html', 'zh.html']) {
     const html = pages[file];
     assert.ok(html.split('</section>')[0].includes('href="#pause"'));
     const section = html.split('<section id="pause"')[1].split('</section>')[0];
     const timeline = section.split('<details>')[0];
-    assert.deepEqual([...timeline.matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]), turns.map(t => t.utc));
-    assert.equal(timeline.match(/class="pass"/g).length, turns.filter(t => t.action === 'search').length);
-    assert.equal(timeline.match(/colspan="2"/g).length, turns.filter(t => t.outcome === 'failed').length);
-    assert.ok(timeline.includes(file === 'index.html' ? 'No call' : '未调用'));
+    assert.deepEqual([...timeline.matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]), all.map(t => t.utc));
+    assert.equal(timeline.match(/class="pass"/g).length, all.filter(t => t.action === 'search').length);
+    assert.equal(timeline.match(/colspan="2"/g).length, all.filter(t => t.outcome === 'failed').length);
+    const [nap, midnight] = following;
+    const rest = timeline.split(nap.utc)[1].split('</tr>')[0];
+    assert.ok(rest.includes(midnight.elapsed_seconds + (file === 'index.html' ? ' s' : ' 秒')));
+    assert.ok(rest.includes(file === 'index.html' ? 'No call' : '未调用'));
+    assert.ok(timeline.split(midnight.utc)[1].split('</tr>')[0].includes(file === 'index.html' ? 'Search 5' : '第 5 次搜索'));
     const scores = section.split('<details>')[1].split('</details>')[0];
     for (const entry of [turns.at(-1), replay]) {
       for (const [key, score] of Object.entries(entry.scores)) {
@@ -144,7 +149,7 @@ test('seven real wakes separate the two failed starts from the first model’s r
         assert.ok(scores.includes(key === entry.attention ? `<strong>${value}</strong>` : `<td>${value}</td>`));
       }
     }
-    for (const f of ['pause.json', 'pause.csv', 'docs/PAUSE.md']) assert.ok(section.includes(f));
+    for (const f of ['pause.json', 'pause.csv', 'midnight.csv', 'docs/PAUSE.md']) assert.ok(section.includes(f));
   }
 });
 

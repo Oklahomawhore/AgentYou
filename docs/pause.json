@@ -157,5 +157,97 @@
     },
     "attention": "change",
     "writer_called": false
-  }
+  },
+  "feeds": [
+    {
+      "step": 1,
+      "utc": "2026-12-22T15:00:14Z",
+      "page_ids": [
+        44889218,
+        85047101,
+        32050951,
+        85051084,
+        59466638,
+        226986
+      ],
+      "also_seen": []
+    },
+    {
+      "step": 9,
+      "utc": "2026-12-23T00:00:00Z",
+      "page_ids": [
+        71870320,
+        85047101,
+        32050951,
+        85051084,
+        12184,
+        29602373
+      ],
+      "also_seen": [
+        85047101,
+        32050951,
+        85051084
+      ]
+    }
+  ],
+  "following": [
+    {
+      "step": 8,
+      "utc": "2026-12-22T23:55:14Z",
+      "next_utc": "2026-12-23T00:00:00Z",
+      "cause": "due",
+      "attention": "rest",
+      "action": null,
+      "outcome": "rested",
+      "scores": {
+        "change": 0.3358490011124835,
+        "continue": 0.24004867959742981,
+        "rest": 0.4241023192900868
+      },
+      "alarm_set_by": "program",
+      "elapsed_seconds": 21600,
+      "alarm_offset_seconds": 0,
+      "writer_requested": false,
+      "feed_step": 1,
+      "purpose_step": 6,
+      "without_day_limit_utc": "2026-12-23T05:55:14Z"
+    },
+    {
+      "step": 9,
+      "utc": "2026-12-23T00:00:00Z",
+      "next_utc": "2026-12-23T00:30:00Z",
+      "cause": "day",
+      "attention": "change",
+      "action": "search",
+      "outcome": "found",
+      "scores": {
+        "change": 0.3546882310842828,
+        "continue": 0.319498299339851,
+        "rest": 0.3258134695758662
+      },
+      "alarm_set_by": "writer",
+      "query": "2018 Sunda Strait tsunami",
+      "next": "search",
+      "minutes": 30,
+      "page_ids": [
+        59466638,
+        177179,
+        58907002,
+        58607155
+      ],
+      "elapsed_seconds": 286,
+      "alarm_offset_seconds": 0,
+      "writer_requested": true,
+      "feed_step": 9,
+      "purpose_step": 6,
+      "read_choices": 10,
+      "before_pause_step": 6,
+      "same_plan_as": 6,
+      "unchanged_result_positions": [
+        1,
+        2,
+        3
+      ]
+    }
+  ]
 }

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const notes = require('../docs/demo/replay.js');
 const dial = require('../docs/demo/day.js');
-const seven = require('../docs/pause.json');
+const pauses = require('../docs/pause.json');
 const report = require('../docs/field-test.json');
 const control = require('../docs/revision-check.json');
 const rail = require('../docs/first-read.json');
@@ -140,12 +140,13 @@ function firstDay({ firstDay: c, split }, zh) {
 }
 
 function pause(c, zh) {
-  const { turns, replay } = seven;
+  const { turns, replay, following } = pauses;
   const clock = at => at.slice(11, 16);
   const wait = minutes => minutes < 60 ? `${minutes} ${c.mins}` : `${minutes / 60} ${c.hours}`;
   let n = 0;
-  const rows = turns.map(t => {
-    const delay = (Date.parse(t.next_utc) - Date.parse(t.utc)) / 60_000;
+  const rows = turns.concat(following).map(t => {
+    const seconds = (Date.parse(t.next_utc) - Date.parse(t.utc)) / 1000;
+    const delay = seconds % 60 ? `${seconds} ${c.seconds}` : wait(seconds / 60);
     let pair;
     if (t.outcome === 'failed') pair = `<td colspan="2">${c.low}</td>`;
     else if (t.attention === 'rest') pair = `<td><strong>${c.rest}</strong></td><td>${c.stopped}</td>`;
@@ -154,7 +155,7 @@ function pause(c, zh) {
       const action = zh ? `第 ${n} 次${c.search}` : `${c.search} ${n}`;
       pair = `<td class="pass">${c.change}</td><td>${action}</td>`;
     }
-    return `<tr><th scope="row"><time datetime="${esc(t.utc)}">${clock(t.utc)}</time></th>${pair}<td>${wait(delay)}</td></tr>`;
+    return `<tr><th scope="row"><time datetime="${esc(t.utc)}">${clock(t.utc)}</time></th>${pair}<td>${delay}</td></tr>`;
   });
   const scores = (t, title, minutes) => {
     const cells = ['change', 'rest', 'continue'].map(key => {
@@ -170,11 +171,12 @@ function pause(c, zh) {
       <p>${c.first}</p>
       <p>${c.second}</p>
       <p>${c.third}</p>
+      <p>${c.midnight}</p>
       <a href="${repo}/blob/master/docs/PAUSE.md${zh ? '' : '#english'}">${c.how} ↗</a>
     </div>
     <div class="branches">
-      <h3 id="seven-wakes">${c.heading} <span>${turns[0].utc.slice(0, 10)}</span></h3>
-      <table aria-labelledby="seven-wakes">
+      <h3 id="pause-wakes">${c.heading} <span>${c.dates}</span></h3>
+      <table aria-labelledby="pause-wakes">
         <thead><tr><th scope="col">UTC</th><th scope="col">Jev-Style</th><th scope="col">Qwen</th><th scope="col">${c.delay}</th></tr></thead>
         <tbody>${rows.join('\n')}</tbody>
       </table>
@@ -187,6 +189,11 @@ function pause(c, zh) {
 ${scores(replay, c.replay, replay.requested_minutes)}</tbody>
         </table>
         <a href="pause.csv">${c.scores} ↗</a>
+      </details>
+      <details>
+        <summary>${c.links}</summary>
+        <p>${c.alternate}</p>
+        <a href="midnight.csv">${c.data} ↗</a>
       </details>
       <a href="pause.json">${c.results} ↗</a>
     </div>
