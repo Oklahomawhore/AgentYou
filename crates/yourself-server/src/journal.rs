@@ -245,10 +245,9 @@ impl Journal {
         Ok(miss)
     }
 
-    // Only a completed decision can use a requested lookup. A rejected plan
-    // or unavailable model leaves it pending. Other observations wait only
-    // while the writer is skipped, whether System One rests or fails to
-    // choose. An interruption is not proof that the writer was skipped.
+    // Hold a lookup's passage or step references until a plan is accepted.
+    // Other observations wait only while the writer is skipped. An
+    // interruption is not proof that the writer was skipped.
     fn resume_observation(&self, step: i64, scene: &mut Value) -> Result<()> {
         let raw: Option<String> = self
             .db
@@ -264,9 +263,11 @@ impl Journal {
                      (entry->>'$.update' IS NOT NULL AND entry->>'$.outcome.kind'='failed'
                       AND json_type(entry,'$.attention')='null') OR
                      (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled')))
-                    AND NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>prior.id
-                                    AND entry->>'$.outcome.kind'='failed'
-                                    AND json_type(entry,'$.attention') IS NOT 'null')
+                    AND ((entry->>'$.outcome.kind'='not_recalled' AND
+                          COALESCE(entry->>'$.outcome.aim_step',entry->>'$.outcome.query_step') IS NOT NULL)
+                         OR NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>prior.id
+                                        AND entry->>'$.outcome.kind'='failed'
+                                        AND json_type(entry,'$.attention') IS NOT 'null'))
                 )",
                 [step - 1],
                 |r| r.get(0),
