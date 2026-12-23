@@ -324,16 +324,38 @@ impl Journal {
         Ok(())
     }
 
-    // Compare page IDs as JSON, not titles or rounded SQLite numbers. These
-    // pointers describe what was known before this list, even during recall.
     pub(crate) fn page_history(&self, view: &mut Value) -> Result<()> {
-        let result = &view["result"];
-        if result["kind"] != "found" {
-            return Ok(());
-        }
         let Some(step) = view["step"].as_i64() else {
             return Ok(());
         };
+        let result = &view["result"];
+        // A title can match a listing without the writer ever opening it.
+        // Stop at the work itself, even when rediscovering it years later.
+        if result["kind"] == "written" {
+            if let Some(title) = view["action"]["title"].as_str() {
+                let prior: Option<i64> = self
+                    .db
+                    .query_row(
+                        "SELECT id FROM turns WHERE done AND id<=? AND EXISTS (
+                         SELECT 1 FROM json_each(entry,'$.sights.pages') p
+                         WHERE p.type='object' AND json_type(p.value,'$.page')='integer'
+                           AND p.value->>'$.title'=?)
+                     ORDER BY id DESC LIMIT 1",
+                        params![step, title],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(listing) = prior {
+                    view["same_title_feed_step"] = json!(listing);
+                }
+            }
+            return Ok(());
+        }
+        if result["kind"] != "found" {
+            return Ok(());
+        }
+        // Compare page IDs as JSON, not titles or rounded SQLite numbers.
+        // These pointers stop before the search, even during recall.
         let mut stmt = self.db.prepare(
             "WITH seen(step,page,source) AS (
                  SELECT t.id, p.value->'$.page', 'search_step'

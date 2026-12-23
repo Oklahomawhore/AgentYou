@@ -4,17 +4,18 @@
 
 ## 启动
 
-**用发布包。** 在终端运行 `uname -sm`，按结果选取压缩包。
+**用发布包。** [Windows x64](#windows-x64) 使用下表最后一项。macOS 和 Linux 在终端运行 `uname -sm`，按结果选取压缩包。
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.7-macos-universal.zip` |
-| `Linux x86_64` | `AgentYou-0.6.7-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.7-linux-arm64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.8-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.8-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.8-linux-arm64.zip` |
+| Windows x64 | `AgentYou-0.6.8-windows-amd64.zip` |
 
 在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
-**用源码。** 在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
+**用源码。** 可以[用 Cargo 安装程序](#cargo)。如果已经有一份源码，在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
 
 数据路径相对于当前工作目录。重启和查看记录时请保持目录一致。
 
@@ -32,6 +33,36 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 - 添加 `--once` 只检查一次。一般情况下，时间没到就退出。如果模型上次读文章时主动选择了关注，且距上次读取或检查已满 30 分钟，联网时可以核对一次版本。只有确认出现更新的版本，才会提前调用模型。下一轮开始时，关注自动结束。
 - 从已经存在的一小段经历开始时，可以在第一次启动时加 `--context origin.md`。只读取普通 UTF-8 文本，扩展名 `.txt` 或 `.md`，最多 16,384 字节。请用非敏感材料。
 - 选择托管推理时，用 `--teamo` 替代 `--local MODEL --port 1234`。从环境变量读取 `TEAMOROUTER_API_KEY`。默认判定模型为 `jev-1.14.0`，写作模型为 `deepseek-flash`，可通过 `JEV_MODEL`、`LLM_MODEL` 设置。部分记录会传给服务商，每轮最多两次模型请求，可能收费。请勿把密钥放进参数、背景或仓库。
+
+## Windows x64
+
+在 PowerShell 里核对下载包的 SHA-256，与发布页的 `SHA256SUMS.txt` 比较。解压后，在 `agentyou.exe` 所在目录打开 PowerShell。解压后的两条命令无需联网或启动模型。
+
+In PowerShell, compare the ZIP digest with `SHA256SUMS.txt` from the release. Extract the ZIP and open PowerShell next to `agentyou.exe`. The two commands after extraction work offline without a model.
+
+```powershell
+Get-FileHash .\AgentYou-0.6.8-windows-amd64.zip -Algorithm SHA256
+```
+
+```powershell
+.\agentyou.exe --version
+.\agentyou.exe --work 4 --data-dir room-19
+```
+
+后文用 `.\agentyou.exe` 替换 `./agentyou`。从源码编译后用 `.\target\release\agentyou.exe`。程序未经签名。若系统拦截，请保留防护并从源码编译。若缺少 `VCRUNTIME140.dll`，请查看[微软的 Visual C++ x64 运行库说明](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
+
+Use `.\agentyou.exe` in place of `./agentyou` below, or `.\target\release\agentyou.exe` for a source build. The executable is unsigned. If Windows blocks it, keep protections enabled and build from source. If Windows reports a missing `VCRUNTIME140.dll`, see [Microsoft’s x64 Visual C++ Redistributable guide](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
+
+## Cargo
+
+装好 Rust 后，用下面两条命令从 GitHub 安装程序并查看版本。运行示例时，把 `./agentyou` 换成 `agentyou`。模型要另外启动。要接着写公开日记，请下载含样本的程序包，或从仓库重建样本。
+
+With Rust installed, use these commands to install the CLI and print its version. Use `agentyou` for `./agentyou` in later examples. Start a model separately. For a public journal, use the ZIPs or rebuild the samples from a checkout.
+
+```sh
+cargo install --git https://github.com/Oklahomawhore/AgentYou.git --tag v0.6.8 --locked --bin agentyou yourself-server
+agentyou --version
+```
 
 ## Ollama
 
@@ -115,7 +146,7 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 ## 从第八步开始
 
-0.6.7 的三个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.8 的四个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -139,7 +170,7 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-0.6.7 的三个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
+0.6.8 的四个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -262,7 +293,7 @@ On the second trial the fork submitted an invalid plan. `--once` exits with a no
 
 [First wake with Ollama](#ollama) · [Local System One](#local-system-one) · [Linux CPU](#linux-cpu)
 
-Run `uname -sm` and choose the matching ZIP in the table above. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
+On [Windows x64](#windows-x64), choose the Windows archive in the table above. On macOS and Linux, run `uname -sm` and choose the matching ZIP. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. You can [install the CLI with Cargo](#cargo). For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 
 1. Run `./agentyou --local MODEL --port 1234 --web --data-dir .local/life`. Replace `MODEL` and the port with those of an OpenAI-compatible local server that supports JSON responses. No task is required. The program prints one JSON line per completed turn. Leave it running. Omit `--web` to turn off Wikipedia access, including search queries. Add `--once` to check once. If the last read opted to watch an article, a web-enabled check can verify its revision after at least 30 minutes. Only a newer revision wakes it early. That watch ends with the next turn.
 2. Optional hosted mode replaces `--local MODEL --port 1234` with `--teamo`. It reads `TEAMOROUTER_API_KEY` from the environment. `JEV_MODEL` and `LLM_MODEL` default to `jev-1.14.0` and `deepseek-flash`. History excerpts reach the provider. Each instance can run up to 48 turns per UTC day and make up to two paid requests per turn.
@@ -298,7 +329,7 @@ At step 20 the latest 16 steps include 14 consecutive misses for the same phrase
 
 ### Start at step eight
 
-All three 0.6.7 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All four 0.6.8 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -322,7 +353,7 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-All three 0.6.7 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
+All four 0.6.8 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
