@@ -106,3 +106,81 @@ class Pause(unittest.TestCase):
             pairs = [(k, (*k[:i], seventh[i], *k[i + 1:])) for k in scores if k[i] == sixth[i]]
             self.assertEqual(len(pairs), 16)
             self.assertEqual(sum(choice(a) != choice(b) for a, b in pairs), count)
+
+    def test_the_next_utc_day_woke_the_process_before_six_hours_elapsed(self):
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        record = json.loads((docs / "pause.json").read_text(encoding="utf-8"))
+        past = record["turns"]
+        rest, day = record["following"]
+        self.assertEqual((rest["step"], day["step"]), (8, 9))
+        self.assertEqual((rest["cause"], day["cause"]), ("due", "day"))
+        self.assertEqual((rest["attention"], day["attention"]), ("rest", "change"))
+        self.assertEqual((rest["writer_requested"], day["writer_requested"]), (False, True))
+
+        def time(value):
+            return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+        for before, wake in [(past[-1], rest), (rest, day)]:
+            self.assertEqual(before["next_utc"], wake["utc"])
+            self.assertEqual(time(wake["utc"]) - time(before["utc"]), timedelta(seconds=wake["elapsed_seconds"]))
+            self.assertEqual(wake["alarm_offset_seconds"], 0)
+            self.assertEqual(wake["purpose_step"], 6)
+        self.assertEqual((rest["elapsed_seconds"], day["elapsed_seconds"]), (21600, 286))
+        self.assertEqual(day["utc"], "2026-12-23T00:00:00Z")
+        self.assertEqual(time(rest["utc"]) + timedelta(hours=6), time(rest["without_day_limit_utc"]))
+        self.assertEqual(time(day["next_utc"]) - time(day["utc"]), timedelta(minutes=30))
+
+        old, new = record["feeds"]
+        self.assertEqual([old["step"], new["step"]], [rest["feed_step"], day["feed_step"]])
+        first, second = old["page_ids"], new["page_ids"]
+        self.assertEqual([len(set(first)), len(set(second))], [6, 6])
+        self.assertEqual([p for p in second if p in first], new["also_seen"])
+        self.assertEqual(len(new["also_seen"]), 3)
+        self.assertIn(59466638, first)
+        self.assertNotIn(59466638, second)
+        prior = past[day["before_pause_step"] - 1]
+        self.assertEqual(day["same_plan_as"], prior["step"])
+        for key in ("action", "query", "minutes", "next"):
+            self.assertEqual(day[key], prior[key])
+        self.assertEqual(day["read_choices"], len(set(second + prior["page_ids"])))
+        self.assertEqual(day["page_ids"], prior["page_ids"][:3] + [58607155])
+        self.assertEqual(day["unchanged_result_positions"], [1, 2, 3])
+
+    def test_midnight_replays_change_one_group_at_a_time(self):
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        early, late = json.loads((docs / "pause.json").read_text(encoding="utf-8"))["following"]
+        with (docs / "midnight.csv").open(encoding="utf-8", newline="") as file:
+            rows = list(csv.DictReader(file))
+        self.assertEqual(len(rows), 36)
+        groups = ("clock_step", "elapsed_seconds", "pages_step", "metadata_step", "history_step")
+        seen = {}
+        for i, r in enumerate(rows, 1):
+            self.assertEqual(int(r["trial"]), i)
+            key = tuple(int(r[k]) for k in groups)
+            scores = {k: float(r[k]) for k in ("change", "rest", "continue")}
+            self.assertAlmostEqual(sum(scores.values()), 1)
+            self.assertEqual(r["choice"], max(scores, key=scores.get))
+            if i <= 32:
+                self.assertFalse(r["repeat_of"])
+                self.assertNotIn(key, seen)
+                seen[key] = scores
+            else:
+                self.assertIn(int(r["repeat_of"]), range(1, 33))
+                first = rows[int(r["repeat_of"]) - 1]
+                self.assertEqual(key, tuple(int(first[k]) for k in groups))
+                self.assertEqual(scores, seen[key])
+
+        a, b = (8, 21600, 8, 8, 8), (9, 286, 9, 9, 9)
+        self.assertEqual(set(seen), set(itertools.product(*zip(a, b))))
+        self.assertEqual((seen[a], seen[b]), (early["scores"], late["scores"]))
+
+        def choice(key):
+            return max(seen[key], key=seen[key].get)
+
+        self.assertEqual(choice((9, 286, 8, 9, 9)), "change")
+        self.assertEqual(choice((9, 21600, 9, 9, 9)), "rest")
+        self.assertEqual(choice((8, 286, 8, 8, 8)), "change")
+        for i, count in enumerate([7, 7, 3, 3, 3]):
+            pairs = [(k, (*k[:i], b[i], *k[i + 1:])) for k in seen if k[i] == a[i]]
+            self.assertEqual(len(pairs), 16)
+            self.assertEqual(sum(choice(x) != choice(y) for x, y in pairs), count)

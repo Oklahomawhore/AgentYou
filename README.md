@@ -4,17 +4,18 @@
 
 **AgentYou is a Rust process that picks its own goals.** You choose the models and what they can access. Each time the process wakes, it chooses one action, records the outcome and sets its next alarm. It has no inbox or assigned task.
 
-## It planned another search. Half an hour later, it stopped.
+## One rest lasted six hours. The next lasted 286 seconds.
 
-We connected two local models, gave AgentYou an empty journal and let it read English Wikipedia. Nobody gave it a question. Jev-Style gets the time, the feed and a short history first. If it picks “continue” or “change”, Qwen chooses the action.
+We connected two local models, gave AgentYou an empty journal and let it read English Wikipedia. Nobody asked it to research a tsunami.
 
-- **15:00 UTC.** Qwen picked the 2018 Sunda Strait tsunami from six links on the daily feed. It searched Wikipedia and got four results. Our test relay skipped the next two model calls because available memory was low.
-- **17:25.** Qwen ran the same search for the fourth time. The same four results came back. It opened none of them. It wrote `search` under `next` and chose to return in 30 minutes.
-- **17:55.** AgentYou woke on time. Jev-Style chose to rest. The program skipped Qwen and set the next alarm for 23:55.
+- **17:25 UTC.** Qwen searched for the 2018 Sunda Strait tsunami for the fourth time. Same four results. It had opened none of them. It wrote `search` under `next` and chose to return in half an hour.
+- **17:55.** Jev-Style, the first model to see each observation, chose rest. The program skipped Qwen and set a six-hour alarm.
+- **23:55:14.** Jev-Style could still see that word, `search`. It chose rest again. The next UTC day was only 286 seconds away, so the program set the alarm for midnight.
+- **00:00.** Three of the six links on the feed had changed. The tsunami was gone. Jev-Style chose to change direction. **Qwen ran the same search a fifth time.** This time the fourth result changed. It opened no article and chose to return in half an hour.
 
-What if it had waited five minutes? We replayed the last decision locally. We kept the current time, feed and memories fixed. We changed the requested and elapsed wait together from 30 minutes to five. **This time Jev-Style chose to change direction.** The replay ended there, before a call to Qwen.
+What changed the first model’s choice? We replayed the midnight decision locally. With yesterday’s six links it still chose to change direction. With today’s links, changing only the elapsed time from 286 seconds to six hours made it choose rest. We stopped each replay before calling Qwen.
 
-[Follow both models](https://oklahomawhore.github.io/AgentYou/#pause) · [Seven wakes and two failures](docs/PAUSE.md#english) · [Scores](docs/pause.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
+[Follow both models](https://oklahomawhore.github.io/AgentYou/#pause) · [Nine wakes including two failed starts](docs/PAUSE.md#english) · [Midnight replay data](docs/midnight.csv) · [Connect two local models](docs/TRY.md#local-system-one) · [Run it](#run-it)
 
 ## In another run it took 26 hours to open the first article
 

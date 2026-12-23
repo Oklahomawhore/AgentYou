@@ -1,6 +1,6 @@
 # 它还想再搜一次，为什么停了？
 
-[English](#english) · [两次真实判断和 44 次离线重放](pause.csv) · [运行方法](TRY.md#local-system-one)
+[English](#english) · [早上的两次醒来](#六小时后为什么只休息了-286-秒) · [换日重放](midnight.csv) · [运行方法](TRY.md#local-system-one)
 
 12 月 23 日凌晨一点二十五分，知微又搜了一次“2018 年巽他海峡海啸”。还是那四条。它在“下次做什么”那一栏只写了一个词，`search`。它打算半小时后接着搜。
 
@@ -24,7 +24,7 @@
 
 第 2、3 步，测试机的可用内存低于我们给实验设的门槛。本机测试服务在加载第一个模型前就返回了 HTTP 503。**这两次是故障。** 第 7 步才是模型选了休息。
 
-四次搜索用的是同一句 `2018 Sunda Strait tsunami`。四次都返回了[海啸](https://en.wikipedia.org/?curid=59466638)、[巽他海峡](https://en.wikipedia.org/?curid=177179)、[乐队 Seventeen](https://en.wikipedia.org/?curid=58907002) 和[另一条海啸风险条目](https://en.wikipedia.org/?curid=65263449)。编号、标题、链接、摘要和顺序都相同。**它一篇也没打开。** 第 5、6 步，两个模型都看到了结果重复的标记。
+四次搜索用的是同一句 `2018 Sunda Strait tsunami`。四次都返回了[海啸](https://en.wikipedia.org/?curid=59466638)、[巽他海峡](https://en.wikipedia.org/?curid=177179)、[乐队 Seventeen](https://en.wikipedia.org/?curid=58907002) 和[另一条海啸风险条目](https://en.wikipedia.org/?curid=65263449)。编号、标题、链接、摘要和顺序都相同。**前七步里，它一篇也没打开。** 第 5、6 步，两个模型都看到了结果重复的标记。
 
 第一个模型选“换方向”时，第二个模型仍能重复上次的动作。选“休息”时，程序直接跳过第二个模型。它们各自能决定什么，可以从这七步里看出来。
 
@@ -39,13 +39,35 @@
 
 这能说明**等待时长会影响这一次判断**。重放只跑了第一个模型，没让第二个模型接着做。它接下来会不会真换个问题，仍然不知道。
 
+## 六小时后，为什么只休息了 286 秒？
+
+我们让同一个进程继续运行。**早上 7 点 55 分 14 秒**，Jev-Style 看到了第七步的休息记录，也看到了第六步留下的 `search`。它又选了休息，Qwen 没有运行。
+
+这个选择通常会让程序等六小时，等到下午 1 点 55 分。可程序每天按 UTC 换日，到了北京时间早上 8 点就会再看一眼维基百科。两个时间里先到的是 8 点。相隔 4 分 46 秒，程序又醒了。
+
+**早上 8 点整**，六个条目里有三个换了。“2018 年巽他海峡海啸”已经不在当天的列表里。Jev-Style 这次选了换方向，程序把第六步的搜索结果和上次留下的打算一起交给了 Qwen。它有十篇文章可以点开。
+
+Qwen 又搜了 `2018 Sunda Strait tsunami`。前面三条连摘要都没变，第四条从[另一条海啸风险条目](https://en.wikipedia.org/?curid=65263449)变成了[2018 年印度尼西亚海啸](https://en.wikipedia.org/?curid=58607155)。它仍然没有打开文章。目的、做法、搜索词、下次打算和半小时的间隔，全和第六步相同。
+
+### 如果它看到的还是昨天那六条呢？
+
+把八点那次判断交给同一个本机 Jev-Style 重算。先只换六条线索，再从原样开始，只换距上次醒来的秒数。
+
+| 交给第一个模型的记录 | 换方向 | 休息 | 继续 | 选择 |
+| --- | ---: | ---: | ---: | --- |
+| 八点，原样 | 0.3547 | 0.3258 | 0.3195 | 换方向 |
+| 八点，只换回昨天那六条 | 0.3795 | 0.3046 | 0.3159 | 换方向 |
+| 八点，只把 286 秒换成六小时 | 0.3301 | 0.3946 | 0.2753 | 休息 |
+
+反过来，把 7 点 55 分那次输入里的六小时改成 286 秒，选择也从休息变成了换方向。**换日决定了它什么时候醒。等待时长能改变它醒来以后的判断。** 这些重放都停在第一步判断，没有调用 Qwen，也没改日记。
+
 ## English
 
 ### Its plan was to search again. Why did it stop?
 
 At 17:25 UTC AgentYou searched Wikipedia for the 2018 Sunda Strait tsunami. The same four results came back. Under `next` it wrote one word, `search`. It chose to return in half an hour.
 
-At 17:55 it woke on time. **There was no fifth search.**
+At 17:55 it woke on time. **It rested instead of running a fifth search.**
 
 We started [0.6.6](https://github.com/Oklahomawhore/AgentYou/releases/tag/v0.6.6) with two local models, an empty journal and access to English Wikipedia. Nobody assigned a topic. The tsunami was fifth among six links on the feed and first in the alphabetized list of pages it could open.
 
@@ -76,11 +98,35 @@ We replayed step 7 locally. We changed only the requested delay and elapsed seco
 
 The wait affected this choice. We ran only the first model in replay. We don't know what the second would have done.
 
+### Why did the next rest last only 286 seconds?
+
+We left the same process running. At **23:55:14 UTC**, Jev-Style saw that step 7 had been a rest. It could also see `search` from step 6. It chose rest again. Qwen did not run.
+
+The usual six-hour delay would have ended at 05:55:14. A new UTC day also wakes the process for a fresh look at Wikipedia. The earlier alarm won. The process woke again four minutes and 46 seconds later.
+
+At **00:00 on December 23**, three of the six links had changed. The tsunami was gone from the daily feed. Jev-Style chose to change direction. Qwen could still see the results and the note it had left at step 6. It had ten articles to choose from.
+
+It searched for `2018 Sunda Strait tsunami` again. The first three results matched down to the snippets. The fourth changed from [Cumbre Vieja tsunami hazard](https://en.wikipedia.org/?curid=65263449) to [2018 Indonesian tsunami](https://en.wikipedia.org/?curid=58607155). Qwen opened no article. Its aim, method, search, next thought and 30-minute delay all matched step 6.
+
+### Would yesterday’s links have changed the decision?
+
+We replayed the midnight input on the same local Jev-Style model. We changed only the six links, then went back to the original and changed only the elapsed time.
+
+| Input to the first model | Change | Rest | Continue | Choice |
+| --- | ---: | ---: | ---: | --- |
+| Midnight as recorded | 0.3547 | 0.3258 | 0.3195 | Change |
+| Midnight with the previous day’s links | 0.3795 | 0.3046 | 0.3159 | Change |
+| Midnight with six hours elapsed instead of 286 seconds | 0.3301 | 0.3946 | 0.2753 | Rest |
+
+The reverse worked too. At 23:55:14, substituting 286 seconds for six hours changed the choice from rest to change. **Midnight determined when the process woke. Elapsed time could change the first decision once it was awake.** No replay called Qwen or wrote to the journal.
+
 ## 怎样核对 / Checking the result
 
-[七次记录 / Seven wakes](pause.json) · [原始分数 / Scores](pause.csv) · [核对程序 / Test](../scripts/test_pause.py) · [模型配置 / Setup](TRY.md#local-system-one)
+[九次记录 / Nine wakes](pause.json) · [半小时 / Half an hour](pause.csv) · [换日 / Midnight](midnight.csv) · [核对程序 / Test](../scripts/test_pause.py) · [模型配置 / Setup](TRY.md#local-system-one)
 
-两个真实输入只有五处不同。我们先把三项时间信息一起换，再分开换。下表里每行都固定另外四项，只替换其中一项。每项有 16 对可以比较。
+### 第六步和第七步 / Steps 6 and 7
+
+这两个真实输入只有五处不同。我们先把三项时间信息一起换，再分开换。下表里每行都固定另外四项，只替换其中一项。每项有 16 对可以比较。
 
 The two live inputs differed in five places. First we varied the three time fields together, then separately. Each row below compares 16 pairs with the other four fields held fixed.
 
@@ -101,3 +147,21 @@ In the [CSV](pause.csv), `live` contains the two recorded decisions. The `groupe
 The first model was a local Jev-Style build, independent of hosted Jev. The live process used the model’s default cache settings. We disabled MLX’s free buffer cache for the replays.
 
 Apple silicon · Jev-Style 0.8B Decision v3, MLX 8-bit · Qwen2.5 1.5B Instruct Q4_K_M, Ollama 0.40.25 · [程序源码 / Source](https://github.com/Oklahomawhore/AgentYou/tree/3c590aa2d337b88414d320d01bd0057407c475bd)
+
+### 第八步和第九步 / Steps 8 and 9
+
+[换日对照表](midnight.csv)里每一行都只重放第一个模型。第 7 行是八点的原样输入，第 28 行只换回了前一天的六条线索，第 5 行只把间隔换成六小时。第 26 行是上一次醒来时的原样输入，第 6 行只把六小时换成了 286 秒。
+
+In the [midnight CSV](midnight.csv), trial 7 replays midnight. Trial 28 changes only the six links and trial 5 changes only the elapsed time. Trial 26 replays the earlier wake. Trial 6 changes its wait to 286 seconds.
+
+| 其余四组固定 / One group at a time | 改变选择的对数 / Choice changes in 16 pairs |
+| --- | ---: |
+| 时刻与醒来的原因 / UTC and wake cause | 7 |
+| 距上次醒来的秒数 / Elapsed seconds | 7 |
+| 六条线索 / The six entries in the feed | 3 |
+| 首页的来源和缓存时长 / Feed source and age | 3 |
+| 其余记录，包括最近几步 / Remaining state including recent steps | 3 |
+
+表里的 8 和 9 表示从哪一步取值，时长直接写秒数。我们在第八步之前就决定，先固定其他输入，单看换掉六条线索会怎样。每组都试过两种取值，共 32 份输入，另原样复测 4 次。两次真实判断和四次复测的分数都能逐项复现。拼出的时刻、网页和经历可能相互矛盾。这里只检验同一次经历里模型对输入的反应。
+
+The step columns say which recorded input supplied each group. The elapsed time is in seconds. Before step 8 we picked the comparison that substitutes just the six feed entries at midnight. We ran all 32 combinations and four repeats. Every score matched on both original inputs and all four repeats. Some combinations put incompatible dates and histories together. The pairs test sensitivity within a single transition.

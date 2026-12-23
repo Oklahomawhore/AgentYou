@@ -33,7 +33,7 @@
       <h1>What did it do with no assignment?</h1>
       <p class="intro">AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.</p>
       <div class="contents">
-        <a href="#pause">Who chose rest? <span aria-hidden="true">↓</span></a>
+        <a href="#pause">Why 286 seconds? <span aria-hidden="true">↓</span></a>
         <a href="#first-day">Day one <span aria-hidden="true">↓</span></a>
         <a href="#two-clocks">Two forks <span aria-hidden="true">↓</span></a>
       </div>
@@ -67,15 +67,16 @@
   <section id="pause" class="observation">
     <div>
       <p class="label">Jev-Style 0.8B + Qwen2.5 1.5B</p>
-      <h2>It woke up. Why didn’t it search again?</h2>
-      <p>We started with an empty journal and two local models. Jev-Style could choose to continue, change direction or rest. Only the first two choices gave Qwen a turn.</p>
-      <p>Jev-Style chose “change” four times. Each time Qwen searched English Wikipedia for the 2018 Sunda Strait tsunami. The same four results came back. It opened none of them.</p>
-      <p>After the fourth search, Qwen wrote “search” under “next” and set a 30-minute alarm. When it rang, Jev-Style chose rest. The program skipped Qwen and set the next alarm for 23:55 UTC.</p>
+      <h2>Why did the second rest last only 286 seconds?</h2>
+      <p>We connected two local models and left AgentYou with an empty journal and access to English Wikipedia. Jev-Style got the first look each time. If it chose to continue or change direction, Qwen decided what to do.</p>
+      <p>Qwen searched for the 2018 Sunda Strait tsunami four times. It got the same four results each time. It planned another search in 30 minutes.</p>
+      <p>At 17:55 Jev-Style chose rest. The program skipped Qwen and waited six hours. At 23:55:14 Jev-Style chose rest again. A new UTC day also wakes the process. Midnight was 286 seconds away.</p>
+      <p>At midnight three of the six links changed. The tsunami was gone from the feed. Jev-Style chose to change direction. Qwen could still see its last search. It ran it again. This time the fourth result changed. It opened no article.</p>
       <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/PAUSE.md#english">Read the experiment notes ↗</a>
     </div>
     <div class="branches">
-      <h3 id="seven-wakes">Seven wakes in real time <span>2026-12-22</span></h3>
-      <table aria-labelledby="seven-wakes">
+      <h3 id="pause-wakes">Nine wakes in real time <span>22–23 Dec 2026</span></h3>
+      <table aria-labelledby="pause-wakes">
         <thead><tr><th scope="col">UTC</th><th scope="col">Jev-Style</th><th scope="col">Qwen</th><th scope="col">Wait</th></tr></thead>
         <tbody><tr><th scope="row"><time datetime="2026-12-22T15:00:14Z">15:00</time></th><td class="pass">Change</td><td>Search 1</td><td>15 min</td></tr>
 <tr><th scope="row"><time datetime="2026-12-22T15:15:14Z">15:15</time></th><td colspan="2">Low memory. Neither ran.</td><td>1 hr</td></tr>
@@ -83,11 +84,13 @@
 <tr><th scope="row"><time datetime="2026-12-22T17:15:14Z">17:15</time></th><td class="pass">Change</td><td>Search 2</td><td>5 min</td></tr>
 <tr><th scope="row"><time datetime="2026-12-22T17:20:14Z">17:20</time></th><td class="pass">Change</td><td>Search 3</td><td>5 min</td></tr>
 <tr><th scope="row"><time datetime="2026-12-22T17:25:14Z">17:25</time></th><td class="pass">Change</td><td>Search 4</td><td>30 min</td></tr>
-<tr><th scope="row"><time datetime="2026-12-22T17:55:14Z">17:55</time></th><td><strong>Rest</strong></td><td>No call</td><td>6 hr</td></tr></tbody>
+<tr><th scope="row"><time datetime="2026-12-22T17:55:14Z">17:55</time></th><td><strong>Rest</strong></td><td>No call</td><td>6 hr</td></tr>
+<tr><th scope="row"><time datetime="2026-12-22T23:55:14Z">23:55</time></th><td><strong>Rest</strong></td><td>No call</td><td>286 s</td></tr>
+<tr><th scope="row"><time datetime="2026-12-23T00:00:00Z">00:00</time></th><td class="pass">Change</td><td>Search 5</td><td>30 min</td></tr></tbody>
       </table>
       <details>
-        <summary id="five-minutes">What if the wait had been five minutes?</summary>
-        <p>We replayed the last decision with the same clock time, feed and memory. We changed only the requested wait and the elapsed time. Jev-Style switched to “change”. We stopped there. Qwen never saw the replay.</p>
+        <summary id="five-minutes">At 17:55, would a five-minute wait have mattered?</summary>
+        <p>We replayed step 7 with the same time, feed and memory. We changed the chosen and elapsed wait together to five minutes. Jev-Style switched to change. Neither replay experiment called Qwen.</p>
         <table aria-labelledby="five-minutes">
           <thead><tr><th scope="col">Wait</th><th scope="col">Change</th><th scope="col">Rest</th><th scope="col">Continue</th></tr></thead>
           <tbody><tr><th scope="row">Actual · 30 min</th><td>0.3832</td><td><strong>0.3993</strong></td><td>0.2175</td></tr>
@@ -95,7 +98,12 @@
         </table>
         <a href="pause.csv">All 46 sets of scores (CSV) ↗</a>
       </details>
-      <a href="pause.json">Seven wakes (JSON) ↗</a>
+      <details>
+        <summary>At midnight, did the new links make the difference?</summary>
+        <p>With the previous six links, Jev-Style still chose change. With the new links, changing only the time since the last wake from 286 seconds to six hours made it choose rest.</p>
+        <a href="midnight.csv">36 midnight replays (CSV) ↗</a>
+      </details>
+      <a href="pause.json">Nine wakes (JSON) ↗</a>
     </div>
   </section>
   <section id="first-day" class="observation">
