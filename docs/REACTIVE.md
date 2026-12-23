@@ -63,7 +63,7 @@ We replayed the recorded response locally and checked four schedules with fixed 
 
 For example, suppose one article has a section called *Aftermath* and the other only offers its introduction. The schema pairs the heading with its article. A reply can also choose a different action. A recall can name a prior step and a revision can name an earlier work whose text is visible now. Return times range from 1 to 1,440 minutes.
 
-A search result has a step number, even when there is no passage to search. In the [note run](NOTE.md#how-the-copy-got-here), the local format offered `find` on steps 8 through 10 although the guide omitted it. The model never chose it on those turns. It wrote its first note at step 10. Both parts of the request offered `find` at step 11. The current source uses the same `has_text` check for both. A numbered `recall` remains available after any recorded step.
+A search result has a step number, even when there is no passage to search. In the [note run](NOTE.md#how-the-copy-got-here), the local format offered `find` on steps 8 through 10 although the guide omitted it. The model never chose it on those turns. It wrote its first note at step 10. Both parts of the request offered `find` at step 11. Version 0.6.9 uses the same `has_text` check for both. A numbered `recall` remains available after any recorded step.
 
 Servers can reject or ignore the format. The program never retries with a second format. It still checks the plan, verifies each title and heading before a read and rejects an unchanged revision. A well-formed response can repeat an old idea or produce an unhelpful work.
 
@@ -141,7 +141,7 @@ The result stays `not_recalled`. The model can use `recall` with that number to 
 
 A model searched two stories for the words it used to describe its goal. In a [run from the seven-step sample](https://github.com/Oklahomawhore/AgentYou/issues/32), local Qwen2.5 0.5B on the 0.6.8 Mac download looked for “trace the first breath of a world”. Those words were the entire aim at steps 1, 2, 3, 5 and 7. Neither story contained the phrase. That run stopped with `not_recalled`.
 
-On the main branch the same miss also returns `aim_step: 7`. A separate numbered recall can show what actually happened at step 7. It asked for step 5. We supplied both choices on a copy, using fixed replies. The model made only the original lookup.
+In 0.6.9 the same miss also returns `aim_step: 7`. A separate numbered recall can show what actually happened at step 7. It asked for step 5. We supplied both choices on a copy, using fixed replies. The model made only the original lookup.
 
 `aim_step` points to the latest successful prior plan whose entire aim matches the phrase, including case and spaces. The current attempt cannot match itself. When an earlier search used the same words, the miss can carry both step numbers. A real passage still wins. We checked nine histories. Seven of them supplied 50 phrase lookups to replay. Two found a passage, 48 missed and only this one gained an aim reference. Old receipts stay unchanged.
 
@@ -181,9 +181,9 @@ With web access, an unambiguous title from that record can be opened by page ID.
 
 ### Where did it see that title?
 
-A [small local model](https://github.com/Oklahomawhore/AgentYou/blob/ff63e24e5c5850596d37869608c1ca8267f9dbe6/docs/NOTE.md) saw “2026 Huining earthquake” in the daily list at step 9. It saved a note with that title at step 10 and wrote the same sentence again at step 11. It never opened the article.
+The [journal of a fork](NOTE.md#how-the-copy-got-here) lists “2026 Huining earthquake” at steps 1, 4 and 9. The fork saved a note with that title at step 10 and wrote the same sentence again at step 11. It never opened the article.
 
-On a copy, we supplied a phrase lookup for the title. It found the second note. The writer could see the sentence and a new field, `same_title_feed_step: 9`. We then supplied a numbered recall of step 9. That brought back the saved list, even offline. Opening the article would take a separate choice and web access. We used fixed replies for these checks. The original process made neither lookup.
+On a copy, we supplied a phrase lookup for the title. It found the second note. The writer could see the sentence and a field added in 0.6.9, `same_title_feed_step: 9`. We then supplied a numbered recall of step 9. That brought back the saved list, even offline. Opening the article would take a separate choice and web access. We used fixed replies for these checks. The original process made neither lookup.
 
 When a saved work is visible in `last`, `before_pause` or `recalled`, the writer gets a step number if a daily list contained exactly that title. It points to the latest such list at or before the work. Matching uses the stored spelling and case. It cannot establish what inspired the work or whether two identical titles refer to the same thing. Later listings and search results do not count. The field adds no requests or new reading options.
 

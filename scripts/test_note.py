@@ -18,7 +18,15 @@ def table(name):
 class Note(unittest.TestCase):
     def test_wakes(self):
         rows = table("note-clock.csv")
-        parent = json.loads((DOCS / "pause.json").read_text(encoding="utf-8"))["turns"]
+        original = json.loads((DOCS / "pause.json").read_text(encoding="utf-8"))
+        parent = original["turns"]
+        feeds = {int(r["step"]): list(map(int, r["feed_page_ids"].split()))
+                 for r in rows if r["feed_page_ids"]}
+        first, second = original["feeds"]
+        self.assertEqual(feeds, {1: first["page_ids"], 4: first["page_ids"], 9: second["page_ids"]})
+        self.assertEqual([pages[3] for pages in feeds.values()], [85051084] * 3)
+        self.assertEqual(rows[7]["alarm_utc"], second["utc"])
+        self.assertEqual((rows[8]["late_seconds"], rows[8]["result"]), ("75", "failed"))
         self.assertEqual([int(r["step"]) for r in rows], list(range(1, 12)))
         for r, p in zip(rows[:3], parent):
             self.assertEqual((r["utc"], r["result"], r["alarm_utc"]),

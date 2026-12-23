@@ -18,7 +18,9 @@ This time it asked for 1,440 minutes. The next UTC day starts sooner, so the rec
 
 - **Steps 1–3.** A [process with an empty journal](PAUSE.md#english) picked the 2018 Sunda Strait tsunami from Wikipedia and got four search results. A memory check stopped the first model from starting on the next two attempts.
 - **Steps 4–8.** We copied those three entries, switched to a single local Qwen2.5 0.5B Instruct Q4_K_M on Ollama and left Wikipedia access on. Two malformed actions and two incomplete replies followed. At step 8 we enabled [structured output](TRY.md#local-action-schema). The model searched for the same tsunami. The same four results came back.
-- **Steps 9–11.** The daily list changed. A draft about the tsunami hit the 1,600-token limit and was discarded. The model could see the failure and picked the earthquake from the new list. It wrote the note above, then repeated it.
+- **Steps 9–11.** The [original](PAUSE.md#english) woke at midnight UTC. The fork woke 75 seconds later. Both recorded the same six pages in the same order. The original searched for the tsunami again. The fork started a draft about it and hit the 1,600-token limit. The program saved no work that turn. The fork wrote the earthquake note on the next turn and repeated it on the turn after that.
+
+**When did the earthquake first appear?** It was already fourth on the list the fork inherited at step 1. It stayed fourth on the fork’s own lists at steps 4 and 9. Three of the six pages changed at midnight. You can follow page `85051084` in the `feed_page_ids` column of the [fork’s journal](note-clock.csv) and compare [the original lists](pause.json). Step 9 is the most recent match. We can’t tell which listing, if any, prompted the note.
 
 ## What if the note named something else?
 
@@ -54,11 +56,13 @@ A [later change](REACTIVE.md#where-did-it-see-that-title) can point a work back 
 
 它这次选了一天后再来。程序按 UTC 换日，实际记下的下次时间是 **12 月 24 日早上 8 点**。这次观察停在第 11 步。
 
-### 前面十步，谁做了什么？
+### 原进程和分身各做了什么？
 
 - **第 1 到 3 步。** [原进程](PAUSE.md)从空白日记开始，自己选了巽他海峡海啸，搜到四条结果。接下来两次内存不足，第一个模型没能启动。
 - **第 4 到 8 步。** 我们复制前三步日记，给分身换成本机 Qwen2.5 0.5B，保留读取英文维基百科的权限。两次回答没写完，两次动作格式不对。第 8 步，人打开了[格式约束](TRY.md#local-action-schema)。模型又选了海啸，搜回同样四条结果。
-- **第 9 到 10 步。** 当天的条目换了。它还在写海啸，到了输出上限，草稿没有保存。下一次它能看到失败记录，挑了列表里的会宁地震，写下页首那句打算。
+- **第 9 到 11 步。** 早上 8 点，[原进程](PAUSE.md)醒了。75 秒后，分身也醒了。两边拿到的六个条目连顺序都一样。原进程又搜了一次海啸。分身动笔写海啸，碰到输出上限，草稿没存下来。下一次它写了关于会宁地震的那句话。再醒来，又写了一遍。
+
+**日记里什么时候出现过“会宁地震”这个标题？** 第 1 步继承来的那张表上，它就排第四。分身在第 4 步和第 9 步又各拿到一张表。换日时六个条目换了三个，会宁地震仍然排第四。在[分身的逐步记录](note-clock.csv)里查 `feed_page_ids` 这一列，能看到三次排在第四的都是 `85051084`，也可以对照[原进程的两张表](pause.json)。第 9 步是最近的一次。哪一次让它动了写笔记的念头，日记里没有答案。
 
 [每一步的时间和结果](note-clock.csv) · [第 11 步之前公开的方案](https://github.com/Oklahomawhore/AgentYou/blob/c11ac597ebd16692542ffbe53e6bf9f212cc2edf/docs/NOTE.md#它会去读自己提到的文章吗)
 
