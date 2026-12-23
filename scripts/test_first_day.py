@@ -20,6 +20,10 @@ class FirstDayTest(unittest.TestCase):
             for row in csv.DictReader(f):
                 cls.runs[row["run"]].append(row)
 
+        with (DOCS / "methods.csv").open(encoding="utf-8", newline="") as f:
+            cls.methods = list(csv.DictReader(f))
+        cls.history = {(r["run"], int(r["step"])): r for r in cls.methods}
+
     def test_clocks(self):
         for name, rows in self.runs.items():
             start = 20 if name == "fork" else 1
@@ -70,6 +74,82 @@ class FirstDayTest(unittest.TestCase):
         self.assertEqual(len({r["first_method"] for r in misses}), 15)
         self.assertEqual(len({r["first_aim"] for r in misses}), 7)
         self.assertEqual(len({r["first_next"] for r in misses}), 9)
+
+    def test_method_rows_match_the_seven_public_histories(self):
+        # The railway fork and the first offline fork both use "fork" in
+        # their original files. Keep their step numbers in separate journals.
+        self.assertEqual(len(self.methods), len(self.history))
+        observations = {}
+
+        def record(run, row):
+            key = run, int(row["step"])
+            self.assertNotIn(key, observations)
+            action = row["action"]
+            observations[key] = (row["utc"], "" if action.startswith("rejected ") else action, row["result"])
+
+        for run, rows in self.runs.items():
+            for row in rows:
+                record(run, row)
+        last = json.loads((DOCS / "first-read.json").read_bytes())["opportunities"][-1]
+        observations["web", last["result_step"]] = (last["result_utc"], "search", "found")
+        observations["web", last["choice_step"]] = (last["choice_utc"], last["action"], last["result"])
+        with (DOCS / "morning.csv").open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                record({"parent": "web", "fork": "rail"}[row["run"]], row)
+        sides = json.loads((DOCS / "forks.json").read_bytes())["sides"]
+        for name, run in [("online", "light"), ("offline", "dark")]:
+            for row in sides[name]["turns"]:
+                record(run, row)
+
+        for (run, step), row in self.history.items():
+            self.assertEqual(observations.pop((run, step)), (row["utc"], row["action"], row["result"]))
+            for field in ("method_id", "action_id", "pair_id"):
+                if not row[field]:
+                    continue
+                first = int(row[field])
+                self.assertTrue(1 <= first <= step)
+                source = run
+                if run == "rail" and first <= 26:
+                    source = "web"
+                elif run in ("fork", "dark", "light") and first <= 19:
+                    source = "room"
+                earlier = self.history[source, first]
+                self.assertEqual(earlier[field], row[field])
+                if field == "pair_id":
+                    self.assertEqual((earlier["action_id"], earlier["result"]), (row["action_id"], row["result"]))
+        self.assertFalse(observations)
+
+    def test_method_at_the_next_wake(self):
+        changes, same, absent = [], [], []
+        visible = 0
+        for (run, step), row in self.history.items():
+            after = self.history.get((run, step + 1))
+            if row["method_id"] and after:
+                self.assertIn(row["method_at_next"], ("present", "absent"))
+                if row["method_at_next"] == "absent":
+                    absent.append((run, step, after["result"]))
+                else:
+                    visible += 1
+            else:
+                self.assertEqual(row["method_at_next"], "")
+            before = self.history.get((run, step - 1))
+            if before and before["method_id"] and row["method_id"]:
+                group = same if before["method_id"] == row["method_id"] else changes
+                group.append((before, row, after))
+
+        self.assertEqual((len(self.history), visible), (111, 83))
+        self.assertEqual(absent, [("fork", 22, "written"), ("fork", 25, "written"), ("fork", 31, "not_recalled")])
+        self.assertEqual((len(changes), len(same)), (65, 19))
+        self.assertEqual(sum(a["action_id"] == b["action_id"] for a, b, _ in changes), 16)
+        self.assertEqual(sum(a["action_id"] != b["action_id"] for a, b, _ in same), 7)
+        self.assertEqual(sum(not c for _, _, c in changes), 6)
+        shown = [(b, c) for _, b, c in changes if b["method_at_next"] == "present"]
+        completed = [(b, c) for b, c in shown if c["result"] != "failed"]
+        self.assertEqual((len(shown), len(completed)), (58, 57))
+        immediate = [(b, c) for b, c in completed if b["action_id"] == c["action_id"]]
+        self.assertEqual(len(immediate), 18)
+        self.assertTrue(all(b["pair_id"] == c["pair_id"] for b, c in immediate))
+        self.assertEqual(sum(int(c["pair_id"]) < int(c["step"]) for _, c in completed), 35)
 
     def test_search_results_and_faults(self):
         web = self.runs["web"]
