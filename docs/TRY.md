@@ -47,6 +47,8 @@ With [Ollama running locally](https://docs.ollama.com/cli), use `ollama ls` and 
 
 There is no prompt. Look for step 1 with cause `birth`. Compare `plan.action` with `outcome`. For a failed turn, check `outcome.error`. To continue, run the same command without `--once`. The process waits quietly until its next wake.
 
+有个分身在第九步写到一半，用完了这次回答的 1,600 个词元。程序没把半篇文章当成作品，也没有替它续写。主分支现在会在这类失败里记下原因。如果接下来 Jev 选了休息，等语言模型再次参与时，还能看到上次失败的步号和原因。[四种时间安排的复核](REACTIVE.md#a-draft-that-stopped-halfway)。
+
 `--local` 把模型请求发到本机的 [OpenAI 兼容接口](https://docs.ollama.com/api/openai-compatibility)。推理在哪里进行取决于模型服务。请选择已下载的本地模型。也可以在启动 Ollama 服务时设置 [`OLLAMA_NO_CLOUD=1`](https://docs.ollama.com/faq) 关闭云端功能。这里没开 `--web`，知微不访问维基百科。
 
 `--local` sends model requests to loopback. To keep inference local too, choose local weights and avoid cloud models. You can [disable Ollama cloud features](https://docs.ollama.com/faq) with `OLLAMA_NO_CLOUD=1` when starting the server. This example leaves Wikipedia off.

@@ -702,6 +702,127 @@ async fn an_oversized_work_leaves_only_the_field_length_and_limit() -> Result<()
 }
 
 #[tokio::test]
+async fn a_length_stop_rejects_even_a_complete_plan_and_keeps_the_reason_after_a_pause(
+) -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let mut limited = completion(writing("discard title", "discard body", None));
+    limited["choices"][0]["finish_reason"] = json!("length");
+    let (port, calls) = fixture(vec![
+        direction("change"),
+        limited,
+        direction("rest"),
+        json!({}),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        direction("rest"),
+        direction("change"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let models = Models::local_pair(port, "writer", port, "gate")?.with_schema()?;
+    let failed = tick(&h, &world, &models, 10).await?.unwrap();
+    assert_eq!(failed.next_at, 3610);
+    let reason = "The model reached a length limit. No action was taken.";
+    assert_eq!(failed.outcome, json!({"kind":"failed","error":reason}));
+    assert!(failed.plan.is_none() && h.work(1)?.is_none());
+    assert!(!h.entry(1)?.unwrap().to_string().contains("discard"));
+    assert!(tick(&h, &world, &models, 3609).await?.is_none());
+    drop(h);
+    let h = Journal::open(dir.path(), None, None)?;
+    for outcome in ["rested", "failed", "rested", "rested", "rested"] {
+        let step = tick(&h, &world, &models, h.due()?).await?.unwrap();
+        assert_eq!(step.outcome["kind"], outcome);
+    }
+    let sent: Vec<_> = calls.try_iter().collect();
+    assert_eq!(sent.len(), 9);
+    let resumed = sent[5].scene();
+    assert_eq!(
+        resumed["previous_failure"],
+        json!({"step":1,"error":reason})
+    );
+    assert_eq!(
+        resumed["last"]["result"]["error"],
+        "System One gave no usable direction"
+    );
+    assert!(sent[8].scene().get("previous_failure").is_none());
+    for (i, request) in sent.iter().enumerate() {
+        let body = request.body.to_string();
+        assert!(!body.contains("discard"));
+        assert_eq!(body.contains(reason), i == 5);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_new_failure_supersedes_feedback_but_cannot_supply_its_own_error_text() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let cut = |reason: &str| json!({"choices":[{"finish_reason":reason,"message":{"content":"partial secret"}}]});
+    let (port, calls) = fixture(vec![
+        cut("length"),
+        cut("private reason"),
+        direction("rest"),
+        direction("change"),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let local = Models::local(port, "writer")?;
+    let gate = Models::local_pair(port, "writer", port, "gate")?;
+    for model in [&local, &local, &gate, &gate] {
+        tick(&h, &world, model, h.due()?).await?.unwrap();
+    }
+    let sent: Vec<_> = calls.try_iter().collect();
+    assert_eq!(sent.len(), 5);
+    let second = sent[1].scene();
+    assert_eq!(second["last"]["result"], h.entry(1)?.unwrap()["outcome"]);
+    assert!(second.get("previous_failure").is_none());
+    let fourth = sent[4].scene();
+    assert_eq!(
+        fourth["previous_failure"],
+        json!({"step":2,"error":"incomplete model output"})
+    );
+    for i in 1..=4 {
+        let entry = h.entry(i)?.unwrap().to_string();
+        assert!(!entry.contains("partial secret") && !entry.contains("private reason"));
+    }
+    assert!(!fourth.to_string().contains("length limit"));
+    Ok(())
+}
+
+#[test]
+fn an_interruption_ends_feedback_even_beyond_the_recent_window() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let mut failed = h.claim(1, "local".into(), None)?.unwrap();
+    failed.attention = Some(Attention::Open);
+    failed.outcome = json!({"kind":"failed","error":"invalid plan JSON"});
+    h.finish(&mut failed, 60)?;
+    for _ in 0..16 {
+        let mut pause = h.claim(h.due()?, "two models".into(), None)?.unwrap();
+        pause.attention = Some(Attention::Rest);
+        pause.outcome = json!({"kind":"rested"});
+        h.finish(&mut pause, 360)?;
+    }
+    let pending = h.claim(h.due()?, "two models".into(), None)?.unwrap();
+    let (scene, _) = h.scene(&pending)?;
+    assert_eq!(
+        scene["previous_failure"],
+        json!({"step":1,"error":"invalid plan JSON"})
+    );
+    assert_eq!(scene["recent_newest_first"][15]["step"], 2);
+    drop(h);
+    let reopened = Journal::open(dir.path(), None, None)?;
+    let next = reopened
+        .claim(reopened.due()?, "local".into(), None)?
+        .unwrap();
+    let (scene, _) = reopened.scene(&next)?;
+    assert_eq!(scene["last"]["result"]["kind"], "interrupted");
+    assert!(scene.get("previous_failure").is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
