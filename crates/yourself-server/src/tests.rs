@@ -1073,6 +1073,43 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
 }
 
 #[tokio::test]
+async fn a_daily_observation_survives_an_interrupted_decision() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![json!({"tfa":{"pageid":87,"title":"Public_page"}})]);
+    let web = World::fixture(port);
+    // Stop while the first model is still deciding, just as Ctrl+C drops tick.
+    let waiting = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let models = Models::fixture(waiting.local_addr()?.port());
+    tokio::select! {
+        accepted = waiting.accept() => { accepted?; }
+        result = tick(&h, &web, &models, 600) => panic!("unexpected completion: {result:?}"),
+    }
+    assert_eq!(calls.try_iter().count(), 1);
+    assert!(h.entry(1)?.is_none());
+    drop(h);
+
+    let h = Journal::open(dir.path(), None, None)?;
+    let first = h.entry(1)?.unwrap();
+    assert_eq!(first["outcome"]["kind"], "interrupted");
+    assert_eq!(first["sights"]["pages"][0]["title"], "Public page");
+    assert!(first["attention"].is_null() && first["plan"].is_null());
+    assert_eq!(h.due()?, 4200);
+    let (port, calls) = fixture(vec![direction("rest")]);
+    let web = World::fixture(port);
+    let models = Models::fixture(port);
+    assert!(tick(&h, &web, &models, 4199).await?.is_none());
+    let turn = tick(&h, &web, &models, 4200).await?.unwrap();
+    assert_eq!(turn.outcome["kind"], "rested");
+    assert!(turn.sights.is_null());
+    let request = calls.try_recv()?;
+    let mut expected = first["sights"].clone();
+    expected["observed_seconds_ago"] = json!(3600);
+    assert_eq!(request.body["state"]["today"], expected);
+    Ok(())
+}
+
+#[tokio::test]
 async fn both_models_can_tell_the_age_of_the_daily_observation() -> Result<()> {
     let dir = tempdir()?;
     let (port, calls) = fixture(vec![

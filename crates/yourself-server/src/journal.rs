@@ -663,9 +663,13 @@ impl Journal {
 
     pub(crate) fn finish(&self, turn: &mut Turn, minutes: u32) -> Result<()> {
         turn.next_at = self.deadline(turn.at, minutes, 0)?;
+        self.save(turn, true)
+    }
+
+    pub(crate) fn save(&self, turn: &Turn, done: bool) -> Result<()> {
         let rows = self.db.execute(
-            "UPDATE turns SET done=1,due=?,entry=? WHERE id=? AND done=0",
-            params![turn.next_at, serde_json::to_string(turn)?, turn.step],
+            "UPDATE turns SET done=?,due=?,entry=? WHERE id=? AND done=0",
+            params![done, turn.next_at, serde_json::to_string(turn)?, turn.step],
         )?;
         if rows != 1 {
             return Err("turn already settled".into());
