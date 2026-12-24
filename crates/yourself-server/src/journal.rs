@@ -17,6 +17,10 @@ const DAILY_LIMIT: i64 = 48;
 const CHECK_INTERVAL: i64 = 30 * 60;
 const FEED_RETRY_AFTER: i64 = 60 * 60;
 
+fn next_midnight(now: i64) -> i64 {
+    now / DAY * DAY + DAY
+}
+
 #[derive(Debug, Serialize)]
 pub struct Turn {
     pub step: i64,
@@ -640,19 +644,24 @@ impl Journal {
     }
 
     fn turns_today(&self, now: i64) -> Result<i64> {
+        // Claims never move backward in time. The newest 48 non-inherited
+        // turns suffice to check the daily limit, even with a pending claim.
         Ok(self.db.query_row(
-            "SELECT COUNT(*) FROM turns WHERE at>=? AND id>(SELECT inherited FROM point)",
-            [now / DAY * DAY],
+            "SELECT COUNT(*) FROM (
+                SELECT at FROM turns WHERE id>(SELECT inherited FROM point)
+                ORDER BY id DESC LIMIT ?2
+             ) WHERE at>=?1",
+            [now / DAY * DAY, DAILY_LIMIT],
             |r| r.get(0),
         )?)
     }
 
     fn deadline(&self, now: i64, minutes: u32, claiming: i64) -> Result<i64> {
-        let today = now / DAY * DAY;
+        let midnight = next_midnight(now);
         Ok(if self.turns_today(now)? + claiming >= DAILY_LIMIT {
-            today + DAY
+            midnight
         } else {
-            (now + i64::from(minutes) * 60).min(today + DAY)
+            (now + i64::from(minutes) * 60).min(midnight)
         })
     }
 
@@ -682,7 +691,11 @@ impl Journal {
             .db
             .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
         let mut scene = json!({"utc":current.time,"step":current.step,
+            "seconds_to_midnight":next_midnight(current.at) - current.at,
             "origin":origin,"today":current.sights,"update":current.update});
+        if current.step >= DAILY_LIMIT && self.turns_today(current.at)? >= DAILY_LIMIT {
+            scene["last_turn_today"] = json!(true);
+        }
         // Keep "birth" in the journal. Models took that label as a writing topic.
         if current.cause != "birth" {
             scene["cause"] = json!(current.cause);

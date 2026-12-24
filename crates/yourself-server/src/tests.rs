@@ -444,6 +444,59 @@ async fn the_first_model_sees_the_alarm_it_would_set_by_resting() -> Result<()> 
     Ok(())
 }
 
+#[tokio::test]
+async fn the_writer_sees_midnight_before_choosing_a_delay() -> Result<()> {
+    let wait =
+        answer(json!({"aim":"pause","next":"listen","minutes":1440,"action":{"kind":"rest"}}));
+    let (port, calls) = fixture(vec![wait; 3]);
+    let writer = Models::local(port, "writer")?.with_schema()?;
+    let world = World::new(false)?;
+    // 22:35 UTC in the fork logs, the last second of a day, and midnight.
+    for (now, remaining) in [(81_300, 5100), (86_399, 1), (86_400, 86_400)] {
+        let dir = tempdir()?;
+        let h = Journal::open(dir.path(), None, None)?;
+        let turn = tick(&h, &world, &writer, now).await?.unwrap();
+        let request = calls.try_recv()?;
+        assert_eq!(request.scene()["seconds_to_midnight"], remaining);
+        assert!(request.guide().contains("seconds_to_midnight"));
+        assert_eq!(turn.plan.unwrap().minutes, 1440);
+        assert_eq!(turn.next_at - now, remaining);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_writer_sees_the_last_turn_today_only_in_its_own_journal() -> Result<()> {
+    let root = tempdir()?;
+    let dir = root.path().join("parent");
+    let h = Journal::open(&dir, None, None)?;
+    for i in 0..47 {
+        let mut turn = h.claim(i * 60, "clock".into(), None)?.unwrap();
+        turn.outcome = json!({"kind":"rested"});
+        h.finish(&mut turn, 1)?;
+    }
+    let (port, calls) = fixture(vec![completion(json!({"kind":"rest"})); 3]);
+    let writer = Models::local(port, "writer")?;
+    let world = World::new(false)?;
+    let last = tick(&h, &world, &writer, h.due()?).await?.unwrap();
+    let fork = Journal::open(&root.path().join("child"), None, Some(&dir))?;
+    let child = tick(&fork, &world, &writer, last.at).await?.unwrap();
+    let next = tick(&h, &world, &writer, last.next_at).await?.unwrap();
+
+    let request = calls.try_recv()?;
+    assert_eq!(request.scene()["last_turn_today"], true);
+    assert_eq!(
+        request.scene()["seconds_to_midnight"],
+        last.next_at - last.at
+    );
+    assert_eq!(last.next_at, 86_400);
+    for turn in [child, next] {
+        assert!(calls.try_recv()?.scene().get("last_turn_today").is_none());
+        assert_eq!(turn.next_at - turn.at, 1200);
+    }
+    Ok(())
+}
+
 #[test]
 fn the_daily_limit_survives_shutdown_and_restarts_at_midnight() -> Result<()> {
     let dir = tempdir()?;
