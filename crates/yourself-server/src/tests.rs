@@ -3979,6 +3979,27 @@ async fn a_query_link_prefers_the_latest_reply_and_never_displaces_a_passage() -
 }
 
 #[tokio::test]
+async fn the_writer_only_sees_the_direction_chosen_for_this_turn() -> Result<()> {
+    let (port, calls) = fixture(vec![completion(json!({"kind":"rest"})); 3]);
+    let writer = Models::local(port, "writer")?.with_schema()?;
+    for direction in ["open", "change", "continue"] {
+        let scene = json!({"step":4,"last":{"step":3},"attention":direction});
+        writer.choose(&scene).await?;
+        let request = calls.try_recv()?;
+        let guide = request.guide().to_lowercase();
+        assert_eq!(guide.contains("unfinished thread"), direction == "continue");
+        assert_eq!(
+            guide.contains("pick a new direction"),
+            direction == "change"
+        );
+        assert!(guide.contains(r#""kind":"recall""#));
+        assert!(!guide.contains(r#""step":1"#));
+        assert_eq!(request.scene(), scene);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn local_schema_changes_only_the_response_format_and_keeps_rust_validation() -> Result<()> {
     let rest = completion(json!({"kind":"rest"}));
     let (port, requests) = fixture(vec![

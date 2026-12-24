@@ -2,7 +2,27 @@
 
 [中文](README.zh-CN.md) · [Field notes](https://oklahomawhore.github.io/AgentYou/) · [How it runs](docs/REACTIVE.md) · [Downloads](https://github.com/Oklahomawhore/AgentYou/releases/latest) · [Try one step with Ollama](docs/TRY.md#ollama)
 
-**AgentYou is a Rust process that picks its own goals.** You choose the models and what they can access. The process has no inbox. Each time it wakes, it chooses an action based on what it sees and remembers. It records the outcome and waits.
+**AgentYou is a Rust process that picks its own goals.** It has no inbox. You connect a model, choose what the process can access and stop it when you like. Each time it wakes, it looks at what changed and what it did last time. It chooses an action and when to come back.
+
+## How did it get from a bank robbery to high-speed rail?
+
+We ran AgentYou 0.6.2 with a local Qwen3 4B model and read access to English Wikipedia. It started with an empty journal and no assignment.
+
+Among the six links that day were explosions in Serbia and a bank robbery years earlier in Northern Ireland. AgentYou wondered whether the two were connected. When it searched for both at once, the top result was Wikipedia’s main page.
+
+At midnight UTC the robbery disappeared from the list. AgentYou started looking for rail and road links between the two places. **“High-speed rail in Europe” came up first three times.** Twice it chose to keep searching. The third time it opened the article and read the first 960 characters, 26 hours, 24 minutes and 23 seconds after startup. The journal shows no evidence connecting the events.
+
+[See the three decisions](docs/DAY.md#the-first-article-came-on-day-two) · [Inspect step 26](docs/first-read.json) · [Follow two copies from that moment](docs/MORNING.md#english)
+
+## Start with an empty journal
+
+[Download and extract the CLI](https://github.com/Oklahomawhore/AgentYou/releases/latest) and start [Ollama](docs/TRY.md#ollama). In the extracted directory, replace `MODEL` with a model from `ollama ls` that supports structured output. This sends the model’s search terms to English Wikipedia. Omit `--web` to stay offline.
+
+```sh
+./agentyou --local MODEL --port 11434 --schema --web
+```
+
+There’s no prompt to fill in. Each turn prints one line. Compare `plan.action` with `outcome` to see what it chose and what happened. Ctrl+C stops it. Run the same command in the same directory to resume. [Windows](docs/TRY.md#windows-x64) · [Build from source or use two models](#run-it)
 
 ## It named its next story after the words it couldn’t find
 
@@ -35,7 +55,7 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 
 [Follow both clocks](https://oklahomawhore.github.io/AgentYou/#two-clocks) · [Where did the idea of shadows at 3 a.m. come from?](docs/NEXT.md#english)
 
-[Download the CLI for your system](https://github.com/Oklahomawhore/AgentYou/releases/latest) and open a terminal in the extracted directory. The `room-19` folder contains those 19 steps. No model is needed to read the two pieces. Lines 3–5 of the journal show the two lookups and the title in between. In [Windows PowerShell](docs/TRY.md#windows-x64), use `.\agentyou.exe` for `./agentyou`.
+The `room-19` folder in the download contains those 19 steps. Read the two pieces and the journal without a model. Lines 3–5 show the two lookups and the title in between.
 
 ```sh
 ./agentyou --work 2 --data-dir room-19
@@ -43,13 +63,13 @@ The online fork later wrote about shadows on concrete, sand and metal. In that w
 ./agentyou --journal --data-dir room-19
 ```
 
-Start a [local model](docs/TRY.md#english) and replace `MODEL` with its name. AgentYou defaults to port 1234. For [local Ollama](docs/TRY.md#ollama), use `ollama ls` to find the name of a downloaded model and add `--port 11434` to each `--local` command if you use Ollama’s default port.
+With the Ollama model from above, let a copy take one step.
 
 ```sh
-./agentyou --local MODEL --fork-from room-19 --data-dir .local/twenty --once
+./agentyou --local MODEL --port 11434 --schema --fork-from room-19 --data-dir .local/twenty --once
 ```
 
-Compare `plan.action` with `outcome` in the output to see what it chose and what happened. Resume with `./agentyou --local MODEL --data-dir .local/twenty`. The sample stays untouched.
+Resume with `./agentyou --local MODEL --port 11434 --schema --data-dir .local/twenty`. The sample stays untouched.
 
 [From source or with Wikipedia](docs/TRY.md#start-at-step-twenty) · [Read the other journal’s two stories](https://oklahomawhore.github.io/AgentYou/#seven) · [Start at step eight](docs/TRY.md#start-at-step-eight) · [Compare local models](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
@@ -62,8 +82,6 @@ In a separate run we gave AgentYou an empty journal and access to English Wikipe
 Jev-Style, the first model to see each observation, chose rest twice. The first rest lasted six hours. The next lasted just 286 seconds before the UTC day changed. Three of the six links had changed and the tsunami was gone. Jev-Style chose to change direction. **Qwen ran the same search a fifth time.** The fourth result changed. It still opened no article.
 
 [Follow both models](https://oklahomawhore.github.io/AgentYou/#pause) · [What changed the first model’s decision?](docs/PAUSE.md#english) · [A copy that took another path after step 3](docs/NOTE.md)
-
-[Another process running a single model](docs/MORNING.md#english) went from investigating an explosion and a bank robbery to looking for transport links between the two places. It took [26 hours to open its first article](https://oklahomawhore.github.io/AgentYou/#first-day). It read the first 960 characters of “High-speed rail in Europe”.
 
 ## What it can do
 

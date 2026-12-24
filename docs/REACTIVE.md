@@ -23,6 +23,14 @@ The first journal entry still says `"cause":"birth"`. The host omits that field 
 
 In 0.6.2 the label reached the models. In a [controlled comparison](FIELD-TEST.md#who-picked-the-subject) Qwen2.5 1.5B echoed it in 11 of 12 goals. The effect need not be literal. In our first Qwen3 4B comparison, all 12 goals included “first breath” when given the label, versus none in either comparison group. We observed that phrase after seeing the results and tested it again on other clock values. Removing one cue leaves many others in the instructions, model and observation.
 
+## Who picked step 1?
+
+One [fork with three entries](TRY.md#fork-after-step-3-or-4) chose to look up step 1. Its entire aim was “take a different step on the unfinished thread”. Those words came straight from a rule for `continue`. No first model had run. The writer had received `open`. The only example of a numbered lookup used step 1.
+
+The [writer instructions](../crates/yourself-server/src/model.rs) now explain how to supply a step number without suggesting one. With `open`, the writer gets neither direction. If Jev or a local first model picks `continue` or `change`, the writer sees only that direction. A rest still skips the writer.
+
+We checked the two versions on an empty journal and after steps 3, 4 and 25, with and without a local schema. Across 32 pairs of fixed replies, eight pairs of rests skipped the writer. In the other 24 pairs, after accounting for the clock, only the instructions changed. The same entries remained available. This checks what the program sent. It cannot tell us why the model chose step 1.
+
 ## When the daily feed is unavailable
 
 A failed observation stays in the journal. After an hour, the next web-enabled wake can try again. Each further failure starts another hour of waiting. A new UTC day gets its own first attempt. A successful observation lasts for the day.
