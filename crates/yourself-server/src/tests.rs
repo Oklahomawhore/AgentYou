@@ -1353,6 +1353,55 @@ async fn a_numbered_recall_can_reopen_a_lead_from_an_earlier_feed() -> Result<()
 }
 
 #[tokio::test]
+async fn a_note_keeps_its_link_when_the_daily_list_changes() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let read = json!({"kind":"read","title":"Public page"});
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"},
+            "news":[{"links":[{"pageid":9,"title":"Unrelated"}]}]}),
+        completion(writing("Public page", "I wonder about the port.", None)),
+        completion(read.clone()),
+        json!({"tfa":{"pageid":10,"title":"Bay"}}),
+        completion(read.clone()),
+        article(8, 12, "The port is open."),
+    ]);
+    let web = World::fixture(port);
+    let model = Models::local(port, "test")?.with_schema()?;
+    tick(&h, &web, &model, 86_200).await?;
+    let copy = Journal::open(&root.path().join("offline"), None, Some(root.path()))?;
+    let denied = tick(&copy, &World::new(false)?, &model, 86_400)
+        .await?
+        .unwrap();
+    assert_eq!(denied.outcome["kind"], "failed");
+    assert_eq!(h.find("The port is open")?, None);
+    let opened = tick(&h, &web, &model, 86_400).await?.unwrap();
+    assert_eq!(opened.outcome["page"], 8);
+    assert_eq!(opened.outcome["revision"], 12);
+    let calls: Vec<_> = calls.try_iter().collect();
+    assert_eq!(calls.len(), 6);
+    assert!(!calls[2].offers("read"));
+    assert!(calls[2].scene().get("read_actions").is_none());
+    let scene = calls[4].scene();
+    assert_eq!(scene["last"]["same_title_feed_step"], 1);
+    assert_eq!(scene["today"]["pages"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        scene["read_actions"],
+        json!([{"kind":"read","title":"Bay"},read])
+    );
+    assert!(
+        calls[4].body["response_format"]["json_schema"]["schema"]["properties"]["action"]["anyOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["properties"]["title"]["enum"] == json!(["Bay", "Public page"]))
+    );
+    assert!(calls[5].line.contains("pageids=8"));
+    assert_eq!(h.find("The port is open")?, Some(2));
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_work_can_point_to_an_old_feed_without_opening_the_article() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
@@ -1393,7 +1442,11 @@ async fn a_work_can_point_to_an_old_feed_without_opening_the_article() -> Result
         assert_eq!(view[key]["step"], 2);
         assert_eq!(view[key]["result"], work.outcome);
         assert_eq!(view["today"]["previous"]["step"], 3);
-        assert_eq!(view["read_actions"], json!([{"kind":"read","title":"Bay"}]));
+        assert_eq!(
+            view["read_actions"],
+            json!([{"kind":"read","title":"Bay"},
+            {"kind":"read","title":"Public page"}])
+        );
         assert!(calls[i].guide().contains("same_title_feed_step"));
         assert!(!calls[i].body.to_string().contains("Hidden label"));
     }
@@ -1404,6 +1457,28 @@ async fn a_work_can_point_to_an_old_feed_without_opening_the_article() -> Result
     );
     assert!(calls[10].line.contains("pageids=8"));
     assert_eq!(h.find("The port is open")?, Some(6));
+    Ok(())
+}
+
+#[test]
+fn earlier_listings_need_one_unambiguous_page_id() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    for (n, page) in [u64::MAX, u64::MAX, u64::MAX - 1].into_iter().enumerate() {
+        let mut t = h.claim(n as i64 * 60, "test".into(), None)?.unwrap();
+        t.sights = json!({"pages":[{"title":"Port","page":page}]});
+        t.outcome = json!({"kind":"rested"});
+        h.finish(&mut t, 1)?;
+    }
+    let mut note = json!({"step":2,"action":{"kind":"write","title":"Port"},
+                          "result":{"kind":"written"}});
+    let link = h.page_history(&mut note)?.unwrap();
+    assert_eq!(link, json!({"title":"Port","page":u64::MAX}));
+    let other = json!({"today":{"pages":[{"title":"Port","page":7}]}});
+    assert!(world::read_options(&other, &[link]).is_empty());
+    note["step"] = json!(3);
+    assert!(h.page_history(&mut note)?.is_none());
+    assert_eq!(note["same_title_feed_step"], 3);
     Ok(())
 }
 
@@ -1429,7 +1504,8 @@ fn a_title_match_stops_at_the_work_and_never_uses_a_later_feed() -> Result<()> {
     ] {
         let mut view = json!({"step":step,"action":{"kind":"write","title":title},
                               "result":{"kind":"written"}});
-        h.page_history(&mut view)?;
+        let link = h.page_history(&mut view)?;
+        assert_eq!(link, (step == 2).then(|| json!({"title":"Pier","page":1})));
         assert_eq!(
             view.get("same_title_feed_step"),
             expected.map(Value::from).as_ref()
@@ -2988,7 +3064,7 @@ fn page_history_skips_missing_ids_and_keeps_large_ids_distinct() -> Result<()> {
     history.finish(&mut first, 1)?;
     let mut view = json!({"step":2,"result":{"kind":"found","pages":[
             {"page":u64::MAX-1},{"page":null},"A",{"page":u64::MAX}]}});
-    history.page_history(&mut view)?;
+    assert!(history.page_history(&mut view)?.is_none());
     assert_eq!(
         view["page_history"],
         json!({"18446744073709551615":{"search_step":1}})

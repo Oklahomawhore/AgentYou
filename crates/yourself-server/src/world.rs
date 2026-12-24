@@ -288,7 +288,7 @@ pub(crate) struct Page {
 
 // One map drives both the offered actions and the host's checks. Never
 // resolve a truncated title shared by different page IDs.
-pub(crate) fn read_options(scene: &Value, searches: &[Value]) -> BTreeMap<String, Page> {
+pub(crate) fn read_options(scene: &Value, listings: &[Value]) -> BTreeMap<String, Page> {
     let mut options = BTreeMap::new();
     let mut latest = BTreeMap::new();
     for source in [
@@ -305,7 +305,7 @@ pub(crate) fn read_options(scene: &Value, searches: &[Value]) -> BTreeMap<String
         &scene["earlier_read"]["result"],
     ]
     .into_iter()
-    .chain(searches)
+    .chain(listings)
     {
         for item in std::iter::once(source).chain(source["pages"].as_array().into_iter().flatten())
         {

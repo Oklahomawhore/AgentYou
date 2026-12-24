@@ -1,8 +1,8 @@
 # Will it open the article it wrote about?
 
-[中文](#它会去读自己提到的文章吗) · [All eleven steps](note-clock.csv) · [Protocol posted before step 11](https://github.com/Oklahomawhore/AgentYou/blob/c11ac597ebd16692542ffbe53e6bf9f212cc2edf/docs/NOTE.md)
+[中文](#它会去读自己提到的文章吗) · [All twelve steps](note-clock.csv) · [Protocol posted before step 11](https://github.com/Oklahomawhore/AgentYou/blob/c11ac597ebd16692542ffbe53e6bf9f212cc2edf/docs/NOTE.md)
 
-**It had ten articles to choose from. It opened none and wrote the same sentence twice.**
+**It wrote the same sentence three times. By the third time the article had disappeared from the daily list.**
 
 At 01:01:30 UTC on 23 December 2026, a fork of AgentYou saved its first note, titled **2026 Huining earthquake**. Here is the whole thing.
 
@@ -12,7 +12,17 @@ It chose to come back in two hours. We waited for memory on the host and resumed
 
 At **03:17:47** the model could see the note and ten available titles, including the earthquake. Its proposed method was `search`. Its action was `write`. The program saved a second entry with the same title and all 104 characters unchanged. The receipt says `same_text_as: 10`. The last column of the [clock table](note-clock.csv) hashes the UTF-8 body without a trailing newline. It did no new search and obtained no article text.
 
-This time it asked for 1,440 minutes. The next UTC day starts sooner, so the recorded alarm is **00:00 on 24 December**. This run stopped after step 11.
+It asked for 1,440 minutes. The next UTC day came sooner, so the program set the alarm for **00:00 on 24 December**. We stopped the process after step 11.
+
+## What did it do when the link disappeared?
+
+At 23:37 UTC we started the same program with a copy of those eleven entries and left it running. The clock woke it at **00:00:00**. Nobody sent a message. We kept the same model and enabled memory mapping on the local CPU server.
+
+Four of the six daily links had changed. Together with four earlier search results, the fork could open ten articles directly. The earthquake was gone from that menu. It could still search. It put `search` in its method field and chose `write`. The same 104 characters went into the journal a third time, with `same_text_as: 11`. **It still had no article text.** We stopped after that decision. It had chosen to return in 24 hours.
+
+We then tried two fixed actions in **offline copies** of the moment before step 12. We reconstructed all 8,960 bytes of the original request from the recorded history and the new list. Looking up the title in the journal brought back the note at step 11. Recalling step 9 brought back the old list, giving the next decision 14 reading options including the earthquake. Neither test fetched an article.
+
+The [current code](REACTIVE.md#where-did-it-see-that-title) can offer just that link alongside the note. We replayed the same morning with a local stand-in for Wikipedia. The menu grew from ten to eleven. A fixed read reached the recorded page ID. Replaying the original write still produced a third copy. The live run used 0.6.6.
 
 ## How the copy got here
 
@@ -46,7 +56,7 @@ A [later change](REACTIVE.md#where-did-it-see-that-title) can point a work back 
 
 ## 它会去读自己提到的文章吗？
 
-**没有。它把上一句原样又写了一遍。**
+**没读。它把“想研究这次地震”写了三遍。到第三遍时，文章已经从当天的列表里消失了。**
 
 北京时间 12 月 23 日 09:01:30，这份分身第一次写下东西。标题是当天维基百科列表里的“2026 年会宁地震”。全文见页首，大意是想研究这次地震对当地的影响。它给自己留了两个小时。
 
@@ -54,7 +64,17 @@ A [later change](REACTIVE.md#where-did-it-see-that-title) can point a work back 
 
 这时它看得见刚才那句话，也有十篇文章可以点开，其中就有会宁地震。它把做法写成了“搜索”，真正交给程序执行的却是“写”。标题没变，104 个英文字符一个都没改。程序保留两次记录，在第 11 步标出正文与第 10 步相同。表格末列是正文的 SHA-256，按 UTF-8 编码，不另加换行。它没搜地震，也没读到文章。
 
-它这次选了一天后再来。程序按 UTC 换日，实际记下的下次时间是 **12 月 24 日早上 8 点**。这次观察停在第 11 步。
+它这次选了一天后再来。程序按 UTC 换日，实际记下的下次时间是 **12 月 24 日早上 8 点**。我们在第 11 步后停了程序。
+
+### 列表里没有那篇文章了，它做了什么？
+
+24 日早上 7 点 37 分，我们复制了这 11 步日记，用原来的程序和模型继续跑。本机推理改用内存映射。**08:00:00**，程序按日记里的时间醒了。没人给它发消息。
+
+当天六个条目换了四个。加上过去搜到的四篇，一共有十篇可以直接打开，会宁地震已经不在里面。它仍然可以搜。它写下的做法也是“搜索”，实际选的动作却是“写”。程序第三次存下那 104 个字符，标明正文与第 11 步相同。它仍然没拿到文章。它选了 24 小时后再来。观察到这一步结束。
+
+还有别的办法找回那篇文章吗？我们用日记和当天的列表还原了第 12 步的输入，8,960 个字节完全相同。接着在**离线副本**上指定了两种动作。按标题找原文，翻到的是第 11 步它自己的笔记。翻第 9 步，旧列表回来了，下一次可读的文章增至 14 篇，其中就有会宁地震。两次都没有请求文章。
+
+用[现在的代码](REACTIVE.md#where-did-it-see-that-title)和本机模拟站点重放那天早上，可读的文章从十篇变成十一篇，多出来的正是笔记同名的那一篇。指定读，程序会用原来的条目编号去取。指定照旧写，仍然会存下第三份笔记。真实那次用的是 0.6.6。
 
 ### 原进程和分身各做了什么？
 

@@ -412,35 +412,38 @@ impl Journal {
         Ok(())
     }
 
-    pub(crate) fn page_history(&self, view: &mut Value) -> Result<()> {
+    /// Annotate the visible record and return at most one earlier reading option.
+    pub(crate) fn page_history(&self, view: &mut Value) -> Result<Option<Value>> {
         let Some(step) = view["step"].as_i64() else {
-            return Ok(());
+            return Ok(None);
         };
         let result = &view["result"];
-        // A title can match a listing without the writer ever opening it.
-        // Stop at the work itself, even when rediscovering it years later.
         if result["kind"] == "written" {
             if let Some(title) = view["action"]["title"].as_str() {
-                let prior: Option<i64> = self
-                    .db
-                    .query_row(
-                        "SELECT id FROM turns WHERE done AND id<=? AND EXISTS (
-                         SELECT 1 FROM json_each(entry,'$.sights.pages') p
-                         WHERE p.type='object' AND json_type(p.value,'$.page')='integer'
-                           AND p.value->>'$.title'=?)
-                     ORDER BY id DESC LIMIT 1",
-                        params![step, title],
-                        |r| r.get(0),
-                    )
-                    .optional()?;
+                // Keep the latest list, but offer a link only if every matching
+                // title through the date of the work pointed to the same page.
+                let (prior, page): (Option<i64>, Option<String>) = self.db.query_row(
+                    "SELECT max(t.id), CASE WHEN count(DISTINCT p.value->'$.page')=1
+                                           THEN max(p.value->'$.page') END
+                     FROM turns t, json_each(t.entry,'$.sights.pages') p
+                     WHERE t.done AND t.id<=? AND p.type='object'
+                       AND json_type(p.value,'$.page')='integer' AND p.value->>'$.title'=?",
+                    params![step, title],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )?;
+                let link = page
+                    .and_then(|s| s.parse::<u64>().ok())
+                    .filter(|&id| id != 0)
+                    .map(|id| json!({"page":id,"title":title}));
                 if let Some(listing) = prior {
                     view["same_title_feed_step"] = json!(listing);
                 }
+                return Ok(link);
             }
-            return Ok(());
+            return Ok(None);
         }
         if result["kind"] != "found" {
-            return Ok(());
+            return Ok(None);
         }
         // Compare page IDs as JSON, not titles or rounded SQLite numbers.
         // These pointers stop before the search, even during recall.
@@ -467,7 +470,7 @@ impl Journal {
             let source: String = row.get(1)?;
             view["page_history"][page][source] = json!(row.get::<_, i64>(2)?);
         }
-        Ok(())
+        Ok(None)
     }
 
     // A phrase miss stays a miss. An old article whose entire title occurs

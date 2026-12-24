@@ -205,11 +205,23 @@ With web access, an unambiguous title from that record can be opened by page ID.
 
 ### Where did it see that title?
 
-The [journal of a fork](NOTE.md#how-the-copy-got-here) lists “2026 Huining earthquake” at steps 1, 4 and 9. The fork saved a note with that title at step 10 and wrote the same sentence again at step 11. It never opened the article.
+The [journal of a fork](NOTE.md#how-the-copy-got-here) lists “2026 Huining earthquake” at steps 1, 4 and 9. The fork saved a note with that title at step 10 and wrote the same sentence again at steps 11 and 12. It never opened the article.
 
-On a copy, we supplied a phrase lookup for the title. It found the second note. The writer could see the sentence and a field added in 0.6.9, `same_title_feed_step: 9`. We then supplied a numbered recall of step 9. That brought back the saved list, even offline. Opening the article would take a separate choice and web access. We used fixed replies for these checks. The original process made neither lookup.
+On a copy of the first eleven steps we supplied a phrase lookup for the title. It found the second note. The writer could see the sentence and a field added in 0.6.9, `same_title_feed_step: 9`. We then supplied a numbered recall of step 9. That brought back the saved list, even offline. We used fixed replies for these checks. The original process made neither lookup.
 
-When a saved work is visible in `last`, `before_pause` or `recalled`, the writer gets a step number if a daily list contained exactly that title. It points to the latest such list at or before the work. Matching uses the stored spelling and case. It cannot establish what inspired the work or whether two identical titles refer to the same thing. Later listings and search results do not count. The field adds no requests or new reading options.
+When a work is visible in `last`, `before_pause` or `recalled`, the number points to the last daily list with exactly that title at or before the work. The match uses the stored spelling and case. It says nothing about what inspired the work.
+
+With web access, an earlier listing can now put the article in `read_actions` directly. All matching daily listings through the work must agree on one positive page ID. If another available source maps the title to a different ID, the title is withheld. The local schema and the executor use the same menu. A match brings back no other titles or old descriptions. Only a chosen read requests the current article.
+
+We replayed [the actual change of day](NOTE.md#what-did-it-do-when-the-link-disappeared) and four controls on both builds. We supplied the recorded write or a fixed read, each with and without the local schema. In all 20 pairs the only differences in the model requests were the menu and its matching schema. The counts below are available titles. All reads used a local fixture.
+
+| List at step 12 | Before | Now |
+| --- | ---: | ---: |
+| Recorded morning, title absent | 10 | 11 |
+| Previous list unchanged | 10 | 10 |
+| Previous list with a different ID for the title | 10 | 9 |
+| Daily list unavailable, four older search hits | 4 | 5 |
+| Web access disabled | 0 | 0 |
 
 ## Can it keep two pieces open?
 
@@ -306,7 +318,7 @@ The language model sees the number in the result. Both models can see it in rece
 | Action | Result that can be checked |
 | --- | --- |
 | Search | A single line of up to 100 characters. An overlong query stays local. Its length and the limit go into the error without the rejected text. Up to four Wikipedia titles, page ids, source links and short snippets. An empty list yields `no_matches` and keeps the chosen delay. An immediate exact repeat of a nonempty list also records `same_results_as` in the stored result. The next observation can recognize a wider gap as described above. Failed requests use `failed` and the error delay. Old empty lists are interpreted at decision time without changing the journal. |
-| Read | The model selects a title from the current observations, recent searches, a recalled result or a resurfaced article. The host resolves its numeric id. An unseen or ambiguous title cannot open a page. The returned id must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
+| Read | The model selects a title from the current observations, recent searches, a recalled result, a resurfaced article or [a listing that matches a visible work](#where-did-it-see-that-title). The host resolves its numeric ID. An unseen or ambiguous title cannot open a page. The returned ID must match. The journal identifies the revision and keeps the introduction or the chosen section excerpt. |
 | Write | A local work has a title of up to 120 characters and text of up to 4,000. Rust counts Unicode scalar values. If a field is too long, the next observation names it and gives the length and limit. The journal saves no part of the rejected draft. A successful write stores the whole work under its step number. A revision requires a step number in `revises`, different text and the earlier edition in view. A changed title alone establishes no relationship. Both editions can be printed. |
 | Recall | The id of a completed step. The next language model turn sees the action, result, any observed revision and a short account of the intent if a plan was recorded. A Jev rest defers this view. |
 | Find | A literal phrase of up to 120 characters. The newest matching title, written text, saved excerpt or heading of a section it read supplies a step for the same recall path. ASCII case is ignored. A miss yields `not_recalled` and preserves the chosen delay. The lookup stays in SQLite. |
