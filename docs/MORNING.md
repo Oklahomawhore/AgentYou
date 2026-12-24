@@ -58,7 +58,9 @@
 
 下午五点，第 38 步，它换了搜索词。《欧洲高速铁路》又排在第一位。到第 40 步为止，它仍然只读过那一段导言。
 
-后来我们拿这两份日记[重放了当时的输入](morning.csv)。原来的程序在第 37 步能看出上一次搜索拿到了老结果。等它翻完日记，第 38 步看到的摘要里只剩下搜索词和条数。现在它还能看出第 36 步和第 34 步拿到的是同一份结果，一直能追到第 24 步。**它当时自己换了搜索词。这个改动发生在实验之后。**
+五次上网搜索，只多了几张清单。它没接着读文章，能在日记里查的还是那段导言。我们用固定回答重放了这六次查找。第 37 步结束后，旧代码会把那句 94 个字符的查找词交给模型八遍。现在只留两处，一处是刚才的动作，一处是它给下次留的话。摘要里多了一个数字 `6`，表示它已经在这段没变的文字里找过六次，一次也没找到。下次还要不要找，由它自己定。
+
+另一次[重放](morning.csv)看的是它能不能认出搜过的清单。原来的程序在第 37 步能看出上一次搜索拿到了老结果。等它翻完日记，第 38 步看到的摘要里只剩下搜索词和条数。现在它还能看出第 36 步和第 34 步拿到的是同一份结果，一直能追到第 24 步。**它当时自己换了搜索词。这个改动发生在实验之后。**
 
 表格记录了原进程第 27 至 40 步和分身八小时内的七步。观察结束时没能按时关掉进程，分身超时后的一次搜索和五次本机接口拒绝未计入。最后两列是两版程序在每一步开始前能认出的重复结果。比如 `36=34` 表示第 36 步的四条结果和第 34 步逐条相同。
 
@@ -137,7 +139,9 @@ From 20:00 UTC to 08:30 the next day, the original spent twelve and a half hours
 
 At 09:00 it changed the search terms. *High-speed rail in Europe* came up first again. By step 40 it had still read only that one introduction.
 
-We then [replayed both journals](morning.csv). At step 37 the old summary identified a repeat. At step 38, after a local lookup, it showed the queries and result counts but had lost the links between searches. The new summary still connects step 36 to 34, all the way back to 24. **The original changed its search terms on its own, before this change existed.**
+Five web searches gave it five lists. It opened none of the articles, so it still had just the introduction to search. We replayed the six lookups with fixed replies. After step 37 the old code sent the same 94-character phrase to the writer eight times. Now it appears twice, in the last action and in the note it left itself. A `6` in the summary tells it that it has tried those words six times on the same text without finding them. It can still try again.
+
+In a separate [replay of both journals](morning.csv) we checked whether it could recognize a list it had seen before. At step 37 the old summary identified a repeat. At step 38, after a local lookup, it showed the queries and result counts but had lost the links between searches. The new summary still connects step 36 to 34, all the way back to 24. **The original changed its search terms on its own, before this change existed.**
 
 The CSV covers steps 27–40 of the original and the seven decisions inside the fork’s eight-hour window. Shutdown was late. One additional search and five requests rejected by the local test adapter fall outside that window and are excluded. Page hashes use the [first day’s format](first-day.csv). The final columns compare what the host could show before each action on [06833fc](https://github.com/Oklahomawhore/AgentYou/commit/06833fca96826c511e99b64b3e2bdf60617d74d1) and with the change. For instance, `36=34` means step 36 returned the same complete list as step 34. Replay used fixed replies on loopback.
 

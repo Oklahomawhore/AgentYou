@@ -276,6 +276,8 @@ A [test with two forks](../crates/yourself-server/src/tests.rs) showed why the g
 
 The newest entry of each such run now carries `same_phrase_misses`. The first fork sees **4**. The second sees **2** at each of two different steps. The count covers only the last 16 steps. Jev gets the newest four summaries, so it can see the count without the phrase. Starting from [the 19-step journal](FORKS.md#english), step 20 sees **14**. The host leaves the journal and the choice to try again intact. The experiments below predate this count.
 
+If another action separates the two latest misses for a phrase, the newest of those steps can carry `same_phrase_misses_on_unchanged_text`. This counts all misses with identical wording within the same 16 steps since the last write, read or watched revision. Fetching a search list or recalling a step adds no searchable text. The writer keeps the phrase in the last action or its most recent summary. The host leaves its aim, method and next thought alone. See [six lookups of the same route](MORNING.md#three-hours-later).
+
 In 0.6.3 the old phrases came back in the summaries after a different action. In a real fork, all fourteen copies returned just as the draft became visible. The two earlier tests below describe that version.
 
 We compared [20 pairs of decisions](missed-phrase.json) with local Qwen3 4B. The original input led to 20 identical retries. With the shorter view the model retrieved a piece seven times, retrieved a prior lookup twice, wrote four pieces and missed seven times. Three of the misses repeated the original phrase. All seven recoveries came from two points in the same run. Neither of the two forks of a different story recovered a piece.

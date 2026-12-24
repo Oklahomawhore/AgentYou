@@ -2766,6 +2766,106 @@ async fn identical_misses_keep_one_question_and_every_result() -> Result<()> {
 }
 
 #[tokio::test]
+async fn searching_between_misses_does_not_add_a_passage() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let miss = completion(json!({"kind":"find","text":"westbound train"}));
+    let (port, requests) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        completion(writing("Tracks", "The empty platform.", None)),
+        miss.clone(),
+        completion(json!({"kind":"search","query":"rail"})),
+        json!({"pages":[{"id":9,"title":"Rail","excerpt":"westbound train"}]}),
+        miss.clone(),
+        direction("continue"),
+        completion(json!({"kind":"rest"})),
+        miss,
+    ]);
+    let world = World::fixture(port);
+    let single = Models::local(port, "test")?;
+    let pair = Models::local_pair(port, "test", port, "gate")?;
+    for step in 1..=6 {
+        let models = if step == 5 { &pair } else { &single };
+        tick(&h, &world, models, h.due()?).await?.unwrap();
+    }
+    for step in [2, 4, 6] {
+        assert_eq!(
+            h.entry(step)?.unwrap()["outcome"],
+            json!({"kind":"not_recalled"})
+        );
+    }
+    let calls: Vec<_> = requests.try_iter().collect();
+    let gate = &calls[6].body["state"]["recent"];
+    assert!(!gate.to_string().contains("westbound train"));
+    let scene = calls[7].scene();
+    assert_eq!(scene["purpose"]["next"], "try a shorter line");
+    assert_eq!(scene["last"]["action"]["text"], "westbound train");
+    for recent in [gate, &scene["recent_newest_first"]] {
+        assert_eq!(recent[0]["same_phrase_misses_on_unchanged_text"], 2);
+        assert_eq!(recent[1]["result"], "found");
+        assert_eq!(recent[2]["result"], "not_recalled");
+        assert!(!recent.to_string().contains("westbound train"));
+    }
+    let later = calls[8].scene();
+    let recent = &later["recent_newest_first"];
+    assert_eq!(recent[1]["same_phrase_misses_on_unchanged_text"], 2);
+    assert_eq!(recent[1]["phrase"], "westbound train");
+    assert!(recent[3].get("phrase").is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_new_passage_separates_lookups_even_when_the_same_phrase_still_misses() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let miss = completion(json!({"kind":"find","text":"blue door"}));
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, requests) = fixture(vec![
+        json!({"tfa":{"pageid":8,"title":"Public_page"}}),
+        read_and_watch(),
+        article(8, 1, "A road."),
+        // The update arrives on the first miss. It becomes searchable at commit.
+        article(8, 2, "A road and a bridge."),
+        miss.clone(),
+        rest.clone(),
+        miss.clone(),
+        completion(writing("The bridge", "A crossing.", None)),
+        miss.clone(),
+        completion(json!({"kind":"read","title":"Public page"})),
+        article(8, 3, "A road, a bridge and a village."),
+        miss.clone(),
+        rest.clone(),
+        miss,
+        rest,
+    ]);
+    let world = World::fixture(port);
+    let model = Models::local(port, "test")?;
+    for step in 1..=11 {
+        let now = if step == 2 { 1800 } else { h.due()? };
+        let turn = tick(&h, &world, &model, now).await?.unwrap();
+        if step % 2 == 0 {
+            assert_eq!(turn.outcome["kind"], "not_recalled");
+        }
+    }
+    assert_eq!(h.entry(2)?.unwrap()["cause"], "revision");
+    let scenes: Vec<_> = requests
+        .try_iter()
+        .filter(|r| r.line.starts_with("POST "))
+        .map(|r| r.scene())
+        .collect();
+    for step in [5, 7, 9] {
+        let last = &scenes[step - 1]["recent_newest_first"][0];
+        assert!(last.get("same_phrase_misses_on_unchanged_text").is_none());
+        assert_eq!(last["phrase"], "blue door");
+    }
+    assert_eq!(
+        scenes[10]["recent_newest_first"][0]["same_phrase_misses_on_unchanged_text"],
+        2
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_fork_sees_separate_runs_of_identical_misses_inside_the_last_sixteen_steps() -> Result<()>
 {
     let dir = tempdir()?;
