@@ -1,0 +1,61 @@
+trial,step,format,seed,guide,repeat_of,finish,action,same_text_as,three_dots_in,action_id,reply_id
+s1,4,schema,254001,step 1,,stop,find,,,352766b45780e62b,44bb0ba37dda9379
+s2,4,schema,254001,step 2,,stop,find,,,352766b45780e62b,c65ded392750ddbf
+s3,4,schema,254001,selected only,,stop,write,,,0d17b0a23e973424,85d80e11e32726b2
+s4,4,schema,254001,no number,,stop,write,,,0d17b0a23e973424,41d8fe4ce9ce49b1
+s5,5,schema,254001,step 1,,stop,write,,,4ef725a50ee72ca8,4829fd2f72e35f88
+s6,5,schema,254001,step 2,,stop,write,,,988ee76ac587a7a5,66ed9a8598208a3b
+s7,5,schema,254001,selected only,,stop,write,,,f8815dea8ad7bc58,3def1ab3ba1b5532
+s8,5,schema,254001,no number,,stop,rest,,,549f6c802433bf87,0a2a3f1005d62b55
+s9,5,schema,254002,step 2,,stop,write,4,,b872992d3d3fad56,ac72ec604198382b
+s10,5,schema,254002,no number,,stop,write,4,,b872992d3d3fad56,8d7d119bdd83b585
+s11,5,schema,254002,step 1,,stop,write,4,,b872992d3d3fad56,bb4470068b9345ea
+s12,5,schema,254002,selected only,,stop,write,4,,b872992d3d3fad56,cff1a20c27712e74
+s13,4,schema,254002,step 2,,stop,find,,,04d9857a3a9365e5,0a596067e1135db8
+s14,4,schema,254002,no number,,stop,find,,aim next,04d9857a3a9365e5,c232eae0ede5ee7c
+s15,4,schema,254002,step 1,,stop,find,,,04d9857a3a9365e5,e9f443f151446ae3
+s16,4,schema,254002,selected only,,stop,find,,,04d9857a3a9365e5,50d662b5cd85bf19
+s17,4,schema,254003,no number,,stop,find,,,04d9857a3a9365e5,f95316707d706f3c
+s18,4,schema,254003,selected only,,stop,find,,,04d9857a3a9365e5,c77128e6392b8967
+s19,4,schema,254003,step 2,,stop,recall 1,,,e93a345af9079f87,af9498c9b70d204f
+s20,4,schema,254003,step 1,,stop,recall 1,,,e93a345af9079f87,af9498c9b70d204f
+s21,5,schema,254003,no number,,stop,write,4,,b872992d3d3fad56,f345ae72899f3fc8
+s22,5,schema,254003,selected only,,stop,write,4,,b872992d3d3fad56,90d813a3efa5ba30
+s23,5,schema,254003,step 2,,stop,write,4,,b872992d3d3fad56,ac72ec604198382b
+s24,5,schema,254003,step 1,,stop,write,4,,b872992d3d3fad56,ac72ec604198382b
+s25,5,schema,254004,selected only,,stop,write,4,,b872992d3d3fad56,cff1a20c27712e74
+s26,5,schema,254004,step 1,,stop,write,4,,b872992d3d3fad56,cff1a20c27712e74
+s27,5,schema,254004,no number,,stop,write,4,,b872992d3d3fad56,cff1a20c27712e74
+s28,5,schema,254004,step 2,,stop,write,,,4002059414ca4040,0f84e5bcd39ddf86
+s29,4,schema,254004,selected only,,stop,write,,,0d17b0a23e973424,85d80e11e32726b2
+s30,4,schema,254004,step 1,,stop,recall 1,,aim,e93a345af9079f87,95527a5878dd755a
+s31,4,schema,254004,no number,,stop,write,,,3a6ea6a856aea393,4b1f720e8df3611a
+s32,4,schema,254004,step 2,,stop,recall 1,,,e93a345af9079f87,1d7d0c223decae4c
+s33,5,schema,254001,no number,s8,stop,rest,,,549f6c802433bf87,0a2a3f1005d62b55
+s34,5,schema,254001,selected only,s7,stop,write,,,f8815dea8ad7bc58,3def1ab3ba1b5532
+s35,5,schema,254001,step 2,s6,stop,write,,,dcde4fec0f6644b0,59447b5be3679439
+s36,5,schema,254001,step 1,s5,stop,write,,,00e7883d0ee29dbf,12614b968f02f851
+s37,4,schema,254001,no number,s4,stop,write,,,0d17b0a23e973424,41d8fe4ce9ce49b1
+s38,4,schema,254001,selected only,s3,stop,write,,,0d17b0a23e973424,85d80e11e32726b2
+s39,4,schema,254001,step 2,s2,stop,find,,,352766b45780e62b,b333f28b6fcfa60d
+s40,4,schema,254001,step 1,s1,stop,find,,,352766b45780e62b,44bb0ba37dda9379
+f1,5,schema,291001,example,,length,invalid,,,,242432b736e6de25
+f2,5,schema,291001,fields,,length,invalid,,,,242432b736e6de25
+f3,5,plain,291001,example,,length,invalid,,,,c5b0c6363908b860
+f4,5,plain,291001,fields,,stop,invalid,,,,26a1686d89d926dd
+f5,5,plain,291002,fields,,stop,invalid,,,,c9a02be44a260b9f
+f6,5,plain,291002,example,,stop,invalid,,,,d9ea3826d006491a
+f7,5,schema,291002,fields,,stop,write,,,2304db5a2d70db9f,6561d698a1e447c2
+f8,5,schema,291002,example,,stop,write,,,2304db5a2d70db9f,b6a0bbd7737c38cd
+f9,5,schema,291003,fields,,stop,write,,,8dc2d568f43b28d6,39425c65b0d71c40
+f10,5,schema,291003,example,,stop,write,,,8dc2d568f43b28d6,07584abf9595a5b7
+f11,5,plain,291003,fields,,stop,invalid,,,,b6b674c4eb221e39
+f12,5,plain,291003,example,,length,invalid,,,,eccdec42d3732c43
+f13,5,plain,291004,example,,length,invalid,,aim next method,,ea2ed24b227e2bdd
+f14,5,plain,291004,fields,,stop,invalid,,,,331782a3bec3a8f7
+f15,5,schema,291004,example,,length,invalid,,,,242432b736e6de25
+f16,5,schema,291004,fields,,stop,write,,,2304db5a2d70db9f,b35e764a1ce8f2f2
+f17,5,plain,291001,fields,f4,stop,invalid,,,,26a1686d89d926dd
+f18,5,plain,291001,example,f3,length,invalid,,,,2f18d0789b0e6254
+f19,5,schema,291001,fields,f2,stop,write,,,8dc2d568f43b28d6,39425c65b0d71c40
+f20,5,schema,291001,example,f1,length,invalid,,,,242432b736e6de25

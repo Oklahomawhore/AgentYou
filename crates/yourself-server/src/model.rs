@@ -188,12 +188,10 @@ impl Models {
         if !scene["earlier_read"].is_null() {
             instructions.push_str("earlier_read is a previously read Wikipedia excerpt. Its title appears in the last query or section request. It supplies no new source or independent confirmation. You may leave a question unresolved.\n");
         }
-        instructions.push_str(r#"Start your response with {"aim": and return exactly one JSON object. Fill in this structure with your own choices, using an integer for minutes.
-{"aim":"...","#);
+        instructions.push_str(r#"Start your response with {"aim": and include "next", "minutes" and "action" in the same JSON object."#);
         if has_history {
-            instructions.push_str(r#""method":"...","#);
+            instructions.push_str(r#" You may also include "method"."#);
         }
-        instructions.push_str(r#""next":"...","minutes":N,"action":{"kind":"..."}}"#);
         let format = if self.schema {
             local_schema(scene)
         } else {

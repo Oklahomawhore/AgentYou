@@ -190,9 +190,13 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 | 第 1 到 3 步 | 按编号翻第 1 步 | 找到开头那篇《凌晨三点的影子》 |
 | 第 1 到 4 步 | 再查 `shadows ripple like ink in water` | 找到第 4 步，整句话就是标题 |
 
-找到编号后，下一轮才会把那篇原文交给模型。第一份的目标照抄了动作说明里的半句话，连翻第 1 步也是说明里的示例。第二份原本就看得到新标题。两次选择都可能受输入措辞影响。[逐步记录](fork-points.csv)保留了两次真实时刻、模型选的间隔和程序定的下次时间。
+查到的是步号。到下一次醒来，程序才把原文交给模型。[这两次的记录](fork-points.csv)里，两份都选了 24 小时后再来。程序把下一次唤醒时间提前到 UTC 零点。
 
-第一份抄的那句话是给“继续做上次的事”准备的。那次只接了一个模型，没人选过“继续”。现在程序只在第一个模型选了“继续”时才给出这句话，翻日记的说明也[不再举具体的步号](REACTIVE.md#who-picked-step-1)。
+翻第 1 步的那份，连目标都照搬了“继续做上次的事”下面的一句话。这两次实跑用的是 0.6.10 之前的测试版，只接了一个模型，没人选过“继续”。从 0.6.10 起，程序只给出选中的方向，也不再拿第 1 步举例。
+
+如果例子改成翻第 2 步，它也会跟着改吗？我们拿这两份输入各试了四组。八组里没有一组改选第 2 步。[看每次的选择](REACTIVE.md#who-picked-step-1)。
+
+第一份再醒来时，已经能看到第 1 步的整篇短文，共 257 个字符。它又要翻第 1 步，目标一栏只写了 `...`，没写新稿。[这次实跑和改掉示例后的对照](REACTIVE.md#what-did-it-do-with-the-first-story)。
 
 `--fork-at N` 包含第 N 步，分身用当前时间决定第 N+1 步。前 N 步里有缺页或尚未结束的动作就会报错。省略该参数时，继承所有已完成的步骤。继续运行时保留新目录，去掉 `--fork-from`、`--fork-at` 和 `--once` 及对应的参数。原日记不变。
 
@@ -410,9 +414,13 @@ We picked two starting points in the same [Qwen3 4B journal](missed-phrase.json)
 | Steps 1–3 | Recall step 1 by number | Found “shadows at 3 a.m.” |
 | Steps 1–4 | Find `shadows ripple like ink in water` | Found step 4 by its title |
 
-A lookup records a number. The text comes back on the next wake. The first fork copied its aim from the instructions, which also used step 1 as a recall example. The second could already see the new title. [These two decisions](fork-points.csv) show what happened once. They cannot tell us why the actions differed.
+A lookup records a step number. The text comes back on the next wake. [Both forks](fork-points.csv) wanted to wait 24 hours. The program set both alarms for the start of the next UTC day.
 
-The phrase it copied was meant for `continue`. This run had only one model, so nothing had chosen that direction. The [current instructions](REACTIVE.md#who-picked-step-1) leave out directions that were never selected and give no example step number.
+These forks ran a test build before 0.6.10. The first fork’s aim matched a rule for `continue` word for word. It had only one model, so nothing had chosen that direction. Since 0.6.10, the writer sees only a selected direction and no example step number.
+
+Would it have asked for step 2 if the example had said 2? We tried four pairs of requests for each of the two inputs. Neither version asked for step 2 in any of the eight pairs. [See the decisions.](REACTIVE.md#who-picked-step-1)
+
+We started the first fork again. With all 257 characters of the story in view, it asked for step 1 again. Its entire aim was `...`. [See that wake and the comparison with a different guide.](REACTIVE.md#what-did-it-do-with-the-first-story)
 
 `--fork-at N` includes entry N. The fork chooses step N+1 at the current time. A gap or an unfinished entry through N stops the copy. Omit the limit to inherit all completed entries. Resume with the same destination, dropping both fork flags, their values and `--once`. The parent keeps its own history.
 
