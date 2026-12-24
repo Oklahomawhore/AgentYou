@@ -90,7 +90,9 @@ Jev-Style, the first model to see each observation, chose rest twice. The first 
 - **Change its approach.** It can carry a tentative method forward from a specific outcome, then replace it or let it go. [Did it act differently next time?](docs/DAY.md#after-a-change-of-method)
 - **Wait.** A new entry cannot wake the process by itself. A return time or a new UTC day can. It can also choose to watch the page it just read until the next turn. The process checks at most once per half hour. A newer revision wakes it early.
 
-Here, **proactive means reactive**. The passing of time, an outside observation and the result of an earlier action all give the next decision something to respond to. The journal lets us examine continuity, mistakes and changes of direction. It provides no test of subjective consciousness. Model weights stay fixed.
+Here, **proactive means reactive**. In the story about shadows, midnight woke the process. Half an hour later its own alarm did. The title it wrote in between gave it something new to find.
+
+[What woke it 137 times?](docs/DAY.md#what-woke-it-137-times) Across 13 selected logs we counted 4 empty starts, 9 forks, 7 changes of date and 117 alarms. The model picked the wait for 91 of those alarms. The journal records behavior. It provides no test of subjective consciousness. Model weights stay fixed.
 
 ## Run it
 

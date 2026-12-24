@@ -151,6 +151,26 @@
 
 这是 13 个单独的对照。真正晚一小时醒来会看见什么，不能靠把原记录里的时刻平移来推断。
 
+### 是什么让它醒了 137 次？
+
+`room` 第 3 步，它在旧稿里没查到那句话，想从 UTC 22:24:06 起等两小时。过了 1 小时 35 分 54 秒，先到了零点。它写了篇新稿，决定等半小时。00:30，它回来查新标题里的那句话。**时钟决定它什么时候能再想一次。醒来查什么，由模型自己选。**
+
+我们选了 2026 年 12 月 20 至 24 日的 [13 段实跑记录](wakes.csv)，包含后来的分身和双模型那次。人从空白启动了 4 次，从已有日记分出了 9 份。分身继承的旧记录不重复计数。其余 124 次可以往前查一步。
+
+| 上一步怎么定的时间 | 闹钟先到 | UTC 零点先到 |
+| --- | ---: | ---: |
+| 语言模型自己选了分钟数 | 91 | 5 |
+| 上一步失败，程序按当时的失败规则设定 | 25 | 1 |
+| [Jev-Style 选了休息](PAUSE.md)，程序给了六小时 | 1 | 1 |
+
+这几段里，没有一次是因为关注的文章被修改而提前醒来。失败后到了时间，程序会让模型重新选，没替它自动重试。
+
+**光看时间相等，会算错。** 7 次搜索失败时，模型恰好也想等一小时，和旧程序规定的一样。反过来，表里那 91 次按模型意愿设的闹钟，有 90 次准点。剩下的一次在 `note` 第 10 步，它选了等两小时，第 11 步却晚了 16 分 17 秒才开始。124 次里总共有 6 次迟到。
+
+这 137 次醒来，它实际做了什么？在本地查空 48 次，搜到结果列表 30 次，失败 26 次，存稿 20 次，取回旧记录 7 次，休息 5 次，[打开文章 1 次](#第二天它第一次打开了文章)。有些进程共享同一段过去。这些次数只描述选出的片段。
+
+核对时，在同一 `run` 里连看两行。上一行的 `requested_minutes` 是模型选的分钟数，`alarm_utc` 是实际闹钟。下一行的 `utc` 和 `cause` 记录它何时、因何醒来。动作留空表示没有采纳行动计划。`entry_sha256` 是原始日记单行去掉换行符后的摘要。运行 `python3 scripts/test_wakes.py` 可用公开表格[核对时间和计数](../scripts/test_wakes.py)，还可以用 `room-25` 样本核对其中 25 行的摘要。
+
 ### 第二天，它第一次打开了文章
 
 **26 小时 24 分 23 秒。** 从空白启动到第一次选择阅读，等了这么久。人没再给它发过消息。下面两步已经在首日统计之外。
@@ -382,6 +402,26 @@ At steps 9, 11 and 13 it chose to wait two hours. The search failed each time. *
 We replayed each of the thirteen failed searches independently with its original history and decision. A local server returned a response missing the results. The old code scheduled an hour for all thirteen. The new code uses one hour as the minimum after a failed action, preserving the three longer waits and leaving the other ten unchanged. A new UTC day still takes precedence. A failure without a valid plan still schedules one hour.
 
 Each replay stopped after one step. We cannot tell what the process would have done at a later hour by shifting the timestamps on its original path.
+
+### What woke it 137 times?
+
+At 22:24:06 UTC the offline process wanted to wait two hours. Midnight came first, after 1 hour, 35 minutes and 54 seconds. It wrote a story and chose to wait 30 minutes. At 00:30 it looked up the words in its new title. **The clock decided when. The model decided what to do.**
+
+We combined [13 excerpts from real-time runs](wakes.csv) on Dec 20–24, 2026, including the later forks and the two-model run. We started four empty journals and nine copies. Inherited steps count only where they originally happened. For the other 124 wakes we checked the previous step.
+
+| What set the wait on the preceding step | Alarm came first | Midnight UTC came first |
+| --- | ---: | ---: |
+| The language model picked a duration | 91 | 5 |
+| The preceding attempt failed and the program applied its failure rule | 25 | 1 |
+| [Jev-Style chose rest](PAUSE.md#english) and the program allowed six hours | 1 | 1 |
+
+No watched edit woke it in these windows. After a failure the model could choose again. The program did not automatically retry the operation.
+
+**An exact time match can mislead.** Seven failed searches asked for one hour, exactly what the old failure rule imposed. Of the 91 times the model’s own alarm came first, 90 wakes were on time. In `note`, step 10 asked for two hours. Step 11 began 16 minutes and 17 seconds late. Across all 124 returns, six were late.
+
+What did it do on those 137 turns? It missed 48 local lookups, got 30 lists of search results, failed 26 times, saved 20 pieces of writing, retrieved 7 earlier records, rested 5 times and [opened one article](#the-first-article-came-on-day-two). Some journals share a past. These counts describe this selection only.
+
+Read two consecutive rows of the same `run`. Compare the earlier `requested_minutes` and `alarm_utc` with the next `utc` and `cause`. A blank action means no plan was accepted. `entry_sha256` covers the original journal line without the line break. Run `python3 scripts/test_wakes.py` to [check the times and counts](../scripts/test_wakes.py) against the public tables and verify 25 line digests against the `room-25` sample.
 
 ### The first article came on day two
 
