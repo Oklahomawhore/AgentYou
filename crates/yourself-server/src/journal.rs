@@ -709,6 +709,38 @@ impl Journal {
         Ok(())
     }
 
+    // An omitted or failed proposal leaves the method in place. Repeating
+    // it points to a newer outcome but need not mean the method is new.
+    fn active_method(&self) -> Result<Option<Value>> {
+        let mut stmt = self.db.prepare(
+            "SELECT id,entry->>'$.plan.method' FROM turns WHERE done
+             AND json_type(entry,'$.plan.method')='text' AND entry->>'$.outcome.kind'!='failed'
+             ORDER BY id DESC",
+        )?;
+        let mut rows = stmt.query([])?;
+        let Some(row) = rows.next()? else {
+            return Ok(None);
+        };
+        let text: String = row.get(1)?;
+        if text.is_empty() {
+            return Ok(None);
+        }
+        let latest: i64 = row.get(0)?;
+        let mut first = latest;
+        while let Some(row) = rows.next()? {
+            if row.get_ref(1)?.as_str()? != text {
+                break;
+            }
+            first = row.get(0)?;
+        }
+        let hypothesis: String = text.chars().take(300).collect();
+        let mut method = json!({"from_step":latest - 1,"hypothesis":hypothesis});
+        if first != latest {
+            method["active_since_step"] = json!(first);
+        }
+        Ok(Some(method))
+    }
+
     pub(crate) fn scene(&self, current: &Turn) -> Result<(Value, Vec<Value>)> {
         let (origin, inherited): (String, i64) =
             self.db
@@ -769,18 +801,8 @@ impl Journal {
                 scene["purpose"]["recorded_step"] = json!(step);
             }
         }
-        let method: Option<(i64, String)> = self
-            .db
-            .query_row(
-                "SELECT id-1,substr(entry->>'$.plan.method',1,300) FROM turns WHERE done
-             AND json_type(entry,'$.plan.method')='text' AND entry->>'$.outcome.kind'!='failed'
-             ORDER BY id DESC LIMIT 1",
-                [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        if let Some((source, hypothesis)) = method.filter(|(_, s)| !s.is_empty()) {
-            scene["method"] = json!({"from_step":source,"hypothesis":hypothesis});
+        if let Some(method) = self.active_method()? {
+            scene["method"] = method;
         }
         self.resume_observation(current.step, &mut scene)?;
         // Only skip turns that demonstrably never reached the writer. A

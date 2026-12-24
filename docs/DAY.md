@@ -43,6 +43,8 @@
 
 一个断网的[分身](FORKS.md)在第 20 步取回了旧稿，第 21 步动笔写了一篇新稿。它给自己留下的做法，一个字也没改。
 
+查铁路的那份从第 22 步起，连续三次写下同一个想法，试试通过欧洲几个交通枢纽中转。它换过搜索词，又换了回来。现在让程序重放第 25 步，两个模型都能看到[它从第 22 步开始沿用这个做法](REACTIVE.md#when-did-it-start-using-this-method)。
+
 我们把[七段经历的 111 步](methods.csv)按先后排好，只在同一份日记里比较相邻两步。两步都完成了动作、都写下了做法的有 84 对。
 
 | 两步之间 | 动作和参数都没变 | 换了动作或参数 |
@@ -294,6 +296,8 @@ At step 28 it proposed moving the light in 0.1° increments for ten minutes. The
 At step 7 it proposed checking the lamp’s alignment. At step 8 it saw that note and changed the method to calibrating the light to 10 degrees. Both times it ran the same phrase lookup. The program had no connection to a lamp.
 
 An [offline fork](FORKS.md#english) did the reverse. It retrieved a draft at step 20 and wrote a new piece at step 21. It described its method in exactly the same words both times.
+
+The process looking for rail links had the same idea three times in a row. At steps 22, 23 and 24 it proposed routes through major hubs. It changed its search terms and then changed them back. When we replayed step 25, both models could see [when it first proposed this approach](REACTIVE.md#when-did-it-start-using-this-method).
 
 We compared adjacent steps within each of [seven runs covering 111 steps](methods.csv). In 84 pairs, both steps completed an action and recorded a nonempty method.
 

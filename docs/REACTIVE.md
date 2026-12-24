@@ -174,6 +174,14 @@ Three skipped turns still leave the query in Jev’s four recent steps. A fourth
 
 The writer still gets the four original hits. In a [test with three rests and one failed decision](../crates/yourself-server/src/tests.rs), the writer got its chance, gave an unusable answer and the extra field disappeared on the next turn. The test checks what each model can see. It leaves the choice of what to do next open.
 
+## When did it start using this method?
+
+The [railway journal](methods.csv) records the same method at steps 22, 23 and 24 of `web`. On a replay of step 25, each model sees two numbers. The last proposal came after the result of step 23, so `method.from_step` is 23. The process has kept the same wording since step 22, so `method.active_since_step` is 22. It can recall that entry.
+
+The second number appears only after a repeat. The program compares the complete text before showing the first 300 characters. An omitted method or a failed action leaves the old one in place. Changing or retiring it ends the sequence, even if the same words come back later. A sequence can begin in the history a fork inherited.
+
+We checked both requests at 142 recorded wake times with fixed replies. At 14 of those times each request gained only that number. The other 128 pairs were unchanged. The program still sets the method aside after [consecutive misses](#what-if-it-keeps-looking-for-a-sentence-it-never-wrote). The check tells us what reached the models. It cannot show whether they would act on it.
+
 ## What a lookup leaves behind
 
 A local phrase over 120 characters never reaches the journal search. The next decision gets the length and the limit. A valid phrase that was absent produces `not_recalled` instead. The same length check applies to Wikipedia queries with their own 100-character limit. Neither case sends a shortened query or saves the rejected words.
