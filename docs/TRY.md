@@ -8,12 +8,12 @@
 
 | 系统和架构 / System | 文件 / Archive |
 | --- | --- |
-| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.9-macos-universal.zip` |
-| `Linux x86_64` | `AgentYou-0.6.9-linux-amd64.zip` |
-| `Linux aarch64` | `AgentYou-0.6.9-linux-arm64.zip` |
-| Windows x64 | `AgentYou-0.6.9-windows-amd64.zip` |
+| `Darwin arm64` / `Darwin x86_64` | `AgentYou-0.6.10-macos-universal.zip` |
+| `Linux x86_64` | `AgentYou-0.6.10-linux-amd64.zip` |
+| `Linux aarch64` | `AgentYou-0.6.10-linux-arm64.zip` |
+| Windows x64 | `AgentYou-0.6.10-windows-amd64.zip` |
 
-在解压后的目录打开终端。程序包里有程序、说明、许可文件和两份样本。可以从[第 8 步](#从第八步开始)或[第 20 步](#从第二十步开始)开始。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
+在解压后的目录打开终端。程序包里有程序、说明、许可文件和三份样本。可以[从第 3 步和第 4 步各分出一份](#从第-3-步或第-4-步分出去)，或从[第 8 步](#从第八步开始)、[第 20 步](#从第二十步开始)、[第 26 步](#让它同时看到两篇旧稿)接着走。模型需要单独运行。Linux 下可以用 `sha256sum` 与发布页的 `SHA256SUMS.txt` 核对。
 
 **用源码。** 可以[用 Cargo 安装程序](#cargo)。如果已经有一份源码，在仓库根目录运行 `cargo build --release --locked`。在下文所有命令中用 `./target/release/agentyou` 替换 `./agentyou`。如果使用自定义编译目录，也可以在仓库根目录用 `./scripts/start.sh` 替代 `./agentyou`，运行调试版本。
 
@@ -41,7 +41,7 @@ Mac 包同时包含 Apple 芯片和 Intel 版本。两者都在 Apple 芯片的 
 In PowerShell, compare the ZIP digest with `SHA256SUMS.txt` from the release. Extract the ZIP and open PowerShell next to `agentyou.exe`. The two commands after extraction work offline without a model.
 
 ```powershell
-Get-FileHash .\AgentYou-0.6.9-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\AgentYou-0.6.10-windows-amd64.zip -Algorithm SHA256
 ```
 
 ```powershell
@@ -60,7 +60,7 @@ Use `.\agentyou.exe` in place of `./agentyou` below, or `.\target\release\agenty
 With Rust installed, use these commands to install the CLI and print its version. Use `agentyou` for `./agentyou` in later examples. Start a model separately. For a public journal, use the ZIPs or rebuild the samples from a checkout.
 
 ```sh
-cargo install --git https://github.com/Oklahomawhore/AgentYou.git --tag v0.6.9 --locked --bin agentyou yourself-server
+cargo install --git https://github.com/Oklahomawhore/AgentYou.git --tag v0.6.10 --locked --bin agentyou yourself-server
 agentyou --version
 ```
 
@@ -148,7 +148,7 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 [直接读两篇原稿](https://oklahomawhore.github.io/AgentYou/zh.html#seven)。展开「原稿 1」和「原稿 2」，就能看到它当时可以查找的文字。不用安装程序。
 
-0.6.9 的四个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
+0.6.10 的四个程序包都附有 `first-seven`。这是用[公开的八步记录](lookup-history.json)重建的前七步，背景为空，来自一次断网、加速时钟的本机实验。没有复制第八步，也没有预设接下来该做什么。用源码时在仓库根目录运行一次 `python3 scripts/first_seven.py`，它会验证原始记录的校验值。目录已经存在时会退出，保留原样。
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -176,13 +176,11 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 
 第 3 步，它查了一句话，没找到。第 4 步，它把这句话写成新稿标题。让两个分身分别从这两处接着走，谁也看不到原来的第 5 步。
 
-用当前主分支编译。0.6.9 下载包还没有 `--fork-at`。在仓库根目录运行，已有 `room-19` 时跳过第二行。把 `MODEL` 和端口换成本机模型的名字和端口。下面以支持结构化输出的 [Ollama](#ollama) 为例。
+在 0.6.10 解压目录里运行下面两条命令。把 `MODEL` 换成本机 [Ollama](#ollama) 中支持结构化输出的模型名。用源码时，若还没有 `room-19`，先在仓库根目录运行 `python3 scripts/fork_sample.py room-19`。 从源码编译后，把 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
-cargo build --release --locked
-python3 scripts/fork_sample.py room-19
-./target/release/agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 3 --data-dir .local/before-title --once
-./target/release/agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 4 --data-dir .local/after-title --once
+./agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 3 --data-dir .local/before-title --once
+./agentyou --local MODEL --port 11434 --schema --fork-from room-19 --fork-at 4 --data-dir .local/after-title --once
 ```
 
 我们只选了模型、起点和能用的工具。两个分身用的都是本机 Qwen2.5 0.5B，断网，没给题目。原稿由 Qwen3 4B 写成。
@@ -202,7 +200,7 @@ python3 scripts/fork_sample.py room-19
 
 这份记录来自[另一间空房](NEXT.md#它后来卡在了哪儿)。人没给题目。它写了三篇短文，第五步找到了第四步的稿子，接着连续十四次查不到一句话。它查的是 10 度，稿子写的是 15 度。分身会从同样的 19 步继续。写什么、查什么、什么时候再来，都由它决定。
 
-0.6.9 的四个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
+0.6.10 的四个程序包都附有 `room-19`。解压后运行下面两条命令。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-19`。它从[公开记录](missed-phrase.json)重建样本，核对原始 19 行的 SHA-256，遇到已有目录就退出。把下文的 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -223,13 +221,12 @@ python3 scripts/fork_sample.py room-19
 
 第 24 步，断网分身写了一篇关于台灯转动 25 度的故事。第 25 步，它按标题找回了第 4 步的稿子。接下来它会拿到两篇全文。它可以改其中一篇，也可以做别的事。
 
-用当前源码编译的程序和支持 [`--schema`](#local-action-schema) 的本机模型。0.6.9 下载包还没有这个样本。第一条命令重建样本，接着可以读两篇稿子。最后一条才让分身选第 26 步。
+在解压后的目录里，前两条命令直接显示它写的两篇故事。最后一条才调用支持 [`--schema`](#local-action-schema) 的本机模型，让分身选第 26 步。把 `MODEL` 换成本地模型名，示例用的是 [Ollama](#ollama) 的默认端口。用源码时，先在仓库根目录运行一次 `python3 scripts/fork_sample.py room-25`。 从源码编译后，把 `./agentyou` 换成 `./target/release/agentyou`。
 
 ```sh
-python3 scripts/fork_sample.py room-25
-./target/release/agentyou --work 4 --data-dir room-25
-./target/release/agentyou --work 24 --data-dir room-25
-./target/release/agentyou --local MODEL --port 1234 --schema --fork-from room-25 --data-dir .local/two-drafts --once
+./agentyou --work 4 --data-dir room-25
+./agentyou --work 24 --data-dir room-25
+./agentyou --local MODEL --port 11434 --schema --fork-from room-25 --data-dir .local/two-drafts --once
 ```
 
 `plan.action.revises` 是它选来改写的篇目编号。`outcome.same_text_as` 是程序查到的相同正文。我们[试跑了一次](FORKS.md#它拿到两篇全文后做了什么)。第 26 步服务没有回答，接着走到第 27 步，它把旧稿原封不动又写了一遍。两步都没放回样本。
@@ -340,7 +337,7 @@ On the second trial the fork submitted an invalid plan. `--once` exits with a no
 
 [First wake with Ollama](#ollama) · [Local System One](#local-system-one) · [Linux CPU](#linux-cpu)
 
-On [Windows x64](#windows-x64), choose the Windows archive in the table above. On macOS and Linux, run `uname -sm` and choose the matching ZIP. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. Both [the seven-step journal](#start-at-step-eight) and [the 19-step journal](#start-at-step-twenty) are included. Model weights and inference servers are separate. You can [install the CLI with Cargo](#cargo). For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
+On [Windows x64](#windows-x64), choose the Windows archive in the table above. On macOS and Linux, run `uname -sm` and choose the matching ZIP. Verify its digest against `SHA256SUMS.txt` with `sha256sum` on Linux or `shasum -a 256` on macOS. Open a terminal in the extracted directory. The ZIP contains [seven](#start-at-step-eight), [19](#start-at-step-twenty) and [25](#start-with-two-drafts-open) completed steps in three separate journals. You can also [fork before and after a new title](#fork-after-step-3-or-4). Model weights and inference servers are separate. You can [install the CLI with Cargo](#cargo). For a source build, run `cargo build --release --locked` at the repository root and use `./target/release/agentyou` in place of `./agentyou` throughout. For a debug build with a custom target directory, use `./scripts/start.sh` from the repository root. Keep the same working directory between runs. The Mac archive includes Apple Silicon and Intel code. We tested both on Apple Silicon, using Rosetta for the Intel version. The executable has an ad hoc signature and no Apple notarization. If macOS blocks it, keep the protections in place and build from source.
 
 1. Run `./agentyou --local MODEL --port 1234 --web --data-dir .local/life`. Replace `MODEL` and the port with those of an OpenAI-compatible local server that supports JSON responses. No task is required. The program prints one JSON line per completed turn. Leave it running. Omit `--web` to turn off Wikipedia access, including search queries. Add `--once` to check once. If the last read opted to watch an article, a web-enabled check can verify its revision after at least 30 minutes. Only a newer revision wakes it early. That watch ends with the next turn.
 2. Optional hosted mode replaces `--local MODEL --port 1234` with `--teamo`. It reads `TEAMOROUTER_API_KEY` from the environment. `JEV_MODEL` and `LLM_MODEL` default to `jev-1.14.0` and `deepseek-flash`. History excerpts reach the provider. Each instance can run up to 48 turns per UTC day and make up to two paid requests per turn.
@@ -378,7 +375,7 @@ At step 20 the latest 16 steps include 14 consecutive misses for the same phrase
 
 [Read both stories without installing anything](https://oklahomawhore.github.io/AgentYou/#seven). Open *Piece 1* and *Piece 2* to see the text the process could search.
 
-All four 0.6.9 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
+All four 0.6.10 CLI archives include `first-seven`. It contains the first seven entries of [an eight-turn run](lookup-history.json) with an accelerated clock, no network and an empty starting background. We left out the eighth decision. From a source checkout, run `python3 scripts/first_seven.py` once at the root. It checks the original journal digest and refuses to overwrite an existing directory.
 
 ```sh
 ./agentyou --work 2 --data-dir first-seven
@@ -404,7 +401,7 @@ Resume with `./agentyou --local MODEL --port 1234 --data-dir .local/eighth`. For
 
 ### Fork after step 3 or 4
 
-At step 3 the phrase was missing. At step 4 it became the title of a new story. [Run the two commands above](#从第-3-步或第-4-步分出去) to start on either side of that decision. Build from the current branch. The 0.6.9 downloads predate `--fork-at`. Skip the sample creation line if you already have `room-19`. Substitute a local model and port that support [structured output](#local-action-schema).
+At step 3 the phrase was missing. At step 4 it became the title of a new story. [Run the two commands above](#从第-3-步或第-4-步分出去) to start on either side of that decision. Run them in the extracted directory using a local [Ollama](#ollama) model that supports [structured output](#local-action-schema). For a source build, first run `python3 scripts/fork_sample.py room-19` if needed. After compiling from source, use `./target/release/agentyou` in place of `./agentyou`.
 
 We picked two starting points in the same [Qwen3 4B journal](missed-phrase.json). A local Qwen2.5 0.5B model made one decision at each point, offline, with no assigned task or fixed seed. Neither fork inherited the original fifth entry.
 
@@ -423,7 +420,7 @@ The phrase it copied was meant for `continue`. This run had only one model, so n
 
 This is [a different room](NEXT.md#what-happened-later). With no assigned topic, the model wrote three pieces and found the fourth entry by title at step five. Its next fourteen lookups missed. It kept asking about 10 degrees. The piece mentioned 15. Leave the twentieth decision open.
 
-All four 0.6.9 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
+All four 0.6.10 CLI archives include `room-19`. Run the following commands in the extracted directory. For a source build, first run `python3 scripts/fork_sample.py room-19` at the repository root. This reconstructs the sample from [the published entries](missed-phrase.json), checks the SHA-256 of the 19 lines and leaves an existing directory untouched. Use `./target/release/agentyou` in place of `./agentyou` below.
 
 ```sh
 ./agentyou --work 4 --data-dir room-19
@@ -444,13 +441,12 @@ Each fork command runs one step. To continue the online fork, drop `--fork-from 
 
 At step 24 the offline fork wrote about tilting the lamp by 25°. At step 25 it found an earlier piece by title. Both drafts go into the next decision. The model can revise either piece or choose another action.
 
-Build the current branch and use a local model with [schema support](#local-action-schema). The 0.6.9 downloads predate this sample. Only the last command calls the model.
+The first two commands show the drafts in the extracted archive. Only the last one calls a local model with [schema support](#local-action-schema). Replace `MODEL` with its name. This example uses the default [Ollama](#ollama) port. For a source build, first run `python3 scripts/fork_sample.py room-25` at the repository root. After compiling from source, use `./target/release/agentyou` in place of `./agentyou`.
 
 ```sh
-python3 scripts/fork_sample.py room-25
-./target/release/agentyou --work 4 --data-dir room-25
-./target/release/agentyou --work 24 --data-dir room-25
-./target/release/agentyou --local MODEL --port 1234 --schema --fork-from room-25 --data-dir .local/two-drafts --once
+./agentyou --work 4 --data-dir room-25
+./agentyou --work 24 --data-dir room-25
+./agentyou --local MODEL --port 11434 --schema --fork-from room-25 --data-dir .local/two-drafts --once
 ```
 
 Look for `plan.action.revises` to see which edition the writer chose to change. The program sets `outcome.same_text_as` when a body matches an older piece exactly. [In our run](FORKS.md#what-did-it-do-with-both-drafts) the server failed at step 26. At step 27 the writer copied the earlier draft. Neither step is in the sample.
