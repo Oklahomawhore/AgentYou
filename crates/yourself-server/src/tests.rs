@@ -353,6 +353,67 @@ async fn a_fork_can_start_before_a_later_work_without_seeing_it() -> Result<()> 
 }
 
 #[tokio::test]
+async fn both_model_requests_keep_the_fork_boundary_after_restart() -> Result<()> {
+    let root = tempdir()?;
+    let original = root.path().join("original");
+    let copy = root.path().join("copy");
+    let later = root.path().join("later");
+    let replies = (0..9).flat_map(|_| {
+        [
+            direction("continue"),
+            completion(writing("Tide", "At the waterline.", None)),
+        ]
+    });
+    let (port, calls) = fixture(replies.collect());
+    let models = Models::local_pair(port, "writer", port, "choice")?;
+    let world = World::new(false)?;
+    let mut views = Vec::new();
+    let mut boundaries = Vec::new();
+    for (path, parent, through) in [
+        (&original, None, None),
+        (&copy, Some(original.as_path()), Some(1)),
+        (&later, Some(copy.as_path()), Some(2)),
+    ] {
+        let journal = Journal::open_at(path, None, parent, through)?;
+        for i in through.unwrap_or(0)..3 {
+            tick(&journal, &world, &models, i * 1200).await?.unwrap();
+            calls.try_recv()?;
+            calls.try_recv()?;
+        }
+        drop(journal);
+        let reopened = Journal::open(path, None, None)?;
+        let turn = tick(&reopened, &world, &models, 3600).await?.unwrap();
+        assert_eq!((turn.step, turn.cause), (4, "due"));
+        let mut first = calls.try_recv()?.body["state"].take();
+        let mut second = calls.try_recv()?.scene();
+        for view in [&mut first, &mut second] {
+            let fields = view.as_object_mut().unwrap();
+            boundaries.push(fields.remove("inherited_through_step"));
+        }
+        views.push((first, second));
+    }
+    // The same work, timing and purpose leave no other way to tell them apart.
+    assert_eq!(views[0], views[1]);
+    assert_eq!(views[1], views[2]);
+    assert_eq!(json!(boundaries), json!([null, null, 1, 1, 2, 2]));
+    Ok(())
+}
+
+#[test]
+fn an_empty_fork_inherits_no_steps() -> Result<()> {
+    let root = tempdir()?;
+    let path = root.path().join("original");
+    let _original = Journal::open(&path, Some("the river"), None)?;
+    let child = Journal::open(&root.path().join("copy"), None, Some(&path))?;
+    let turn = child.claim(60, "test".into(), None)?.unwrap();
+    let (scene, _) = child.scene(&turn)?;
+    assert_eq!(scene["cause"], "fork");
+    assert_eq!(scene["origin"], "the river");
+    assert!(scene.get("inherited_through_step").is_none());
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;

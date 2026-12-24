@@ -687,12 +687,18 @@ impl Journal {
     }
 
     pub(crate) fn scene(&self, current: &Turn) -> Result<(Value, Vec<Value>)> {
-        let origin: String = self
-            .db
-            .query_row("SELECT origin FROM point", [], |r| r.get(0))?;
+        let (origin, inherited): (String, i64) =
+            self.db
+                .query_row("SELECT origin,inherited FROM point", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?))
+                })?;
         let mut scene = json!({"utc":current.time,"step":current.step,
             "seconds_to_midnight":next_midnight(current.at) - current.at,
             "origin":origin,"today":current.sights,"update":current.update});
+        // A fork's first wake passes. Its copied history stays with it.
+        if inherited > 0 {
+            scene["inherited_through_step"] = json!(inherited);
+        }
         if current.step >= DAILY_LIMIT && self.turns_today(current.at)? >= DAILY_LIMIT {
             scene["last_turn_today"] = json!(true);
         }
