@@ -382,12 +382,15 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     }
     tick(&h, &offline, &local, 2460).await?;
     let calls: Vec<_> = requests.try_iter().collect();
-    // The final example should agree with the optional field in the guide.
+    // One recorded aim was exactly the three dots in the format example.
     for (i, call) in calls.iter().enumerate() {
-        let example = call.guide().lines().last().unwrap().replace(":N", ":1");
-        let plan: Plan =
-            serde_json::from_str(&example.replace(r#""kind":"...""#, r#""kind":"rest""#))?;
-        assert_eq!(plan.method.is_some(), i != 0);
+        let guide = call.guide();
+        assert!(!guide.contains(r#""...""#));
+        let fields = guide.lines().last().unwrap();
+        for key in ["aim", "next", "minutes", "action"] {
+            assert!(fields.contains(&format!(r#""{key}""#)));
+        }
+        assert_eq!(fields.contains(r#""method""#), i != 0);
     }
     assert_eq!(
         calls[2].scene()["method"],
@@ -3994,6 +3997,7 @@ async fn the_writer_only_sees_the_direction_chosen_for_this_turn() -> Result<()>
         );
         assert!(guide.contains(r#""kind":"recall""#));
         assert!(!guide.contains(r#""step":1"#));
+        assert!(!guide.contains(r#""...""#));
         assert_eq!(request.scene(), scene);
     }
     Ok(())

@@ -32,6 +32,32 @@ class ForkTest(unittest.TestCase):
         self.assertEqual([json.loads(line)["step"] for line in lines], list(range(20, 26)))
         self.assertEqual([digest(line) for line in lines], [t["entry_sha256"] for t in turns])
 
+    def test_proposed_actions_stay_separate_from_repeats_and_failures(self):
+        with (DOCS / "guide-check.csv").open(encoding="utf-8", newline="") as f:
+            trials = list(csv.DictReader(f))
+        by_id = {r["trial"]: r for r in trials}
+        self.assertEqual(len(trials), len(by_id))
+        for row in trials:
+            self.assertEqual(bool(row["action_id"]), row["action"] != "invalid")
+            if row["finish"] == "length":
+                self.assertFalse(row["action_id"])
+            if row["repeat_of"]:
+                original = by_id[row["repeat_of"]]
+                for key in ("step", "format", "guide", "seed"):
+                    self.assertEqual(row[key], original[key])
+        main = [r for r in trials if not r["repeat_of"]]
+        steps = [r for r in main if r["trial"].startswith("s")]
+        fields = [r for r in main if r["trial"].startswith("f")]
+        self.assertEqual((len(trials), len(steps), len(fields)), (60, 32, 16))
+        self.assertFalse(any(r["action"] == "recall 2" for r in steps))
+        writes = [r for r in steps if r["action"] == "write"]
+        self.assertEqual((len(writes), sum(bool(r["same_text_as"]) for r in writes)), (19, 11))
+        passes = Counter((r["format"], r["guide"]) for r in fields if r["action_id"])
+        self.assertEqual(passes, {("schema", "example"): 2, ("schema", "fields"): 3})
+        self.assertEqual(sum(r["finish"] == "length" for r in fields), 6)
+        self.assertEqual([(r["finish"], r["three_dots_in"]) for r in fields if r["three_dots_in"]],
+                         [("length", "aim next method")])
+
     def test_returns_after_service_failures(self):
         with (DOCS / "returns.csv").open(encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
