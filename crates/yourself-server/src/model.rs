@@ -340,8 +340,10 @@ fn attention_request(model: &str, scene: &Value, rest_seconds: i64) -> Value {
         "excerpt_changed":scene["update"]["excerpt_changed"],
         "recent":scene["recent_newest_first"].as_array().map(|a|&a[..a.len().min(4)]),
         "origin":scene["origin"].as_str().unwrap_or("").chars().take(400).collect::<String>()});
-    if let Some(cause) = scene.get("cause") {
-        state["cause"] = cause.clone();
+    for key in ["cause", "inherited_through_step"] {
+        if let Some(value) = scene.get(key) {
+            state[key] = value.clone();
+        }
     }
     if let Some(change) = scene.get("while_paused") {
         state["while_paused"] = json!({"observed_at":change["observed_at"],

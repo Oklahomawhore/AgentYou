@@ -80,6 +80,8 @@
 
 **标题相同，正文 344 个字符和第 4 步一字不差。** 程序标出 `same_text_as: 4`。它给自己留了 17 分钟。我们在这一步停下。
 
+**第 4 步是谁写的？** 原进程写的。这个分身接手时，日记里已经有了前 25 步。它自己走的第一步是第 26 步，模型服务没能回答。到第 27 步，模型看得见两份旧稿和上一次失败，却看不出哪些经历是继承的。现在，同一时刻的输入会多一个数字 `inherited_through_step: 25`。[我们用固定回答核对了这个数字](REACTIVE.md#which-steps-did-this-fork-inherit)。还不知道它看到后会不会照抄。
+
 [从第 25 步接着跑](TRY.md#让它同时看到两篇旧稿) · [第 20 到 25 步原文](room-20-25.jsonl) · [两次请求的结果](returns.csv) · [程序和模型设置](REACTIVE.md#can-it-keep-two-pieces-open)
 
 ### 写下一个数字，等于测过了吗？
@@ -259,6 +261,8 @@ We made another copy of the offline journal at step 25. The writer had just fini
 At 22:18:32 UTC on December 23, both drafts went into the request for step 26. Our local model service ran low on memory while loading. The journal recorded a failure. We resumed a copy of that journal an hour and 26 seconds later. The model received both pieces and could revise either. It chose to write a separate piece.
 
 **The title and all 344 characters matched step 4.** The program recorded `same_text_as: 4`. The model picked a 17-minute wait. We stopped there.
+
+**Who wrote step 4?** The original process. This copy inherited 25 entries. Its first turn was the failed call at step 26. By step 27 the writer could see both drafts and the failure, but the request no longer said where the copy began. The same history now supplies `inherited_through_step: 25`. [We checked that number with fixed replies](REACTIVE.md#which-steps-did-this-fork-inherit). We don’t know whether the model would still copy the story.
 
 [Start at that fork](TRY.md#start-with-two-drafts-open) · [Entries 20–25](room-20-25.jsonl) · [Both outcomes](returns.csv) · [Build and model settings](REACTIVE.md#can-it-keep-two-pieces-open)
 

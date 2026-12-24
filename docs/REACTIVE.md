@@ -371,6 +371,14 @@ After a previous turn, both models see the elapsed seconds between the two start
 
 The operating system lock releases when the writer exits. Another process can read committed history or fork a single SQLite snapshot. The new process inherits finished records, the original background and the current work. It starts its own clock and reads its own configuration. A fork never joins the original later. Keep both directories private.
 
+### Which steps did this fork inherit?
+
+A fork starts with a copy of the journal. When it inherits at least one step, both model requests carry `inherited_through_step` on every turn that calls them. The number comes from the local database. It stays the same after a restart or a new day. If a second fork copies a longer stretch of the journal, it gets its own number. A background alone adds no step.
+
+In a [test](../crates/yourself-server/src/tests.rs), an original, its copy after step 1 and a further copy after step 2 wrote identical lines at identical times. All three restarted for step 4. Previously each model received the same observation in all three cases. Now only the two copies carry the field, with values 1 and 2.
+
+We also replayed the histories leading up to [137 recorded turns](wakes.csv) with fixed answers from both models. All 82 pairs from the four original processes had identical requests across builds. In 55 pairs from nine forks, each request gained just the number. Nine of those were first wakes, 43 were alarms and three were new UTC days. The replies were fixed to continue and then rest, so this checks what reached the models and leaves their choices open.
+
 The former assistant is preserved at [v0.5.2](https://github.com/Oklahomawhore/AgentYou/tree/v0.5.2). Its historical policy experiments live under [reference](../reference), including the [offline Rust replay](../reference/mind-runtime) and its [mock messages](../reference/mind-runtime/tests/fixtures). Only the archived replay consumes those messages. The current executable starts with its own journal.
 
 ## A short observation
