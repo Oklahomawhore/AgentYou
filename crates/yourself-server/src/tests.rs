@@ -414,6 +414,96 @@ fn an_empty_fork_inherits_no_steps() -> Result<()> {
 }
 
 #[tokio::test]
+async fn both_models_can_locate_a_method_inherited_before_the_recent_window() -> Result<()> {
+    let root = tempdir()?;
+    let path = root.path().join("original");
+    let child = root.path().join("copy");
+    let h = Journal::open(&path, None, None)?;
+    let world = World::new(false)?;
+    let propose = answer(
+        json!({"aim":"look","method":"tilt the lamp","next":"compare",
+        "minutes":1,"action":{"kind":"rest"}}),
+    );
+    let rest = completion(json!({"kind":"rest"}));
+    let (port, calls) = fixture(vec![
+        rest.clone(),
+        propose.clone(),
+        propose.clone(),
+        propose,
+        direction("continue"),
+        rest,
+    ]);
+    let model = Models::local(port, "test")?;
+    for _ in 0..3 {
+        tick(&h, &world, &model, h.due()?).await?.unwrap();
+    }
+    let fork = Journal::open(&child, None, Some(&path))?;
+    for _ in 0..18 {
+        let mut pause = fork.claim(fork.due()?, "test".into(), None)?.unwrap();
+        pause.outcome = json!({"kind":"rested"});
+        fork.finish(&mut pause, 1)?;
+    }
+    tick(&fork, &world, &model, fork.due()?).await?.unwrap();
+    drop(fork);
+    let fork = Journal::open(&child, None, None)?;
+    let pair = Models::local_pair(port, "writer", port, "first")?;
+    tick(&fork, &world, &pair, 86_400).await?.unwrap();
+    let calls: Vec<_> = calls.try_iter().collect();
+    let expected = json!({"from_step":21,"hypothesis":"tilt the lamp","active_since_step":2});
+    assert_eq!(calls[4].body["state"]["method"], expected);
+    assert_eq!(calls[5].scene()["method"], expected);
+    assert_eq!(calls[5].scene()["inherited_through_step"], 3);
+    assert!(h.entry(4)?.is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn method_history_uses_full_text_and_only_successful_changes() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let prefix = "灯".repeat(300);
+    let a = format!("{prefix}A");
+    let b = format!("{prefix}B");
+    let propose = |m: &str| {
+        answer(json!({"aim":"look","method":m,"next":"compare",
+            "minutes":1,"action":{"kind":"rest"}}))
+    };
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":9,"title":"Record"}}),
+        completion(json!({"kind":"rest"})),
+        propose(&a),
+        answer(json!({"aim":"read","method":"","next":"compare",
+            "minutes":1,"action":{"kind":"read","title":"Record"}})),
+        json!({"query":{"pages":[]}}),
+        propose(&a),
+        propose(&b),
+        propose(&b),
+        propose(""),
+        propose(&b),
+        propose(&b),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let world = World::fixture(port);
+    let model = Models::local(port, "test")?;
+    for _ in 0..10 {
+        tick(&h, &world, &model, h.due()?).await?.unwrap();
+    }
+    assert_eq!(h.entry(3)?.unwrap()["outcome"]["kind"], "failed");
+    let views: Vec<_> = calls
+        .try_iter()
+        .filter(|c| c.line.contains("/chat/completions"))
+        .map(|c| c.scene()["method"].take())
+        .collect();
+    assert_eq!(views[4]["active_since_step"], 2);
+    assert_eq!(views[5], json!({"from_step":4,"hypothesis":prefix}));
+    assert_eq!(views[6]["active_since_step"], 5);
+    assert!(views[7].is_null());
+    assert_eq!(views[8], json!({"from_step":7,"hypothesis":prefix}));
+    assert_eq!(views[9]["active_since_step"], 8);
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> Result<()> {
     let dir = tempdir()?;
     let h = Journal::open(dir.path(), None, None)?;
