@@ -673,6 +673,7 @@ async fn revised_text_requires_an_observed_edition_and_a_change() -> Result<()> 
     let (port, requests) = fixture(vec![
         completion(writing("I", "before", None)),
         completion(writing("II", "before ", Some(1))),
+        completion(writing("III", "before", Some(1))),
         completion(writing("III", "after", Some(1))),
         completion(json!({"kind":"recall","step":1})),
         completion(writing("IV", "after", Some(1))),
@@ -682,17 +683,20 @@ async fn revised_text_requires_an_observed_edition_and_a_change() -> Result<()> 
         (0, "written"),
         (1200, "failed"),
         (4800, "failed"),
-        (8400, "recalled"),
-        (9600, "written"),
+        (8400, "failed"),
+        (12000, "recalled"),
+        (13200, "written"),
     ] {
         let t = tick(&h, &world, &model, now).await?.unwrap();
         assert_eq!(t.outcome["kind"], expected);
     }
     let reqs: Vec<_> = requests.try_iter().collect();
-    assert_eq!(reqs[4].scene()["recalled"]["step"], 1);
+    assert_eq!(reqs[2].scene()["before_pause"]["step"], 1);
+    assert!(reqs[3].scene().get("before_pause").is_none());
+    assert_eq!(reqs[5].scene()["recalled"]["step"], 1);
     assert_eq!(h.work(1)?.as_deref(), Some("before"));
-    assert!(h.work(2)?.is_none() && h.work(3)?.is_none());
-    assert_eq!(h.work(5)?.as_deref(), Some("after"));
+    assert!(h.work(2)?.is_none() && h.work(3)?.is_none() && h.work(4)?.is_none());
+    assert_eq!(h.work(6)?.as_deref(), Some("after"));
     Ok(())
 }
 
@@ -1151,6 +1155,8 @@ async fn a_rejected_recall_leaves_a_hint_for_the_next_wake_without_retrying() ->
     assert_eq!(scene["last"]["result"], bad.outcome);
     assert_eq!(scene["purpose"]["aim"], "collect echoes");
     assert!(!scene.to_string().contains("discard me"));
+    assert_eq!(scene["before_pause"]["action"]["text"], "A blackbird");
+    assert!(calls[3].scene().get("before_pause").is_none());
     assert!(scene["recalled"].is_null());
     assert_eq!(
         calls[3].scene()["recalled"]["action"]["text"],
@@ -1237,7 +1243,7 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
     let h = Journal::open(dir.path(), None, None)?;
     let (port, requests) = fixture(vec![
         json!({"tfa":{"pageid":9,"title":"Record"}}),
-        completion(json!({"kind":"rest"})),
+        completion(writing("Open", "Original text", None)),
         answer(
             json!({"aim":"observe","next":"write","method":"always narrow the terms","minutes":5,
                     "action":{"kind":"read","title":"Record"}}),
@@ -1255,6 +1261,8 @@ async fn a_failed_lookup_is_visible_to_the_next_decision_and_cannot_replace_a_me
     tick(&h, &world, &local, 6000).await?;
     let calls: Vec<_> = requests.try_iter().collect();
     let seen = calls[4].scene();
+    assert!(error.plan.is_some());
+    assert!(seen.get("before_pause").is_none());
     assert_eq!(seen["last"]["result"]["kind"], "failed");
     // The failed read requested five minutes. The host used its one-hour delay.
     assert_eq!(
@@ -3725,10 +3733,12 @@ async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<(
         json!({}),
         direction("continue"),
         direction("continue"),
+        direction("continue"),
     ]);
     let (writer, drafts) = fixture(vec![
         completion(json!({"kind":"search","query":"harbour"})),
         json!({}), // The writer gets the result, but its reply is unusable.
+        completion(json!({"kind":"rest"})),
         completion(json!({"kind":"rest"})),
     ]);
     let (wiki, visits) = fixture(vec![
@@ -3762,18 +3772,25 @@ async fn a_missing_direction_leaves_the_search_for_the_next_writer() -> Result<(
     assert!(view.get("recalled").is_none());
     assert_eq!(attempt.outcome["kind"], "failed");
     assert_eq!(attempt.attention, Some(Attention::Continue));
-    tick(&h, &web, &models, attempt.next_at).await?.unwrap();
+    let rest = tick(&h, &web, &models, attempt.next_at).await?.unwrap();
+    let resumed = drafts.try_recv()?.scene();
+    assert_eq!(resumed["before_pause"], view["before_pause"]);
+    assert_eq!(resumed["last"]["result"], attempt.outcome);
+    tick(&h, &web, &models, rest.next_at).await?.unwrap();
     assert!(drafts.try_recv()?.scene().get("before_pause").is_none());
     assert_eq!(visits.try_iter().count(), 2);
     let calls: Vec<_> = decisions.try_iter().collect();
-    assert_eq!(calls.len(), 7);
+    assert_eq!(calls.len(), 8);
     assert_eq!(calls[4].body["state"]["recent"][3]["query"], "harbour");
     assert_eq!(
         calls[5].body["state"]["before_pause"],
         json!({"step":1,"query":"harbour","result":"found"})
     );
     for (i, call) in calls.iter().enumerate() {
-        assert_eq!(call.body["state"].get("before_pause").is_some(), i == 5);
+        assert_eq!(
+            call.body["state"].get("before_pause").is_some(),
+            matches!(i, 5 | 6)
+        );
         assert!(!call.body.to_string().contains("ferry runs"));
     }
     Ok(())
@@ -3815,6 +3832,39 @@ async fn an_edit_waits_through_a_missing_direction_and_a_rest() -> Result<()> {
     assert_eq!(view["while_paused"]["previous_excerpt"], "High tide.");
     assert_eq!(view["while_paused"]["article"]["excerpt"], "Low tide.");
     assert!(view.get("before_pause").is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_edit_gets_one_more_attempt_after_a_writer_error() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let (port, calls) = fixture(vec![
+        json!({"tfa":{"pageid":87,"title":"Public_page"}}),
+        read_and_watch(),
+        article(87, 9, "High tide."),
+        article(87, 11, "Low tide."),
+        json!({}),
+        json!({}),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let web = World::fixture(port);
+    let model = Models::local(port, "test")?;
+    tick(&h, &web, &model, 0).await?.unwrap();
+    let edit = tick(&h, &web, &model, 1800).await?.unwrap();
+    assert_eq!(edit.cause, "revision");
+    assert_eq!(edit.outcome["kind"], "failed");
+    let second = tick(&h, &web, &model, edit.next_at).await?.unwrap();
+    assert_eq!(second.outcome["kind"], "failed");
+    tick(&h, &web, &model, second.next_at).await?.unwrap();
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 7);
+    let resumed = requests[5].scene();
+    assert_eq!(resumed["last"]["result"], edit.outcome);
+    assert!(resumed["last"]["update"].is_null());
+    assert_eq!(resumed["while_paused"]["previous_excerpt"], "High tide.");
+    assert_eq!(resumed["while_paused"]["article"]["excerpt"], "Low tide.");
+    assert!(requests[6].scene().get("while_paused").is_none());
     Ok(())
 }
 
@@ -3861,6 +3911,50 @@ async fn before_pause_a_page_can_supply_a_section_after_midnight() -> Result<()>
     for request in requests.iter().filter(|r| r.line.contains("systemone")) {
         assert!(!request.body.to_string().contains("closed port"));
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_writer_outage_leaves_the_last_draft_available_after_restart() -> Result<()> {
+    let dir = tempdir()?;
+    let h = Journal::open(dir.path(), None, None)?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![
+        completion(writing("I", "Low tide", None)),
+        json!({"error":"offline"}),
+        completion(writing("II", "High tide", Some(1))),
+        completion(json!({"kind":"rest"})),
+    ]);
+    let model = Models::local(port, "test")?.with_schema()?;
+    let draft = tick(&h, &world, &model, 0).await?.unwrap();
+    let failure = tick(&h, &world, &model, draft.next_at).await?.unwrap();
+    assert!(failure.plan.is_none());
+    assert_eq!(failure.outcome["kind"], "failed");
+    assert_eq!(failure.next_at, draft.next_at + 3600);
+    drop(h);
+
+    let h = Journal::open(dir.path(), None, None)?;
+    assert!(tick(&h, &world, &model, failure.next_at - 1)
+        .await?
+        .is_none());
+    let revised = tick(&h, &world, &model, failure.next_at).await?.unwrap();
+    assert_eq!(h.work(1)?.as_deref(), Some("Low tide"));
+    assert_eq!(h.work(3)?.as_deref(), Some("High tide"));
+    tick(&h, &world, &model, revised.next_at).await?.unwrap();
+
+    let requests: Vec<_> = calls.try_iter().collect();
+    assert_eq!(requests.len(), 4);
+    let scene = requests[2].scene();
+    assert_eq!(scene["last"]["result"], failure.outcome);
+    assert_eq!(scene["before_pause"]["step"], draft.step);
+    assert_eq!(scene["before_pause"]["observed_at"], draft.time);
+    assert_eq!(scene["before_pause"]["action"]["text"], "Low tide");
+    let fields = &requests[2].body["response_format"]["json_schema"]["schema"]["properties"];
+    assert_eq!(
+        fields["action"]["anyOf"][0]["properties"]["revises"]["enum"],
+        json!([null, 1])
+    );
+    assert!(requests[3].scene().get("before_pause").is_none());
     Ok(())
 }
 
@@ -3921,12 +4015,23 @@ fn before_pause_a_result_can_outlive_the_recent_window() -> Result<()> {
     assert!(hits.is_empty());
     assert_eq!(scene["before_pause"]["observed_at"], "1970-01-01T00:00:00Z");
     assert_eq!(world::read_options(&scene, &hits)["Harbour"].id, 4);
-    // Once the writer was selected, a failure ends the deferral.
+    // No decision arrived. Even this old search can still supply a title.
     t.attention = Some(Attention::Continue);
     t.outcome = json!({"kind":"failed"});
     h.finish(&mut t, 60)?;
-    let next = h.claim(t.next_at, "test".into(), None)?.unwrap();
+    let mut pause = h.claim(t.next_at, "test".into(), None)?.unwrap();
+    pause.attention = Some(Attention::Rest);
+    pause.outcome = json!({"kind":"rested"});
+    h.finish(&mut pause, 360)?;
+    let mut next = h.claim(pause.next_at, "test".into(), None)?.unwrap();
     let (scene, hits) = h.scene(&next)?;
+    assert_eq!(world::read_options(&scene, &hits)["Harbour"].id, 4);
+
+    next.attention = Some(Attention::Open);
+    next.outcome = json!({"kind":"failed"});
+    h.finish(&mut next, 60)?;
+    let later = h.claim(next.next_at, "test".into(), None)?.unwrap();
+    let (scene, hits) = h.scene(&later)?;
     assert!(scene.get("before_pause").is_none());
     assert!(world::read_options(&scene, &hits).is_empty());
     Ok(())
@@ -4303,6 +4408,7 @@ async fn a_missed_phrase_keeps_its_leads_until_the_writer_can_decide() -> Result
             completion(writing("Log", "Two islands", None)),
             completion(json!({"kind":"find","text":"Port"})),
             json!({"error":"unavailable"}),
+            json!({"error":"unavailable"}),
             completion(json!({"kind":"rest"})),
             completion(json!({"kind":"rest"})),
         ]);
@@ -4320,22 +4426,23 @@ async fn a_missed_phrase_keeps_its_leads_until_the_writer_can_decide() -> Result
         drop(h);
 
         let h = Journal::open(dir.path(), None, None)?;
-        for _ in 0..2 {
+        for _ in 0..3 {
             tick(&h, &world, &m, h.due()?).await?.unwrap();
         }
         let calls: Vec<_> = calls.try_iter().collect();
-        let retry = calls[6].scene();
+        assert_eq!(calls[6].scene()["before_pause"]["result"], miss["outcome"]);
+        let retry = calls[7].scene();
         assert_eq!(retry["last"]["result"], failed["outcome"]);
         assert!(retry.get("recalled").is_none());
-        assert_eq!(calls[6].guide().contains("aim_step"), aim == "Port");
-        assert_eq!(calls[6].guide().contains("query_step"), query == "Port");
+        assert_eq!(calls[7].guide().contains("aim_step"), aim == "Port");
+        assert_eq!(calls[7].guide().contains("query_step"), query == "Port");
         if aim == "Port" || query == "Port" {
             assert_eq!(retry["before_pause"]["step"], 3);
             assert_eq!(retry["before_pause"]["result"], miss["outcome"]);
         } else {
             assert!(retry.get("before_pause").is_none());
         }
-        assert!(calls[7].scene().get("before_pause").is_none());
+        assert!(calls[8].scene().get("before_pause").is_none());
         assert_eq!(h.entry(3)?.unwrap(), miss);
     }
     Ok(())

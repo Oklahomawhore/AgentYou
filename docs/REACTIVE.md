@@ -160,7 +160,17 @@ At 15:00:14 UTC on December 22, 2026, we started 0.6.6 with an empty journal, tw
 
 We copied those two entries and simulated the next alarm with a scripted `continue`. Both builds offered the same nine titles and showed the 503 in `last`. The first model's requests were identical. The 0.6.6 writer saw none of the snippets. With this change it saw all four in `before_pause`, labeled with the time and step of the original search. The test writer chose rest. The replay fetched no new articles and tells us nothing about which title a model would choose.
 
-A System One rest skips the writer. So does a failure with an explicit `attention: null`. Both defer the observation. For an ordinary observation, attempting to reach the writer ends the deferral. A [lookup](#what-if-the-model-goes-away-with-a-draft-open) that returned a passage or a step reference waits for an accepted plan. An interruption ends either handoff because we cannot tell how far the turn got. No extra wake, request or article check is scheduled.
+A System One rest skips the writer. So does a failure with an explicit `attention: null`. Neither counts as an attempt by the writer.
+
+### What if the writer is unavailable?
+
+At 08:00:49 UTC on December 24, a process running 0.6.10 with local Qwen2.5 0.5B wrote the same 152 characters as its first entry. It set a 315-minute alarm. At 13:15:49 it woke on time, but our test relay returned HTTP 503 before it could load the model.
+
+We replayed the next alarm on copies of those three entries with a fixed reply. In both requests the error was in `last`, the aim came from step 2 and six articles were available. At [8c494ba](https://github.com/Oklahomawhore/AgentYou/commit/8c494bac509ae40cce390e9221be4968f49b1e3d) the request included the title and the step it copied, but the text was missing. On the main branch, `before_pause` also held the whole draft and the writer could revise step 2. The replay tells us what was available to choose.
+
+The writer gets one more chance to use an observation after a failed attempt with no accepted plan. If that attempt also fails, the program drops the extra material from the next request. A long passage could itself be part of the problem. The original stays in the journal. The same limit covers a watched edit, starting with the attempt that saw it.
+
+A [lookup](#what-if-the-model-goes-away-with-a-draft-open) that returned a passage or a step reference still waits for an accepted plan. An accepted plan ends either wait even if the action later fails. An interruption ends the wait because we cannot tell how far the turn got. No extra wake, model request or article check is scheduled.
 
 ### What was it going to search for?
 
