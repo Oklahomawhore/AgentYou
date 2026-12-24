@@ -23,16 +23,19 @@ class Note(unittest.TestCase):
         feeds = {int(r["step"]): list(map(int, r["feed_page_ids"].split()))
                  for r in rows if r["feed_page_ids"]}
         first, second = original["feeds"]
-        self.assertEqual(feeds, {1: first["page_ids"], 4: first["page_ids"], 9: second["page_ids"]})
-        self.assertEqual([pages[3] for pages in feeds.values()], [85051084] * 3)
+        self.assertEqual(set(feeds), {1, 4, 9, 12})
+        self.assertEqual(feeds[1], first["page_ids"])
+        self.assertEqual(feeds[4], first["page_ids"])
+        self.assertEqual(feeds[9], second["page_ids"])
+        self.assertEqual([feeds[i][3] for i in (1, 4, 9)], [85051084] * 3)
         self.assertEqual(rows[7]["alarm_utc"], second["utc"])
         self.assertEqual((rows[8]["late_seconds"], rows[8]["result"]), ("75", "failed"))
-        self.assertEqual([int(r["step"]) for r in rows], list(range(1, 12)))
+        self.assertEqual([int(r["step"]) for r in rows], list(range(1, 13)))
         for r, p in zip(rows[:3], parent):
             self.assertEqual((r["utc"], r["result"], r["alarm_utc"]),
                              (p["utc"], p["outcome"], p["next_utc"]))
         self.assertEqual(rows[3]["cause"], "fork")
-        self.assertEqual([r["schema"] for r in rows], ["0"] * 7 + ["1"] * 4)
+        self.assertEqual([r["schema"] for r in rows], ["0"] * 7 + ["1"] * 5)
         self.assertEqual(rows[7]["search_page_ids"].split(), list(map(str, parent[0]["page_ids"])))
         alarm = None
         for r in rows:
@@ -49,16 +52,31 @@ class Note(unittest.TestCase):
             self.assertEqual(alarm, min(start + timedelta(minutes=delay), midnight))
             for key in ("read_page_id", "revision"):
                 self.assertEqual(r["result"] == "read", bool(r[key]))
-        self.assertEqual([r["written_chars"] for r in rows], [""] * 9 + ["104", "104"])
+        self.assertEqual([r["written_chars"] for r in rows], [""] * 9 + ["104"] * 3)
         self.assertEqual(rows[9]["alarm_utc"], "2026-12-23T03:01:30Z")
         self.assertFalse(any(r["read_page_id"] for r in rows))
         self.assertEqual((rows[10]["late_seconds"], rows[10]["minutes"]), ("977", "1440"))
-        self.assertEqual([r["same_text_as"] for r in rows], [""] * 10 + ["10"])
+        self.assertEqual([r["same_text_as"] for r in rows], [""] * 10 + ["10", "11"])
         lines = (DOCS / "NOTE.md").read_text(encoding="utf-8").splitlines()
         sentence, = (s[2:] for s in lines if s.startswith("> "))
         self.assertEqual(len(sentence), 104)
         digest = hashlib.sha256(sentence.encode()).hexdigest()
-        self.assertEqual([r["text_sha256"] for r in rows], [""] * 9 + [digest, digest])
+        self.assertEqual([r["text_sha256"] for r in rows], [""] * 9 + [digest] * 3)
+
+    def test_at_midnight_the_note_outlasted_the_listing(self):
+        rows = table("note-clock.csv")
+        morning = rows[11]
+        self.assertEqual(morning["utc"], rows[10]["alarm_utc"])
+        self.assertEqual((morning["cause"], morning["late_seconds"]), ("day", "0"))
+        self.assertEqual((morning["action"], morning["result"]), ("write", "written"))
+        self.assertEqual(morning["minutes"], "1440")
+        yesterday = set(rows[8]["feed_page_ids"].split())
+        today = set(morning["feed_page_ids"].split())
+        search = set(rows[7]["search_page_ids"].split())
+        self.assertEqual((len(today), len(today & yesterday), len(search)), (6, 2, 4))
+        self.assertNotIn("85051084", today | search)
+        self.assertEqual(len(today | search), 10)
+        self.assertEqual(len(today | search | yesterday), 14)
 
     def test_matched_trials(self):
         rows = table("note-choices.csv")
