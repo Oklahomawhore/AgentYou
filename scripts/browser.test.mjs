@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import pages from '../web/app.js';
+import dial from '../docs/demo/day.js';
 
 const docs = new URL('../docs/', import.meta.url);
 const run = promisify(execFile);
@@ -23,11 +24,34 @@ test('published files match the static generator and the recorded clock', async 
       assert.ok(html.includes(`property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/${cover}"`));
       const png = await readFile(new URL('demo/' + cover, docs));
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640]);
+      for (const w of wakes) assert.ok(html.includes(new Date(w.time).toISOString()));
     }
-    for (const w of wakes) {
-      const stamp = new Date(w.time).toISOString();
-      assert.ok(html.includes(name.endsWith('.svg') ? w.time : stamp));
-    }
+  }
+});
+
+test('the opening dial follows the real rest across UTC midnight', async () => {
+  const { turns, following, clock } = JSON.parse(await readFile(new URL('pause.json', docs), 'utf8'));
+  const [rest, wake] = following;
+  const elapsed = (Date.parse(wake.utc) - Date.parse(rest.utc)) / 1000;
+  assert.equal(clock, 'system');
+  assert.equal(rest.attention, 'rest');
+  assert.equal(wake.cause, 'day');
+  assert.equal(rest.next_utc, wake.utc);
+  assert.equal(elapsed, 286);
+  assert.throws(() => dial(turns.at(-1), rest), /midnight/);
+  const svg = pages['demo/dial.svg'];
+  assert.equal(svg, dial(rest, wake));
+  assert.ok(svg.includes(rest.utc) && svg.includes(wake.utc));
+  assert.ok(svg.includes(`pathLength="3600" stroke-dasharray="${elapsed} 3600"`));
+  for (const file of ['index.html', 'zh.html']) {
+    const [opening, next] = pages[file].split('</section>');
+    assert.ok(opening.includes(`datetime="${rest.utc}"`));
+    assert.ok(opening.includes(rest.utc.slice(11, 19)));
+    assert.ok(opening.includes(wake.utc.slice(11, 19)));
+    assert.ok(opening.includes(String(elapsed)));
+    assert.match(next, /<section id="pause"/);
+    assert.ok(next.includes(turns[0].utc));
+    assert.ok(pages[file].includes('id="accelerated"'));
   }
 });
 

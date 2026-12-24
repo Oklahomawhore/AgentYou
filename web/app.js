@@ -166,7 +166,7 @@ function pause(c, zh) {
   };
   return `<section id="pause" class="observation">
     <div>
-      <p class="label">Jev-Style 0.8B + Qwen2.5 1.5B</p>
+      <p class="label">AgentYou ${esc(pauses.version)} · Jev-Style 0.8B + Qwen2.5 1.5B</p>
       <h2>${c.title}</h2>
       <p>${c.first}</p>
       <p>${c.second}</p>
@@ -203,6 +203,8 @@ ${scores(replay, c.replay, replay.requested_minutes)}</tbody>
 function archive(locale) {
   const c = notes[locale];
   const zh = locale === 'zh';
+  const [rest, wake] = pauses.following;
+  const interval = rest.utc.slice(11, 19) + ' – ' + wake.utc.slice(11, 19) + ' UTC';
   const rows = report.wakes.map((w, i) => {
     const d = new Date(w.time).toISOString();
     const stamp = d.slice(5, 10) + '  ' + d.slice(11, 16);
@@ -245,7 +247,7 @@ function archive(locale) {
 <meta property="og:image" content="${site}demo/cover-${locale}.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="${esc(c.caption)}">
+<meta property="og:image:alt" content="${interval}. ${esc(c.caption)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${site}${zh ? 'zh.html' : ''}">
 <link rel="alternate" hreflang="en" href="${site}">
@@ -261,7 +263,7 @@ function archive(locale) {
 <main>
   <section class="opening">
     <div>
-      <p class="label">${c.label} &nbsp; / &nbsp; <time datetime="${report.date}">${report.date}</time></p>
+      <p class="label">${c.label} <time datetime="${rest.utc}">${rest.utc.slice(0, 10)} UTC</time></p>
       <h1>${c.title}</h1>
       <p class="intro">${c.intro}</p>
       <div class="contents">
@@ -271,11 +273,12 @@ function archive(locale) {
       </div>
     </div>
     <figure>
-      <img src="demo/dial.svg" width="464" height="464" alt="${c.records}">
+      <img src="demo/dial.svg" width="464" height="464" alt="${interval}">
       <figcaption>${c.caption}</figcaption>
     </figure>
   </section>
-  <section class="observation">
+  ${pause(c.pause, zh)}
+  <section class="observation" id="accelerated">
     <div>
       <p class="label">${c.method}</p>
       <h2>${c.section}</h2>
@@ -289,7 +292,6 @@ function archive(locale) {
       <a href="field-test.json">${c.data} ↗</a>
     </div>
   </section>
-  ${pause(c.pause, zh)}
   ${firstDay(c, zh)}
   <section class="observation" id="first">
     <div>
@@ -421,7 +423,7 @@ function archive(locale) {
 
 const pages = {
   'index.html': archive('en'), 'zh.html': archive('zh'),
-  'demo/dial.svg': dial(report.wakes)
+  'demo/dial.svg': dial(...pauses.following)
 };
 if (require.main === module) {
   for (const [name, html] of Object.entries(pages)) {

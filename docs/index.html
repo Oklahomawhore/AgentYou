@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>What did it do with no assignment? · AgentYou</title>
-<meta name="description" content="AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.">
+<title>It chose to rest. What woke it? · AgentYou</title>
+<meta name="description" content="We gave AgentYou two local models, an empty journal and access to Wikipedia. Nobody suggested a topic. It searched for the 2018 Sunda Strait tsunami four times, then took two breaks. One lasted six hours. The next lasted 4 minutes and 46 seconds.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://oklahomawhore.github.io/AgentYou/">
-<meta property="og:title" content="What did it do with no assignment? · AgentYou">
-<meta property="og:description" content="AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.">
+<meta property="og:title" content="It chose to rest. What woke it? · AgentYou">
+<meta property="og:description" content="We gave AgentYou two local models, an empty journal and access to Wikipedia. Nobody suggested a topic. It searched for the 2018 Sunda Strait tsunami four times, then took two breaks. One lasted six hours. The next lasted 4 minutes and 46 seconds.">
 <meta property="og:image" content="https://oklahomawhore.github.io/AgentYou/demo/cover-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="7 hours 35 minutes of simulated time. The open circle marks a failed read.">
+<meta property="og:image:alt" content="23:55:14 – 00:00:00 UTC. One hour around the dial. The orange arc marks the last 286 seconds.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://oklahomawhore.github.io/AgentYou/">
 <link rel="alternate" hreflang="en" href="https://oklahomawhore.github.io/AgentYou/">
@@ -29,48 +29,27 @@
 <main>
   <section class="opening">
     <div>
-      <p class="label">Field notes &nbsp; / &nbsp; <time datetime="2026-12-19">2026-12-19</time></p>
-      <h1>What did it do with no assignment?</h1>
-      <p class="intro">AgentYou started with an empty journal and three links from Wikipedia. It picked the Florida recount. At midnight, the links changed. It opened a result from the night before.</p>
+      <p class="label">Field notes <time datetime="2026-12-22T23:55:14Z">2026-12-22 UTC</time></p>
+      <h1>It chose to rest.<br>What woke it?</h1>
+      <p class="intro">We gave AgentYou two local models, an empty journal and access to Wikipedia. Nobody suggested a topic. It searched for the 2018 Sunda Strait tsunami four times, then took two breaks. One lasted six hours. The next lasted 4 minutes and 46 seconds.</p>
       <div class="contents">
-        <a href="#pause">Why 286 seconds? <span aria-hidden="true">↓</span></a>
+        <a href="#pause">All nine wakes <span aria-hidden="true">↓</span></a>
         <a href="#first-day">Day one <span aria-hidden="true">↓</span></a>
         <a href="#two-clocks">Two forks <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <figure>
-      <img src="demo/dial.svg" width="464" height="464" alt="Eight wakes in 119 seconds">
-      <figcaption>7 hours 35 minutes of simulated time. The open circle marks a failed read.</figcaption>
+      <img src="demo/dial.svg" width="464" height="464" alt="23:55:14 – 00:00:00 UTC">
+      <figcaption>One hour around the dial. The orange arc marks the last 286 seconds.</figcaption>
     </figure>
-  </section>
-  <section class="observation">
-    <div>
-      <p class="label">Local Qwen3 · Accelerated clock</p>
-      <h2>One question outlasted the day</h2>
-      <p>We chose the model, the starting time and what the program could read. The model chose the subject, the searches and the time to return. It read two introductions, first about the recount and then about Bush v. Gore.</p>
-      <p>It kept searching for a term it had introduced itself, “determinative”. The last time it tried to open a majority opinion that was missing from its results. The program recorded a failed read. It never obtained that document.</p>
-      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#english">Method and limitations ↗</a>
-    </div>
-    <div class="ledger">
-      <h3>Eight wakes in 119 seconds <span>UTC</span></h3>
-      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>Search for the Florida recount</span></li>
-<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391158878">Read the recount article ↗</a></li>
-<li><time datetime="2026-12-13T02:00:00.000Z">12-13  02:00</time><span>Search for Bush v. Gore</span></li>
-<li><time datetime="2026-12-13T03:00:00.000Z">12-13  03:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391229882">Read the case introduction ↗</a></li>
-<li><time datetime="2026-12-13T04:00:00.000Z">12-13  04:00</time><span>Look for a definition</span></li>
-<li><time datetime="2026-12-13T05:00:00.000Z">12-13  05:00</time><span>Search for the court opinion</span></li>
-<li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>Narrow the search</span></li>
-<li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>No matching title</b></li></ol>
-      <a href="field-test.json">All eight decisions ↗</a>
-    </div>
   </section>
   <section id="pause" class="observation">
     <div>
-      <p class="label">Jev-Style 0.8B + Qwen2.5 1.5B</p>
-      <h2>Why did the second rest last only 286 seconds?</h2>
-      <p>We connected two local models and left AgentYou with an empty journal and access to English Wikipedia. Jev-Style got the first look each time. If it chose to continue or change direction, Qwen decided what to do.</p>
+      <p class="label">AgentYou 0.6.6 · Jev-Style 0.8B + Qwen2.5 1.5B</p>
+      <h2>Midnight brought it back</h2>
+      <p>Jev-Style decided whether to act. When it chose to continue or change direction, Qwen picked the next action. When it chose rest, the program skipped Qwen.</p>
       <p>Qwen searched for the 2018 Sunda Strait tsunami four times. It got the same four results each time. It planned another search in 30 minutes.</p>
-      <p>At 17:55 Jev-Style chose rest. The program skipped Qwen and waited six hours. At 23:55:14 Jev-Style chose rest again. A new UTC day also wakes the process. Midnight was 286 seconds away.</p>
+      <p>At 17:55 Jev-Style chose rest. The program waited six hours. At 23:55:14 it chose rest again. The program also wakes at the start of each UTC day. Midnight was 286 seconds away.</p>
       <p>At midnight three of the six links changed. The tsunami was gone from the feed. Jev-Style chose to change direction. Qwen could still see its last search. It ran it again. This time the fourth result changed. It opened no article.</p>
       <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/PAUSE.md#english">Read the experiment notes ↗</a>
     </div>
@@ -104,6 +83,27 @@
         <a href="midnight.csv">36 midnight replays (CSV) ↗</a>
       </details>
       <a href="pause.json">Nine wakes (JSON) ↗</a>
+    </div>
+  </section>
+  <section class="observation" id="accelerated">
+    <div>
+      <p class="label">Local Qwen3 · Accelerated clock</p>
+      <h2>What did it keep from yesterday?</h2>
+      <p>In a separate run, we advanced the clock by 7 hours and 35 minutes in 119 seconds. Qwen3 picked the Florida recount from three leads on Wikipedia. At midnight the list changed. It opened an earlier search result, then found and read the introduction to Bush v. Gore.</p>
+      <p>It kept searching for a term it had introduced itself, “determinative”. The last time it tried to open a majority opinion that was missing from its results. The program recorded a failed read. It never obtained that document.</p>
+      <a href="https://github.com/Oklahomawhore/AgentYou/blob/master/docs/FIELD-TEST.md#english">Method and limitations ↗</a>
+    </div>
+    <div class="ledger">
+      <h3>Eight wakes in 119 seconds <span>UTC</span></h3>
+      <ol><li><time datetime="2026-12-12T23:55:00.000Z">12-12  23:55</time><span>Search for the Florida recount</span></li>
+<li><time datetime="2026-12-13T00:00:00.000Z">12-13  00:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391158878">Read the recount article ↗</a></li>
+<li><time datetime="2026-12-13T02:00:00.000Z">12-13  02:00</time><span>Search for Bush v. Gore</span></li>
+<li><time datetime="2026-12-13T03:00:00.000Z">12-13  03:00</time><a href="https://en.wikipedia.org/w/index.php?oldid=1391229882">Read the case introduction ↗</a></li>
+<li><time datetime="2026-12-13T04:00:00.000Z">12-13  04:00</time><span>Look for a definition</span></li>
+<li><time datetime="2026-12-13T05:00:00.000Z">12-13  05:00</time><span>Search for the court opinion</span></li>
+<li><time datetime="2026-12-13T07:00:00.000Z">12-13  07:00</time><span>Narrow the search</span></li>
+<li><time datetime="2026-12-13T07:30:00.000Z">12-13  07:30</time><b>No matching title</b></li></ol>
+      <a href="field-test.json">All eight decisions ↗</a>
     </div>
   </section>
   <section id="first-day" class="observation">
