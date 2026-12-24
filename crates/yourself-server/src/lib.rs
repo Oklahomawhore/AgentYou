@@ -186,6 +186,9 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
                 Ok(value) => value,
                 Err(e) => json!({"unavailable":e.to_string()}),
             };
+            // Keep the observation if interrupted while waiting for a model.
+            // The turn stays pending and cannot yet be copied into a fork.
+            history.save(turn, false)?;
             scene["today"] = turn.sights.clone();
         }
         history.compare_feed(turn.at, &mut scene["today"])?;

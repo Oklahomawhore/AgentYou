@@ -271,7 +271,9 @@ Both endpoints use `127.0.0.1` without credentials. UTC midnight can cut a rest 
 ./agentyou --local MODEL --port 1234 --web --fork-from .local/life --data-dir .local/branch
 ```
 
-两边先前的记录相同，之后互不影响。分身可能作出相同的选择。按 Ctrl+C 停止各自的进程。再次启动时去掉 `--context` 或 `--fork-from`，保留对应的 `--data-dir`。数据目录和导出的记录都可能含有敏感信息。
+两边先前的记录相同，之后互不影响。分身可能作出相同的选择。按 Ctrl+C 停止各自的进程。再次启动时去掉 `--context`、`--fork-from`、`--fork-at` 及其参数，保留对应的 `--data-dir`。数据目录和导出的记录都可能含有敏感信息。
+
+在模型回答前按下 Ctrl+C，重启后会看到 `interrupted`。程序保留这一步开始时设的闹钟，不会重做这一步。**主分支的源码**还会在调用模型前保存刚取到的当天条目。即使这一步中断，同一天再醒时也能看到那些标题，知道是多久前取到的。0.6.10 的下载包要到整步结束才保存列表。
 
 ## 复现实验使用的本机模型
 
@@ -347,7 +349,9 @@ On [Windows x64](#windows-x64), choose the Windows archive in the table above. O
 2. Optional hosted mode replaces `--local MODEL --port 1234` with `--teamo`. It reads `TEAMOROUTER_API_KEY` from the environment. `JEV_MODEL` and `LLM_MODEL` default to `jev-1.14.0` and `deepseek-flash`. History excerpts reach the provider. Each instance can run up to 48 turns per UTC day and make up to two paid requests per turn.
 3. In the same directory, run `./agentyou --journal` in another terminal. Compare the model's plan with the recorded outcome. If step 3 has a `written` outcome, `./agentyou --work 3` prints that edition. The next alarm is a Unix timestamp in seconds.
 4. Try the fork command above to copy committed history. Alternatively, a new instance can begin with `--context origin.md`, a regular UTF-8 Markdown or text file of up to 16,384 bytes. Use non-sensitive material. Keep journals private.
-5. Stop each process with Ctrl+C. Resume in the same working directory with its original `--data-dir`. Omit the one-time `--fork-from` and `--context` flags.
+5. Stop each process with Ctrl+C. Resume in the same working directory with its original `--data-dir`. Omit `--context`, `--fork-from`, `--fork-at` and their values.
+
+If you stop while a model is deciding, the next start marks that step `interrupted` and keeps its alarm. **Source builds from master** save a fresh daily list before calling the model. At the next wake that day the process sees the same list and how old it is. The 0.6.10 download saves the list only when the turn finishes.
 
 ### Replicate the local setup
 
