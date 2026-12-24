@@ -133,6 +133,8 @@ async fn a_new_process_starts_with_no_mission_then_revises_after_midnight() -> R
     assert_eq!(requests[1].scene()["origin"], "");
     assert!(requests[1].scene().get("timing").is_none());
     assert!(requests[0].body["state"]["timing"].is_null());
+    assert_eq!(requests[0].body["state"]["rest_seconds"], 200);
+    assert!(requests[1].scene().get("rest_seconds").is_none());
     // Midnight shortened the requested wait. The process was on time.
     let midnight = json!({"elapsed_seconds":200,"requested_minutes":20});
     assert_eq!(requests[2].body["state"]["timing"], midnight);
@@ -402,6 +404,43 @@ async fn a_recorded_method_can_be_recalled_after_silence_and_then_retired() -> R
     let after = h.claim(2520, "test".into(), None)?.unwrap();
     assert!(h.scene(&after)?.0["method"].is_null());
     assert_eq!(h.work(1)?.unwrap(), "An overlong piece");
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_first_model_sees_the_alarm_it_would_set_by_resting() -> Result<()> {
+    let root = tempdir()?;
+    let dir = root.path().join("parent");
+    let h = Journal::open(&dir, None, None)?;
+    let world = World::new(false)?;
+    let (port, calls) = fixture(vec![direction("rest"); 4]);
+    let models = Models::local_pair(port, "writer", port, "gate")?;
+
+    // Replay the two rests in the field notes. The second ends at midnight.
+    let first = tick(&h, &world, &models, 64_514).await?.unwrap();
+    let second = tick(&h, &world, &models, first.next_at).await?.unwrap();
+
+    // On turn 48 the alarm must wait for tomorrow. A fork has its own count.
+    for i in 0..47 {
+        let mut t = h.claim(86_400 + i * 60, "clock".into(), None)?.unwrap();
+        t.outcome = json!({"kind":"rested"});
+        h.finish(&mut t, 1)?;
+    }
+    let last = tick(&h, &world, &models, h.due()?).await?.unwrap();
+    let fork = Journal::open(&root.path().join("child"), None, Some(&dir))?;
+    let child = tick(&fork, &world, &models, last.at).await?.unwrap();
+    for (turn, seconds) in [
+        (first, 21_600),
+        (second, 286),
+        (last, 83_580),
+        (child, 21_600),
+    ] {
+        let call = calls.try_recv().unwrap();
+        assert!(call.line.contains("/v1/systemone"));
+        assert_eq!(call.body["state"]["rest_seconds"], seconds);
+        assert_eq!(turn.next_at - turn.at, seconds);
+        assert!(turn.plan.is_none());
+    }
     Ok(())
 }
 

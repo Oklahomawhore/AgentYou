@@ -56,6 +56,7 @@ pub enum Action {
 // maximum size of text we accept into the journal.
 const MAX_TEXT: usize = 4_000;
 const MAX_MINUTES: u32 = 1440;
+const SYSTEM_ONE_REST_MINUTES: u32 = 360;
 
 fn bounded(value: &str, max: usize) -> bool {
     value.chars().count() <= max && valid_text(value)
@@ -190,11 +191,13 @@ async fn decide(history: &Journal, turn: &mut Turn, world: &World, models: &Mode
         history.compare_feed(turn.at, &mut scene["today"])?;
     }
     scene["web"] = json!(world.online());
-    let attention = models.attend(&scene).await?;
+    let attention = models
+        .attend(&scene, || history.rest_seconds(turn.at))
+        .await?;
     turn.attention = Some(attention);
     if attention == Attention::Rest {
         turn.outcome = json!({"kind":"rested"});
-        return Ok(360);
+        return Ok(SYSTEM_ONE_REST_MINUTES);
     }
     scene["attention"] = json!(attention);
     for key in ["last", "before_pause", "recalled"] {

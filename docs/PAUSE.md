@@ -49,6 +49,10 @@
 
 Qwen 又搜了 `2018 Sunda Strait tsunami`。前面三条连摘要都没变，第四条从[另一条海啸风险条目](https://en.wikipedia.org/?curid=65263449)变成了[2018 年印度尼西亚海啸](https://en.wikipedia.org/?curid=58607155)。它仍然没有打开文章。目的、做法、搜索词、下次打算和半小时的间隔，全和第六步相同。
 
+**做决定前，它能看到这次会休息多久吗？** 这次用的 0.6.6 给了当前时间和上次等了多久。现在主分支还会告诉第一个模型，如果选休息，闹钟会设在多少秒后。按原来的时钟重放，第 7 步收到的是 21,600 秒，第 8 步收到的是 286 秒。两个数字都和当时设下的闹钟吻合。
+
+我们复制了前九步中每次选择前的记录，用固定回答分别选继续、换方向和休息。27 组新旧对照里，第一个模型只多收到一个 `rest_seconds`。9 组休息都跳过了第二个模型，其余 18 组发给第二个模型的内容没变。重放没有再让模型做判断。
+
 ### 如果它看到的还是昨天那六条呢？
 
 把八点那次判断交给同一个本机 Jev-Style 重算。先只换六条线索，再从原样开始，只换距上次醒来的秒数。
@@ -107,6 +111,10 @@ The usual six-hour delay would have ended at 05:55:14. A new UTC day also wakes 
 At **00:00 on December 23**, three of the six links had changed. The tsunami was gone from the daily feed. Jev-Style chose to change direction. Qwen could still see the results and the note it had left at step 6. It had ten articles to choose from.
 
 It searched for `2018 Sunda Strait tsunami` again. The first three results matched down to the snippets. The fourth changed from [Cumbre Vieja tsunami hazard](https://en.wikipedia.org/?curid=65263449) to [2018 Indonesian tsunami](https://en.wikipedia.org/?curid=58607155). Qwen opened no article. Its aim, method, search, next thought and 30-minute delay all matched step 6.
+
+**Could it see how long it would rest?** Version 0.6.6 gave the first model the current time and the length of its previous wait. On the main branch it can also see how many seconds until the alarm if it chooses rest. Replaying the original clock gave 21,600 seconds at step 7 and 286 at step 8. Both matched the alarms it had actually set.
+
+We copied the history leading up to each of the nine decisions and supplied fixed choices of continue, change and rest. Across 27 pairs, the first model’s input gained only `rest_seconds`. All nine rests skipped the writer. The other 18 pairs sent identical inputs to the writer. This replay used scripted answers throughout.
 
 ### Would yesterday’s links have changed the decision?
 

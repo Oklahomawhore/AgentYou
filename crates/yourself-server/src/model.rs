@@ -126,13 +126,16 @@ impl Models {
         Ok(data)
     }
 
-    pub(crate) async fn attend(&self, scene: &Value) -> Result<Attention> {
+    pub(crate) async fn attend(
+        &self,
+        scene: &Value,
+        rest_seconds: impl FnOnce() -> Result<i64>,
+    ) -> Result<Attention> {
         let Some(model) = &self.system_one else {
             return Ok(Attention::Open);
         };
-        let result = self
-            .post(model, attention_request(&model.name, scene))
-            .await?;
+        let request = attention_request(&model.name, scene, rest_seconds()?);
+        let result = self.post(model, request).await?;
         let source = if self.key.is_some() {
             "Jev"
         } else {
@@ -326,11 +329,11 @@ fn valid_name(value: &str) -> bool {
         && !value.chars().any(|c| c.is_whitespace() || c.is_control())
 }
 
-fn attention_request(model: &str, scene: &Value) -> Value {
+fn attention_request(model: &str, scene: &Value, rest_seconds: i64) -> Value {
     // Only the small decision view is sent to System One. Keep raw work and
     // source text available for the second model without expanding this view.
     let mut state = json!({"time":scene["utc"],"timing":scene["timing"],"purpose":scene["purpose"],"method":scene["method"],
-        "last_result":scene["last"]["result"]["kind"], "today":scene["today"],
+        "rest_seconds":rest_seconds, "last_result":scene["last"]["result"]["kind"], "today":scene["today"],
         "has_text":scene["has_text"],"wikipedia":scene["web"],
         "repeated_search":scene["repeated_search"],"earlier_title":scene["earlier_read"]["result"]["title"],
         "updated_title":scene["update"]["article"]["title"],
