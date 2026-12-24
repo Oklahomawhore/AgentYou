@@ -300,9 +300,9 @@ impl Journal {
         Ok(miss)
     }
 
-    // Hold a lookup's passage or step references until a plan is accepted.
-    // Other observations wait only while the writer is skipped. An
-    // interruption is not proof that the writer was skipped.
+    // Keep an explicit lookup until a plan is accepted. For other material,
+    // allow one failed writer attempt. A second failure drops the extra input
+    // in case it was too large. A skipped writer uses no attempt.
     fn resume_observation(&self, step: i64, scene: &mut Value) -> Result<()> {
         let raw: Option<String> = self
             .db
@@ -316,13 +316,14 @@ impl Journal {
                 ) AS prior WHERE entry->>'$.outcome.kind'='recalled' OR (
                     (entry->>'$.attention'='rest' OR
                      (entry->>'$.update' IS NOT NULL AND entry->>'$.outcome.kind'='failed'
-                      AND json_type(entry,'$.attention')='null') OR
+                      AND entry->>'$.plan' IS NULL) OR
                      (id < ? AND entry->>'$.outcome.kind' IN ('written','read','found','no_matches','not_recalled')))
                     AND ((entry->>'$.outcome.kind'='not_recalled' AND
                           COALESCE(entry->>'$.outcome.aim_step',entry->>'$.outcome.query_step') IS NOT NULL)
-                         OR NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>prior.id
+                         OR NOT EXISTS (SELECT 1 FROM turns WHERE done AND id>=prior.id
                                         AND entry->>'$.outcome.kind'='failed'
-                                        AND json_type(entry,'$.attention') IS NOT 'null'))
+                                        AND json_type(entry,'$.attention') IS NOT 'null'
+                                        LIMIT 1 OFFSET 1))
                 )",
                 [step - 1],
                 |r| r.get(0),
