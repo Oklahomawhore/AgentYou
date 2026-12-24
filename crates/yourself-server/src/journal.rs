@@ -656,6 +656,11 @@ impl Journal {
         })
     }
 
+    // The current claim already counts toward today's limit.
+    pub(crate) fn rest_seconds(&self, now: i64) -> Result<i64> {
+        Ok(self.deadline(now, crate::SYSTEM_ONE_REST_MINUTES, 0)? - now)
+    }
+
     pub(crate) fn finish(&self, turn: &mut Turn, minutes: u32) -> Result<()> {
         turn.next_at = self.deadline(turn.at, minutes, 0)?;
         let rows = self.db.execute(
