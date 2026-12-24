@@ -784,6 +784,8 @@ impl Journal {
         let mut searches = Vec::new();
         let mut results = HashMap::new();
         let mut offered = HashSet::new();
+        let mut same_passages = current.update.is_none();
+        let mut misses = HashMap::new();
         // Keep every outcome. Quoting the same aim sixteen times can drown
         // out the latest choice without telling the model anything new.
         let mut aims = HashSet::new();
@@ -793,6 +795,9 @@ impl Journal {
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
             let mut t = observed(serde_json::from_str(&row.get::<_, String>(0)?)?);
+            // Search listings and recalls don't add text for a local lookup.
+            same_passages &= t["update"].is_null()
+                && !matches!(t["outcome"]["kind"].as_str(), Some("written" | "read"));
             if index.is_empty() {
                 // A copied step has an age, but its alarm belongs to the parent.
                 // Use the stored deadline, which may differ from the requested delay.
@@ -856,6 +861,12 @@ impl Journal {
             // lookup, so keep the actual step rather than following a chain.
             if action["kind"] == "find" {
                 summary["phrase"] = action["text"].clone();
+                if same_passages && t["outcome"]["kind"] == "not_recalled" {
+                    misses
+                        .entry(action["text"].clone())
+                        .or_insert_with(Vec::new)
+                        .push(index.len());
+                }
             }
             if t["outcome"]["kind"] == "recalled" {
                 summary["recalled_step"] = t["outcome"]["step"].clone();
@@ -912,6 +923,19 @@ impl Journal {
             for entry in run.iter_mut().filter_map(Value::as_object_mut) {
                 entry.remove("phrase");
                 entry.remove("aim");
+            }
+        }
+        // Count retries separated by other actions. Leave the exact phrase
+        // in last, or in its most recent summary after another turn.
+        for group in misses.values() {
+            let latest = group[0];
+            if group.get(1).is_some_and(|&older| older > latest + 1) {
+                index[latest]["same_phrase_misses_on_unchanged_text"] = json!(group.len());
+                for &i in group.iter().skip(usize::from(latest != 0)) {
+                    if let Some(row) = index[i].as_object_mut() {
+                        row.remove("phrase");
+                    }
+                }
             }
         }
         scene["recent_newest_first"] = json!(index);
