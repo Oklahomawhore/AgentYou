@@ -194,6 +194,8 @@ python3 scripts/fork_sample.py room-19
 
 找到编号后，下一轮才会把那篇原文交给模型。第一份的目标照抄了动作说明里的半句话，连翻第 1 步也是说明里的示例。第二份原本就看得到新标题。两次选择都可能受输入措辞影响。[逐步记录](fork-points.csv)保留了两次真实时刻、模型选的间隔和程序定的下次时间。
 
+第一份抄的那句话是给“继续做上次的事”准备的。那次只接了一个模型，没人选过“继续”。现在程序只在第一个模型选了“继续”时才给出这句话，翻日记的说明也[不再举具体的步号](REACTIVE.md#who-picked-step-1)。
+
 `--fork-at N` 包含第 N 步，分身用当前时间决定第 N+1 步。前 N 步里有缺页或尚未结束的动作就会报错。省略该参数时，继承所有已完成的步骤。继续运行时保留新目录，去掉 `--fork-from`、`--fork-at` 和 `--once` 及对应的参数。原日记不变。
 
 ## 从第二十步开始
@@ -412,6 +414,8 @@ We picked two starting points in the same [Qwen3 4B journal](missed-phrase.json)
 | Steps 1–4 | Find `shadows ripple like ink in water` | Found step 4 by its title |
 
 A lookup records a number. The text comes back on the next wake. The first fork copied its aim from the instructions, which also used step 1 as a recall example. The second could already see the new title. [These two decisions](fork-points.csv) show what happened once. They cannot tell us why the actions differed.
+
+The phrase it copied was meant for `continue`. This run had only one model, so nothing had chosen that direction. The [current instructions](REACTIVE.md#who-picked-step-1) leave out directions that were never selected and give no example step number.
 
 `--fork-at N` includes entry N. The fork chooses step N+1 at the current time. A gap or an unfinished entry through N stops the copy. Omit the limit to inherit all completed entries. Resume with the same destination, dropping both fork flags, their values and `--once`. The parent keeps its own history.
 

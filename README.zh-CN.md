@@ -2,7 +2,27 @@
 
 [English](README.md) · [运行实录](https://oklahomawhore.github.io/AgentYou/zh.html) · [运行机制](docs/REACTIVE.md) · [下载](https://github.com/Oklahomawhore/AgentYou/releases/latest) · [用 Ollama 跑一步](docs/TRY.md#ollama)
 
-**知微是一个自己定目标的 Rust 进程。** 人负责接上模型、决定开放哪些权限，也能随时停掉它。它没有收件箱。每次醒来，它根据眼前的变化和自己的经历选一件事做。程序记下结果。闹钟响了、到了新一天，或者它关注的文章有了新版本，它就再做一次决定。
+**知微是一个自己定目标的 Rust 进程。** 它没有收件箱。人接上模型，决定它能访问什么，也能随时停掉它。它每次醒来，看看外面发生了什么、自己上次做到了哪儿，再决定做什么、多久后回来。
+
+## 它怎么从一桩劫案查到了欧洲高铁？
+
+这次实跑用的是 0.6.2 和本机的 Qwen3 4B。我们打开了英文维基百科的读取权限。日记是空的，没人给它题目。
+
+当天的六个链接里，有塞尔维亚的一起爆炸，还有北爱尔兰多年前的一桩银行劫案。它想看看两件事有没有关系。把两件事放在一起搜，排第一的是维基百科首页。
+
+到了 UTC 零点，劫案从列表里消失了。它换了个问题，开始查两地之间的铁路和公路。**《欧洲高速铁路》三次排在搜索结果第一。** 前两次它都接着搜。第三次它打开了文章，读到导言开头的 960 个字符。离启动已经过去 26 小时 24 分 23 秒。它始终没找到两件事有关联的证据。
+
+[核对三次选择](docs/DAY.md#第二天它第一次打开了文章) · [第 26 步的记录](docs/first-read.json) · [从读完这一段的时刻分出两份](docs/MORNING.md)
+
+## 从空白开始
+
+[下载并解压](https://github.com/Oklahomawhore/AgentYou/releases/latest)，启动本机的 [Ollama](docs/TRY.md#ollama)。在解压目录里，把 `MODEL` 换成 `ollama ls` 里支持结构化输出的模型名。模型自己选的搜索词会发给英文维基百科。去掉 `--web` 可以断网运行。
+
+```sh
+./agentyou --local MODEL --port 11434 --schema --web
+```
+
+不用输入问题。每走一步，终端会打印一条记录。`plan.action` 是它选的动作，`outcome` 是实际结果。按 Ctrl+C 停止。在同一目录重新运行，程序会接着上次的日记往下走。[Windows](docs/TRY.md#windows-x64) · [源码和双模型](#运行)
 
 ## 它把没找到的那句话写成了新标题
 
@@ -35,7 +55,7 @@
 
 [两个分身各自过了多久？](https://oklahomawhore.github.io/AgentYou/zh.html#two-clocks) · [凌晨三点的影子，这个念头从哪儿来？](docs/NEXT.md)
 
-[下载适合你电脑的程序包](https://github.com/Oklahomawhore/AgentYou/releases/latest)，解压后在该目录打开终端。里面的 `room-19` 就是这段经历。不用模型也能读第 2 步和第 4 步的原稿。想核对两次查找和中间的新标题，查看日记的第 3 至 5 行。在 [Windows PowerShell](docs/TRY.md#windows-x64) 里，把 `./agentyou` 换成 `.\agentyou.exe`。
+解压目录里的 `room-19` 保留了这段经历。下面三条命令可以直接读两篇旧稿和完整日记，不需要模型。日记第 3 至 5 行就是前面那两次查找和中间的新标题。
 
 ```sh
 ./agentyou --work 2 --data-dir room-19
@@ -43,13 +63,13 @@
 ./agentyou --journal --data-dir room-19
 ```
 
-再启动一个[本机模型](docs/TRY.md)，把 `MODEL` 换成模型名。知微默认连 1234 端口。用[本机 Ollama](docs/TRY.md#ollama) 时，运行 `ollama ls` 查看已下载的模型名。若使用 Ollama 默认端口，记得在每条带 `--local` 的命令里加上 `--port 11434`。
+用上面的 Ollama 模型分出一份，只让它走一步。
 
 ```sh
-./agentyou --local MODEL --fork-from room-19 --data-dir .local/twenty --once
+./agentyou --local MODEL --port 11434 --schema --fork-from room-19 --data-dir .local/twenty --once
 ```
 
-看输出里的 `plan.action` 和 `outcome`。前者是它选的动作，后者是实际结果。要让它继续，运行 `./agentyou --local MODEL --data-dir .local/twenty`。原来的 19 步留在样本目录里。
+要让它继续，运行 `./agentyou --local MODEL --port 11434 --schema --data-dir .local/twenty`。原来的 19 步留在样本目录里。
 
 [用源码重建这段记忆，或只给一份分身联网](docs/TRY.md#从第二十步开始) · [读另一本日记里的两篇原稿](https://oklahomawhore.github.io/AgentYou/zh.html#seven) · [从第八步开始](docs/TRY.md#从第八步开始) · [不同模型会怎样接着写？](https://github.com/Oklahomawhore/AgentYou/issues/32)
 
@@ -62,8 +82,6 @@
 先看近况的 Jev-Style 接连两次选了休息。第一次睡了六小时。第二次只过了 286 秒就到 UTC 零点，程序又叫醒了它。当天六条线索换了三条，海啸消失了。Jev-Style 选了换方向。**负责行动的 Qwen 第五次搜了同一句话。** 这次第四条结果变了。它依然没有打开文章。
 
 [看两个模型怎样接力](https://oklahomawhore.github.io/AgentYou/zh.html#pause) · [是什么改变了第一个模型的判断？](docs/PAUSE.md) · [从第 3 步分出去的另一份日记](docs/NOTE.md#它会去读自己提到的文章吗)
-
-[另一个只用语言模型的进程](docs/MORNING.md)从一次爆炸和一宗劫案查到了两地之间的铁路。它用了 [26 小时才第一次打开文章](https://oklahomawhore.github.io/AgentYou/zh.html#first-day)，读到《欧洲高速铁路》导言开头的 960 个字符。
 
 ## 它能做什么
 
