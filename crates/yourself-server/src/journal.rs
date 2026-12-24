@@ -214,6 +214,29 @@ impl Journal {
         Ok(row.map(|raw| serde_json::from_str(&raw)).transpose()?)
     }
 
+    // Titles make older work discoverable after many turns of reading or rest.
+    // Keep the newest step for each exact pair of title and text.
+    fn work_titles(&self) -> Result<Value> {
+        let mut stmt = self.db.prepare(
+            "SELECT id,entry->>'$.plan.action.title',entry->>'$.plan.action.text'
+             FROM turns WHERE done AND entry->>'$.outcome.kind'='written' ORDER BY id DESC",
+        )?;
+        let mut rows = stmt.query([])?;
+        let mut seen = HashSet::new();
+        let mut titles = Vec::new();
+        while let Some(row) = rows.next()? {
+            let title: String = row.get(1)?;
+            let text: String = row.get(2)?;
+            if seen.insert((title.clone(), text)) {
+                titles.push(json!({"step":row.get::<_, i64>(0)?,"title":title}));
+                if titles.len() == 6 {
+                    break;
+                }
+            }
+        }
+        Ok(Value::Array(titles))
+    }
+
     // A different title or revision label need not mean different prose.
     // Count only completed works, comparing the entire body verbatim.
     pub(crate) fn same_text(&self, text: &str) -> Result<Option<i64>> {
@@ -780,16 +803,7 @@ impl Journal {
         if let Some(reason) = feedback {
             scene["previous_failure"] = reason;
         }
-        // Six titles make older work discoverable even after many turns of
-        // reading or rest. These titles alone never supply a body.
-        let mut works = self.db.prepare(
-            "SELECT id,entry->>'$.plan.action.title' FROM turns
-            WHERE done AND entry->>'$.outcome.kind'='written' ORDER BY id DESC LIMIT 6",
-        )?;
-        let titles = works.query_map([], |r| {
-            Ok(json!({"step":r.get::<_,i64>(0)?,"title":r.get::<_,String>(1)?}))
-        })?;
-        scene["works"] = json!(titles.collect::<rusqlite::Result<Vec<_>>>()?);
+        scene["works"] = self.work_titles()?;
         // Only a committed piece or an actual read can be found by phrase.
         // A search result, an intention or an empty journal has no such text.
         let has_text: bool = self.db.query_row(

@@ -3029,8 +3029,8 @@ async fn a_phrase_can_recover_and_revise_an_edition_outside_both_windows() -> Re
     let rest = completion(json!({"kind":"rest"}));
     let mut responses = vec![rest.clone(); 25];
     responses[4] = completion(writing("Harbour", "Glass bells above a blue door.", None));
-    for entry in &mut responses[6..13] {
-        *entry = completion(writing("Hills", "A different place.", None));
+    for (i, entry) in responses[6..13].iter_mut().enumerate() {
+        *entry = completion(writing("Hills", &format!("Hill {i}."), None));
     }
     responses.push(completion(json!({"kind":"find","text":"glass bells"})));
     responses.push(completion(writing(
@@ -3053,6 +3053,8 @@ async fn a_phrase_can_recover_and_revise_an_edition_outside_both_windows() -> Re
     tick(&fork, &world, &models, found.next_at).await?.unwrap();
     let calls: Vec<_> = requests.try_iter().collect();
     let before = calls[25].scene();
+    assert_eq!(before["works"].as_array().unwrap().len(), 6);
+    assert_eq!(before["works"][5]["step"], 8);
     assert!(!before.to_string().contains("Harbour"));
     let recent = before["recent_newest_first"].as_array().unwrap();
     assert_eq!(recent.len(), 16);
@@ -3886,6 +3888,80 @@ async fn unchanged_text_keeps_both_works_and_names_the_latest_match() -> Result<
         assert!(index[1].get("same_text_as").is_none());
         assert_eq!(index[2]["same_text_as"], 1);
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn duplicate_works_leave_room_for_an_older_draft() -> Result<()> {
+    let root = tempdir()?;
+    let h = Journal::open(root.path(), None, None)?;
+    let world = World::new(false)?;
+    let replies = vec![
+        completion(writing("First", "One", None)),
+        completion(writing("Older", "Two", None)),
+        completion(writing("Rain", "雨", None)),
+        completion(writing("Rain", "雨\n", None)),
+        completion(writing("Cloud", "雨", None)),
+        completion(writing("Snow", "Six", None)),
+        completion(writing("Ice", "Seven", None)),
+        completion(writing("Rain", "雨", None)),
+        completion(json!({"kind":"recall","step":3})),
+        completion(json!({"kind":"rest"})),
+    ];
+    let (port, calls) = fixture(replies);
+    let model = Models::local(port, "test")?.with_schema()?;
+    for _ in 0..10 {
+        tick(&h, &world, &model, h.due()?).await?.unwrap();
+    }
+    let calls: Vec<_> = calls.try_iter().collect();
+    let scene = calls[8].scene();
+    // Step 8 shares a body with 5, but only 3 has the same title too.
+    assert_eq!(scene["last"]["result"]["same_text_as"], 5);
+    assert_eq!(
+        scene["works"],
+        json!([
+            {"step":8,"title":"Rain"}, {"step":7,"title":"Ice"},
+            {"step":6,"title":"Snow"}, {"step":5,"title":"Cloud"},
+            {"step":4,"title":"Rain"}, {"step":2,"title":"Older"}
+        ])
+    );
+    assert_eq!(scene["recent_newest_first"][5]["step"], 3);
+    assert_eq!(scene["recent_newest_first"][5]["title"], "Rain");
+    assert_eq!(calls[9].scene()["recalled"]["step"], 3);
+    assert_eq!(calls[9].scene()["recalled"]["action"]["text"], "雨");
+    assert_eq!(h.work(8)?, h.work(3)?);
+    Ok(())
+}
+
+#[tokio::test]
+async fn repeated_works_in_a_fork_do_not_crowd_out_the_last_different_title() -> Result<()> {
+    let root = tempdir()?;
+    let path = root.path().join("parent");
+    let h = Journal::open(&path, None, None)?;
+    let world = World::new(false)?;
+    let mut replies = vec![completion(writing("Old", "Private line.", None))];
+    replies.extend((0..18).map(|_| completion(writing("Echo", "A line.", None))));
+    replies.push(completion(json!({"kind":"rest"})));
+    let (port, calls) = fixture(replies);
+    let model = Models::local(port, "test")?;
+    for _ in 0..18 {
+        tick(&h, &world, &model, h.due()?).await?.unwrap();
+    }
+    let copy = root.path().join("child");
+    let child = Journal::open(&copy, None, Some(&path))?;
+    let own = tick(&child, &world, &model, h.due()?).await?.unwrap();
+    assert_eq!(own.outcome["same_text_as"], 18);
+    drop(child);
+    let child = Journal::open(&copy, None, None)?;
+    tick(&child, &world, &model, own.next_at).await?.unwrap();
+    let last = calls.try_iter().last().unwrap().scene();
+    assert_eq!(
+        last["works"],
+        json!([{"step":19,"title":"Echo"},{"step":1,"title":"Old"}])
+    );
+    assert!(!last.to_string().contains("Private line."));
+    assert_eq!(child.work(2)?, child.work(19)?);
+    assert_eq!(h.work(19)?, None);
     Ok(())
 }
 
